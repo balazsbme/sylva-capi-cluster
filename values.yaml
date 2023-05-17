@@ -94,3 +94,13 @@ metal3:
 
 cluster_external_ip: 55.55.55.55
 cluster_external_domain: sylva
+
+machine_deployments:
+  machine-deployment-a:
+    replicas: 4
+    metadata:
+      labels:
+        mdLabel: mdLabelValue
+      annotations:
+        mdAnnotation: mdAnnotationValue
+    failureDomain: region
