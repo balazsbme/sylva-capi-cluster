@@ -1,6 +1,6 @@
 {{ define "VSphereMachineTemplateSpec-CP" }}
 cloneMode: linkedClone
-datacenter: {{ .Values.capv.dataCenter }} 
+datacenter: {{ .Values.capv.dataCenter }}
 datastore: {{ .Values.capv.dataStore }}
 diskGiB: {{ .Values.capv.diskGiB }}
 folder: {{ .Values.capv.folder }}

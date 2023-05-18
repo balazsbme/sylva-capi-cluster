@@ -1,7 +1,15 @@
 {{- define "XMachineTemplate-CP" }}
 ---
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
-
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: DockerMachineTemplate
+metadata:
+  name: {{ .Values.name }}-cp-{{ include "DockerMachineTemplateSpec" | sha1sum }}
+  namespace: default
+spec:
+  template:
+    spec:
+{{ include "DockerMachineTemplateSpec" . | indent 6 }}
 {{ else if eq .Values.capi_providers.infra_provider "capo" }}
 apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
 kind: OpenStackMachineTemplate
@@ -25,6 +33,48 @@ spec:
     spec:
 {{ include "VSphereMachineTemplateSpec-CP" . | indent 6 }}
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
-
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: Metal3MachineTemplate
+metadata:
+  name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" | sha1sum }}
+  namespace: default
+  labels:
+    role: control-plane
+spec:
+  template:
+    spec:
+{{ include "Metal3MachineTemplateSpec-CP" . | indent 6 }}
+---
+{{ include "Metal3DataTemplate-CP" . }}
+---
+# NOTE: API explained at https://github.com/metal3-io/ip-address-manager/blob/main/docs/api.md#ippool
+# TODO: review templating
+apiVersion: ipam.metal3.io/v1alpha1
+kind: IPPool
+metadata:
+  name: {{ .Values.metal3.provisioning_pool_name }}
+  namespace: default
+spec:
+  clusterName: {{ .Values.name }}
+  namePrefix: {{ .Values.name }}-prov
+  gateway: {{ .Values.metal3.provisioning_pool_gateway }}
+  pools:
+  - start: {{ .Values.metal3.provisioning_pool_start }}
+    end: {{ .Values.metal3.provisioning_pool_end }}
+  prefix: {{ .Values.metal3.provisioning_pool_prefix }}
+---
+apiVersion: ipam.metal3.io/v1alpha1
+kind: IPPool
+metadata:
+  name: {{ .Values.metal3.public_pool_name }}
+  namespace: default
+spec:
+  clusterName: {{ .Values.name }}
+  namePrefix: {{ .Values.name }}-bmv4
+  gateway: {{ .Values.metal3.public_pool_gateway }}
+  pools:
+  - start: {{ .Values.metal3.public_pool_start }}
+    end: {{ .Values.metal3.public_pool_end }}
+  prefix: {{ .Values.metal3.public_pool_prefix }}
 {{ end }}
 {{- end }}
