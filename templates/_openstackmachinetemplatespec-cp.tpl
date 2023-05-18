@@ -3,13 +3,13 @@ cloudName: capo_cloud
 flavor: {{ .Values.capo.flavor_name }}
 identityRef:
   kind: Secret
-  name: management-cluster-cloud-config
+  name: {{ .Values.name }}-cloud-config 
 image: {{ .Values.image }}
 sshKeyName: {{ .Values.capo.ssh_key_name }}
 serverGroupID: {{ .Values.capo.control_plane_servergroup_id }}
 securityGroups:
   - name: default
-  - name: capo-cluster-security-group-ctrl-plane-{{ .Values.capo.resources_tag }}
+  - name: {{ .Values.capo.control_plane_security_group_name }}
 ports:
   - network:
       id: {{ .Values.capo.network_id }}
