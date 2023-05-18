@@ -3,7 +3,7 @@ cloudName: capo_cloud
 flavor: {{ .Values.capo.worker_flavor_name | default .Values.capo.flavor_name }}
 identityRef:
   kind: Secret
-  name: {{ .Values.name }}-cloud-config 
+  name: {{ .Values.name }}-cloud-config
 image: {{ .Values.worker_machine_image | default .Values.image }}
 sshKeyName: {{ .Values.capo.ssh_key_name }}
 serverGroupID: {{ .Values.capo.worker_servergroup_id }}
