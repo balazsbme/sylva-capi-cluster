@@ -6,7 +6,7 @@
 apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
 kind: OpenStackMachineTemplate
 metadata:
-  name: {{ .Values.name }}-control-plane-{{ include "OpenStackMachineTemplateSpec-CP" | sha1sum }}
+  name: {{ .Values.name }}-cp-{{ include "OpenStackMachineTemplateSpec-CP" | sha1sum }}
   namespace: default
   labels:
     role: control-plane
@@ -18,7 +18,7 @@ spec:
 apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
 kind: VSphereMachineTemplate
 metadata:
-  name: {{ .Values.name }}-control-plane-{{ include "VSphereMachineTemplateSpec-CP" | sha1sum }}
+  name: {{ .Values.name }}-cp-{{ include "VSphereMachineTemplateSpec-CP" | sha1sum }}
   namespace: default
 spec:
   template:

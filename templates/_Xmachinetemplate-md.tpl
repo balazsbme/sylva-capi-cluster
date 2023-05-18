@@ -6,7 +6,7 @@
 apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
 kind: OpenStackMachineTemplate
 metadata:
-  name: {{ .Values.name }}-worker-{{ include "OpenStackMachineTemplateSpec-MD" | sha1sum }}
+  name: {{ .Values.name }}-md-{{ include "OpenStackMachineTemplateSpec-MD" | sha1sum }}
   namespace: default
   labels:
     role: worker
@@ -18,7 +18,7 @@ spec:
 apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
 kind: VSphereMachineTemplate
 metadata:
-  name: {{ .Values.name }}-worker-{{ include "VSphereMachineTemplateSpec-MD" | sha1sum }}
+  name: {{ .Values.name }}-md-{{ include "VSphereMachineTemplateSpec-MD" | sha1sum }}
   namespace: default
   labels:
     role: worker
