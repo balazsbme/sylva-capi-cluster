@@ -87,6 +87,9 @@ capv:
   resourcePool: # replace me
   # -- VSphere storage policy name
   storagePolicyName: # replace me
+  diskGiB: 25
+  memoryMiB: 8192
+  numCPUs: 2
 
 metal3:
   # -- cluster_external_ip may be reused to expose ironic too

@@ -2,14 +2,14 @@
 cloneMode: linkedClone
 datacenter: {{ .Values.capv.dataCenter }}
 datastore: {{ .Values.capv.dataStore }}
-diskGiB: 25
+diskGiB: {{ .Values.capv.diskGiB }}
 folder: {{ .Values.capv.folder }}
-memoryMiB: 8192
+memoryMiB: {{ .Values.capv.memoryMiB }}
 network:
   devices:
   - dhcp4: true
     networkName: {{ .Values.capv.network }}
-numCPUs: 2
+numCPUs: {{ .Values.capv.numCPUs }}
 resourcePool: {{ .Values.capv.resourcePool }}
 server: {{ .Values.capv.server }}
 storagePolicyName: {{ .Values.capv.storagePolicyName }}
