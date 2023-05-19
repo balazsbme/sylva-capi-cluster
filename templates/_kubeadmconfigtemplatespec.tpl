@@ -11,14 +11,14 @@ joinConfiguration:
       # https://github.com/kubernetes-sigs/cluster-api/blob/main/test/infrastructure/docker/examples/simple-cluster.yaml
       eviction-hard: nodefs.available<0%,nodefs.inodesFree<0%,imagefs.available<0%
 {{ else if eq .Values.capi_providers.infra_provider "capo" }}
-      provider-id: 'openstack:///{{ ds.meta_data.uuid }}'
+      provider-id: 'openstack:///{{`{{ ds.meta_data.uuid }}`}}'
 {{ else if eq .Values.capi_providers.infra_provider "capv" }}
       cloud-provider: external
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
       # https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/examples/machinedeployment/machinedeployment.yaml
       cloud-provider: baremetal
 {{ end }}
-    name: '{{ ds.meta_data.name }}'
+    name: {{`'{{ ds.meta_data.name }}'`}}
 preKubeadmCommands:
 # TODO: check if all infra providers can agree on same set of KubeadmConfigTemplate.spec.template.spec.preKubeadmCommands
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
@@ -31,11 +31,11 @@ preKubeadmCommands:
   - grep -q config_path /etc/containerd/config.toml || echo "[plugins.\"io.containerd.grpc.v1.cri\".registry]\n  config_path = \"/etc/containerd/registry.d\"" >>  /etc/containerd/config.toml
   - systemctl restart containerd.service
 {{ else if eq .Values.capi_providers.infra_provider "capv" }}
-  - hostname "{{ ds.meta_data.hostname }}"
+  - hostname {{`"{{ ds.meta_data.hostname }}"`}}
   - echo "::1         ipv6-localhost ipv6-loopback" >/etc/hosts
   - echo "127.0.0.1   localhost" >>/etc/hosts
-  - echo "127.0.0.1   {{ ds.meta_data.hostname }}" >>/etc/hosts
-  - echo "{{ ds.meta_data.hostname }}" >/etc/hostname
+  - echo "127.0.0.1   {{`{{ ds.meta_data.hostname }}`}}" >>/etc/hosts
+  - echo {{`"{{ ds.meta_data.hostname }}"`}} >/etc/hostname
   - update-ca-certificates
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
 {{ end }}

@@ -7,14 +7,14 @@ agentConfig:
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
       # TODO: confirm for CAPD
 {{ else if eq .Values.capi_providers.infra_provider "capo" }}
-     - "provider-id=openstack:///{{ ds.meta_data.uuid }}"
+     - "provider-id=openstack:///{{`{{ ds.meta_data.uuid }}`}}"
 {{ else if eq .Values.capi_providers.infra_provider "capv" }}
       # TODO: confirm for CAPV
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
       # https://gitlab.com/sylva-projects/sylva-core/-/merge_requests/368/diffs
-      - provider-id=metal3://{{ ds.meta_data.uuid }}
+      - provider-id=metal3://{{`{{ ds.meta_data.uuid }}`}}
 {{ end }}
-  nodeName: '{{ ds.meta_data.local_hostname }}'
+  nodeName: {{`'{{ ds.meta_data.local_hostname }}'`}}
 files:
   - path: /var/lib/rancher/rke2/agent/etc/containerd/config.toml.tmpl
     owner: "root:root"

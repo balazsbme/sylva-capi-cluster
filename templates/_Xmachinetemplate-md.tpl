@@ -4,7 +4,7 @@
 apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
 kind: DockerMachineTemplate
 metadata:
-  name: {{ .Values.name }}-md-{{ include "DockerMachineTemplateSpec" | sha1sum }}
+  name: {{ .Values.name }}-md-{{ include "DockerMachineTemplateSpec" . | sha1sum }}
   namespace: default
 spec:
   template:
@@ -14,7 +14,7 @@ spec:
 apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
 kind: OpenStackMachineTemplate
 metadata:
-  name: {{ .Values.name }}-md-{{ include "OpenStackMachineTemplateSpec-MD" | sha1sum }}
+  name: {{ .Values.name }}-md-{{ include "OpenStackMachineTemplateSpec-MD" . | sha1sum }}
   namespace: default
   labels:
     role: worker
@@ -26,7 +26,7 @@ spec:
 apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
 kind: VSphereMachineTemplate
 metadata:
-  name: {{ .Values.name }}-md-{{ include "VSphereMachineTemplateSpec-MD" | sha1sum }}
+  name: {{ .Values.name }}-md-{{ include "VSphereMachineTemplateSpec-MD" . | sha1sum }}
   namespace: default
   labels:
     role: worker
@@ -38,7 +38,7 @@ spec:
 apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
 kind: Metal3MachineTemplate
 metadata:
-  name: {{ .Values.name }}-md-{{ include "Metal3MachineTemplateSpec-MD" | sha1sum }}
+  name: {{ .Values.name }}-md-{{ include "Metal3MachineTemplateSpec-MD" . | sha1sum }}
   namespace: default
   labels:
     role: worker
