@@ -1,7 +1,7 @@
 {{ define "Metal3MachineTemplateSpec-MD" }}
 # https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/examples/machinedeployment/machinedeployment.yaml
 dataTemplate:
-  name: {{ .Values.name }}-md-metadata-{{ include "Metal3DataTemplateSpec-MD" | sha1sum }}
+  name: {{ .Values.name }}-md-metadata-{{ include "Metal3DataTemplateSpec-MD" . | sha1sum }}
 hostSelector:
   matchLabels:
     cluster-role: worker
@@ -16,7 +16,7 @@ image:
 apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
 kind: Metal3DataTemplate
 metadata:
-  name: {{ .Values.name }}-md-metadata-{{ include "Metal3DataTemplateSpec-MD" | sha1sum }}
+  name: {{ .Values.name }}-md-metadata-{{ include "Metal3DataTemplateSpec-MD" . | sha1sum }}
   namespace: default
 spec:
 # NOTE: the Metal3DataTemplate.spec fields .metaData & .networkData are immutable
