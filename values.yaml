@@ -32,7 +32,7 @@ capd:
 capo:
   flavor_name: m1.large # Openstack flavor name
   worker_flavor_name: m1.large
-  # worker_az only required to be provided when .Values.cluster.worker_replicas > 0
+  # worker_az only required to be provided when .Values.worker_replicas > 0
   ssh_key_name: # OpenStack VM SSH key
   network_id: # OpenStack network used for nodes and VIP port
   #external_network_id # Can be provided if a FIP is needed in order to reach the management cluster VIP
@@ -124,6 +124,9 @@ metal3:
 
 cluster_external_ip: 55.55.55.55
 cluster_external_domain: sylva
+
+metallb_helm_oci_url:
+metallb_helm_version: 0.13.9
 
 machine_deployments:
   md0:
