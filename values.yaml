@@ -71,6 +71,10 @@ capo:
   worker_security_group_name: capo-cluster-security-group-worker
 
 capv:
+  # -- VSphere username
+  username: # replace me
+  # -- VSphere password
+  password: # replace me
   # -- Datacenter to use
   dataCenter: # replace me
   # -- VSphere network for VMs and CSI
@@ -89,9 +93,9 @@ capv:
   resourcePool: # replace me
   # -- VSphere storage policy name
   storagePolicyName: # replace me
-  diskGiB: 25
-  memoryMiB: 8192
-  numCPUs: 2
+  diskGiB: 25 # replace me
+  memoryMiB: 8192 # replace me
+  numCPUs: 2 # replace me
 
 metal3:
   # -- cluster_external_ip may be reused to expose ironic too
@@ -140,3 +144,34 @@ machine_deployments:
         mdAnnotation: mdAnnotationValue
     # NOTE: concept of AZ; currently implemented for CAPO and CAPM3
     failure_domain: region1
+
+images:
+  vsphere_csi_node:
+    node_driver_registrar:
+      repository: quay.io/k8scsi/csi-node-driver-registrar
+      tag: v2.0.1
+    vsphere_csi_node:
+      repository: gcr.io/cloud-provider-vsphere/csi/release/driver
+      tag: v2.1.0
+    liveness_probe:
+      repository: quay.io/k8scsi/livenessprobe
+      tag: v2.1.0
+  vsphere_csi_controller:
+    csi_attacher:
+      repository: quay.io/k8scsi/csi-attacher
+      tag: v3.0.0
+    vsphere_csi_controller:
+      repository: gcr.io/cloud-provider-vsphere/csi/release/driver
+      tag: v2.1.0
+    liveness_probe:
+      repository: quay.io/k8scsi/livenessprobe
+      tag: v2.1.0
+    vsphere_syncer:
+      repository: gcr.io/cloud-provider-vsphere/csi/release/syncer
+      tag: v2.1.0
+    csi_provisioner:
+      repository: quay.io/k8scsi/csi-provisioner
+      tag: v2.0.0
+  vsphere_cloud_controller_manager:
+    repository: gcr.io/cloud-provider-vsphere/cpi/release/manager
+    tag: v1.24.4
