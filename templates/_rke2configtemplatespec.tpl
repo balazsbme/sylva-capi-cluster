@@ -1,7 +1,8 @@
-{{- define "RKE2ConfigTemplate" }}
+{{- define "RKE2ConfigTemplateSpec" }}
 agentConfig:
-  cisProfile: ${CIS_PROFILE}
-  version: ${RKE2_VERSION}
+  cisProfile: {{ .Values.cis_profile }}
+  version: {{ .Values.k8s_version }}
+  airGapped: {{ .Values.air_gapped }}
   kubelet:
     extraArgs:
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
@@ -14,7 +15,15 @@ agentConfig:
       # https://gitlab.com/sylva-projects/sylva-core/-/merge_requests/368/diffs
       - provider-id=metal3://{{`{{ ds.meta_data.uuid }}`}}
 {{ end }}
-  nodeName: {{`'{{ ds.meta_data.local_hostname }}'`}}
+{{ if eq .Values.capi_providers.infra_provider "capd" }}
+  # TODO: confirm for CAPD
+{{ else if eq .Values.capi_providers.infra_provider "capo" }}
+  # TODO: confirm for CAPO
+{{ else if eq .Values.capi_providers.infra_provider "capv" }}
+  nodeName: {{`"{{ ds.meta_data.hostname }}"`}}
+{{ else if eq .Values.capi_providers.infra_provider "capm3" }}
+  nodeName: {{`"{{ ds.meta_data.local_hostname }}"`}}
+{{ end }}
 files:
   - path: /var/lib/rancher/rke2/agent/etc/containerd/config.toml.tmpl
     owner: "root:root"
@@ -87,10 +96,15 @@ files:
       LmdycGMudjEuY3JpIi5jb250YWluZXJkLnJ1bnRpbWVzLiJ7eyRrfX0iLm9wdGlvbnNdCiAgQmlu
       YXJ5TmFtZSA9ICJ7eyR2LkJpbmFyeU5hbWV9fSIKe3tlbmR9fQo=
 preRKE2Commands:
+{{ if eq .Values.capi_providers.infra_provider "capd" }}
+  []
+{{ else if eq .Values.capi_providers.infra_provider "capo" }}
+  []
+{{ else if eq .Values.capi_providers.infra_provider "capv" }}
+  - sleep 30 # fix to give OS time to become ready, per https://github.com/rancher-sandbox/cluster-api-provider-rke2/blob/main/samples/vmware/rke2configtemplate.yaml
+{{ else if eq .Values.capi_providers.infra_provider "capm3" }}
+  - sleep 30 # fix to give OS time to become ready, per https://github.com/rancher-sandbox/cluster-api-provider-rke2/blob/main/samples/metal3/sample-cluster.yaml
   - netplan apply
-{{ if eq .Values.capi_providers.infra_provider "capm3" }}
-  - sleep 30 # fix to give OS time to become ready
-  # TODO: find were is the RKE2_VERSION var set for CAPM3
-  # - INSTALL_RKE2_ARTIFACT_PATH=/opt/rke2 INSTALL_RKE2_VERSION=${RKE2_VERSION} INSTALL_RKE2_TYPE=agent sh /opt/rke2/install.sh
+  - INSTALL_RKE2_ARTIFACT_PATH=/opt/rke2 INSTALL_RKE2_VERSION={{ .Values.k8s_version }} INSTALL_RKE2_TYPE=agent sh /opt/rke2/install.sh
 {{ end }}
 {{- end }}

@@ -1,4 +1,4 @@
-{{- define "KubeadmConfigTemplate" }}
+{{- define "KubeadmConfigTemplateSpec" }}
 files: []
 joinConfiguration:
   nodeRegistration:
@@ -18,10 +18,18 @@ joinConfiguration:
       # https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/examples/machinedeployment/machinedeployment.yaml
       cloud-provider: baremetal
 {{ end }}
+
+{{ if eq .Values.capi_providers.infra_provider "capv" }}
+    # https://gitlab.com/sylva-projects/sylva-core/-/merge_requests/415/diffs
+    # TODO: check if other infra providers can support the one needed for CAPV
+    name: {{`'{{ ds.meta_data.hostname }}'`}}
+{{ else }}
     name: {{`'{{ ds.meta_data.name }}'`}}
+{{ end }}
 preKubeadmCommands:
 # TODO: check if all infra providers can agree on same set of KubeadmConfigTemplate.spec.template.spec.preKubeadmCommands
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
+ []
 {{ else if eq .Values.capi_providers.infra_provider "capo" }}
   - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
   - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
@@ -38,6 +46,7 @@ preKubeadmCommands:
   - echo {{`"{{ ds.meta_data.hostname }}"`}} >/etc/hostname
   - update-ca-certificates
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
+ []
 {{ end }}
 # TODO: check if all infra providers can use KubeadmConfigTemplate.spec.template.spec.users
 {{ if eq .Values.capi_providers.infra_provider "capv" }}

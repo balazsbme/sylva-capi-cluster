@@ -1,36 +1,69 @@
-{{ range $machine_deployment_name, $machine_deployment_def := .Values.machine_deployments }}
+{{- $envAll := . }}
+{{- range $machine_deployment_name, $machine_deployment_def := $envAll.Values.machine_deployments }}
+
+  {{/*********** Prepare complete labels used in generated object */}}
+  {{- $labels := deepCopy ($machine_deployment_def.metadata.labels | default dict) -}}
+  {{- $_ := mergeOverwrite $labels (include "sylva-capi-cluster.labels" $envAll | fromYaml) }}
 ---
 apiVersion: cluster.x-k8s.io/v1beta1
 kind: MachineDeployment
 metadata:
-  labels:
-    cluster.x-k8s.io/cluster-name: {{ .Values.name }}
-  name: {{ .Values.name }}-md-{{ $machine_deployment_name }}
+  name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}
   namespace: default
+  labels:
+    cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
+{{ $labels | toYaml | indent 4 }}
+  annotations:
+{{ $machine_deployment_def.metadata.annotations | toYaml | indent 4 }}
 spec:
-  clusterName: {{ .Values.name }}
-  replicas: {{ .Values.worker_replicas }}
+  clusterName: {{ $envAll.Values.name }}
+  replicas: {{ $machine_deployment_def.replicas }}
   selector:
     matchLabels:
-      cluster.x-k8s.io/cluster-name: {{ .Values.name }}
+      cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
   template:
     metadata:
       labels:
-        cluster.x-k8s.io/cluster-name: {{ .Values.name }}
+        cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
     spec:
+      version: {{ $envAll.Values.k8s_version }}
+      clusterName: {{ $envAll.Values.name }}
+# TODO: check if at least CAPV (if not CAPD) can use a MachineDeployment.spec.template.spec.failureDomain
+{{ if eq $envAll.Values.capi_providers.infra_provider "capd" }}
+{{ else if eq $envAll.Values.capi_providers.infra_provider "capo" }}
+      failureDomain: {{ $machine_deployment_def.failure_domain }} 
+{{ else if eq $envAll.Values.capi_providers.infra_provider "capv" }}
+{{ else if eq $envAll.Values.capi_providers.infra_provider "capm3" }}
+      failureDomain: {{ $machine_deployment_def.failure_domain }}
+{{ end }}
       bootstrap:
         configRef:
-{{ if eq .Values.capi_providers.bootstrap_provider "capbk" }}
+{{ if eq $envAll.Values.capi_providers.bootstrap_provider "cabpk" }}
           apiVersion: bootstrap.cluster.x-k8s.io/v1beta1
           kind: KubeadmConfigTemplate
-{{ else if eq .Values.capi_providers.bootstrap_provider "capbr" }}
+          name: {{ $envAll.Values.name }}-{{ include "KubeadmConfigTemplateSpec" $envAll | sha1sum }}
+{{ else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpr" }}
           apiVersion: bootstrap.cluster.x-k8s.io/v1alpha1
           kind: RKE2ConfigTemplate
+          name: {{ $envAll.Values.name }}-{{ include "RKE2ConfigTemplateSpec" $envAll | sha1sum }}
 {{ end }}
-          name: {{ .Values.name }}-{{ include "KubeadmConfigTemplate" | sha1sum }}
-      clusterName: {{ .Values.name }}
       infrastructureRef:
+{{ if eq $envAll.Values.capi_providers.infra_provider "capd" }}
+        # https://github.com/kubernetes-sigs/cluster-api/blob/main/test/infrastructure/docker/examples/simple-cluster.yaml
+        apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+        kind: DockerMachineTemplate
+        name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ include "DockerMachineTemplateSpec" $envAll | sha1sum }}
+{{ else if eq $envAll.Values.capi_providers.infra_provider "capo" }}
+        apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
+        kind: OpenStackMachineTemplate
+        name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ include "OpenStackMachineTemplateSpec-MD" $envAll | sha1sum }}
+{{ else if eq $envAll.Values.capi_providers.infra_provider "capv" }}
         apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
         kind: VSphereMachineTemplate
-        name: {{ .Values.name }}-worker
-      version: ${K8S_VERSION}
+        name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ include "VSphereMachineTemplateSpec-MD" $envAll | sha1sum }}
+{{ else if eq $envAll.Values.capi_providers.infra_provider "capm3" }}
+        apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
+        kind: Metal3MachineTemplate
+        name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ include "Metal3MachineTemplateSpec-MD" $envAll | sha1sum }}
+{{ end }}
+{{- end }}
