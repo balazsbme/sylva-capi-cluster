@@ -20,10 +20,10 @@ spec:
     port: 6443
 {{ end }}
   controlPlaneRef:
-{{ if eq .Values.capi_providers.bootstrap_provider "capbk" }}
+{{ if eq .Values.capi_providers.bootstrap_provider "cabpk" }}
     apiVersion: controlplane.cluster.x-k8s.io/v1beta1
     kind: KubeadmControlPlane
-{{ else if eq .Values.capi_providers.bootstrap_provider "capbr" }}
+{{ else if eq .Values.capi_providers.bootstrap_provider "cabpr" }}
     apiVersion: controlplane.cluster.x-k8s.io/v1alpha1
     kind: RKE2ControlPlane
 {{ end }}

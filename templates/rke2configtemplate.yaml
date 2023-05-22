@@ -1,14 +1,13 @@
+{{- if eq .Values.capi_providers.bootstrap_provider "cabpr" }}
 {{ include "XMachineTemplate-MD" . }}
-
-{{- if eq .Values.capi_providers.bootstrap_provider "capbr" }}
 ---
 apiVersion: bootstrap.cluster.x-k8s.io/v1alpha1
 kind: RKE2ConfigTemplate
 metadata:
-  name: {{ .Values.name }}-{{ include "RKE2ConfigTemplate" . | sha1sum }}
+  name: {{ .Values.name }}-{{ include "RKE2ConfigTemplateSpec" . | sha1sum }}
   namespace: default
 spec:
   template:
     spec:
-{{ include "RKE2ConfigTemplate" . | indent 6 }}
+{{ include "RKE2ConfigTemplateSpec" . | indent 6 }}
 {{- end }}
