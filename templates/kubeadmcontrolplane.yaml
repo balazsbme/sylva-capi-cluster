@@ -1,4 +1,4 @@
-{{ if eq .Values.capi_providers.bootstrap_provider "cabpk" }}
+{{- if eq .Values.capi_providers.bootstrap_provider "cabpk" }}
 {{ include "XMachineTemplate-CP" . }}
 ---
 apiVersion: controlplane.cluster.x-k8s.io/v1beta1
@@ -127,10 +127,9 @@ spec:
           - hostPath:
               path: /etc/kubernetes/admin.conf
             name: kubeconfig
-{{ end }}    
+{{ end }}
     postKubeadmCommands:
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
-      # FIXME: figure out why initConfiguration.nodeRegistration.taints does not work...
       - kubectl --kubeconfig /etc/kubernetes/admin.conf taint nodes --all node-role.kubernetes.io/control-plane-
       - kubectl --kubeconfig /etc/kubernetes/admin.conf taint nodes --all node-role.kubernetes.io/master-
 {{ else if eq .Values.capi_providers.infra_provider "capo" }}
@@ -142,23 +141,24 @@ spec:
       []
 {{ end }}
     initConfiguration:
-{{ if eq .Values.capi_providers.infra_provider "capd" }}
       nodeRegistration:
-        taints: []
+{{ if eq .Values.capi_providers.infra_provider "capd" }}
         kubeletExtraArgs:
           eviction-hard: nodefs.available<0%,nodefs.inodesFree<0%,imagefs.available<0%
           register-with-taints: ""
 {{ else if eq .Values.capi_providers.infra_provider "capo" }}
-      nodeRegistration:
         kubeletExtraArgs:
           provider-id: openstack:///{{`{{ ds.meta_data.uuid }}`}}
         name: {{`'{{ ds.meta_data.name }}'`}}
 {{ else if eq .Values.capi_providers.infra_provider "capv" }}
-      nodeRegistration:
         criSocket: /var/run/containerd/containerd.sock
         kubeletExtraArgs:
           cloud-provider: external
         name: {{`'{{ ds.meta_data.hostname }}'`}}
+{{ else if eq .Values.capi_providers.infra_provider "capv" }}
+        kubeletExtraArgs:
+          cloud-provider: baremetal
+        name: {{`'{{ ds.meta_data.local_hostname }}'`}}
 {{ end }}
     joinConfiguration:
       nodeRegistration:
@@ -176,9 +176,9 @@ spec:
           cloud-provider: external
         name: {{`'{{ ds.meta_data.hostname }}'`}}
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
-        name: {{`'{{ ds.meta_data.local_hostname }}'`}}
         kubeletExtraArgs:
           cloud-provider: baremetal
+        name: {{`'{{ ds.meta_data.local_hostname }}'`}}
 {{ end }}
     clusterConfiguration:
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
@@ -190,6 +190,8 @@ spec:
         extraArgs:
           enable-hostpath-provisioner: "true"
 {{ else if eq .Values.capi_providers.infra_provider "capv" }}
+      # TODO: check for CAPO why there's no clusterConfiguration
+{{ else if eq .Values.capi_providers.infra_provider "capv" }}
       apiServer:
         certSANs:
         - {{ .Values.cluster_external_ip }}
@@ -198,6 +200,13 @@ spec:
       controllerManager:
         extraArgs:
           cloud-provider: external
+{{ else if eq .Values.capi_providers.infra_provider "capm3" }}
+      apiServer:
+        extraArgs:
+          cloud-provider: baremetal
+      controllerManager:
+        extraArgs:
+          cloud-provider: baremetal
 {{ end }}
 {{ if eq .Values.capi_providers.infra_provider "capv" }}
     users:
@@ -206,4 +215,4 @@ spec:
         - {{ .Values.capv.ssh_key }}
         sudo: ALL=(ALL) NOPASSWD:ALL
 {{ end }}
-{{ end }}
+{{- end }}
