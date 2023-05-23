@@ -178,3 +178,6 @@ images:
   vsphere_cloud_controller_manager:
     repository: gcr.io/cloud-provider-vsphere/cpi/release/manager
     tag: v1.24.4
+  kube_vip:
+    repository: ghcr.io/kube-vip/kube-vip
+    tag: v0.5.12
