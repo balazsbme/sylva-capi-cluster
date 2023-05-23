@@ -72,6 +72,9 @@ spec:
   allowAllInClusterTraffic: true
   tags:
   - {{ .Values.capo.resources_tag }}
+{{ if .Values.capo.control_plane_az }}
+  controlPlaneAvailabilityZones: {{ .Values.capo.control_plane_az | toJson }}
+{{ end }}
 {{ else if eq .Values.capi_providers.infra_provider "capv" }}
 apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
 kind: VSphereCluster
