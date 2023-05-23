@@ -181,3 +181,7 @@ images:
   kube_vip:
     repository: ghcr.io/kube-vip/kube-vip
     tag: v0.5.12
+
+# boolean conditioning cluster.provisioning.cattle.io resource creation for the cluster
+# to trigger capi-rancher-import operator https://gitlab.com/sylva-projects/sylva-elements/helm-charts/capi-rancher-import.git
+capi_rancher_import: true

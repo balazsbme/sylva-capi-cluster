@@ -102,3 +102,17 @@ spec:
     port: 6443
   noCloudProvider: true
 {{ end }}
+{{ if .Values.capi_rancher_import }}
+---
+apiVersion: provisioning.cattle.io/v1
+kind: Cluster
+metadata:
+  name: {{ .Values.name }}-capi
+  namespace: default
+  annotations:
+    field.cattle.io/description: "{{ upper .Values.capi_providers.bootstrap_provider }} {{ upper .Values.capi_providers.infra_provider }} workload cluster"
+    # TODO: confirm that old annotation "field.cattle.io/creatorId: system:serviceaccount:flux-system:kustomize-controller" can be changed like this
+    field.cattle.io/creatorId: system:serviceaccount:flux-system:helm-controller
+  labels:
+    capi-rancher-import.cluster-name: {{ .Values.name }}
+{{ end }}
