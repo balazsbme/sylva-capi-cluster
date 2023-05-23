@@ -13,4 +13,13 @@ securityGroups:
 ports:
   - network:
       id: {{ .Values.capo.network_id }}
+{{ if .Values.capo.additional_networks.virtio_network_id }}
+  - network:
+      id: {{ .Values.capo.additional_networks.virtio_network_id }}
+    vnicType: "normal"
+{{ else if .Values.capo.additional_networks.direct_network_id }}
+  - network:
+      id: {{ .Values.capo.additional_networks.direct_network_id }}
+    vnicType: "direct"
+{{ end }}
 {{ end }}
