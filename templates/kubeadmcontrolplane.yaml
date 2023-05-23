@@ -1,2 +1,209 @@
+{{ if eq .Values.capi_providers.bootstrap_provider "cabpk" }}
 {{ include "XMachineTemplate-CP" . }}
 ---
+apiVersion: controlplane.cluster.x-k8s.io/v1beta1
+kind: KubeadmControlPlane
+metadata:
+  name: {{ .Values.name }}-cp
+  namespace: default
+spec:
+{{ if eq .Values.capi_providers.infra_provider "capd" }}
+  replicas: 1
+{{ else if eq .Values.capi_providers.infra_provider "capo" }}
+  replicas: {{ .Values.control_plane_replicas }}
+{{ else if eq .Values.capi_providers.infra_provider "capv" }}
+  replicas: {{ .Values.control_plane_replicas }}
+{{ else if eq .Values.capi_providers.infra_provider "capm3" }}
+  replicas: {{ .Values.control_plane_replicas }}
+{{ end }}
+  version: {{ .Values.k8s_version }}
+  machineTemplate:
+{{ if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") }}
+    metadata:
+      labels:
+        health-check: control-plane
+{{ end }}
+    infrastructureRef:
+{{ if eq .Values.capi_providers.infra_provider "capd" }}
+      apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+      kind: DockerMachineTemplate
+      name: {{ .Values.name }}-cp-{{ include "DockerMachineTemplateSpec" . | sha1sum }}
+{{ else if eq .Values.capi_providers.infra_provider "capo" }}
+      apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
+      kind: OpenStackMachineTemplate
+      name: {{ .Values.name }}-cp-{{ include "OpenStackMachineTemplateSpec-CP" . | sha1sum }}
+{{ else if eq .Values.capi_providers.infra_provider "capv" }}
+      apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+      kind: VSphereMachineTemplate
+      name: {{ .Values.name }}-cp-{{ include "VSphereMachineTemplateSpec-CP" . | sha1sum }}
+{{ else if eq .Values.capi_providers.infra_provider "capm3" }}
+      apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
+      kind: Metal3MachineTemplate
+      name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | sha1sum }}
+{{ end }}
+  kubeadmConfigSpec:
+    preKubeadmCommands:
+{{ if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capd") }}
+      - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
+      - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
+      - sysctl --system
+      # Remove default mirroring configuration for k8s.gcr.io as it can't coexist with registry config dir
+      - sed -i '/k8s.gcr.io/d' /etc/containerd/config.toml
+      - grep -q config_path /etc/containerd/config.toml || echo "[plugins.\"io.containerd.grpc.v1.cri\".registry]\n  config_path = \"/etc/containerd/registry.d\"" >>  /etc/containerd/config.toml
+      - systemctl restart containerd.service
+{{ else if eq .Values.capi_providers.infra_provider "capv" }}
+      - hostname {{`"{{ ds.meta_data.hostname }}"`}}
+      - echo "::1         ipv6-localhost ipv6-loopback" >/etc/hosts
+      - echo "127.0.0.1   localhost" >>/etc/hosts
+      - echo "127.0.0.1  {{`{{ ds.meta_data.hostname }}`}}" >>/etc/hosts
+      - echo {{`"{{ ds.meta_data.hostname }}"`}} >/etc/hostname
+      - update-ca-certificates
+{{ else if eq .Values.capi_providers.infra_provider "capm3" }}
+      []
+{{ end }}
+{{ if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") }}
+    files:
+    - path: /etc/kubernetes/manifests/kube-vip.yaml
+      owner: root:root
+      permissions: "0644"
+      content: |
+        apiVersion: v1
+        kind: Pod
+        metadata:
+          creationTimestamp: null
+          name: kube-vip
+          namespace: kube-system
+        spec:
+          containers:
+          - args:
+            - manager
+            env:
+            - name: svc_enable
+              value: "true"
+            - name: vip_arp
+              value: "true"
+            - name: port
+              value: "6443"
+            - name: vip_cidr
+              value: "32"
+            - name: cp_enable
+              value: "true"
+            - name: cp_namespace
+              value: kube-system
+            - name: vip_ddns
+              value: "false"
+            - name: vip_leaderelection
+              value: "true"
+            - name: vip_leaseduration
+              value: "5"
+            - name: vip_renewdeadline
+              value: "3"
+            - name: vip_retryperiod
+              value: "1"
+            - name: address
+              value: {{ .Values.cluster_external_ip }}
+            - name: prometheus_server
+              value: :2112
+            # Renovate Bot needs additional information to detect the kube-vip version:
+            # renovate: registryUrl=https://ghcr.io image=kube-vip/kube-vip
+            image: {{ .Values.images.kube_vip.repository }}:{{ .Values.images.kube_vip.tag }}
+            imagePullPolicy: Always
+            name: kube-vip
+            resources: {}
+            securityContext:
+              capabilities:
+                add:
+                - NET_ADMIN
+                - NET_RAW
+            volumeMounts:
+            - mountPath: /etc/kubernetes/admin.conf
+              name: kubeconfig
+          hostAliases:
+          - hostnames:
+            - kubernetes
+            ip: 127.0.0.1
+          hostNetwork: true
+          volumes:
+          - hostPath:
+              path: /etc/kubernetes/admin.conf
+            name: kubeconfig
+{{ end }}    
+    postKubeadmCommands:
+{{ if eq .Values.capi_providers.infra_provider "capd" }}
+      # FIXME: figure out why initConfiguration.nodeRegistration.taints does not work...
+      - kubectl --kubeconfig /etc/kubernetes/admin.conf taint nodes --all node-role.kubernetes.io/control-plane-
+      - kubectl --kubeconfig /etc/kubernetes/admin.conf taint nodes --all node-role.kubernetes.io/master-
+{{ else if eq .Values.capi_providers.infra_provider "capo" }}
+      - export KUBECONFIG=/etc/kubernetes/admin.conf
+      - kubectl taint nodes --all node-role.kubernetes.io/master-
+{{ else if eq .Values.capi_providers.infra_provider "capv" }}
+      []
+{{ else if eq .Values.capi_providers.infra_provider "capm3" }}
+      []
+{{ end }}
+    initConfiguration:
+{{ if eq .Values.capi_providers.infra_provider "capd" }}
+      nodeRegistration:
+        taints: []
+        kubeletExtraArgs:
+          eviction-hard: nodefs.available<0%,nodefs.inodesFree<0%,imagefs.available<0%
+          register-with-taints: ""
+{{ else if eq .Values.capi_providers.infra_provider "capo" }}
+      nodeRegistration:
+        kubeletExtraArgs:
+          provider-id: openstack:///{{`{{ ds.meta_data.uuid }}`}}
+        name: {{`'{{ ds.meta_data.name }}'`}}
+{{ else if eq .Values.capi_providers.infra_provider "capv" }}
+      nodeRegistration:
+        criSocket: /var/run/containerd/containerd.sock
+        kubeletExtraArgs:
+          cloud-provider: external
+        name: {{`'{{ ds.meta_data.hostname }}'`}}
+{{ end }}
+    joinConfiguration:
+      nodeRegistration:
+{{ if eq .Values.capi_providers.infra_provider "capd" }}
+        kubeletExtraArgs:
+          eviction-hard: nodefs.available<0%,nodefs.inodesFree<0%,imagefs.available<0%
+          register-with-taints: ""
+{{ else if eq .Values.capi_providers.infra_provider "capo" }}
+        kubeletExtraArgs:
+          provider-id: openstack:///{{`{{ ds.meta_data.uuid }}`}}
+        name: {{`'{{ ds.meta_data.name }}'`}}
+{{ else if eq .Values.capi_providers.infra_provider "capv" }}
+        criSocket: /var/run/containerd/containerd.sock
+        kubeletExtraArgs:
+          cloud-provider: external
+        name: {{`'{{ ds.meta_data.hostname }}'`}}
+{{ else if eq .Values.capi_providers.infra_provider "capm3" }}
+        name: {{`'{{ ds.meta_data.local_hostname }}'`}}
+        kubeletExtraArgs:
+          cloud-provider: baremetal
+{{ end }}
+    clusterConfiguration:
+{{ if eq .Values.capi_providers.infra_provider "capd" }}
+      apiServer:
+        certSANs:
+        - localhost
+        - 127.0.0.1
+      controllerManager:
+        extraArgs:
+          enable-hostpath-provisioner: "true"
+{{ else if eq .Values.capi_providers.infra_provider "capv" }}
+      apiServer:
+        certSANs:
+        - {{ .Values.cluster_external_ip }}
+        extraArgs:
+          cloud-provider: external
+      controllerManager:
+        extraArgs:
+          cloud-provider: external
+{{ end }}
+{{ if eq .Values.capi_providers.infra_provider "capv" }}
+    users:
+      - name: capv
+        sshAuthorizedKeys:
+        - {{ .Values.capv.ssh_key }}
+        sudo: ALL=(ALL) NOPASSWD:ALL
+{{ end }}
+{{ end }}
