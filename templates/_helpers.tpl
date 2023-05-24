@@ -60,3 +60,24 @@ Create the name of the service account to use
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
 {{- end }}
+
+{{/*
+Create the registry hosts .toml file
+*/}}
+{{- define "registry_mirrors" -}}
+{{- $registryMirrors := get .Values "registry_mirrors" | default dict -}}
+{{- $defaultSettings := get $registryMirrors "default_settings" | default dict -}}
+{{- range $registry, $mirrors := get $registryMirrors "hosts_config" | default dict }}
+- path: /etc/containerd/registry.d/{{ $registry }}/hosts.toml
+  owner: root
+  permissions: "0644"
+  content: |
+    server = "https://{{ $registry }}"
+    {{- range $_, $config := $mirrors }}
+    [host."{{ $config.mirror_url }}"]
+    {{- range $setting,$value := mergeOverwrite (deepCopy $defaultSettings) (get $config "registry_settings" | default dict) }}
+      {{ $setting }} = {{ $value | toJson }}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}

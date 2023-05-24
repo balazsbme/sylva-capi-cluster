@@ -29,6 +29,9 @@ agentConfig:
 {{ .Values.ntp | toYaml | indent 4 }}
 {{- end }}
 files:
+{{- if (.Values.registry_mirrors | dig "hosts_config" "") -}}
+{{- include "registry_mirrors" . | indent 2 -}}
+{{- end }}
   - path: /var/lib/rancher/rke2/agent/etc/containerd/config.toml.tmpl
     owner: "root:root"
     permissions: "064O"
