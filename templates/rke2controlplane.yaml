@@ -45,6 +45,9 @@ spec:
     - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
     - sysctl --system
   files:
+{{- if (.Values.registry_mirrors | dig "hosts_config" "") -}}
+{{- include "registry_mirrors" . | indent 4 -}}
+{{- end }}
 {{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") (eq .Values.capi_providers.infra_provider "capm3") }}
     - path: /var/lib/rancher/rke2/server/manifests/ingress.yaml
       owner: "root:root"
@@ -405,7 +408,8 @@ spec:
           - downwardAPI
           - persistentVolumeClaim
 {{- end }}
-{{- else if eq .Values.capi_providers.infra_provider "capd" }}
+{{- end }}
+{{- if and (eq .Values.capi_providers.infra_provider "capd") (not .Values.cis_profile) (not (.Values.registry_mirrors | dig "hosts_config" "")) }}
     []
 {{- end }}
   agentConfig:

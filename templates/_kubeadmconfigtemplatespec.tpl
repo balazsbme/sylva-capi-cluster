@@ -1,5 +1,8 @@
 {{- define "KubeadmConfigTemplateSpec" }}
-files: []
+{{- if (.Values.registry_mirrors | dig "hosts_config" "") -}}
+files:
+{{- include "registry_mirrors" . | indent 2 }}
+{{- end }}
 joinConfiguration:
   nodeRegistration:
 # TODO: check if all infra providers need KubeadmConfigTemplate.spec.template.spec.joinConfiguration.nodeRegistration.criSocket

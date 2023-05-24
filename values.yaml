@@ -190,3 +190,22 @@ ntp: {} # Let this parameter empty if you don't intend to configure NTP on machi
   # otherwise, provide following values
   #enabled: yes
   #servers: [] #list of NTP servers
+
+registry_mirrors: {} #add your local registry mirror to avoid rate limiting if required; provide the following values
+  #default_settings:
+    #capabilities: ["pull", "resolve"]
+    #skip_verify: true
+    #override_path: true
+  #hosts_config:
+    #docker.io:
+    #  - mirror_url: https://<provide_your_url>
+    #quay.io:
+    #  - mirror_url: https://<provide_your_url>
+    #registry.gitlab.com:
+    #  - mirror_url: https://<provide_your_url>
+    #k8s.gcr.io:
+    #  - mirror_url: https://<provide_your_url>
+    #ghcr.io:
+    #  - mirror_url: https://<provide_your_url>
+    #registry.k8s.io:
+    #  - mirror_url: https://<provide_your_url>
