@@ -24,6 +24,10 @@ agentConfig:
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
   nodeName: {{`"{{ ds.meta_data.local_hostname }}"`}}
 {{ end }}
+{{- if .Values.ntp }}
+  ntp:
+{{ .Values.ntp | toYaml | indent 4 }}
+{{- end }}
 files:
   - path: /var/lib/rancher/rke2/agent/etc/containerd/config.toml.tmpl
     owner: "root:root"

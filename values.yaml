@@ -185,3 +185,8 @@ images:
 # boolean conditioning cluster.provisioning.cattle.io resource creation for the cluster
 # to trigger capi-rancher-import operator https://gitlab.com/sylva-projects/sylva-elements/helm-charts/capi-rancher-import.git
 capi_rancher_import: true
+
+ntp: {} # Let this parameter empty if you don't intend to configure NTP on machines
+  # otherwise, provide following values
+  #enabled: yes
+  #servers: [] #list of NTP servers

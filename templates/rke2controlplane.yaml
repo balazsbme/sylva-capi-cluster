@@ -256,6 +256,10 @@ spec:
 {{ if eq .Values.capi_providers.infra_provider "capm3" }}
     nodeName: {{`'{{ ds.meta_data.local_hostname }}'`}}
 {{ end }}
+{{- if .Values.ntp }}
+    ntp:
+{{ .Values.ntp | toYaml | indent 6 }}
+{{- end }}
   serverConfig:
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
     tlsSan:
