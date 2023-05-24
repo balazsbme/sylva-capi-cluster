@@ -56,4 +56,8 @@ users:
       - ${SSH_KEY}
     sudo: ALL=(ALL) NOPASSWD:ALL
 {{ end }}    
+{{- if .Values.ntp }}
+ntp:
+{{ .Values.ntp | toYaml | indent 2 }}
+{{- end }}
 {{- end }}

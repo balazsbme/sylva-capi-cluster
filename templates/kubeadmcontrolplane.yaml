@@ -215,4 +215,8 @@ spec:
         - {{ .Values.capv.ssh_key }}
         sudo: ALL=(ALL) NOPASSWD:ALL
 {{ end }}
+{{- if .Values.ntp }}
+    ntp:
+{{ .Values.ntp | toYaml | indent 6 }}
+{{- end }}
 {{- end }}
