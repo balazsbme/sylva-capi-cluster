@@ -45,7 +45,7 @@ spec:
     - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
     - sysctl --system
   files:
-{{ if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") (eq .Values.capi_providers.infra_provider "capm3") }}
+{{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") (eq .Values.capi_providers.infra_provider "capm3") }}
     - path: /var/lib/rancher/rke2/server/manifests/ingress.yaml
       owner: "root:root"
       permissions: "0644"
@@ -136,11 +136,11 @@ spec:
           spec:
             ipAddressPools:
             - lbpool
-    {{ if eq .Values.capi_providers.infra_provider "capm3" }}
+    {{- if eq .Values.capi_providers.infra_provider "capm3" }}
             # TODO: inject physical interface from control plane node values
             interfaces:
             - bond0
-    {{ end }}
+    {{- end }}
     - path: /var/lib/rancher/rke2/server/manifests/kubernetes-vip.yaml
       owner: "root:root"
       permissions: "0644"
@@ -237,7 +237,177 @@ spec:
         bnRpbWVfdHlwZSA9ICJ7eyR2LlJ1bnRpbWVUeXBlfX0iCltwbHVnaW5zLiJpby5jb250YWluZXJk
         LmdycGMudjEuY3JpIi5jb250YWluZXJkLnJ1bnRpbWVzLiJ7eyRrfX0iLm9wdGlvbnNdCiAgQmlu
         YXJ5TmFtZSA9ICJ7eyR2LkJpbmFyeU5hbWV9fSIKe3tlbmR9fQo=
-{{ end }}
+{{- end }}
+{{- if .Values.cis_profile }}
+    - path: /var/lib/rancher/rke2/server/manifests/cert-manager-psp.yaml
+      owner: "root:root"
+      permissions: "0644"
+      content: |
+        ---
+        apiVersion: policy/v1beta1
+        kind: PodSecurityPolicy
+        metadata:
+          annotations:
+            meta.helm.sh/release-name: cert-manager
+            meta.helm.sh/release-namespace: cert-manager
+            seccomp.security.alpha.kubernetes.io/allowedProfileNames: '*'
+          labels:
+            app.kubernetes.io/managed-by: Helm
+          name: cert-manager
+        spec:
+          privileged: false
+          allowPrivilegeEscalation: false
+          allowedCapabilities: []  # default set of capabilities are implicitly allowed
+          volumes:
+          - 'configMap'
+          - 'emptyDir'
+          - 'projected'
+          - 'secret'
+          - 'downwardAPI'
+          hostNetwork: false
+          hostIPC: false
+          hostPID: false
+          runAsUser:
+            rule: 'MustRunAs'
+            ranges:
+            - min: 1000
+              max: 1000
+          seLinux:
+            rule: 'RunAsAny'
+          supplementalGroups:
+            rule: 'MustRunAs'
+            ranges:
+            - min: 1000
+              max: 1000
+          fsGroup:
+            rule: 'MustRunAs'
+            ranges:
+            - min: 1000
+              max: 1000
+{{- if eq .Values.cis_profile "cis-1.6" }}
+    - path: /var/lib/rancher/rke2/server/manifests/metallb-psp.yaml
+      owner: "root:root"
+      permissions: "0644"
+      content: |
+        ---
+        apiVersion: policy/v1beta1
+        kind: PodSecurityPolicy
+        metadata:
+          labels:
+            app.kubernetes.io/instance: metallb
+            app.kubernetes.io/name: metallb
+          name: metallb-speaker
+        spec:
+          allowPrivilegeEscalation: false
+          allowedCapabilities:
+          - NET_ADMIN
+          - NET_RAW
+          allowedHostPaths: []
+          defaultAddCapabilities: []
+          defaultAllowPrivilegeEscalation: false
+          fsGroup:
+            rule: RunAsAny
+          hostIPC: false
+          hostNetwork: true
+          hostPID: false
+          hostPorts:
+          - max: 7472
+            min: 7472
+          - max: 7946
+            min: 7946
+          privileged: true
+          readOnlyRootFilesystem: true
+          requiredDropCapabilities:
+          - ALL
+          runAsUser:
+            rule: RunAsAny
+          seLinux:
+            rule: RunAsAny
+          supplementalGroups:
+            rule: RunAsAny
+          volumes:
+          - configMap
+          - downwardAPI
+          - projected
+          - secret
+          - emptyDir
+        ---
+        apiVersion: rbac.authorization.k8s.io/v1
+        kind: Role
+        metadata:
+          name: metallb-speaker-role
+          namespace: metallb-system
+        rules:
+        - apiGroups:
+          - policy
+          resourceNames:
+          - metallb-speaker
+          resources:
+          - podsecuritypolicies
+          verbs:
+          - use
+        ---
+        apiVersion: rbac.authorization.k8s.io/v1
+        kind: RoleBinding
+        metadata:
+          name: metallb-speaker-rb
+          namespace: metallb-system
+        roleRef:
+          apiGroup: rbac.authorization.k8s.io
+          kind: Role
+          name: metallb-speaker-role
+        subjects:
+        - kind: ServiceAccount
+          name: metallb-speaker
+    - path: /var/lib/rancher/rke2/server/manifests/tigera-psp.yaml
+      owner: "root:root"
+      permissions: "0644"
+      content: |
+        ---
+        apiVersion: policy/v1beta1
+        kind: PodSecurityPolicy
+        metadata:
+          annotations:
+            meta.helm.sh/release-name: rke2-calico
+            meta.helm.sh/release-namespace: kube-system
+            seccomp.security.alpha.kubernetes.io/allowedProfileNames: '*'
+          labels:
+            app.kubernetes.io/managed-by: Helm
+          name: tigera-operator
+        spec:
+          allowPrivilegeEscalation: false
+          fsGroup:
+            ranges:
+            - max: 65535
+              min: 1
+            rule: MustRunAs
+          hostNetwork: true
+          hostPorts:
+          - max: 65535
+            min: 0
+          requiredDropCapabilities:
+          - ALL
+          runAsUser:
+            rule: MustRunAsNonRoot
+          seLinux:
+            rule: RunAsAny
+          supplementalGroups:
+            ranges:
+            - max: 65535
+              min: 1
+            rule: MustRunAs
+          volumes:
+          - hostPath
+          - configMap
+          - emptyDi
+          - projected
+          - secret
+          - downwardAPI
+          - persistentVolumeClaim
+{{- end }}
+{{- else if eq .Values.capi_providers.infra_provider "capd" }}
+    []
+{{- end }}
   agentConfig:
     version: {{ .Values.k8s_version }}
     cisProfile: {{ .Values.cis_profile }}
