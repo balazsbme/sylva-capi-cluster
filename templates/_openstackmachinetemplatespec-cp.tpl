@@ -16,3 +16,8 @@ ports:
     allowedAddressPairs:
       - ipAddress: {{ .Values.cluster_external_ip }}
 {{ end }}
++{{ if .Values.capo.rootVolume }}
++rootVolume:
++  diskSize: {{ .Values.capo.rootVolume.diskSize | quote }}
++  volumeType: {{ .Values.capo.rootVolume.volumeType }}
++{{ end }}
