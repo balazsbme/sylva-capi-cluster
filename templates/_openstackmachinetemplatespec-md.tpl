@@ -22,4 +22,9 @@ ports:
       id: {{ .Values.capo.additional_networks.direct_network_id }}
     vnicType: "direct"
 {{ end }}
+{{ if .Values.capo.rootVolume }}
+rootVolume:
+  diskSize: {{ .Values.capo.rootVolume.diskSize | quote }}
+  volumeType: {{ .Values.capo.rootVolume.volumeType }}
+{{ end }}
 {{ end }}
