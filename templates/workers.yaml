@@ -56,7 +56,7 @@ spec:
 {{ else if eq $envAll.Values.capi_providers.infra_provider "capo" }}
         apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
         kind: OpenStackMachineTemplate
-        name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ include "OpenStackMachineTemplateSpec-MD" $envAll | sha1sum }}
+        name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.network_interfaces | include "OpenStackMachineTemplateSpec-MD" | sha1sum }}
 {{ else if eq $envAll.Values.capi_providers.infra_provider "capv" }}
         apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
         kind: VSphereMachineTemplate
@@ -64,6 +64,6 @@ spec:
 {{ else if eq $envAll.Values.capi_providers.infra_provider "capm3" }}
         apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
         kind: Metal3MachineTemplate
-        name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ include "Metal3MachineTemplateSpec-MD" $envAll | sha1sum }}
+        name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces | include "Metal3MachineTemplateSpec-MD" | sha1sum }}
 {{ end }}
 {{- end }}
