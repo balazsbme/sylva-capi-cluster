@@ -487,7 +487,6 @@ Create the Kubernetes manifest for RKE2 CIS profile tigera pod security policy .
       - downwardAPI
       - persistentVolumeClaim
 {{- end }}
-{{- end -}}
 
 {{/*
 abstract: |
