@@ -16,9 +16,9 @@ agentConfig:
       - provider-id=metal3://{{`{{ ds.meta_data.uuid }}`}}
 {{ end }}
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
-  # TODO: confirm for CAPD
+  # TODO: confirm agentConfig.nodeName for CAPD
 {{ else if eq .Values.capi_providers.infra_provider "capo" }}
-  # TODO: confirm for CAPO
+  # TODO: confirm agentConfig.nodeName for CAPO
 {{ else if eq .Values.capi_providers.infra_provider "capv" }}
   nodeName: {{`"{{ ds.meta_data.hostname }}"`}}
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}

@@ -1,37 +1,219 @@
 {{ define "Metal3MachineTemplateSpec-MD" }}
+{{- $envAll := index . 0 -}}
+{{- $machine_deployment_name := index . 1 -}}
+{{- $machine_network_interfaces := index . 2 -}}
 # https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/examples/machinedeployment/machinedeployment.yaml
 dataTemplate:
-  name: {{ .Values.name }}-md-metadata-{{ include "Metal3DataTemplateSpec-MD" . | sha1sum }}
+  name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces | include "Metal3DataTemplateSpec-MD" | sha1sum }}
 hostSelector:
   matchLabels:
     cluster-role: worker
 image:
-  checksum: {{ .Values.metal3.worker_machine_image_checksum }}
-  checksumType: {{ .Values.metal3.worker_machine_image_checksum_type }}
-  format: {{ .Values.metal3.worker_machine_image_format }}
-  url: {{ .Values.metal3.worker_machine_image_url }}
+  checksum: {{ $envAll.Values.metal3.worker_machine_image_checksum }}
+  checksumType: {{ $envAll.Values.metal3.worker_machine_image_checksum_type }}
+  format: {{ $envAll.Values.metal3.worker_machine_image_format }}
+  url: {{ $envAll.Values.metal3.worker_machine_image_url }}
 {{ end }}
 
+
 {{ define "Metal3DataTemplate-MD" }}
+{{- $envAll := index . 0 -}}
+{{- $machine_deployment_name := index . 1 -}}
+{{- $machine_network_interfaces := index . 2 -}}
 apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
 kind: Metal3DataTemplate
 metadata:
-  name: {{ .Values.name }}-md-metadata-{{ include "Metal3DataTemplateSpec-MD" . | sha1sum }}
+  name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces | include "Metal3DataTemplateSpec-MD" | sha1sum }}
   namespace: default
 spec:
 # NOTE: the Metal3DataTemplate.spec fields .metaData & .networkData are immutable
 # per https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/docs/api.md#updating-metadata-and-networkdata
-{{ include "Metal3DataTemplateSpec-MD" . | indent 2 }}
+{{ tuple $envAll $machine_network_interfaces | include "Metal3DataTemplateSpec-MD" | indent 2 }}
 {{ end }}
 
-{{ define "Metal3DataTemplateSpec-MD" }}
+
+{{/*
+abstract: |
+  Returns the complete Metal3DataTemplate.spec.template.spec
+
+values: |
+  tuple $envAll $machine_deployment_def.network_interfaces
+
+usage: |
+  In values.yaml:
+    name: workload-cluster
+    worker_machine_image: "Ubuntu 20.04 Pack"
+    metal3:
+      public_pool_name: "public-pool"
+      public_pool_network: 172.20.36.128
+      public_pool_gateway: "172.20.36.129"
+      public_pool_end: 172.20.36.150
+      public_pool_start: 172.20.36.140
+      public_pool_prefix: "26"
+      provisioning_pool_name: "provisioning-pool"
+      provisioning_pool_network: 172.20.39.192
+      provisioning_pool_gateway: 172.20.39.193
+      provisioning_pool_end: 172.20.39.219
+      provisioning_pool_start: 172.20.39.213
+      provisioning_pool_prefix: "26"
+      dns_server: 10.193.21.160
+    :
+    machine_deployments:
+      md0:
+        :
+        network_interfaces:
+          ens1f0:
+            bond_mode: 802.3ad
+            bond: bond0
+            vlans:
+              - id: 206
+          ens1f1:
+            bond_mode: 802.3ad
+            bond: bond0
+            vlans:
+              - id: 206
+          ens2f0:
+            bond_mode: 802.3ad
+            bond: bond1
+            vlans:
+              - id: 92
+          ens2f1:
+            bond_mode: 802.3ad
+            bond: bond1
+            vlans:
+              - id: 92
+
+  Inside XMachineTemplate-MD named template:
+    {{ range $machine_deployment_name, $machine_deployment_def := $envAll.Values.machine_deployments }}
+    {{ tuple $envAll $machine_deployment_def.network_interfaces | include "Metal3DataTemplate-MD" }}
+    apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+    kind: Metal3MachineTemplate
+    metadata:
+      name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces | include "Metal3MachineTemplateSpec-MD" | sha1sum }}
+      namespace: default
+      labels:
+        role: worker
+    {{ include "sylva-capi-cluster.labels" $envAll | indent 4 }}
+    spec:
+      template:
+        spec:
+    {{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces | include "Metal3MachineTemplateSpec-MD" | indent 6 }}
+    ---
+    {{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces | include "Metal3DataTemplate-MD" }}
+
+  Inside Metal3MachineTemplateSpec-MD named template:
+    {{- $envAll := index . 0 -}}
+    {{- $machine_deployment_name := index . 1 -}}
+    {{- $machine_network_interfaces := index . 2 -}}
+    dataTemplate:
+      name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces | include "Metal3DataTemplateSpec-MD" | sha1sum }}
+
+  Inside Metal3DataTemplate-MD named template:
+    {{- $envAll := index . 0 -}}
+    {{- $machine_deployment_name := index . 1 -}}
+    {{- $machine_network_interfaces := index . 2 -}}
+    apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+    kind: Metal3DataTemplate
+    metadata:
+      name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces | include "Metal3DataTemplateSpec-MD" | sha1sum }}
+      namespace: default
+    spec:
+    {{ tuple $envAll $machine_network_interfaces | include "Metal3DataTemplateSpec-MD" | indent 2 }}
+
+return: |
+  Renders the machine_deployments.X.network_interfaces for what's needed in CAPO only:
+    apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+    kind: Metal3DataTemplate
+    metadata:
+      name: workload-cluster-md-metadata-md0-23e71e0c5d78bff10afee3e12c9fbd69b4ae5faa
+      namespace: default
+    spec:
+      clusterName: workload-cluster
+      metaData:
+        ipAddressesFromIPPool:
+        - key: provisioningIP
+          name: provisioning-pool
+        objectNames:
+        - key: name
+          object: machine
+        - key: local-hostname
+          object: machine
+        - key: local_hostname
+          object: machine
+        prefixesFromIPPool:
+        - key: provisioningCIDR
+          name: provisioning-pool
+      networkData:
+        links:
+          ethernets:
+          - id: ens1f0
+            macAddress:
+              fromHostInterface: ens1f0
+            type: phy
+          - id: ens1f1
+            macAddress:
+              fromHostInterface: ens1f1
+            type: phy
+          - id: ens2f0
+            macAddress:
+              fromHostInterface: ens2f0
+            type: phy
+          - id: ens2f1
+            macAddress:
+              fromHostInterface: ens2f1
+            type: phy
+          bonds:
+          - id: bond0
+            bondLinks:
+              - ens1f0
+              - ens1f1
+            bondMode: 802.3ad
+            macAddress:
+              fromHostInterface: ens1f0
+          - id: bond1
+            bondLinks:
+              - ens2f0
+              - ens2f1
+            bondMode: 802.3ad
+            macAddress:
+              fromHostInterface: ens2f0
+          vlans:
+          - id: bond0.13
+            vlanID: 13
+            vlanLink: bond0
+            macAddress:
+              fromHostInterface: ens1f0
+        networks:
+          ipv4:
+          - id: bond0
+            ipAddressFromIPPool: provisioning-pool
+            link: bond0
+            routes:
+            - gateway:
+                fromIPPool: provisioning-pool
+              network: 172.20.39.192
+              prefix: 26
+          - id: bond0.13
+            ipAddressFromIPPool: public-pool
+            link: bond0.13
+            routes:
+            - gateway:
+                fromIPPool: public-pool
+              network: 0.0.0.0
+        services:
+          dns:
+          - 10.193.21.160
+*/}}
+{{- define "Metal3DataTemplateSpec-MD" -}}
+{{- $envAll := index . 0 -}}
+{{- $machine_network_interfaces := index . 1 -}}
 # https://gitlab.com/sylva-projects/sylva-core/-/merge_requests/368
 # TODO: try to templatize, get diff with https://github.com/metal3-io/cluster-api-provider-metal3/blob/6a9fe1d9e9fbea791094a709d5e79ad99c63b34b/examples/machinedeployment/machinedeployment.yaml#LL56C1-L136C18
-clusterName: {{ .Values.name }}
+clusterName: {{ $envAll.Values.name }}
 metaData:
   ipAddressesFromIPPool:
   - key: provisioningIP
-    name: {{ .Values.metal3.provisioning_pool_name }}
+    name: {{ $envAll.Values.metal3.provisioning_pool_name }}
   objectNames:
   - key: name
     object: machine
@@ -41,26 +223,27 @@ metaData:
     object: machine
   prefixesFromIPPool:
   - key: provisioningCIDR
-    name: {{ .Values.metal3.provisioning_pool_name }}
+    name: {{ $envAll.Values.metal3.provisioning_pool_name }}
 networkData:
   links:
     ethernets:
-    - id: ens1f0
+    {{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
+    - id: {{ $machine_network_interface_name }}
       macAddress:
-        fromHostInterface: ens1f0
+        fromHostInterface: {{ $machine_network_interface_name }}
       type: phy
-    - id: ens1f1
-      macAddress:
-        fromHostInterface: ens1f1
-      type: phy
+    {{- end }}
     bonds:
-    - id: bond0
+    {{- range $machine_network_interface_bond_name, $machine_network_interface_bond_def := fromYaml (tuple $ $machine_network_interfaces | include "dictOfBonds") }}
+    - id: {{ $machine_network_interface_bond_name }}
       bondLinks:
-        - ens1f0
-        - ens1f1
-      bondMode: 802.3ad
+        {{- range $machine_network_interface_per_bond := (tuple $ $machine_network_interfaces $machine_network_interface_bond_name | include "listOfInterfacesPerBond"  | split ",") }}
+        - {{ $machine_network_interface_per_bond }}
+        {{- end }}
+      bondMode: {{ $machine_network_interface_bond_def.bond_mode }}
       macAddress:
-        fromHostInterface: ens1f0
+        fromHostInterface: {{ $machine_network_interface_bond_def.first_phy_interface }}
+    {{- end }}
     vlans:
     - id: bond0.13
       vlanID: 13
@@ -70,21 +253,21 @@ networkData:
   networks:
     ipv4:
     - id: bond0
-      ipAddressFromIPPool: {{ .Values.metal3.provisioning_pool_name }}
+      ipAddressFromIPPool: {{ $envAll.Values.metal3.provisioning_pool_name }}
       link: bond0
       routes:
       - gateway:
-          fromIPPool: {{ .Values.metal3.provisioning_pool_name }}
-        network: {{ .Values.metal3.provisioning_pool_network }}
-        prefix: {{ .Values.metal3.provisioning_pool_prefix }}
+          fromIPPool: {{ $envAll.Values.metal3.provisioning_pool_name }}
+        network: {{ $envAll.Values.metal3.provisioning_pool_network }}
+        prefix: {{ $envAll.Values.metal3.provisioning_pool_prefix }}
     - id: bond0.13
-      ipAddressFromIPPool: {{ .Values.metal3.public_pool_name }}
+      ipAddressFromIPPool: {{ $envAll.Values.metal3.public_pool_name }}
       link: bond0.13
       routes:
       - gateway:
-          fromIPPool: {{ .Values.metal3.public_pool_name }}
+          fromIPPool: {{ $envAll.Values.metal3.public_pool_name }}
         network: 0.0.0.0
   services:
     dns:
-    - {{ .Values.metal3.dns_server }}
-{{ end }}
+    - {{ $envAll.Values.metal3.dns_server }}
+{{- end -}}

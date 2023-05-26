@@ -138,6 +138,32 @@ machine_deployments:
         mdAnnotation: mdAnnotationValue
     # NOTE: concept of AZ; currently implemented for CAPO and CAPM3
     failure_domain: region0
+    network_interfaces:
+      # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
+      ens1f0:
+        bond_mode: 802.3ad
+        bond: bond0
+        vlans:
+          - id: 206
+      ens1f1:
+        bond_mode: 802.3ad
+        bond: bond0
+        vlans:
+          - id: 206
+      ens2f0:
+        bond_mode: 802.3ad
+        bond: bond1
+        vlans:
+          - id: 92
+      ens2f1:
+        bond_mode: 802.3ad
+        bond: bond1
+        vlans:
+          - id: 92
+      # for CAPO folowing are used and mapped to OpenStackMachine.spec.template.spec.ports
+      secondary: # .description
+        network_id: c314d52c-80fe-42b6-9092-55be383d1951 # .network.id; VN needs to exist in OpenStack tenant
+        vnic_type: direct # .vnicType; can be "direct" or "normal"
   md1:
     replicas: 3
     metadata:
@@ -147,6 +173,18 @@ machine_deployments:
         mdAnnotation: mdAnnotationValue
     # NOTE: concept of AZ; currently implemented for CAPO and CAPM3
     failure_domain: region1
+    network_interfaces:
+      # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
+      ens10f0:
+        bond_mode: 802.3ad
+        bond: bond0
+        vlans:
+          - id: 33
+      ens10f1:
+        bond_mode: 802.3ad
+        bond: bond0
+        vlans:
+          - id: 33
 
 images:
   vsphere_csi_node:
