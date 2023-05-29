@@ -1,6 +1,17 @@
 {{- define "XMachineTemplate-MD" }}
 {{- $envAll := . }}
-{{- range $machine_deployment_name, $machine_deployment_def := $envAll.Values.machine_deployments }}
+{{- range $machine_deployment_name, $machine_deployment_specs := .Values.machine_deployments }}
+
+  {{/*********** Finalize the definition of the machine_deployments.X
+  item by merging the machine_deployment_default */}}
+  {{- $machine_deployment_def := dict -}}
+  {{- $machine_deployment_def := deepCopy ($envAll.Values.machine_deployment_default | default dict) -}}
+  {{- $machine_deployment_def := mergeOverwrite $machine_deployment_def $machine_deployment_specs -}}
+
+  {{/*********** Prepare complete labels used in generated object */}}
+  {{- $labels := dict -}}
+  {{- $labels := deepCopy ($machine_deployment_def.metadata.labels | default dict) -}}
+  {{- $_ := mergeOverwrite $labels (include "sylva-capi-cluster.labels" $envAll | fromYaml) }}
 ---
 {{ if eq $envAll.Values.capi_providers.infra_provider "capd" }}
 apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
@@ -10,7 +21,7 @@ metadata:
   namespace: default
   labels:
     role: worker
-{{ include "sylva-capi-cluster.labels" $envAll | indent 4 }}
+{{ $labels | toYaml | indent 4 }}
 spec:
   template:
     spec:
@@ -23,7 +34,7 @@ metadata:
   namespace: default
   labels:
     role: worker
-{{ include "sylva-capi-cluster.labels" $envAll | indent 4 }}
+{{ $labels | toYaml | indent 4 }}
 spec:
   template:
     spec:
@@ -36,7 +47,7 @@ metadata:
   namespace: default
   labels:
     role: worker
-{{ include "sylva-capi-cluster.labels" $envAll | indent 4 }}
+{{ $labels | toYaml | indent 4 }}
 spec:
   template:
     spec:
@@ -49,7 +60,7 @@ metadata:
   namespace: default
   labels:
     role: worker
-{{ include "sylva-capi-cluster.labels" $envAll | indent 4 }}
+{{ $labels | toYaml | indent 4 }}
 spec:
   template:
     spec:

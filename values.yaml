@@ -128,19 +128,33 @@ cluster_external_domain: sylva
 metallb_helm_oci_url: oci://replace_me # leave it unset/empty for non-OCI based deployments (with Internet access)
 metallb_helm_version: 0.13.9
 
+machine_deployment_default:
+  replicas: 4
+  metadata:
+    labels:
+      mdLabel: defMdLabelValue
+    annotations:
+      mdAnnotation: defMdAnnotationValue
+  # NOTE: concept of AZ; currently implemented for CAPO and CAPM3
+  failure_domain: region99
+  network_interfaces:
+    ens10f0:
+      bond_mode: balance-xor
+    ens10f1:
+      bond_mode: balance-xor
+
 machine_deployments:
   md0:
     replicas: 2
     metadata:
       labels:
-        mdLabel: mdLabelValue
-      annotations:
-        mdAnnotation: mdAnnotationValue
-    # NOTE: concept of AZ; currently implemented for CAPO and CAPM3
+        mdLabel: mdLabelValue0
     failure_domain: region0
     network_interfaces:
       # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
       ens1f0:
+        # bond_mode can be one of balance-rr, active-backup, balance-xor, broadcast, balance-tlb, balance-alb, 802.3ad
+        # https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/api/v1alpha5/metal3datatemplate_types.go#L201-L202
         bond_mode: 802.3ad
         bond: bond0
         vlans:
@@ -165,23 +179,18 @@ machine_deployments:
         network_id: c314d52c-80fe-42b6-9092-55be383d1951 # .network.id; VN needs to exist in OpenStack tenant
         vnic_type: direct # .vnicType; can be "direct" or "normal"
   md1:
-    replicas: 3
+    # replicas: 3
     metadata:
-      labels:
-        mdLabel: mdLabelValue
       annotations:
-        mdAnnotation: mdAnnotationValue
-    # NOTE: concept of AZ; currently implemented for CAPO and CAPM3
+        mdAnnotation: mdAnnotationValue1
     failure_domain: region1
     network_interfaces:
       # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
       ens10f0:
-        bond_mode: 802.3ad
         bond: bond0
         vlans:
           - id: 33
       ens10f1:
-        bond_mode: 802.3ad
         bond: bond0
         vlans:
           - id: 33
