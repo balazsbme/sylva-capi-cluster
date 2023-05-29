@@ -1,7 +1,14 @@
 {{- $envAll := . }}
-{{- range $machine_deployment_name, $machine_deployment_def := $envAll.Values.machine_deployments }}
+{{- range $machine_deployment_name, $machine_deployment_specs := .Values.machine_deployments }}
+
+  {{/*********** Finalize the definition of the machine_deployments.X
+  item by merging the machine_deployment_default */}}
+  {{- $machine_deployment_def := dict -}}
+  {{- $machine_deployment_def := deepCopy ($envAll.Values.machine_deployment_default | default dict) -}}
+  {{- $machine_deployment_def := mergeOverwrite $machine_deployment_def $machine_deployment_specs -}}
 
   {{/*********** Prepare complete labels used in generated object */}}
+  {{- $labels := dict -}}
   {{- $labels := deepCopy ($machine_deployment_def.metadata.labels | default dict) -}}
   {{- $_ := mergeOverwrite $labels (include "sylva-capi-cluster.labels" $envAll | fromYaml) }}
 ---
@@ -31,7 +38,7 @@ spec:
 # TODO: check if at least CAPV (if not CAPD) can use a MachineDeployment.spec.template.spec.failureDomain
 {{ if eq $envAll.Values.capi_providers.infra_provider "capd" }}
 {{ else if eq $envAll.Values.capi_providers.infra_provider "capo" }}
-      failureDomain: {{ $machine_deployment_def.failure_domain }} 
+      failureDomain: {{ $machine_deployment_def.failure_domain }}
 {{ else if eq $envAll.Values.capi_providers.infra_provider "capv" }}
 {{ else if eq $envAll.Values.capi_providers.infra_provider "capm3" }}
       failureDomain: {{ $machine_deployment_def.failure_domain }}
