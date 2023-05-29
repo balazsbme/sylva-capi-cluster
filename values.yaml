@@ -194,6 +194,9 @@ machine_deployments:
         bond: bond0
         vlans:
           - id: 33
+    # for CAPO folowing is used to override OpenStackMachineTemplate.spec.template.spec.identityRef for a MachineDeployment
+    # with the name of a Secret, created externally, having similar contents to templates/capo-secret.yaml
+    identity_ref_secret: dr-site-openstack-cloud-config
 
 images:
   vsphere_csi_node:

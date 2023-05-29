@@ -202,6 +202,9 @@
     },
     "machine_deployments": {
       "type": "object"
+    },
+    "machine_deployment_default": {
+      "type": "object"
     }
   },
   "allOf": [
