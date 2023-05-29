@@ -30,11 +30,11 @@ usage: |
     apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
     kind: OpenStackMachineTemplate
     metadata:
-      name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.network_interfaces | include "OpenStackMachineTemplateSpec-MD" | sha1sum }}
+      name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.identity_ref_secret $machine_deployment_def.network_interfaces | include "OpenStackMachineTemplateSpec-MD" | sha1sum }}
     spec:
       template:
         spec:
-    {{ tuple $envAll $machine_deployment_def.network_interfaces | include "OpenStackMachineTemplateSpec-MD" | indent 6 }}
+    {{ tuple $envAll $machine_deployment_def.identity_ref_secret $machine_deployment_def.network_interfaces | include "OpenStackMachineTemplateSpec-MD" | indent 6 }}
 
 return: |
   Renders the machine_deployments.X.network_interfaces for what's needed in CAPO only:
@@ -69,12 +69,13 @@ return: |
 */}}
 {{- define "OpenStackMachineTemplateSpec-MD" -}}
 {{- $envAll := index . 0 -}}
-{{- $machine_network_interfaces := index . 1 -}}
+{{- $machine_identity_ref_secret := index . 1 -}}
+{{- $machine_network_interfaces := index . 2 -}}
 cloudName: capo_cloud
 flavor: {{  $envAll.Values.capo.worker_flavor_name | default $envAll.Values.capo.flavor_name }}
 identityRef:
   kind: Secret
-  name: {{ $envAll.Values.name }}-cloud-config
+  name: {{ $machine_identity_ref_secret }}
 image: {{ $envAll.Values.worker_machine_image | default $envAll.Values.image }}
 sshKeyName: {{ $envAll.Values.capo.ssh_key_name }}
 serverGroupID: {{ $envAll.Values.capo.worker_servergroup_id }}
