@@ -68,18 +68,18 @@ spec:
       []
 {{- end }}
     files:
-{{ $kubeadmfiles := list }}
+{{ $kubeadmcpfiles := list }}
 {{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") }}
-    {{- $kubeadmfiles = include "kubernetes_kubeadm_vip" . | append $kubeadmfiles }}
+    {{- $kubeadmcpfiles = include "kubernetes_kubeadm_vip" . | append $kubeadmcpfiles }}
 {{- end }}
 {{- if .Values.capi_rancher_import }}
-    {{- $kubeadmfiles = include "resolv_conf" . | append $kubeadmfiles -}}
+    {{- $kubeadmcpfiles = include "resolv_conf" . | append $kubeadmcpfiles -}}
 {{- end }}
 {{- if (.Values.registry_mirrors | dig "hosts_config" "") }}
-    {{- $kubeadmfiles = include "registry_mirrors" . | append $kubeadmfiles  -}}
+    {{- $kubeadmcpfiles = include "registry_mirrors" . | append $kubeadmcpfiles  -}}
 {{- end }}
-{{- if $kubeadmfiles -}}
-    {{- range $kubeadmfiles -}}
+{{- if $kubeadmcpfiles -}}
+    {{- range $kubeadmcpfiles -}}
         {{ . | indent 6 }}
     {{- end }}
 {{- else }}
