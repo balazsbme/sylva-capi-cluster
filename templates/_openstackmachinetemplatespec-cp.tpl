@@ -18,6 +18,6 @@ ports:
 {{ end }}
 +{{ if .Values.capo.rootVolume }}
 +rootVolume:
-+  diskSize: {{ .Values.capo.rootVolume.diskSize | quote }}
++  diskSize: {{ .Values.capo.rootVolume.diskSize | int }}
 +  volumeType: {{ .Values.capo.rootVolume.volumeType }}
 +{{ end }}
