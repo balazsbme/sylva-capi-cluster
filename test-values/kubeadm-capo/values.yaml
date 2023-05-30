@@ -1,0 +1,113 @@
+# Default values for sylva-capi-cluster kubeadm-capo Sylva cluster.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+name: workload-cluster
+
+capi_providers:
+  infra_provider: capo
+  bootstrap_provider: cabpk
+
+k8s_version: v1.24.12
+
+control_plane_replicas: 3
+worker_replicas: 1
+
+capo:
+  flavor_name: m1.large
+  worker_flavor_name: m1.large
+  ssh_key_name: replace_me
+  network_id: replace_me
+  floating_ip: ""
+  additional_networks:
+    # Leave these parameters empty or specify additional networks to be used. Only one network of each type can be added and supported types are virtio or direct
+    virtio_network_id: ""
+    direct_network_id: ""
+  rootVolume: {} # Let this parameter empty if you don't intent to use root volume
+  # otherwise, provide following values
+  # diskSize: 20 # Size of the VMs root disk
+  # volumeType: '__DEFAULT__' # Type of volume to be created
+  control_plane_servergroup_id: replace_me
+  worker_servergroup_id: replace_me
+  control_plane_affinity_policy: soft-anti-affinity
+  worker_affinity_policy: soft-anti-affinity
+  control_plane_security_group_name: capo-cluster-security-group-ctrl-plane
+  worker_security_group_name: capo-cluster-security-group-worker
+  clouds_yaml: # (this is a dict, not a YAML string)
+    clouds:
+      capo_cloud:
+        auth:
+          auth_url: https://replace_me
+          user_domain_name: replace_me
+          project_domain_name: replace_me
+          project_name: replace_me
+          username: replace_me
+          password: replace_me
+        region_name: replace_me
+        verify: false
+  #cacert: # cert used to validate CA of OpenStack APIs
+  storageClass:
+    name: cinder-csi
+    type: replace_me
+  resources_tag: sylva-tag
+
+cluster_external_ip: 192.168.10.100
+
+machine_deployment_default:
+  metadata:
+    labels:
+      created-by: Project-Sylva
+    annotations:
+      mdAnnotation: defMdAnnotationValue
+
+machine_deployments:
+  md0:
+    replicas: 2
+    failure_domain: region0
+    network_interfaces:
+      # for CAPO folowing are used and mapped to OpenStackMachine.spec.template.spec.ports
+      secondary: # .description
+        network_id: c314d52c-80fe-42b6-9092-55be383d1951 # .network.id; VN needs to exist in OpenStack tenant
+        vnic_type: direct # .vnicType; can be "direct" or "normal"
+  md1:
+    replicas: 1
+    failure_domain: region1
+    network_interfaces:
+      # for CAPO folowing are used and mapped to OpenStackMachine.spec.template.spec.ports
+      secondary: # .description
+        network_id: c314d52c-80fe-42b6-9092-55be383d1951 # .network.id; VN needs to exist in OpenStack tenant
+        vnic_type: normal # .vnicType; can be "direct" or "normal"
+    # for CAPO folowing is used to override OpenStackMachineTemplate.spec.template.spec.identityRef for a MachineDeployment
+    # with the name of a Secret, created externally, having similar contents to templates/capo-secret.yaml
+    identity_ref_secret: dr-site-openstack-cloud-config
+
+capi_rancher_import: true
+
+proxies:
+  http_proxy: http://proxy.rd.francetelecom.fr:8080
+  https_proxy: http://proxy.rd.francetelecom.fr:8080
+  no_proxy: repos.tech.orange,localhost,127.0.0.1,192.168.0.0/16,172.16.0.0/12,10.0.0.0/8
+
+registry_mirrors:
+  default_settings:
+    skip_verify: true
+    override_path: true
+  hosts_config:
+    docker.io:
+      - mirror_url: https://172.20.129.169/v2/proxy_cache_diod_docker.io
+    quay.io:
+      - mirror_url: https://172.20.129.169/v2/proxy_cache_diod_quay.io
+    registry.gitlab.com:
+      - mirror_url: https://172.20.129.169/v2/proxy_cache_diod_registry.gitlab.com
+    k8s.gcr.io:
+      - mirror_url: https://172.20.129.169/v2/proxy_cache_diod_k8s.gcr.io
+    ghcr.io:
+      - mirror_url: https://172.20.129.169/v2/proxy_cache_diod_ghcr.io
+    registry.k8s.io:
+      - mirror_url: https://172.20.129.169/v2/proxy_cache_diod_registry.k8s.io
+
+ntp:
+  enabled: true
+  servers:
+    - 172.20.1.104
+    - 172.20.1.108
