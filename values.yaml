@@ -234,7 +234,11 @@ images:
 
 # boolean conditioning cluster.provisioning.cattle.io resource creation for the cluster
 # to trigger capi-rancher-import operator https://gitlab.com/sylva-projects/sylva-elements/helm-charts/capi-rancher-import.git
-capi_rancher_import: true
+capi_rancher_import: false
+# management cluster external IP and domain; used as DNS resolver for rancher.sylva in case capi_rancher_import is true
+mgmt_cluster_external_ip: 11.11.11.11
+mgmt_cluster_external_domain: sylva
+
 
 ntp: {} # Let this parameter empty if you don't intend to configure NTP on machines
   # otherwise, provide following values

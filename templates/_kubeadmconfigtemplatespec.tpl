@@ -1,7 +1,18 @@
-{{- define "KubeadmConfigTemplateSpec" }}
-{{- if (.Values.registry_mirrors | dig "hosts_config" "") -}}
+{{- define "KubeadmConfigTemplateSpec" -}}
 files:
-{{- include "registry_mirrors" . | indent 2 }}
+{{- $kubeadmctfiles := list -}}
+{{- if .Values.capi_rancher_import -}}
+    {{- $kubeadmctfiles = include "resolv_conf" . | append $kubeadmctfiles -}}
+{{- end }}
+{{- if (.Values.registry_mirrors | dig "hosts_config" "") -}}
+    {{-  $kubeadmctfiles = include "registry_mirrors" . | append $kubeadmctfiles  }}
+{{- end }}
+{{- if $kubeadmctfiles }}
+    {{- range $kubeadmctfiles -}}
+        {{ . | indent 2 }}
+    {{- end }}
+{{- else }}
+      []
 {{- end }}
 joinConfiguration:
   nodeRegistration:
@@ -31,9 +42,9 @@ joinConfiguration:
 {{ end }}
 preKubeadmCommands:
 # TODO: check if all infra providers can agree on same set of KubeadmConfigTemplate.spec.template.spec.preKubeadmCommands
-{{ if eq .Values.capi_providers.infra_provider "capd" }}
+{{- if eq .Values.capi_providers.infra_provider "capd" }}
  []
-{{ else if eq .Values.capi_providers.infra_provider "capo" }}
+{{- else if eq .Values.capi_providers.infra_provider "capo" }}
   - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
   - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
   - sysctl --system
@@ -41,18 +52,24 @@ preKubeadmCommands:
   - sed -i '/k8s.gcr.io/d' /etc/containerd/config.toml
   - grep -q config_path /etc/containerd/config.toml || echo "[plugins.\"io.containerd.grpc.v1.cri\".registry]\n  config_path = \"/etc/containerd/registry.d\"" >>  /etc/containerd/config.toml
   - systemctl restart containerd.service
-{{ else if eq .Values.capi_providers.infra_provider "capv" }}
+  {{- if .Values.capi_rancher_import }}
+  - systemctl restart systemd-resolved
+  {{- end }}
+{{- else if eq .Values.capi_providers.infra_provider "capv" }}
   - hostname {{`"{{ ds.meta_data.hostname }}"`}}
   - echo "::1         ipv6-localhost ipv6-loopback" >/etc/hosts
   - echo "127.0.0.1   localhost" >>/etc/hosts
   - echo "127.0.0.1   {{`{{ ds.meta_data.hostname }}`}}" >>/etc/hosts
   - echo {{`"{{ ds.meta_data.hostname }}"`}} >/etc/hostname
   - update-ca-certificates
-{{ else if eq .Values.capi_providers.infra_provider "capm3" }}
+  {{- if .Values.capi_rancher_import }}
+  - systemctl restart systemd-resolved
+  {{- end }}
+{{- else if eq .Values.capi_providers.infra_provider "capm3" }}
  []
-{{ end }}
+{{- end }}
 # TODO: check if all infra providers can use KubeadmConfigTemplate.spec.template.spec.users
-{{ if eq .Values.capi_providers.infra_provider "capv" }}
+{{- if eq .Values.capi_providers.infra_provider "capv" }}
 users:
   - name: capv
     sshAuthorizedKeys:

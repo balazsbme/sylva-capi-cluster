@@ -36,33 +36,44 @@ spec:
 {{ end }}
   nodeDrainTimeout: 5m
   preRKE2Commands:
-{{ if eq .Values.capi_providers.infra_provider "capm3" }}
+{{- if eq .Values.capi_providers.infra_provider "capm3" }}
     - netplan apply
     - sleep 30 # fix to give OS time to become ready
     - INSTALL_RKE2_ARTIFACT_PATH=/opt/rke2 INSTALL_RKE2_VERSION={{ .Values.k8s_version }} INSTALL_RKE2_TYPE=server sh /opt/rke2/install.sh
-{{ end }}
+{{- end }}
     - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
     - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
     - sysctl --system
+{{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.capi_rancher_import }}
+    - systemctl restart systemd-resolved
+{{- end }}
   files:
-{{- if (.Values.registry_mirrors | dig "hosts_config" "") -}}
-{{ include "registry_mirrors" . | indent 4 }}
+{{ $rke2files := list }}
+{{- if .Values.cis_profile }}
+    {{ $rke2files = include "kubernetes_rke2_cert_manager_psp" . | append $rke2files }}
+    {{- if eq .Values.cis_profile "cis-1.6" }}
+        {{ $rke2files = include "kubernetes_rke2_metallb_psp" . | append $rke2files }}
+        {{ $rke2files = include "kubernetes_rke2_tigera_psp" . | append $rke2files  }}
+    {{- end }}
+{{- end }}
+{{- if .Values.capi_rancher_import }}
+    {{- $rke2files = include "resolv_conf" . | append $rke2files -}}
+{{- end }}
+{{- if (.Values.registry_mirrors | dig "hosts_config" "") }}
+    {{- $rke2files = include "registry_mirrors" . | append $rke2files  -}}
 {{- end }}
 {{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") (eq .Values.capi_providers.infra_provider "capm3") }}
-{{ include "kubernetes_rke2_ingress" . | indent 4 }}
-{{ include "kubernetes_rke2_metallb" . | indent 4 }}
-{{ include "kubernetes_rke2_vip" . | indent 4 }}
-{{ include "rke2_config_toml" . | indent 4 }}
+    {{- $rke2files = include "kubernetes_rke2_ingress" . | append $rke2files  -}}
+    {{- $rke2files = include "kubernetes_rke2_metallb" . | append $rke2files  -}}
+    {{- $rke2files = include "kubernetes_rke2_vip" . | append $rke2files  -}}
+    {{- $rke2files = include "rke2_config_toml" . | append $rke2files  -}}
 {{- end }}
-{{- if .Values.cis_profile }}
-{{ include "kubernetes_rke2_cert_manager_psp" . | indent 4 }}
-{{- if eq .Values.cis_profile "cis-1.6" }}
-{{ include "kubernetes_rke2_metallb_psp" . | indent 4 }}
-{{ include "kubernetes_rke2_tigera_psp" . | indent 4 }}
-{{- end }}
-{{- end }}
-{{- if and (eq .Values.capi_providers.infra_provider "capd") (not .Values.cis_profile) (not (.Values.registry_mirrors | dig "hosts_config" "")) }}
-    []
+{{- if $rke2files -}}
+    {{- range $rke2files }}
+{{ . | indent 4 }}
+    {{- end }}
+{{- else }}
+      []
 {{- end }}
   agentConfig:
     version: {{ .Values.k8s_version }}

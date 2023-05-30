@@ -29,18 +29,30 @@ agentConfig:
 {{ .Values.ntp | toYaml | indent 4 }}
 {{- end }}
 files:
-{{- if (.Values.registry_mirrors | dig "hosts_config" "") -}}
-{{- include "registry_mirrors" . | indent 2 -}}
+{{ $rke2ctfiles := list }}
+{{ $rke2ctfiles = include "rke2_config_toml" . | append $rke2ctfiles -}}
+{{- if .Values.capi_rancher_import }}
+    {{- $rke2ctfiles = include "resolv_conf" . | append $rke2ctfiles -}}
 {{- end }}
-{{ include "rke2_config_toml" . | indent 2 }}
+{{- if (.Values.registry_mirrors | dig "hosts_config" "") }}
+    {{- $rke2ctfiles = include "registry_mirrors" . | append $rke2ctfiles  -}}
+{{- end }}
+{{- if $rke2ctfiles -}}
+    {{- range $rke2ctfiles -}}
+        {{ . | indent 2 }}
+    {{- end }}
+{{- else }}
+      []
+{{- end }}
 preRKE2Commands:
-{{ if eq .Values.capi_providers.infra_provider "capd" }}
+{{- if eq .Values.capi_providers.infra_provider "capd" }}
   []
-{{ else if eq .Values.capi_providers.infra_provider "capo" }}
-  []
-{{ else if eq .Values.capi_providers.infra_provider "capv" }}
+{{- else if .Values.capi_rancher_import }}
+  - systemctl restart systemd-resolved
+{{ end }}
+{{- if eq .Values.capi_providers.infra_provider "capv" }}
   - sleep 30 # fix to give OS time to become ready, per https://github.com/rancher-sandbox/cluster-api-provider-rke2/blob/main/samples/vmware/rke2configtemplate.yaml
-{{ else if eq .Values.capi_providers.infra_provider "capm3" }}
+{{- else if eq .Values.capi_providers.infra_provider "capm3" }}
   - sleep 30 # fix to give OS time to become ready, per https://github.com/rancher-sandbox/cluster-api-provider-rke2/blob/main/samples/metal3/sample-cluster.yaml
   - netplan apply
   - INSTALL_RKE2_ARTIFACT_PATH=/opt/rke2 INSTALL_RKE2_VERSION={{ .Values.k8s_version }} INSTALL_RKE2_TYPE=agent sh /opt/rke2/install.sh

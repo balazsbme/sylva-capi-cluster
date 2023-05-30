@@ -77,10 +77,10 @@ Create the registry hosts .toml file
     [host."{{ $config.mirror_url }}"]
     {{- range $setting,$value := mergeOverwrite (deepCopy $defaultSettings) (get $config "registry_settings" | default dict) }}
       {{ $setting }} = {{ $value | toJson }}
-{{- end -}}
-{{- end -}}
-{{- end -}}
 {{- end }}
+{{- end }}
+{{- end }}
+{{ end }}
 
 {{/*
 Create the RKE2 containerd config .toml file
@@ -94,7 +94,7 @@ Create the RKE2 containerd config .toml file
   # adapted to use /etc/containerd/registry.d directory for registry configuration (to be consistent with kubeadm)
   # it is base64-encoded otherwise it causes errors in flux substitution (see https://github.com/fluxcd/flux2/issues/3520)
   content: |
-{{ .Files.Get "files/rke2.config.toml" | b64enc | indent 4}}
+{{ .Files.Get "files/rke2.config.toml" | b64enc | indent 4 }}
 {{- end }}
 
 {{/*
@@ -616,3 +616,23 @@ Return a list of all VLAN IDs that are configured on same bond
 {{ join "," $machine_network_interface_vlan_list }}
 {{- end -}}
 */}}
+
+{{/*
+Create the resolv.conf file
+*/}}
+{{- define "resolv_conf" -}}
+{{- if eq .Values.capi_providers.infra_provider "capd" }}
+- path: /etc/resolv.conf 
+  owner: root
+  permissions: "0644"
+  content: |
+    nameserver {{ .Values.mgmt_cluster_external_ip }}
+{{- else }}
+- path: /etc/systemd/resolved.conf
+  content: |
+    [Resolve]
+    DNS={{ .Values.mgmt_cluster_external_ip }}
+    Domains=~{{ .Values.mgmt_cluster_external_domain }}
+{{- end }}
+{{- end }}
+
