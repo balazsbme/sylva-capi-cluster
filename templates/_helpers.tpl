@@ -622,7 +622,7 @@ Create the resolv.conf file
 */}}
 {{- define "resolv_conf" -}}
 {{- if eq .Values.capi_providers.infra_provider "capd" }}
-- path: /etc/resolv.conf 
+- path: /etc/resolv.conf
   owner: root
   permissions: "0644"
   content: |
@@ -636,3 +636,42 @@ Create the resolv.conf file
 {{- end }}
 {{- end }}
 
+{{/*
+Create the containerd proxy.conf file
+*/}}
+{{- define "containerd_proxy_conf" }}
+- path: /etc/systemd/system/containerd.service.d/proxy.conf
+  owner: root
+  permissions: "0644"
+  content: |
+    [Service]
+    Environment="HTTP_PROXY={{ .Values.proxies.http_proxy }}"
+    Environment="HTTPS_PROXY={{ .Values.proxies.https_proxy }}"
+    Environment="NO_PROXY={{ .Values.proxies.no_proxy }}"
+{{- end }}
+
+{{/*
+Create the RKE2-server containerd proxy settings file
+*/}}
+{{- define "rke2_server_containerd_proxy" }}
+- path: /etc/default/rke2-server
+  owner: root:root
+  permissions: "0644"
+  content: |
+    HTTP_PROXY={{ .Values.proxies.http_proxy }}
+    HTTPS_PROXY={{ .Values.proxies.https_proxy }}
+    NO_PROXY={{ .Values.proxies.no_proxy }}
+{{- end }}
+
+{{/*
+Create the RKE2-agent containerd proxy settings file
+*/}}
+{{- define "rke2_agent_containerd_proxy" }}
+- path: /etc/default/rke2-agent
+  owner: root:root
+  permissions: "0644"
+  content: |
+    HTTP_PROXY={{ .Values.proxies.http_proxy }}
+    HTTPS_PROXY={{ .Values.proxies.https_proxy }}
+    NO_PROXY={{ .Values.proxies.no_proxy }}
+{{- end }}

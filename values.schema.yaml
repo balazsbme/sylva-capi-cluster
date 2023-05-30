@@ -177,6 +177,20 @@ properties:
             - type: string
               format: hostname
 
+  proxies:  # -------------------------------
+    type: object
+    additionalProperties: false
+    patternProperties:
+      https?_proxy:  # -------------------------------
+        type: string
+        pattern: "^(https?://.*|)$"
+      no_proxy:  # -------------------------------
+        type: string
+    required:
+      - http_proxy
+      - https_proxy
+      - no_proxy
+
   registry_mirrors:  # -------------------------------
     type: object
     additionalProperties: false
