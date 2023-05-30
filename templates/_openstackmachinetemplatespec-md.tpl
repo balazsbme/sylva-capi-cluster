@@ -14,7 +14,7 @@ usage: |
       worker_flavor_name: m1.large
       ssh_key_name: sylva
       network_id: 489b1587-4aa4-49b2-be56-62af67efa68f
-      worker_servergroup_id:
+      worker_servergroup_id: foo 
       worker_security_group_name: capo-cluster-security-group-worker
     :
     machine_deployments:
@@ -53,7 +53,7 @@ return: |
             name: workload-cluster-cloud-config
           image: Ubuntu 20.04 Pack
           sshKeyName: sylva
-          serverGroupID:
+          serverGroupID: foo
           securityGroups:
             - name: default
             - name: capo-cluster-security-group-worker
@@ -108,7 +108,7 @@ ports:
 {{- end }}
 {{- if $envAll.Values.capo.rootVolume }}
 rootVolume:
-  diskSize: {{ $envAll.Values.capo.rootVolume.diskSize | quote }}
+  diskSize: {{ $envAll.Values.capo.rootVolume.diskSize | int }}
   volumeType: {{ $envAll.Values.capo.rootVolume.volumeType }}
 {{- end }}
 {{- end -}}

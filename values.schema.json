@@ -348,20 +348,6 @@
               "worker_servergroup_id": {
                 "type": "string"
               },
-              "control_plane_affinity_policy": {
-                "type": "string",
-                "enum": [
-                  "anti-affinity",
-                  "soft-anti-affinity"
-                ]
-              },
-              "worker_affinity_policy": {
-                "type": "string",
-                "enum": [
-                  "anti-affinity",
-                  "soft-anti-affinity"
-                ]
-              },
               "control_plane_security_group_name": {
                 "type": "string"
               },
@@ -440,21 +426,6 @@
               },
               "cacert": {
                 "type": "string"
-              },
-              "storageClass": {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "name": {
-                    "type": "string"
-                  },
-                  "type": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "type"
-                ]
               },
               "resources_tag": {
                 "type": "string"
