@@ -27,7 +27,7 @@ control_plane_replicas: 3
 worker_replicas: 0
 
 capd:
-  docker_host: unix:///var/run/docker.sock
+  docker_host_socket: /var/run/docker.sock
 
 capo:
   flavor_name: m1.large # Openstack flavor name

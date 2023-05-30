@@ -1,5 +1,6 @@
 {{- if eq .Values.capi_providers.bootstrap_provider "cabpr" }}
-{{ include "XMachineTemplate-MD" . }}
+{{- if .Values.machine_deployments }}
+{{- include "XMachineTemplate-MD" . }}
 ---
 apiVersion: bootstrap.cluster.x-k8s.io/v1alpha1
 kind: RKE2ConfigTemplate
@@ -9,5 +10,6 @@ metadata:
 spec:
   template:
     spec:
-{{ include "RKE2ConfigTemplateSpec" . | indent 6 }}
+{{- include "RKE2ConfigTemplateSpec" . | indent 6 }}
+{{- end }}
 {{- end }}

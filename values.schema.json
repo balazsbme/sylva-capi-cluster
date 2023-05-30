@@ -100,10 +100,8 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "docker_host": {
-          "type": "string",
-          "format": "uri",
-          "pattern": "^(unix|tcp)://.*"
+        "docker_host_socket": {
+          "type": "string"
         }
       }
     },

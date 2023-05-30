@@ -125,10 +125,8 @@ properties:
     type: object
     additionalProperties: false
     properties:
-      docker_host:  # -------------------------------
+      docker_host_socket:  # -------------------------------
         type: string
-        format: uri
-        pattern: "^(unix|tcp)://.*"
 
   capo: # -------------------------------
     type: object
