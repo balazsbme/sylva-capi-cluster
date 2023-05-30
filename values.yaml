@@ -268,3 +268,4 @@ registry_mirrors: {} #add your local registry mirror to avoid rate limiting if r
     #  - mirror_url: https://<provide_your_url>
     #registry.k8s.io:
     #  - mirror_url: https://<provide_your_url>
+
