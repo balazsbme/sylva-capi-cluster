@@ -5,14 +5,17 @@ files:
     {{- $kubeadmctfiles = include "resolv_conf" . | append $kubeadmctfiles -}}
 {{- end }}
 {{- if (.Values.registry_mirrors | dig "hosts_config" "") -}}
-    {{-  $kubeadmctfiles = include "registry_mirrors" . | append $kubeadmctfiles  }}
+    {{-  $kubeadmctfiles = include "registry_mirrors" . | append $kubeadmctfiles -}}
+{{- end }}
+{{- if .Values.proxies.http_proxy }}
+    {{-  $kubeadmctfiles = include "containerd_proxy_conf" . | append $kubeadmctfiles -}}
 {{- end }}
 {{- if $kubeadmctfiles }}
     {{- range $kubeadmctfiles -}}
         {{ . | indent 2 }}
     {{- end }}
 {{- else }}
-      []
+        []
 {{- end }}
 joinConfiguration:
   nodeRegistration:
@@ -42,8 +45,14 @@ joinConfiguration:
 {{ end }}
 preKubeadmCommands:
 # TODO: check if all infra providers can agree on same set of KubeadmConfigTemplate.spec.template.spec.preKubeadmCommands
+# except the .Values.capi_rancher_import (DNS client config) scenario, which differs for CAPD (no service restart)
 {{- if eq .Values.capi_providers.infra_provider "capd" }}
- []
+  {{- if .Values.proxies.http_proxy }}
+  - systemctl daemon-reload
+  - systemctl restart containerd.service
+  {{- else }}
+  []
+  {{- end }}
 {{- else if eq .Values.capi_providers.infra_provider "capo" }}
   - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
   - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
@@ -51,10 +60,13 @@ preKubeadmCommands:
   # Remove default mirroring configuration for k8s.gcr.io as it can't coexist with registry config dir
   - sed -i '/k8s.gcr.io/d' /etc/containerd/config.toml
   - grep -q config_path /etc/containerd/config.toml || echo "[plugins.\"io.containerd.grpc.v1.cri\".registry]\n  config_path = \"/etc/containerd/registry.d\"" >>  /etc/containerd/config.toml
-  - systemctl restart containerd.service
   {{- if .Values.capi_rancher_import }}
   - systemctl restart systemd-resolved
   {{- end }}
+  {{- if .Values.proxies.http_proxy }}
+  - systemctl daemon-reload
+  {{- end }}  
+  - systemctl restart containerd.service
 {{- else if eq .Values.capi_providers.infra_provider "capv" }}
   - hostname {{`"{{ ds.meta_data.hostname }}"`}}
   - echo "::1         ipv6-localhost ipv6-loopback" >/etc/hosts
@@ -65,8 +77,22 @@ preKubeadmCommands:
   {{- if .Values.capi_rancher_import }}
   - systemctl restart systemd-resolved
   {{- end }}
+  {{- if .Values.proxies.http_proxy }}
+  - systemctl daemon-reload
+  - systemctl restart containerd.service
+  {{- end }}
 {{- else if eq .Values.capi_providers.infra_provider "capm3" }}
- []
+  {{- if or .Values.proxies.http_proxy .Values.capi_rancher_import }}
+    {{- if .Values.proxies.http_proxy }}
+  - systemctl daemon-reload
+  - systemctl restart containerd.service
+    {{- end }}
+    {{- if .Values.capi_rancher_import }}
+  - systemctl restart systemd-resolved
+    {{- end }}
+  {{- else }}
+  []
+  {{- end }}
 {{- end }}
 # TODO: check if all infra providers can use KubeadmConfigTemplate.spec.template.spec.users
 {{- if eq .Values.capi_providers.infra_provider "capv" }}
@@ -75,7 +101,7 @@ users:
     sshAuthorizedKeys:
       - ${SSH_KEY}
     sudo: ALL=(ALL) NOPASSWD:ALL
-{{ end }}    
+{{ end }}
 {{- if .Values.ntp }}
 ntp:
 {{ .Values.ntp | toYaml | indent 2 }}

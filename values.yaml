@@ -239,11 +239,16 @@ capi_rancher_import: false
 mgmt_cluster_external_ip: 11.11.11.11
 mgmt_cluster_external_domain: sylva
 
-
 ntp: {} # Let this parameter empty if you don't intend to configure NTP on machines
   # otherwise, provide following values
   #enabled: yes
   #servers: [] #list of NTP servers
+
+# add your proxy settings if required
+proxies:
+  https_proxy: ""
+  http_proxy: ""
+  no_proxy: ""
 
 registry_mirrors: {} #add your local registry mirror to avoid rate limiting if required; provide the following values
   #default_settings:

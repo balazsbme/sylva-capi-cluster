@@ -43,6 +43,8 @@ spec:
 {{ end }}
   kubeadmConfigSpec:
     preKubeadmCommands:
+# TODO: check if all infra providers can agree on same set of KubeadmControlPlane.spec.kubeadmConfigSpec.preKubeadmCommands
+# except the .Values.capi_rancher_import (DNS client config) scenario, which differs for CAPD (no service restart)
 {{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capd") }}
       - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
       - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
@@ -50,10 +52,13 @@ spec:
       # Remove default mirroring configuration for k8s.gcr.io as it can't coexist with registry config dir
       - sed -i '/k8s.gcr.io/d' /etc/containerd/config.toml
       - grep -q config_path /etc/containerd/config.toml || echo "[plugins.\"io.containerd.grpc.v1.cri\".registry]\n  config_path = \"/etc/containerd/registry.d\"" >>  /etc/containerd/config.toml
-      - systemctl restart containerd.service
       {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.capi_rancher_import }}
       - systemctl restart systemd-resolved
       {{- end }}
+      {{- if .Values.proxies.http_proxy }}
+      - systemctl daemon-reload
+      {{- end }}      
+      - systemctl restart containerd.service
 {{- else if eq .Values.capi_providers.infra_provider "capv" }}
       - hostname {{`"{{ ds.meta_data.hostname }}"`}}
       - echo "::1         ipv6-localhost ipv6-loopback" >/etc/hosts
@@ -64,8 +69,22 @@ spec:
       {{- if .Values.capi_rancher_import }}
       - systemctl restart systemd-resolved
       {{- end }}
+      {{- if .Values.proxies.http_proxy }}
+      - systemctl daemon-reload
+      - systemctl restart containerd.service
+      {{- end }}
 {{- else if eq .Values.capi_providers.infra_provider "capm3" }}
+    {{- if or .Values.proxies.http_proxy .Values.capi_rancher_import }}
+      {{- if .Values.capi_rancher_import }}
+      - systemctl restart systemd-resolved
+      {{- end }}
+      {{- if .Values.proxies.http_proxy }}
+      - systemctl daemon-reload
+      - systemctl restart containerd.service
+      {{- end }}
+    {{- else }}
       []
+    {{- end }}
 {{- end }}
     files:
 {{ $kubeadmcpfiles := list }}
@@ -78,12 +97,15 @@ spec:
 {{- if (.Values.registry_mirrors | dig "hosts_config" "") }}
     {{- $kubeadmcpfiles = include "registry_mirrors" . | append $kubeadmcpfiles  -}}
 {{- end }}
+{{- if .Values.proxies.http_proxy }}
+    {{-  $kubeadmcpfiles = include "containerd_proxy_conf" . | append $kubeadmcpfiles -}}
+{{- end }}
 {{- if $kubeadmcpfiles -}}
     {{- range $kubeadmcpfiles -}}
         {{ . | indent 6 }}
     {{- end }}
 {{- else }}
-      []
+        []
 {{- end }}
     postKubeadmCommands:
 {{ if eq .Values.capi_providers.infra_provider "capd" }}

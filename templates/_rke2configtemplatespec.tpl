@@ -35,18 +35,28 @@ files:
     {{- $rke2ctfiles = include "resolv_conf" . | append $rke2ctfiles -}}
 {{- end }}
 {{- if (.Values.registry_mirrors | dig "hosts_config" "") }}
-    {{- $rke2ctfiles = include "registry_mirrors" . | append $rke2ctfiles  -}}
+    {{- $rke2ctfiles = include "registry_mirrors" . | append $rke2ctfiles -}}
+{{- end }}
+{{- if .Values.proxies.http_proxy }}
+    {{- $rke2ctfiles = include "rke2_agent_containerd_proxy" . | append $rke2ctfiles -}}
 {{- end }}
 {{- if $rke2ctfiles -}}
     {{- range $rke2ctfiles -}}
         {{ . | indent 2 }}
     {{- end }}
 {{- else }}
-      []
+        []
 {{- end }}
 preRKE2Commands:
+{{- if .Values.proxies.http_proxy }}
+  - export HTTP_PROXY={{ .Values.proxies.http_proxy }}
+  - export HTTPS_PROXY={{ .Values.proxies.https_proxy }}
+  - export NO_PROXY={{ .Values.proxies.no_proxy }}
+{{- end }}
 {{- if eq .Values.capi_providers.infra_provider "capd" }}
+  {{- if not .Values.proxies.http_proxy }}
   []
+  {{- end }}
 {{- else if .Values.capi_rancher_import }}
   - systemctl restart systemd-resolved
 {{ end }}

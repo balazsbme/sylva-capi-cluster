@@ -47,6 +47,11 @@ spec:
 {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.capi_rancher_import }}
     - systemctl restart systemd-resolved
 {{- end }}
+{{- if .Values.proxies.http_proxy }}
+    - export HTTP_PROXY={{ .Values.proxies.http_proxy }}
+    - export HTTPS_PROXY={{ .Values.proxies.https_proxy }}
+    - export NO_PROXY={{ .Values.proxies.no_proxy }}
+{{- end }}
   files:
 {{ $rke2cpfiles := list }}
 {{- if .Values.cis_profile }}
@@ -61,6 +66,10 @@ spec:
 {{- end }}
 {{- if (.Values.registry_mirrors | dig "hosts_config" "") }}
     {{- $rke2cpfiles = include "registry_mirrors" . | append $rke2cpfiles  -}}
+{{- end }}
+{{- if .Values.proxies.http_proxy }}
+    {{- $rke2cpfiles = include "rke2_server_containerd_proxy" . | append $rke2cpfiles -}}
+    {{- $rke2cpfiles = include "rke2_agent_containerd_proxy" . | append $rke2cpfiles -}}
 {{- end }}
 {{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") (eq .Values.capi_providers.infra_provider "capm3") }}
     {{- $rke2cpfiles = include "kubernetes_rke2_ingress" . | append $rke2cpfiles  -}}
