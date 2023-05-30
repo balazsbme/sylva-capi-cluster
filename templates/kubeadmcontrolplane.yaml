@@ -43,7 +43,7 @@ spec:
 {{ end }}
   kubeadmConfigSpec:
     preKubeadmCommands:
-{{ if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capd") }}
+{{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capd") }}
       - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
       - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
       - sysctl --system
@@ -51,25 +51,40 @@ spec:
       - sed -i '/k8s.gcr.io/d' /etc/containerd/config.toml
       - grep -q config_path /etc/containerd/config.toml || echo "[plugins.\"io.containerd.grpc.v1.cri\".registry]\n  config_path = \"/etc/containerd/registry.d\"" >>  /etc/containerd/config.toml
       - systemctl restart containerd.service
-{{ else if eq .Values.capi_providers.infra_provider "capv" }}
+      {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.capi_rancher_import }}
+      - systemctl restart systemd-resolved
+      {{- end }}
+{{- else if eq .Values.capi_providers.infra_provider "capv" }}
       - hostname {{`"{{ ds.meta_data.hostname }}"`}}
       - echo "::1         ipv6-localhost ipv6-loopback" >/etc/hosts
       - echo "127.0.0.1   localhost" >>/etc/hosts
       - echo "127.0.0.1  {{`{{ ds.meta_data.hostname }}`}}" >>/etc/hosts
       - echo {{`"{{ ds.meta_data.hostname }}"`}} >/etc/hostname
       - update-ca-certificates
-{{ else if eq .Values.capi_providers.infra_provider "capm3" }}
-      []
-{{ end }}
-    files:
-{{- if (.Values.registry_mirrors | dig "hosts_config" "") -}}
-{{ include "registry_mirrors" . | indent 6 }}
-{{- else if or (eq .Values.capi_providers.infra_provider "capd") (eq .Values.capi_providers.infra_provider "capm3") }}
+      {{- if .Values.capi_rancher_import }}
+      - systemctl restart systemd-resolved
+      {{- end }}
+{{- else if eq .Values.capi_providers.infra_provider "capm3" }}
       []
 {{- end }}
-{{ if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") }}
-{{ include "kubernetes_kubeadm_vip" . | indent 6 }}
-{{ end }}
+    files:
+{{ $kubeadmfiles := list }}
+{{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") }}
+    {{- $kubeadmfiles = include "kubernetes_kubeadm_vip" . | append $kubeadmfiles }}
+{{- end }}
+{{- if .Values.capi_rancher_import }}
+    {{- $kubeadmfiles = include "resolv_conf" . | append $kubeadmfiles -}}
+{{- end }}
+{{- if (.Values.registry_mirrors | dig "hosts_config" "") }}
+    {{- $kubeadmfiles = include "registry_mirrors" . | append $kubeadmfiles  -}}
+{{- end }}
+{{- if $kubeadmfiles -}}
+    {{- range $kubeadmfiles -}}
+        {{ . | indent 6 }}
+    {{- end }}
+{{- else }}
+      []
+{{- end }}
     postKubeadmCommands:
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
       - kubectl --kubeconfig /etc/kubernetes/admin.conf taint nodes --all node-role.kubernetes.io/control-plane-

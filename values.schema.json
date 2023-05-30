@@ -136,6 +136,14 @@
     "capi_rancher_import": {
       "type": "boolean"
     },
+    "mgmt_cluster_external_ip": {
+      "type": "string",
+      "format": "ipv4"
+    },
+    "mgmt_cluster_external_domain": {
+      "type": "string",
+      "format": "hostname"
+    },
     "ntp": {
       "type": "object",
       "additionalProperties": false,
@@ -501,6 +509,24 @@
             }
           }
         }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "capi_rancher_import": {
+            "const": true
+          }
+        },
+        "required": [
+          "capi_rancher_import"
+        ]
+      },
+      "then": {
+        "required": [
+          "mgmt_cluster_external_ip",
+          "mgmt_cluster_external_domain"
+        ]
       }
     }
   ]
