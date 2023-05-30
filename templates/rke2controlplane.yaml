@@ -120,5 +120,7 @@ spec:
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
     cni: calico
     advertiseAddress: {{ .Values.cluster_external_ip }}
+{{ else }}
+    {}
 {{ end }}
 {{- end }}
