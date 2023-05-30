@@ -134,7 +134,7 @@ spec:
         kubeletExtraArgs:
           cloud-provider: external
         name: {{`'{{ ds.meta_data.hostname }}'`}}
-{{ else if eq .Values.capi_providers.infra_provider "capv" }}
+{{ else if eq .Values.capi_providers.infra_provider "capm3" }}
         kubeletExtraArgs:
           cloud-provider: baremetal
         name: {{`'{{ ds.meta_data.local_hostname }}'`}}
@@ -168,7 +168,7 @@ spec:
       controllerManager:
         extraArgs:
           enable-hostpath-provisioner: "true"
-{{ else if eq .Values.capi_providers.infra_provider "capv" }}
+{{ else if eq .Values.capi_providers.infra_provider "capo" }}
       # TODO: check for CAPO why there's no clusterConfiguration
 {{ else if eq .Values.capi_providers.infra_provider "capv" }}
       apiServer:

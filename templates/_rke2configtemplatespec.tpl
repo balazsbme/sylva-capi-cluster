@@ -59,6 +59,8 @@ preRKE2Commands:
   {{- end }}
 {{- else if .Values.capi_rancher_import }}
   - systemctl restart systemd-resolved
+{{- else if and (eq .Values.capi_providers.infra_provider "capo") (not .Values.proxies.http_proxy) }}
+  []
 {{ end }}
 {{- if eq .Values.capi_providers.infra_provider "capv" }}
   - sleep 30 # fix to give OS time to become ready, per https://github.com/rancher-sandbox/cluster-api-provider-rke2/blob/main/samples/vmware/rke2configtemplate.yaml
