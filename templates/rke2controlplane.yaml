@@ -4,7 +4,7 @@
 apiVersion: controlplane.cluster.x-k8s.io/v1alpha1
 kind: RKE2ControlPlane
 metadata:
-  name: {{ .Values.name }}-cp
+  name: {{ .Values.name }}-control-plane
   namespace: default
 spec:
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
@@ -20,19 +20,19 @@ spec:
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
     apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
     kind: DockerMachineTemplate
-    name: {{ .Values.name }}-cp-{{ include "DockerMachineTemplateSpec" . | sha1sum }}
+    name: {{ .Values.name }}-cp-{{ include "DockerMachineTemplateSpec" . | sha1sum | trunc 10 }}
 {{ else if eq .Values.capi_providers.infra_provider "capo" }}
     apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
     kind: OpenStackMachineTemplate
-    name: {{ .Values.name }}-cp-{{ include "OpenStackMachineTemplateSpec-CP" . | sha1sum }}
+    name: {{ .Values.name }}-cp-{{ include "OpenStackMachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
 {{ else if eq .Values.capi_providers.infra_provider "capv" }}
     apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
     kind: VSphereMachineTemplate
-    name: {{ .Values.name }}-cp-{{ include "VSphereMachineTemplateSpec-CP" . | sha1sum }}
+    name: {{ .Values.name }}-cp-{{ include "VSphereMachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
     apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
     kind: Metal3MachineTemplate
-    name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | sha1sum }}
+    name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
 {{ end }}
   nodeDrainTimeout: 5m
   preRKE2Commands:
