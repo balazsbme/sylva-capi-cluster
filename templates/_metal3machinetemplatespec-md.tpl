@@ -4,7 +4,7 @@
 {{- $machine_network_interfaces := index . 2 -}}
 # https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/examples/machinedeployment/machinedeployment.yaml
 dataTemplate:
-  name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces | include "Metal3DataTemplateSpec-MD" | sha1sum }}
+  name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}
 hostSelector:
   matchLabels:
     cluster-role: worker
@@ -23,7 +23,7 @@ image:
 apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
 kind: Metal3DataTemplate
 metadata:
-  name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces | include "Metal3DataTemplateSpec-MD" | sha1sum }}
+  name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}
   namespace: default
 spec:
 # NOTE: the Metal3DataTemplate.spec fields .metaData & .networkData are immutable
@@ -89,7 +89,7 @@ usage: |
     apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
     kind: Metal3MachineTemplate
     metadata:
-      name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces | include "Metal3MachineTemplateSpec-MD" | sha1sum }}
+      name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces | include "Metal3MachineTemplateSpec-MD" | sha1sum | trunc 10 }}
       namespace: default
       labels:
         role: worker
@@ -106,7 +106,7 @@ usage: |
     {{- $machine_deployment_name := index . 1 -}}
     {{- $machine_network_interfaces := index . 2 -}}
     dataTemplate:
-      name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces | include "Metal3DataTemplateSpec-MD" | sha1sum }}
+      name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}
 
   Inside Metal3DataTemplate-MD named template:
     {{- $envAll := index . 0 -}}
@@ -115,7 +115,7 @@ usage: |
     apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
     kind: Metal3DataTemplate
     metadata:
-      name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces | include "Metal3DataTemplateSpec-MD" | sha1sum }}
+      name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}
       namespace: default
     spec:
     {{ tuple $envAll $machine_network_interfaces | include "Metal3DataTemplateSpec-MD" | indent 2 }}
@@ -125,7 +125,7 @@ return: |
     apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
     kind: Metal3DataTemplate
     metadata:
-      name: workload-cluster-md-metadata-md0-23e71e0c5d78bff10afee3e12c9fbd69b4ae5faa
+      name: workload-cluster-md-metadata-md0-23e71e0c5d
       namespace: default
     spec:
       clusterName: workload-cluster
