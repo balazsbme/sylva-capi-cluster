@@ -15,9 +15,9 @@ ports:
       id: {{ .Values.capo.network_id }}
     allowedAddressPairs:
       - ipAddress: {{ .Values.cluster_external_ip }}
-{{ end }}
 {{ if .Values.capo.rootVolume }}
 rootVolume:
   diskSize: {{ .Values.capo.rootVolume.diskSize | int }}
   volumeType: {{ .Values.capo.rootVolume.volumeType }}
+{{ end }}
 {{ end }}
