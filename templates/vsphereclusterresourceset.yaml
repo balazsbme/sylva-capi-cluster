@@ -204,8 +204,7 @@ stringData:
     stringData:
       csi-vsphere.conf: |+
         [Global]
-        # TODO: figure out if .Values.capv.namespace is a variable used by TIM
-        cluster-id = "${NAMESPACE}/{{ .Values.name }}"
+        cluster-id = "{{ printf "%s-%s" .Values.name (randAlphaNum 10) | trunc 64 }}"
         insecure-flag = "1"
 
         [VirtualCenter "{{ .Values.capv.server }}"]
