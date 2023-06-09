@@ -124,6 +124,7 @@ metallb_helm_oci_url: oci://replace_me # leave it unset/empty for non-OCI based 
 metallb_helm_version: 0.13.9
 
 machine_deployment_default:
+  # infra_provider: capo # capd, capo, capm3 or capv
   replicas: 4
   metadata:
     labels:
@@ -140,6 +141,7 @@ machine_deployment_default:
 
 machine_deployments:
   md0:
+    infra_provider: capo # capd, capo, capm3 or capv; defaults to `capi_providers.infra_provider`
     replicas: 2
     metadata:
       labels:
@@ -174,6 +176,7 @@ machine_deployments:
         network_id: c314d52c-80fe-42b6-9092-55be383d1951 # .network.id; VN needs to exist in OpenStack tenant
         vnic_type: direct # .vnicType; can be "direct" or "normal"
   md1:
+    # infra_provider: capo # capd, capo, capm3 or capv
     # replicas: 3
     metadata:
       annotations:

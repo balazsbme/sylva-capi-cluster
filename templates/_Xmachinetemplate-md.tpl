@@ -13,14 +13,19 @@
   {{- $labels := deepCopy ($machine_deployment_def.metadata.labels | default dict) -}}
   {{- $_ := mergeOverwrite $labels (include "sylva-capi-cluster.labels" $envAll | fromYaml) -}}
 
+  {{/*********** Set the default machine_deployments.X.infra_provider, if not specifically defined */}}
+  {{ if not ($machine_deployment_def.infra_provider) }}
+  {{- $_ := set $machine_deployment_def "infra_provider" $envAll.Values.capi_providers.infra_provider -}}
+  {{ end }}
+
   {{/*********** Set the default machine_deployments.X.identity_ref_secret, if not specifically defined for CAPO MD */}}
-  {{ if eq $envAll.Values.capi_providers.infra_provider "capo" }}
+  {{ if eq $machine_deployment_def.infra_provider "capo" }}
   {{ if not ($machine_deployment_def.identity_ref_secret) }}
   {{- $_ := set $machine_deployment_def "identity_ref_secret" (printf "%s-cloud-config" $envAll.Values.name) -}}
   {{ end }}
   {{ end }}
 ---
-{{ if eq $envAll.Values.capi_providers.infra_provider "capd" }}
+{{ if eq $machine_deployment_def.infra_provider "capd" }}
 apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
 kind: DockerMachineTemplate
 metadata:
@@ -33,7 +38,7 @@ spec:
   template:
     spec:
 {{ include "DockerMachineTemplateSpec" $envAll | indent 6 }}
-{{ else if eq $envAll.Values.capi_providers.infra_provider "capo" }}
+{{ else if eq $machine_deployment_def.infra_provider "capo" }}
 apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
 kind: OpenStackMachineTemplate
 metadata:
@@ -46,7 +51,7 @@ spec:
   template:
     spec:
 {{ tuple $envAll $machine_deployment_def.identity_ref_secret $machine_deployment_def.network_interfaces | include "OpenStackMachineTemplateSpec-MD" | indent 6 }}
-{{ else if eq $envAll.Values.capi_providers.infra_provider "capv" }}
+{{ else if eq $machine_deployment_def.infra_provider "capv" }}
 apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
 kind: VSphereMachineTemplate
 metadata:
@@ -59,7 +64,7 @@ spec:
   template:
     spec:
 {{ include "VSphereMachineTemplateSpec-MD" $envAll | indent 6 }}
-{{ else if eq $envAll.Values.capi_providers.infra_provider "capm3" }}
+{{ else if eq $machine_deployment_def.infra_provider "capm3" }}
 apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
 kind: Metal3MachineTemplate
 metadata:
