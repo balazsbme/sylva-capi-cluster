@@ -1,6 +1,6 @@
 apiVersion: v2
 name: sylva-capi-cluster
-description: A Helm chart for Kubernetes
+description: A Helm chart for deploying ClusterAPI and ClusterAPI providers resources
 
 # A chart can be either an 'application' or a 'library' chart.
 #

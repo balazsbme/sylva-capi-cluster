@@ -115,10 +115,6 @@
       "type": "string",
       "format": "ipv4"
     },
-    "cluster_external_domain": {
-      "type": "string",
-      "format": "hostname"
-    },
     "metallb_helm_oci_url": {
       "anyOf": [
         {
@@ -305,18 +301,6 @@
               },
               "external_network_id": {
                 "type": "string"
-              },
-              "floating_ip": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "format": "ipv4"
-                  },
-                  {
-                    "type": "string",
-                    "maxLength": 0
-                  }
-                ]
               },
               "additional_networks": {
                 "type": "object",
