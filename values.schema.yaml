@@ -47,33 +47,6 @@ description:
   ----------------------------------------------------------------------
 # sub-schemas used later on in the actual schema
 $defs:
-  gotpl:
-    type: string
-    pattern: "^{{ .* }}$"
-
-  username-password:
-    anyOf:
-      - type: object
-        additionalProperties: false
-        patternProperties:
-          "^(username|password)$":
-            type: string
-      - $ref: "#/$defs/gotpl"
-
-  boolean-string:
-    type: string
-    enum: ["true", "false", ""]
-
-  enabled:
-    anyOf:
-      - type: boolean
-      - $ref: "#/$defs/gotpl"
-      - $ref: "#/$defs/boolean-string"
-
-  string-with-gotpl:
-    type: string
-    pattern: ".*{{ .* }}.*"
-
   ipv4-cidr:
     type: string
     pattern: ^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(?:\/([1-9]|[12]\d|3[01]))$
@@ -156,7 +129,6 @@ properties:
     anyOf:
       - type: string
         pattern: "^oci://.*"
-      - $ref: "#/$defs/string-with-gotpl"
 
   metallb_helm_version: # -------------------------------
     type: string
