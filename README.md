@@ -21,6 +21,8 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `k8s_version` | kubernetes version to be used; add "+rke2r1" for cabpr (RKE2) clusters | `"v1.24.12"` |
 | `control_plane_replicas` | nodes number for control plane | `3` |
 | `worker_replicas` | nodes number for workers | `0` |
+| `cluster_services_cidrs` | network ranges (in CIDR notation) list from which Services networks are allocated | `["10.43.0.0/16"]` |
+| `cluster_pods_cidrs` | network ranges (in CIDR notation) list from which Pod networks are allocated | `["10.42.0.0/16"]` |
 | `capd.docker_host_socket` | host path extra mount for CAPD controller | `"/var/run/docker.sock"` |
 | `capo.flavor_name` | OpenStack flavor name for control plane | `"m1.large"` |
 | `capo.worker_flavor_name` | OpenStack flavor name for workers | `"m1.large"` |

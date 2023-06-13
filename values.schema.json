@@ -47,6 +47,10 @@
     "string-with-gotpl": {
       "type": "string",
       "pattern": ".*{{ .* }}.*"
+    },
+    "ipv4-cidr": {
+      "type": "string",
+      "pattern": "^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(?:\\/([1-9]|[12]\\d|3[01]))$"
     }
   },
   "additionalProperties": false,
@@ -95,6 +99,18 @@
     },
     "worker_replicas": {
       "type": "integer"
+    },
+    "cluster_services_cidrs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ipv4-cidr"
+      }
+    },
+    "cluster_pods_cidrs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ipv4-cidr"
+      }
     },
     "capd": {
       "type": "object",
