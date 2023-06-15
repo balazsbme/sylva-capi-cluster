@@ -125,7 +125,7 @@ spec:
   allowAllInClusterTraffic: true
   tags:
   - {{ $envAll.Values.capo.resources_tag }}
-{{ if .Values.capo.control_plane_az }}
+{{ if $envAll.Values.capo.control_plane_az }}
   controlPlaneAvailabilityZones: {{ $envAll.Values.capo.control_plane_az | toJson }}
 {{ end }}
 {{ else if eq $machine_deployment_def.infra_provider "capv" }}
