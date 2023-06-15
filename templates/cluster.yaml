@@ -9,9 +9,9 @@ metadata:
 spec:
   clusterNetwork:
     services:
-      cidrBlocks: {{ .Values.cluster_services_cidrs | toJson }}
+      cidrBlocks: {{ .Values.cluster_services_cidrs | toYaml | nindent 8 }}
     pods:
-      cidrBlocks: {{ .Values.cluster_pods_cidrs | toJson }}
+      cidrBlocks: {{ .Values.cluster_pods_cidrs | toYaml | nindent 8 }}
     serviceDomain: cluster.local
 # TODO: check if all infra providers need Cluster.spec.controlPlaneEndpoint
 {{ if eq .Values.capi_providers.infra_provider "capv" }}
