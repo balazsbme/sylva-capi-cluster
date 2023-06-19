@@ -108,6 +108,9 @@
       "type": "string",
       "format": "hostname"
     },
+    "kubelet_extra_args": {
+      "tyype": "object"
+    },
     "ntp": {
       "type": "object",
       "additionalProperties": false,
@@ -181,6 +184,31 @@
           }
         }
       }
+    },
+    "users": {
+      "type": "array",
+      "items": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "ssh_keys": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
     },
     "metal3": {
       "type": "object"

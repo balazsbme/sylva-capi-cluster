@@ -51,6 +51,10 @@ $defs:
     type: string
     pattern: ^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(?:\/([1-9]|[12]\d|3[01]))$
 
+  ipv4-cidr:
+    type: string
+    pattern: ^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(?:\/([1-9]|[12]\d|3[01]))$
+
 # lines with '# -------------------------------' correspond to keys in values.yaml
 # (the rest being the JSONSchema language itself)
 
@@ -144,6 +148,9 @@ properties:
     type: string
     format: hostname
 
+  kubelet_extra_args:
+    tyype: object
+
   ntp:  # -------------------------------
     type: object
     additionalProperties: false
@@ -195,6 +202,21 @@ properties:
                   type: string
                   format: uri
                   pattern: "^(https?://.*|)$"
+
+  users: # -------------------------------
+    type: array
+    items:
+    - type: object
+      additionalProperties: false
+      required:
+      - name
+      properties:
+        name: # -------------------------------
+          type: string
+        ssh_keys: # -------------------------------
+          type: array
+          items:
+            - type: string
 
 
 # TODO: add schema properties for machine_deployment_default, machine_deployments, images and metal3 once we agree on the data structure format

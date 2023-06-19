@@ -59,8 +59,7 @@ networkData:
         - ens1f0
         - ens1f1
       bondMode: 802.3ad
-      macAddress:
-        fromHostInterface: ens1f0
+      macAddress: {}
     vlans:
     - id: bond0.13
       vlanID: 13

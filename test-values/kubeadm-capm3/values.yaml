@@ -1,0 +1,75 @@
+# Default values for sylva-capi-cluster kubeadm-capm3 Sylva cluster.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+name: workload-cluster
+
+cis_profile: null
+
+capi_providers:
+  infra_provider: capd # capd, capo, capm3 or capv
+  bootstrap_provider: cabpk # cabpr (RKE2) or cabpk (kubeadm)
+
+image: null
+
+# kubernetes version to be used
+k8s_version: v1.24.12 # add "+rke2r1" for cabpr (RKE2) clusters
+
+# Nodes number for controlplane and workers
+control_plane_replicas: 1
+worker_replicas: 0
+
+cluster_external_ip: 172.27.0.100 # use the .100 (or any other that wouldn't be assigned by Docker) IP from the local kind subnet, returned by: docker network inspect -f '{{json .}}' kind | jq -r .IPAM.Config[0].Subnet
+cluster_external_domain: null
+
+machine_deployment_default: null
+
+machine_deployments: null
+
+# boolean conditioning cluster.provisioning.cattle.io resource creation for the cluster
+# to trigger capi-rancher-import operator https://gitlab.com/sylva-projects/sylva-elements/helm-charts/capi-rancher-import.git
+capi_rancher_import: false
+
+#proxies:
+#  http_proxy: http://proxy.rd.francetelecom.fr:8080
+#  https_proxy: http://proxy.rd.francetelecom.fr:8080
+#  no_proxy: repos.tech.orange,localhost,127.0.0.1,192.168.0.0/16,172.16.0.0/12,10.0.0.0/8
+
+registry_mirrors:
+  default_settings:
+    skip_verify: true
+    override_path: true
+  hosts_config:
+    docker.io:
+      - mirror_url: https://172.20.129.169/v2/proxy_cache_diod_docker.io
+    quay.io:
+      - mirror_url: https://172.20.129.169/v2/proxy_cache_diod_quay.io
+    registry.gitlab.com:
+      - mirror_url: https://172.20.129.169/v2/proxy_cache_diod_registry.gitlab.com
+    k8s.gcr.io:
+      - mirror_url: https://172.20.129.169/v2/proxy_cache_diod_k8s.gcr.io
+    ghcr.io:
+      - mirror_url: https://172.20.129.169/v2/proxy_cache_diod_ghcr.io
+    registry.k8s.io:
+      - mirror_url: https://172.20.129.169/v2/proxy_cache_diod_registry.k8s.io
+
+ntp:
+  enabled: true
+  servers:
+    - 172.20.1.104
+    - 172.20.1.108
+
+users:
+- name: admin
+  ssh_keys:
+    - "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDJXeQ/z21RGmqVodnMGkz8G/y7y3o\
+       N8stEHh3EMHS0trCkW2aHK/DK7yY5hAoAV2jPePITA7PMrlxIWbVE5Sv1pnkVme0hVL\
+       QKL323Q2QxjwXnS8Ef1pQvppBHXkEXcge+4wCEvV1bmPhluDfORuKtJikIAupgQLajF\
+       GqxmJdCnVCdipw8WSVDPUNHmYfQfIvmJPL5t1F7yBGI7UegzBzwmK2xJFTtzUHq5F5H\
+       an2G20PwxQK9sCVsQAKB5BdyWEWulD9S+CFKct3ki32CPLMIxxtuAnbs5ODvD+A1zVS\
+       QEFiByZspjwe9flFS069CbpqcbQCFFOagmWuU/eyna8tDzLnyDMDkA0QTSE/k1lLVHL\
+       3dEJe67Qj3lfLq1+hW3iTKD3XUvCLq4nqWVaOoifP+P4gD3u+l3qTI9SkSnHj9n7Fcv\
+       2Zh7r145as7s1kRwuTNJum/QdONVoNeI8iaBPdeP/E2Sui9wOKghaR/hzRRbEwBimBY\
+       fBQ3AmQi4aMlGZ5JJcHkejDu2cTZYjhuGsqdaPd3LxKO3ee6F5SYgFfN4uco99KCSKs\
+       YN6UWLk/kft6XyYn9lUhOFYW0esgfSY/TQXwyY7Wpb6Oxw3EX8+W9yKIdEYXKBdkQuZ\
+       OXhAuFQksTo1wLyfccQ2dY6WvdGC8MekTKuaSUmV/FqVKhTDUqnQ=="    
