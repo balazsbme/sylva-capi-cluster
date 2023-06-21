@@ -1,0 +1,193 @@
+{{- if eq .Values.capi_providers.bootstrap_provider "cabpk" }}
+{{ include "XMachineTemplate-CP" . }}
+---
+apiVersion: controlplane.cluster.x-k8s.io/v1beta1
+kind: KubeadmControlPlane
+metadata:
+  name: {{ .Values.name }}-control-plane
+  namespace: default
+spec:
+  replicas: {{ ternary "1" .Values.control_plane_replicas (eq .Values.capi_providers.infra_provider "capd") }}
+  version: {{ .Values.k8s_version }}
+  machineTemplate:
+{{ if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") }}
+    metadata:
+      labels:
+        health-check: control-plane
+{{ end }}
+    infrastructureRef:
+{{ if eq .Values.capi_providers.infra_provider "capd" }}
+      apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+      kind: DockerMachineTemplate
+      name: {{ .Values.name }}-cp-{{ include "DockerMachineTemplateSpec" . | sha1sum | trunc 10 }}
+{{ else if eq .Values.capi_providers.infra_provider "capo" }}
+      apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
+      kind: OpenStackMachineTemplate
+      name: {{ .Values.name }}-cp-{{ include "OpenStackMachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
+{{ else if eq .Values.capi_providers.infra_provider "capv" }}
+      apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+      kind: VSphereMachineTemplate
+      name: {{ .Values.name }}-cp-{{ include "VSphereMachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
+{{ else if eq .Values.capi_providers.infra_provider "capm3" }}
+      apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
+      kind: Metal3MachineTemplate
+      name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
+{{ end }}
+  kubeadmConfigSpec:
+    preKubeadmCommands:
+# TODO: check if all infra providers can agree on same set of KubeadmControlPlane.spec.kubeadmConfigSpec.preKubeadmCommands
+# except the .Values.capi_rancher_import (DNS client config) scenario, which differs for CAPD (no service restart)
+{{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capd") }}
+      - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
+      - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
+      - sysctl --system
+      # Remove default mirroring configuration for k8s.gcr.io as it can't coexist with registry config dir
+      - sed -i '/k8s.gcr.io/d' /etc/containerd/config.toml
+      - grep -q config_path /etc/containerd/config.toml || echo "[plugins.\"io.containerd.grpc.v1.cri\".registry]\n  config_path = \"/etc/containerd/registry.d\"" >>  /etc/containerd/config.toml
+      {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.capi_rancher_import }}
+      - systemctl restart systemd-resolved
+      {{- end }}
+      {{- if .Values.proxies.http_proxy }}
+      - systemctl daemon-reload
+      {{- end }}      
+      - systemctl restart containerd.service
+{{- else if eq .Values.capi_providers.infra_provider "capv" }}
+      - hostname {{`"{{ ds.meta_data.hostname }}"`}}
+      - echo "::1         ipv6-localhost ipv6-loopback" >/etc/hosts
+      - echo "127.0.0.1   localhost" >>/etc/hosts
+      - echo "127.0.0.1  {{`{{ ds.meta_data.hostname }}`}}" >>/etc/hosts
+      - echo {{`"{{ ds.meta_data.hostname }}"`}} >/etc/hostname
+      - update-ca-certificates
+      {{- if .Values.capi_rancher_import }}
+      - systemctl restart systemd-resolved
+      {{- end }}
+      {{- if .Values.proxies.http_proxy }}
+      - systemctl daemon-reload
+      - systemctl restart containerd.service
+      {{- end }}
+{{- else if eq .Values.capi_providers.infra_provider "capm3" }}
+    {{- if or .Values.proxies.http_proxy .Values.capi_rancher_import }}
+      {{- if .Values.capi_rancher_import }}
+      - systemctl restart systemd-resolved
+      {{- end }}
+      {{- if .Values.proxies.http_proxy }}
+      - systemctl daemon-reload
+      - systemctl restart containerd.service
+      {{- end }}
+    {{- else }}
+      []
+    {{- end }}
+{{- end }}
+    files:
+{{ $kubeadmcpfiles := list }}
+{{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") }}
+    {{- $kubeadmcpfiles = include "kubernetes_kubeadm_vip" . | append $kubeadmcpfiles }}
+{{- end }}
+{{- if .Values.capi_rancher_import }}
+    {{- $kubeadmcpfiles = include "resolv_conf" . | append $kubeadmcpfiles -}}
+{{- end }}
+{{- if (.Values.registry_mirrors | dig "hosts_config" "") }}
+    {{- $kubeadmcpfiles = include "registry_mirrors" . | append $kubeadmcpfiles  -}}
+{{- end }}
+{{- if .Values.proxies.http_proxy }}
+    {{-  $kubeadmcpfiles = include "containerd_proxy_conf" . | append $kubeadmcpfiles -}}
+{{- end }}
+{{- if $kubeadmcpfiles -}}
+    {{- range $kubeadmcpfiles -}}
+        {{ . | indent 6 }}
+    {{- end }}
+{{- else }}
+        []
+{{- end }}
+    postKubeadmCommands:
+{{ if eq .Values.capi_providers.infra_provider "capd" }}
+      - kubectl --kubeconfig /etc/kubernetes/admin.conf taint nodes --all node-role.kubernetes.io/control-plane-
+      - kubectl --kubeconfig /etc/kubernetes/admin.conf taint nodes --all node-role.kubernetes.io/master-
+{{ else if eq .Values.capi_providers.infra_provider "capo" }}
+      - export KUBECONFIG=/etc/kubernetes/admin.conf
+      - kubectl taint nodes --all node-role.kubernetes.io/master-
+{{ else if eq .Values.capi_providers.infra_provider "capv" }}
+      []
+{{ else if eq .Values.capi_providers.infra_provider "capm3" }}
+      []
+{{ end }}
+    initConfiguration:
+      nodeRegistration:
+{{ if eq .Values.capi_providers.infra_provider "capd" }}
+        kubeletExtraArgs:
+          eviction-hard: nodefs.available<0%,nodefs.inodesFree<0%,imagefs.available<0%
+          register-with-taints: ""
+{{ else if eq .Values.capi_providers.infra_provider "capo" }}
+        kubeletExtraArgs:
+          provider-id: openstack:///{{`{{ ds.meta_data.uuid }}`}}
+        name: {{`'{{ ds.meta_data.name }}'`}}
+{{ else if eq .Values.capi_providers.infra_provider "capv" }}
+        criSocket: /var/run/containerd/containerd.sock
+        kubeletExtraArgs:
+          cloud-provider: external
+        name: {{`'{{ ds.meta_data.hostname }}'`}}
+{{ else if eq .Values.capi_providers.infra_provider "capm3" }}
+        kubeletExtraArgs:
+          cloud-provider: baremetal
+        name: {{`'{{ ds.meta_data.local_hostname }}'`}}
+{{ end }}
+    joinConfiguration:
+      nodeRegistration:
+{{ if eq .Values.capi_providers.infra_provider "capd" }}
+        kubeletExtraArgs:
+          eviction-hard: nodefs.available<0%,nodefs.inodesFree<0%,imagefs.available<0%
+          register-with-taints: ""
+{{ else if eq .Values.capi_providers.infra_provider "capo" }}
+        kubeletExtraArgs:
+          provider-id: openstack:///{{`{{ ds.meta_data.uuid }}`}}
+        name: {{`'{{ ds.meta_data.name }}'`}}
+{{ else if eq .Values.capi_providers.infra_provider "capv" }}
+        criSocket: /var/run/containerd/containerd.sock
+        kubeletExtraArgs:
+          cloud-provider: external
+        name: {{`'{{ ds.meta_data.hostname }}'`}}
+{{ else if eq .Values.capi_providers.infra_provider "capm3" }}
+        kubeletExtraArgs:
+          cloud-provider: baremetal
+        name: {{`'{{ ds.meta_data.local_hostname }}'`}}
+{{ end }}
+    clusterConfiguration:
+{{ if eq .Values.capi_providers.infra_provider "capd" }}
+      apiServer:
+        certSANs:
+        - localhost
+        - 127.0.0.1
+      controllerManager:
+        extraArgs:
+          enable-hostpath-provisioner: "true"
+{{ else if eq .Values.capi_providers.infra_provider "capo" }}
+      # TODO: check for CAPO why there's no clusterConfiguration
+{{ else if eq .Values.capi_providers.infra_provider "capv" }}
+      apiServer:
+        certSANs:
+        - {{ .Values.cluster_external_ip }}
+        extraArgs:
+          cloud-provider: external
+      controllerManager:
+        extraArgs:
+          cloud-provider: external
+{{ else if eq .Values.capi_providers.infra_provider "capm3" }}
+      apiServer:
+        extraArgs:
+          cloud-provider: baremetal
+      controllerManager:
+        extraArgs:
+          cloud-provider: baremetal
+{{ end }}
+{{ if eq .Values.capi_providers.infra_provider "capv" }}
+    users:
+      - name: capv
+        sshAuthorizedKeys:
+        - {{ .Values.capv.ssh_key }}
+        sudo: ALL=(ALL) NOPASSWD:ALL
+{{ end }}
+{{- if .Values.ntp }}
+    ntp:
+{{ .Values.ntp | toYaml | indent 6 }}
+{{- end }}
+{{- end }}
