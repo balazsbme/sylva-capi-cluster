@@ -1,0 +1,126 @@
+{{- if eq .Values.capi_providers.bootstrap_provider "cabpr" }}
+{{ include "XMachineTemplate-CP" . }}
+---
+apiVersion: controlplane.cluster.x-k8s.io/v1alpha1
+kind: RKE2ControlPlane
+metadata:
+  name: {{ .Values.name }}-control-plane
+  namespace: default
+spec:
+{{ if eq .Values.capi_providers.infra_provider "capd" }}
+  replicas: 1
+{{ else if eq .Values.capi_providers.infra_provider "capo" }}
+  replicas: {{ .Values.control_plane_replicas }}
+{{ else if eq .Values.capi_providers.infra_provider "capv" }}
+  replicas: {{ .Values.control_plane_replicas }}
+{{ else if eq .Values.capi_providers.infra_provider "capm3" }}
+  replicas: {{ .Values.control_plane_replicas }}
+{{ end }}
+  infrastructureRef:
+{{ if eq .Values.capi_providers.infra_provider "capd" }}
+    apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+    kind: DockerMachineTemplate
+    name: {{ .Values.name }}-cp-{{ include "DockerMachineTemplateSpec" . | sha1sum | trunc 10 }}
+{{ else if eq .Values.capi_providers.infra_provider "capo" }}
+    apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
+    kind: OpenStackMachineTemplate
+    name: {{ .Values.name }}-cp-{{ include "OpenStackMachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
+{{ else if eq .Values.capi_providers.infra_provider "capv" }}
+    apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+    kind: VSphereMachineTemplate
+    name: {{ .Values.name }}-cp-{{ include "VSphereMachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
+{{ else if eq .Values.capi_providers.infra_provider "capm3" }}
+    apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
+    kind: Metal3MachineTemplate
+    name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
+{{ end }}
+  nodeDrainTimeout: 5m
+  preRKE2Commands:
+{{- if eq .Values.capi_providers.infra_provider "capm3" }}
+    - netplan apply
+    - sleep 30 # fix to give OS time to become ready
+    - INSTALL_RKE2_ARTIFACT_PATH=/opt/rke2 INSTALL_RKE2_VERSION={{ .Values.k8s_version }} INSTALL_RKE2_TYPE=server sh /opt/rke2/install.sh
+{{- end }}
+    - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
+    - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
+    - sysctl --system
+{{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.capi_rancher_import }}
+    - systemctl restart systemd-resolved
+{{- end }}
+{{- if .Values.proxies.http_proxy }}
+    - export HTTP_PROXY={{ .Values.proxies.http_proxy }}
+    - export HTTPS_PROXY={{ .Values.proxies.https_proxy }}
+    - export NO_PROXY={{ .Values.proxies.no_proxy }}
+{{- end }}
+  files:
+{{ $rke2cpfiles := list }}
+{{- if .Values.cis_profile }}
+    {{ $rke2cpfiles = include "kubernetes_rke2_cert_manager_psp" . | append $rke2cpfiles }}
+    {{- if eq .Values.cis_profile "cis-1.6" }}
+        {{ $rke2cpfiles = include "kubernetes_rke2_metallb_psp" . | append $rke2cpfiles }}
+        {{ $rke2cpfiles = include "kubernetes_rke2_tigera_psp" . | append $rke2cpfiles  }}
+    {{- end }}
+{{- end }}
+{{- if .Values.capi_rancher_import }}
+    {{- $rke2cpfiles = include "resolv_conf" . | append $rke2cpfiles -}}
+{{- end }}
+{{- if (.Values.registry_mirrors | dig "hosts_config" "") }}
+    {{- $rke2cpfiles = include "registry_mirrors" . | append $rke2cpfiles  -}}
+{{- end }}
+{{- if .Values.proxies.http_proxy }}
+    {{- $rke2cpfiles = include "rke2_server_containerd_proxy" . | append $rke2cpfiles -}}
+    {{- $rke2cpfiles = include "rke2_agent_containerd_proxy" . | append $rke2cpfiles -}}
+{{- end }}
+{{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") (eq .Values.capi_providers.infra_provider "capm3") }}
+    {{- $rke2cpfiles = include "kubernetes_rke2_ingress" . | append $rke2cpfiles  -}}
+    {{- $rke2cpfiles = include "kubernetes_rke2_metallb" . | append $rke2cpfiles  -}}
+    {{- $rke2cpfiles = include "kubernetes_rke2_vip" . | append $rke2cpfiles  -}}
+    {{- $rke2cpfiles = include "rke2_config_toml" . | append $rke2cpfiles  -}}
+{{- end }}
+{{- if $rke2cpfiles -}}
+    {{- range $rke2cpfiles }}
+{{ . | indent 4 }}
+    {{- end }}
+{{- else }}
+      []
+{{- end }}
+  agentConfig:
+    version: {{ .Values.k8s_version }}
+    # TODO: test a rke2-capd deployment with "cis_profile: cis-1.6" to see what breaks
+    # excluding from rke2-capd for now
+    {{- if .Values.cis_profile }}    
+    cisProfile: {{ .Values.cis_profile }}
+    {{- end }}
+    airGapped: {{ .Values.air_gapped }}
+    kubelet:
+      extraArgs:
+{{ if eq .Values.capi_providers.infra_provider "capd" }}
+        - "eviction-hard=nodefs.available<0%,nodefs.inodesFree<0%,imagefs.available<0%"
+{{ else if eq .Values.capi_providers.infra_provider "capo" }}
+        - "provider-id=openstack:///{{`{{ ds.meta_data.uuid }}`}}"
+{{ else if eq .Values.capi_providers.infra_provider "capv" }}
+        - "--cloud-provider=external"
+{{ else if eq .Values.capi_providers.infra_provider "capm3" }}
+        - "provider-id=metal3://{{`{{ ds.meta_data.uuid }}`}}"
+{{ end }}
+{{ if eq .Values.capi_providers.infra_provider "capm3" }}
+    nodeName: {{`'{{ ds.meta_data.local_hostname }}'`}}
+{{ end }}
+{{- if .Values.ntp }}
+    ntp:
+{{ .Values.ntp | toYaml | indent 6 }}
+{{- end }}
+  serverConfig:
+{{ if eq .Values.capi_providers.infra_provider "capd" }}
+    tlsSan:
+      - localhost
+      - 127.0.0.1
+{{ else if eq .Values.capi_providers.infra_provider "capo" }}
+    cni: calico
+{{ else if eq .Values.capi_providers.infra_provider "capm3" }}
+    cni: calico
+    advertiseAddress: {{ .Values.cluster_external_ip }}
+{{ else }}
+    {}
+{{ end }}
+{{- end }}
