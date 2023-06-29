@@ -197,12 +197,18 @@ properties:
                   pattern: "^(https?://.*|)$"
 
 
-# TODO: add schema properties for machine_deployment_default, machine_deployments, images and metal3 once we agree on the data structure format
+  # TODO: add schema properties for default, control_plane, machine_deployment_default, machine_deployments, images and metal3 once we agree on the data structure format
 
   metal3: # -------------------------------
     type: object
 
   images: # -------------------------------
+    type: object
+
+  default: # -------------------------------
+    type: object
+
+  control_plane: # -------------------------------
     type: object
 
   machine_deployments: # -------------------------------

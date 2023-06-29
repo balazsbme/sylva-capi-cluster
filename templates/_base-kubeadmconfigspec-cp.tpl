@@ -1,0 +1,43 @@
+{{- define "base-kubeadmConfigSpec-CP" }}
+initConfiguration:
+  nodeRegistration:
+    kubeletExtraArgs: {{ mergeOverwrite (deepCopy .Values.default.kubelet_extra_args) (deepCopy .Values.control_plane.kubelet_extra_args) | toYaml | nindent 6 }}
+joinConfiguration:
+  nodeRegistration:
+    kubeletExtraArgs: {{ mergeOverwrite (deepCopy .Values.default.kubelet_extra_args) (deepCopy .Values.control_plane.kubelet_extra_args) | toYaml | nindent 6 }}
+clusterConfiguration: {}
+ntp: {{ .Values.ntp | toYaml | nindent 2 }}
+preKubeadmCommands:
+  {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.capi_rancher_import }}
+  - systemctl restart systemd-resolved
+  {{- end }}
+  {{- if .Values.proxies.http_proxy }}
+  - systemctl daemon-reload
+  - systemctl restart containerd.service
+  {{- end }}
+  - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
+files:
+{{ $kubeadmcpfiles := list }}
+{{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") }}
+    {{- $kubeadmcpfiles = include "kubernetes_kubeadm_vip" . | append $kubeadmcpfiles }}
+{{- end }}
+{{- if .Values.capi_rancher_import }}
+    {{- $kubeadmcpfiles = include "resolv_conf" . | append $kubeadmcpfiles -}}
+{{- end }}
+{{- if (.Values.registry_mirrors | dig "hosts_config" "") }}
+    {{- $kubeadmcpfiles = include "registry_mirrors" . | append $kubeadmcpfiles  -}}
+{{- end }}
+{{- if .Values.proxies.http_proxy }}
+    {{-  $kubeadmcpfiles = include "containerd_proxy_conf" . | append $kubeadmcpfiles -}}
+{{- end }}
+{{- if $kubeadmcpfiles -}}
+  {{- range $kubeadmcpfiles -}}
+    {{ . | indent 2 }}
+  {{- end }}
+{{- else }}
+    []
+{{- end }}
+postKubeadmCommands:
+  - echo "Kubeadm bootstrap was successful" > /var/log/my-custom-file.log
+users: []
+{{- end }}
