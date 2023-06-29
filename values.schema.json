@@ -188,6 +188,12 @@
     "images": {
       "type": "object"
     },
+    "default": {
+      "type": "object"
+    },
+    "control_plane": {
+      "type": "object"
+    },
     "machine_deployments": {
       "type": "object"
     },

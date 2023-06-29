@@ -113,8 +113,18 @@ mgmt_cluster_external_domain: sylva # management cluster external domain, for de
 metallb_helm_oci_url: oci://replace_me # OCI registry endpoint for MetalLB chart used in RKE2 deployments; leave it unset/empty for non-OCI based deployments (with Internet access)
 metallb_helm_version: 0.13.9 # MetalLB chart version
 
+default:
+  kubelet_extra_args:
+    anonymous-auth: "false"
+
+control_plane:
+  kubelet_extra_args:
+    anonymous-auth: "true"
+
 machine_deployment_default: # set of default values for MachineDeployments
   # infra_provider: capo # capd, capo, capm3 or capv
+  kubelet_extra_args:
+    anonymous-auth: "true"
   replicas: 4 # default number of worker nodes for each MachineDeployment
   metadata:
     labels: # set of default labels for MachineDeployments
