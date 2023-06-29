@@ -17,7 +17,7 @@ apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
 kind: Metal3DataTemplate
 metadata:
   name: {{ .Values.name }}-cp-metadata-{{ include "Metal3DataTemplateSpec-CP" . | sha1sum | trunc 10 }}
-  namespace: default
+  namespace: {{ .Release.Namespace }}
 spec:
 # NOTE: the Metal3DataTemplate.spec fields .metaData & .networkData are immutable
 # per https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/docs/api.md#updating-metadata-and-networkdata

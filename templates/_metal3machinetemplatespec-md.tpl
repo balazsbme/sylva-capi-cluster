@@ -24,7 +24,7 @@ apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
 kind: Metal3DataTemplate
 metadata:
   name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}
-  namespace: default
+  namespace: {{ $envAll.Release.Namespace }}
 spec:
 # NOTE: the Metal3DataTemplate.spec fields .metaData & .networkData are immutable
 # per https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/docs/api.md#updating-metadata-and-networkdata
@@ -90,7 +90,7 @@ usage: |
     kind: Metal3MachineTemplate
     metadata:
       name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces | include "Metal3MachineTemplateSpec-MD" | sha1sum | trunc 10 }}
-      namespace: default
+      namespace: {{ $envAll.Release.Namespace }}
       labels:
         role: worker
     {{ include "sylva-capi-cluster.labels" $envAll | indent 4 }}
@@ -116,7 +116,7 @@ usage: |
     kind: Metal3DataTemplate
     metadata:
       name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}
-      namespace: default
+      namespace: {{ $envAll.Release.Namespace }}
     spec:
     {{ tuple $envAll $machine_network_interfaces | include "Metal3DataTemplateSpec-MD" | indent 2 }}
 
@@ -126,7 +126,7 @@ return: |
     kind: Metal3DataTemplate
     metadata:
       name: workload-cluster-md-metadata-md0-23e71e0c5d
-      namespace: default
+      namespace: {{ $envAll.Release.Namespace }}
     spec:
       clusterName: workload-cluster
       metaData:

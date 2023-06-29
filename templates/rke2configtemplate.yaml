@@ -6,7 +6,7 @@ apiVersion: bootstrap.cluster.x-k8s.io/v1alpha1
 kind: RKE2ConfigTemplate
 metadata:
   name: {{ .Values.name }}-{{ include "RKE2ConfigTemplateSpec" . | sha1sum | trunc 10 }}
-  namespace: default
+  namespace: {{ .Release.Namespace }}
 spec:
   template:
     spec:
