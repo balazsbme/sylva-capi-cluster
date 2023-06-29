@@ -115,27 +115,21 @@ metallb_helm_version: 0.13.9 # MetalLB chart version
 
 default:
   kubelet_extra_args:
-    anonymous-auth: "false"
+    anonymous-auth: "true"
 
 control_plane:
   kubelet_extra_args:
     anonymous-auth: "true"
 
-machine_deployment_default: {} # set of default values for MachineDeployments
-  # # infra_provider: capo # capd, capo, capm3 or capv
-  # replicas: 4 # default number of worker nodes for each MachineDeployment
-  # metadata:
-  #   labels: # set of default labels for MachineDeployments
-  #     mdLabel: defMdLabelValue
-  #   annotations: # set of default annotations for MachineDeployments
-  #     mdAnnotation: defMdAnnotationValue
-  # # NOTE: concept of AZ; currently implemented for CAPO and CAPM3
-  # failure_domain: region99 # the AZ; currently implemented for CAPO and CAPM3
-  # network_interfaces: # set of default values for MachineDeployments network interfaces; currently implemented for CAPO and CAPM3
-  #   ens10f0:
-  #     bond_mode: balance-xor
-  #   ens10f1:
-  #     bond_mode: balance-xor
+machine_deployment_default:  # set of default values for MachineDeployments
+  kubelet_extra_args:
+    anonymous-auth: "true"
+  # infra_provider: capo # capd, capo, capm3 or capv
+  replicas: 1 # default number of worker nodes for each MachineDeployment
+  metadata:
+    labels: {}
+    annotations: {}
+  network_interfaces: {} # set of default values for MachineDeployments network interfaces; currently implemented for CAPO and CAPM3
 
 machine_deployments: {} # set of MachineDeployments
   # md0:
@@ -144,7 +138,7 @@ machine_deployments: {} # set of MachineDeployments
   #   metadata:
   #     labels:
   #       mdLabel: mdLabelValue0
-  #   failure_domain: region0
+  #   failure_domain: region0 # the AZ; currently implemented for CAPO and CAPM3
   #   network_interfaces:
   #     # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
   #     ens1f0:
@@ -179,7 +173,7 @@ machine_deployments: {} # set of MachineDeployments
   #   metadata:
   #     annotations:
   #       mdAnnotation: mdAnnotationValue1
-  #   failure_domain: region1
+  #   failure_domain: region1 # the AZ; currently implemented for CAPO and CAPM3
   #   network_interfaces:
   #     # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
   #     ens10f0:
