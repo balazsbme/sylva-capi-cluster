@@ -1,9 +1,11 @@
 {{- define "base-kubeadmConfigSpec-CP" }}
 initConfiguration:
   nodeRegistration:
+    taints: []
     kubeletExtraArgs: {{ mergeOverwrite (deepCopy .Values.default.kubelet_extra_args) (deepCopy .Values.control_plane.kubelet_extra_args) | toYaml | nindent 6 }}
 joinConfiguration:
   nodeRegistration:
+    taints: []
     kubeletExtraArgs: {{ mergeOverwrite (deepCopy .Values.default.kubelet_extra_args) (deepCopy .Values.control_plane.kubelet_extra_args) | toYaml | nindent 6 }}
 clusterConfiguration: {}
 ntp: {{ .Values.ntp | toYaml | nindent 2 }}
