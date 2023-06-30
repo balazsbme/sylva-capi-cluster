@@ -90,12 +90,14 @@ metal3:
   worker_machine_image_checksum: # checksum for BM worker node image
   worker_machine_image_checksum_type: md5 # checksum type for BM worker node image
   public_pool_name: "public-pool"
+  public_pool_interface: "bond0"
   public_pool_network: 172.20.36.128
   public_pool_gateway: "172.20.36.129"
   public_pool_end: 172.20.36.150
   public_pool_start: 172.20.36.140
   public_pool_prefix: "26"
   provisioning_pool_name: "provisioning-pool"
+  provisioning_pool_interface: "bond0.13"
   provisioning_pool_network: 172.20.39.192
   provisioning_pool_gateway: 172.20.39.193
   provisioning_pool_end: 172.20.39.219

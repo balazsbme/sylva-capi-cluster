@@ -62,26 +62,34 @@ usage: |
       md0:
         :
         network_interfaces:
-          ens1f0:
+          bond0:
             bond_mode: 802.3ad
-            bond: bond0
+            interfaces:
+              - ens1fO
+              - ens1f1
+            vlans:
+              - id: 92
+          bond1:
+            bond_mode: 802.3ad
+            interfaces:
+              - ens2fO
+              - ens2f1
+            vlans:
+              - id: 92
+          ens1f0:
             vlans:
               - id: 206
           ens1f1:
-            bond_mode: 802.3ad
-            bond: bond0
             vlans:
               - id: 206
           ens2f0:
-            bond_mode: 802.3ad
-            bond: bond1
+            type: phy
             vlans:
-              - id: 92
+              - id: 206
           ens2f1:
-            bond_mode: 802.3ad
-            bond: bond1
+            type: phy
             vlans:
-              - id: 92
+              - id: 206
 
   Inside XMachineTemplate-MD named template:
     {{ range $machine_deployment_name, $machine_deployment_def := $envAll.Values.machine_deployments }}
@@ -228,41 +236,47 @@ networkData:
   links:
     ethernets:
     {{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
+    {{- if not (hasKey $machine_network_interface_def "bond_mode") }}
     - id: {{ $machine_network_interface_name }}
       macAddress:
         fromHostInterface: {{ $machine_network_interface_name }}
-      type: phy
+      type: {{ dig "type" "phy" $machine_network_interface_def  }}
+    {{- end }}
     {{- end }}
     bonds:
-    {{- range $machine_network_interface_bond_name, $machine_network_interface_bond_def := fromYaml (tuple $ $machine_network_interfaces | include "dictOfBonds") }}
-    - id: {{ $machine_network_interface_bond_name }}
+    {{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
+    {{- if hasKey $machine_network_interface_def "bond_mode" }}
+    - id: {{ $machine_network_interface_name }}
       bondLinks:
-        {{- range $machine_network_interface_per_bond := (tuple $ $machine_network_interfaces $machine_network_interface_bond_name | include "listOfInterfacesPerBond"  | split ",") }}
-        - {{ $machine_network_interface_per_bond }}
+        {{- range $bond_interfaces := $machine_network_interface_def.interfaces }}
+        - {{ $bond_interfaces }}
         {{- end }}
-      bondMode: {{ $machine_network_interface_bond_def.bond_mode }}
+      bondMode: {{ $machine_network_interface_def.bond_mode }}
       macAddress:
-        fromHostInterface: {{ $machine_network_interface_bond_def.first_phy_interface }}
+        fromHostInterface: {{ first $machine_network_interface_def.interfaces }}
+    {{- end }}
     {{- end }}
     vlans:
-    - id: bond0.13
-      vlanID: 13
-      vlanLink: bond0
-      macAddress:
-        fromHostInterface: ens1f0
+    {{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
+    {{- if hasKey $machine_network_interface_def "bond_mode" }}
+{{ tuple $ $machine_network_interface_name $machine_network_interface_def | include "listOfVlansPerBond" | indent 4}}
+    {{- else }}
+{{ tuple $ $machine_network_interface_name $machine_network_interface_def | include "listOfVlansPerInterface" | indent 4}}
+    {{- end }}
+    {{- end }}
   networks:
     ipv4:
-    - id: bond0
+    - id: {{ $envAll.Values.metal3.provisioning_pool_interface }}
       ipAddressFromIPPool: {{ $envAll.Values.metal3.provisioning_pool_name }}
-      link: bond0
+      link: {{ $envAll.Values.metal3.provisioning_pool_interface }}
       routes:
       - gateway:
           fromIPPool: {{ $envAll.Values.metal3.provisioning_pool_name }}
         network: {{ $envAll.Values.metal3.provisioning_pool_network }}
         prefix: {{ $envAll.Values.metal3.provisioning_pool_prefix }}
-    - id: bond0.13
+    - id: {{ $envAll.Values.metal3.public_pool_interface }}
       ipAddressFromIPPool: {{ $envAll.Values.metal3.public_pool_name }}
-      link: bond0.13
+      link: {{ $envAll.Values.metal3.public_pool_interface }}
       routes:
       - gateway:
           fromIPPool: {{ $envAll.Values.metal3.public_pool_name }}
