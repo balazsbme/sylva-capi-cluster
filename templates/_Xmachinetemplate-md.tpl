@@ -52,7 +52,7 @@ spec:
     spec:
 {{ tuple $envAll $machine_deployment_def.identity_ref_secret $machine_deployment_def.network_interfaces | include "OpenStackMachineTemplateSpec-MD" | indent 6 }}
 {{ else if eq $machine_deployment_def.infra_provider "capv" }}
-apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
 kind: VSphereMachineTemplate
 metadata:
   name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ include "VSphereMachineTemplateSpec-MD" $envAll | sha1sum | trunc 10 }}

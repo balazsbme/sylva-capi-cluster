@@ -12,25 +12,25 @@ spec:
       cluster.x-k8s.io/cluster-name: {{ .Values.name }}
   resources:
   - kind: Secret
-    name: vsphere-csi-controller
+    name: {{ .Values.name }}-vsphere-csi-controller
   - kind: ConfigMap
-    name: vsphere-csi-controller-role
+    name: {{ .Values.name }}-vsphere-csi-controller-role
   - kind: ConfigMap
-    name: vsphere-csi-controller-binding
+    name: {{ .Values.name }}-vsphere-csi-controller-binding
   - kind: Secret
-    name: csi-vsphere-config
+    name: {{ .Values.name }}-csi-vsphere-config
   - kind: ConfigMap
-    name: csi.vsphere.vmware.com
+    name: {{ .Values.name }}-csi.vsphere.vmware.com
   - kind: ConfigMap
-    name: vsphere-csi-node
+    name: {{ .Values.name }}-vsphere-csi-node
   - kind: ConfigMap
-    name: vsphere-csi-controller
+    name: {{ .Values.name }}-vsphere-csi-controller
   - kind: Secret
-    name: cloud-controller-manager
+    name: {{ .Values.name }}-cloud-controller-manager
   - kind: Secret
-    name: cloud-provider-vsphere-credentials
+    name: {{ .Values.name }}-cloud-provider-vsphere-credentials
   - kind: ConfigMap
-    name: cpi-manifests
+    name: {{ .Values.name }}-cpi-manifests
   - kind: ConfigMap
     name: {{ .Values.name }}-storageclass
 ---
@@ -46,7 +46,7 @@ stringData:
 apiVersion: v1
 kind: Secret
 metadata:
-  name: vsphere-csi-controller
+  name: {{ .Values.name }}-vsphere-csi-controller
   namespace: {{ .Release.Namespace }}
 stringData:
   data: |
@@ -166,7 +166,7 @@ data:
       - list
 kind: ConfigMap
 metadata:
-  name: vsphere-csi-controller-role
+  name: {{ .Values.name }}-vsphere-csi-controller-role
   namespace: {{ .Release.Namespace }}
 ---
 apiVersion: v1
@@ -186,13 +186,13 @@ data:
       namespace: kube-system
 kind: ConfigMap
 metadata:
-  name: vsphere-csi-controller-binding
+  name: {{ .Values.name }}-vsphere-csi-controller-binding
   namespace: {{ .Release.Namespace }}
 ---
 apiVersion: v1
 kind: Secret
 metadata:
-  name: csi-vsphere-config
+  name: {{ .Values.name }}-csi-vsphere-config
   namespace: {{ .Release.Namespace }}
 stringData:
   data: |
@@ -229,7 +229,7 @@ data:
       attachRequired: true
 kind: ConfigMap
 metadata:
-  name: csi.vsphere.vmware.com
+  name: {{ .Values.name }}-csi.vsphere.vmware.com
   namespace: {{ .Release.Namespace }}
 ---
 apiVersion: v1
@@ -362,7 +362,7 @@ data:
         type: RollingUpdate
 kind: ConfigMap
 metadata:
-  name: vsphere-csi-node
+  name: {{ .Values.name }}-vsphere-csi-node
   namespace: {{ .Release.Namespace }}
 ---
 apiVersion: v1
@@ -490,13 +490,13 @@ data:
             name: socket-dir
 kind: ConfigMap
 metadata:
-  name: vsphere-csi-controller
+  name: {{ .Values.name }}-vsphere-csi-controller
   namespace: {{ .Release.Namespace }}
 ---
 apiVersion: v1
 kind: Secret
 metadata:
-  name: cloud-controller-manager
+  name: {{ .Values.name }}-cloud-controller-manager
   namespace: {{ .Release.Namespace }}
 stringData:
   data: |
@@ -513,7 +513,7 @@ type: addons.cluster.x-k8s.io/resource-set
 apiVersion: v1
 kind: Secret
 metadata:
-  name: cloud-provider-vsphere-credentials
+  name: {{ .Values.name }}-cloud-provider-vsphere-credentials
   namespace: {{ .Release.Namespace }}
 stringData:
   data: |
@@ -750,7 +750,7 @@ data:
         type: RollingUpdate
 kind: ConfigMap
 metadata:
-  name: cpi-manifests
+  name: {{ .Values.name }}-cpi-manifests
   namespace: {{ .Release.Namespace }}
 ---
 apiVersion: v1

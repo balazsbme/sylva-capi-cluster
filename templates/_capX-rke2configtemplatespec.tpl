@@ -22,7 +22,6 @@ files: []
 {{- define "capv-RKE2ConfigTemplateSpec" }}
 agentConfig:
   kubelet:
-    # TODO: confirm agentConfig.kubelet.extraArgs for CAPV
     extraArgs: []
   nodeName: {{`"{{ ds.meta_data.hostname }}"`}}
 preRKE2Commands:
