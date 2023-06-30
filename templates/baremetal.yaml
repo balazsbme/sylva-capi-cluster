@@ -1,0 +1,39 @@
+{{ if eq .Values.capi_providers.infra_provider "capm3" }}
+{{- $envAll := . }}
+{{- range $bmh_name, $bmh_data := .Values.baremetal_hosts }}
+
+  {{/*********** Finalize the definition of the baremetal_host.X
+  item by merging the baremetal_host_default */}}
+  {{- $bmh_def := dict -}}
+  {{- $bmh_def := deepCopy ($envAll.Values.baremetal_host_default | default dict) -}}
+  {{- $bmh_def := mergeOverwrite $bmh_def $bmh_data -}}
+
+  {{/*********** Prepare complete labels used in generated object */}}
+  {{- $labels := dict -}}
+  {{- $labels := deepCopy ($bmh_def.bmh_metadata.labels | default dict) -}}
+  {{- $_ := mergeOverwrite $labels (include "sylva-capi-cluster.labels" $envAll | fromYaml) -}}
+
+  {{- $bmh_credentials := $bmh_def.credentials }}
+  {{- $bmh_spec := $bmh_def.bmh_spec }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $bmh_name }}-secret
+  namespace: {{ $envAll.Release.Namespace }}
+type: Opaque
+stringData:
+  username: {{ $bmh_credentials.username }}
+  password: {{ $bmh_credentials.password }}
+---
+apiVersion: metal3.io/v1alpha1
+kind: BareMetalHost
+metadata:
+  name: {{ $bmh_name }}-{{ tuple $envAll $bmh_name $bmh_spec | include "BaremetalHostSpec"  | indent 2 | sha1sum | trunc 10 }}
+  namespace: {{ $envAll.Release.Namespace }}
+  labels:
+{{ $labels | toYaml | indent 4 }}
+spec:
+{{- tuple $envAll $bmh_name $bmh_spec | include "BaremetalHostSpec"  | indent 2 }}
+{{- end }}
+{{- end }}
