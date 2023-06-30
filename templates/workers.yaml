@@ -28,7 +28,7 @@ apiVersion: cluster.x-k8s.io/v1beta1
 kind: MachineDeployment
 metadata:
   name: {{ $envAll.Values.name }}-worker-md-{{ $machine_deployment_name }}
-  namespace: default
+  namespace: {{ $envAll.Release.Namespace }}
   labels:
     cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
 {{ $labels | toYaml | indent 4 }}
@@ -100,7 +100,7 @@ apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
 kind: DockerCluster
 metadata:
   name: {{ $envAll.Values.name }}
-  namespace: default
+  namespace: {{ $envAll.Release.Namespace }}
 spec:
   controlPlaneEndpoint:
     host: {{ $envAll.Values.cluster_external_ip }}
@@ -110,7 +110,7 @@ apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
 kind: OpenStackCluster
 metadata:
   name: {{ $envAll.Values.name }}
-  namespace: default
+  namespace: {{ $envAll.Release.Namespace }}
 spec:
   cloudName: capo_cloud
   externalNetworkId: {{ $envAll.Values.capo.network_id }}
@@ -133,7 +133,7 @@ apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
 kind: VSphereCluster
 metadata:
   name: {{ $envAll.Values.name }}
-  namespace: default
+  namespace: {{ $envAll.Release.Namespace }}
 spec:
   controlPlaneEndpoint:
     host: {{ $envAll.Values.cluster_external_ip }}
@@ -148,7 +148,7 @@ apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
 kind: Metal3Cluster
 metadata:
   name: {{ $envAll.Values.name }}
-  namespace: default
+  namespace: {{ $envAll.Release.Namespace }}
 spec:
   controlPlaneEndpoint:
     host: {{ $envAll.Values.cluster_external_ip }}

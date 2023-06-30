@@ -24,7 +24,10 @@ preKubeadmCommands:
   - sysctl --system
   # Remove default mirroring configuration for k8s.gcr.io as it can't coexist with registry config dir
   - sed -i '/k8s.gcr.io/d' /etc/containerd/config.toml
-  - grep -q config_path /etc/containerd/config.toml || echo "[plugins.\"io.containerd.grpc.v1.cri\".registry]\n  config_path = \"/etc/containerd/registry.d\"" >>  /etc/containerd/config.toml
+  - grep -q config_path /etc/containerd/config.toml || echo "[plugins.\"io.containerd.grpc.v1.cri\".registry]\n  config_path
+    = \"/etc/containerd/registry.d\"" >>  /etc/containerd/config.toml
+  - systemctl restart containerd.service
+  - systemctl daemon-reload && systemctl restart containerd.service
 files: []
 postKubeadmCommands:
   # dummy; added to cover for the case of empty list of commands
@@ -52,7 +55,10 @@ preKubeadmCommands:
   - sysctl --system
   # Remove default mirroring configuration for k8s.gcr.io as it can't coexist with registry config dir
   - sed -i '/k8s.gcr.io/d' /etc/containerd/config.toml
-  - grep -q config_path /etc/containerd/config.toml || echo "[plugins.\"io.containerd.grpc.v1.cri\".registry]\n  config_path = \"/etc/containerd/registry.d\"" >>  /etc/containerd/config.toml
+  - grep -q config_path /etc/containerd/config.toml || echo "[plugins.\"io.containerd.grpc.v1.cri\".registry]\n  config_path
+    = \"/etc/containerd/registry.d\"" >>  /etc/containerd/config.toml
+  - systemctl restart containerd.service
+  - systemctl daemon-reload && systemctl restart containerd.service
 files: []
 postKubeadmCommands:
   # dummy; added to cover for the case of empty list of commands
