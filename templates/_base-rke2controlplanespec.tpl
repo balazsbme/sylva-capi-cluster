@@ -2,6 +2,7 @@
 agentConfig:
   version: {{ .Values.k8s_version }}
   airGapped: {{ .Values.air_gapped }}
+  nodeTaints: []
   kubelet:
     extraArgs:
       {{ range $kubelet_flag_key, $kubelet_flag_value := mergeOverwrite (deepCopy .Values.default.kubelet_extra_args) (deepCopy .Values.control_plane.kubelet_extra_args) }}

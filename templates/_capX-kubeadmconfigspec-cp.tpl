@@ -27,9 +27,8 @@ preKubeadmCommands:
   - grep -q config_path /etc/containerd/config.toml || echo "[plugins.\"io.containerd.grpc.v1.cri\".registry]\n  config_path = \"/etc/containerd/registry.d\"" >>  /etc/containerd/config.toml
 files: []
 postKubeadmCommands:
+  # dummy; added to cover for the case of empty list of commands
   - export KUBECONFIG=/etc/kubernetes/admin.conf
-  - kubectl taint nodes --all node-role.kubernetes.io/control-plane-
-  - kubectl taint nodes --all node-role.kubernetes.io/master-
 users: []
 {{- end }}
 
@@ -56,8 +55,8 @@ preKubeadmCommands:
   - grep -q config_path /etc/containerd/config.toml || echo "[plugins.\"io.containerd.grpc.v1.cri\".registry]\n  config_path = \"/etc/containerd/registry.d\"" >>  /etc/containerd/config.toml
 files: []
 postKubeadmCommands:
+  # dummy; added to cover for the case of empty list of commands
   - export KUBECONFIG=/etc/kubernetes/admin.conf
-  - kubectl taint nodes --all node-role.kubernetes.io/master-
 users: []
 {{- end }}
 
