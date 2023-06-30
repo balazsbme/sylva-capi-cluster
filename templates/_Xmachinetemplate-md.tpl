@@ -30,7 +30,7 @@ apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
 kind: DockerMachineTemplate
 metadata:
   name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ include "DockerMachineTemplateSpec" $envAll | sha1sum | trunc 10 }}
-  namespace: default
+  namespace: {{ $envAll.Release.Namespace }}
   labels:
     role: worker
 {{ $labels | toYaml | indent 4 }}
@@ -43,7 +43,7 @@ apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
 kind: OpenStackMachineTemplate
 metadata:
   name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.identity_ref_secret $machine_deployment_def.network_interfaces | include "OpenStackMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
-  namespace: default
+  namespace: {{ $envAll.Release.Namespace }}
   labels:
     role: worker
 {{ $labels | toYaml | indent 4 }}
@@ -56,7 +56,7 @@ apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
 kind: VSphereMachineTemplate
 metadata:
   name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ include "VSphereMachineTemplateSpec-MD" $envAll | sha1sum | trunc 10 }}
-  namespace: default
+  namespace: {{ $envAll.Release.Namespace }}
   labels:
     role: worker
 {{ $labels | toYaml | indent 4 }}
@@ -69,7 +69,7 @@ apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
 kind: Metal3MachineTemplate
 metadata:
   name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces | include "Metal3MachineTemplateSpec-MD" | sha1sum | trunc 10 }}
-  namespace: default
+  namespace: {{ $envAll.Release.Namespace }}
   labels:
     role: worker
 {{ $labels | toYaml | indent 4 }}

@@ -10,7 +10,7 @@ apiVersion: controlplane.cluster.x-k8s.io/v1alpha1
 kind: RKE2ControlPlane
 metadata:
   name: {{ .Values.name }}-control-plane
-  namespace: default
+  namespace: {{ .Release.Namespace }}
 spec:
   replicas: {{ ternary "1" .Values.control_plane_replicas (eq .Values.capi_providers.infra_provider "capd") }}
   nodeDrainTimeout: 5m
