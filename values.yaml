@@ -142,29 +142,37 @@ machine_deployments: {} # set of MachineDeployments
   #       mdLabel: mdLabelValue0
   #   failure_domain: region0 # the AZ; currently implemented for CAPO and CAPM3
   #   network_interfaces:
-  #     # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
-  #     ens1f0:
+  #    # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
+  #     bond0:
   #       # bond_mode can be one of balance-rr, active-backup, balance-xor, broadcast, balance-tlb, balance-alb, 802.3ad
   #       # https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/api/v1alpha5/metal3datatemplate_types.go#L201-L202
   #       bond_mode: 802.3ad
-  #       bond: bond0
+  #       interfaces:
+  #         - ens1f0
+  #         - ens1f1
+  #       vlans:
+  #         - id: 92
+  #     bond1:
+  #       bond_mode: 802.3ad
+  #       interfaces:
+  #         - ens2f0
+  #         - ens2f1
   #       vlans:
   #         - id: 206
+  #     ens1f0:
+  #       vlans:
+  #         - id: 92
   #     ens1f1:
-  #       bond_mode: 802.3ad
-  #       bond: bond0
+  #       vlans:
+  #         - id: 92
+  #     ens2f0:
+  #       type: phy
   #       vlans:
   #         - id: 206
-  #     ens2f0:
-  #       bond_mode: 802.3ad
-  #       bond: bond1
-  #       vlans:
-  #         - id: 92
   #     ens2f1:
-  #       bond_mode: 802.3ad
-  #       bond: bond1
+  #       type: phy
   #       vlans:
-  #         - id: 92
+  #         - id: 206
   #     # for CAPO folowing are used and mapped to OpenStackMachine.spec.template.spec.ports
   #     secondary: # .description
   #       network_id: c314d52c-80fe-42b6-9092-55be383d1951 # .network.id; VN needs to exist in OpenStack tenant
@@ -178,12 +186,18 @@ machine_deployments: {} # set of MachineDeployments
   #   failure_domain: region1 # the AZ; currently implemented for CAPO and CAPM3
   #   network_interfaces:
   #     # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
-  #     ens10f0:
-  #       bond: bond0
+  #     bond0:
+  #       # bond_mode can be one of balance-rr, active-backup, balance-xor, broadcast, balance-tlb, balance-alb, 802.3ad
+  #       # https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/api/v1alpha5/metal3datatemplate_types.go#L201-L202
+  #       interfaces:
+  #         - ens1f0
+  #         - ens1f1
   #       vlans:
   #         - id: 33
-  #     ens10f1:
-  #       bond: bond0
+  #     ens1f0:
+  #       vlans:
+  #         - id: 33
+  #     ens1f1:
   #       vlans:
   #         - id: 33
   #   # for CAPO folowing is used to override OpenStackMachineTemplate.spec.template.spec.identityRef for a MachineDeployment
