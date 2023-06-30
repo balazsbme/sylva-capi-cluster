@@ -217,6 +217,12 @@ properties:
   machine_deployment_default: # -------------------------------
     type: object
 
+  baremetal_hosts: # -------------------------------
+    type: object
+
+  baremetal_host_default: # -------------------------------
+    type: object
+
 allOf:
   - if:
       properties:
