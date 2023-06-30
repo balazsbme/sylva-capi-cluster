@@ -1,15 +1,8 @@
 {{/*
-abstract: |
-  Returns a dict having as keys all the bonds used by machine_deployments.X.network_interfaces, like:
-    bond0:
-      bond_mode: 802.3ad
-      first_phy_interface: ens1f0
-    bond10:
-      bond_mode: 802.3ad
-      first_phy_interface: ens10f0
+Return a list of all VLANs that are configured on same bond
 
 values: |
-  tuple $ $machine_network_interfaces | include "dictOfBonds"
+  tuple $ $machine_network_interface_name $machine_network_interface_def | include "listOfVlansPerBond"
 
 usage: |
   In values.yaml:
@@ -17,112 +10,129 @@ usage: |
       md0:
         :
         network_interfaces:
-          ens1f0:
+          bond0:
             bond_mode: 802.3ad
-            bond: bond0
-          ens1f1:
+            interfaces:
+              - ens1fO
+              - ens1f1
+            vlans:
+              - id: 92
+          bond1:
             bond_mode: 802.3ad
-            bond: bond0
-          ens10f0:
-            bond_mode: 802.3ad
-            bond: bond10
-          ens10f1:
-            bond_mode: 802.3ad
-            bond: bond10
+            interfaces:
+              - ens2fO
+              - ens2f1
+            vlans:
+              - id: 206
 
   Inside Metal3DataTemplateSpec-MD named template:
-    bonds:
-    {{ range $machine_network_interface_bond_name, $machine_network_interface_bond_def := fromYaml (tuple $ $machine_network_interfaces | include "dictOfBonds") }}
-    - id: {{ $machine_network_interface_bond_name }}
-    {{ end }}
+    vlans:
+    {{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
+    {{- if hasKey $machine_network_interface_def "bond_mode" }}
+{{ tuple $ $machine_network_interface_name $machine_network_interface_def | include "listOfVlansPerBond" | indent 4}}
+    {{- else }}
+{{ tuple $ $machine_network_interface_name $machine_network_interface_def | include "listOfVlansPerInterface" | indent 4}}
+    {{- end }}
+    {{- end }}
 
 return: |
-  Dict with all bonds as keys iterated:
-    bonds:
-    - id: bond0
-    - id: bond10
+  networkData:
+    links:
+      vlans:
+      - id: bond0.92
+        vlanID: 92
+        vlanLink: bond0
+        macAddress:
+          fromHostInterface: ens1f0
+      - id: bond1.206
+        vlanID: 206
+        vlanLink: bond1
+        macAddress:
+          fromHostInterface: ens2f0
 */}}
-{{- define "dictOfBonds" -}}
-{{- $envAll := index . 0 -}}
-{{- $machine_network_interfaces := index . 1 -}}
-{{- $machine_network_interface_bond_dict := dict -}}
-{{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces -}}
-    {{/* we save the bond_mode for bond X from the first interface found to have bond X set */}}
-    {{- $machine_network_interface_bond := dig "bond" "no_bond" $machine_network_interface_def -}}
-    {{- if not (hasKey $machine_network_interface_bond_dict $machine_network_interface_bond) -}}
-      {{- $_ := set $machine_network_interface_bond_dict $machine_network_interface_bond (dict "bond_mode" (dig "bond_mode" "no_bond_mode" $machine_network_interface_def)) -}}
-      {{- $machine_network_interface_bond_dict := mergeOverwrite $machine_network_interface_bond_dict (dict $machine_network_interface_bond (dict "first_phy_interface" $machine_network_interface_name)) -}}
-    {{- end -}}
-{{- end -}}
-{{- $machine_network_interface_bond_dict | toYaml -}}
-{{- end -}}
 
-{{/*
-abstract: |
-  Returns a list of all interfaces that are part of same bond
-
-values: |
-  tuple $ $machine_network_interfaces $machine_network_interface_bond_name | include "listOfInterfacesPerBond"
-
-usage: |
-  In values.yaml:
-    machine_deployments:
-      md0:
-        :
-        network_interfaces:
-          ens1f0:
-            bond_mode: 802.3ad
-            bond: bond0
-          ens1f1:
-            bond_mode: 802.3ad
-            bond: bond0
-
-  Inside Metal3DataTemplateSpec-MD named template:
-    bondLinks:
-      {{ range $machine_network_interface_per_bond := (tuple $ $machine_network_interfaces "bond0" | include "listOfInterfacesPerBond"  | split ",") }}
-      - {{ $machine_network_interface_per_bond }}
-      {{ end }}
-
-return: |
-  List items for all interfaces using a specific bond:
-    bondLinks:
-      - ens1f0
-      - ens1f1
-*/}}
-{{- define "listOfInterfacesPerBond" -}}
-{{- $envAll := index . 0 -}}
-{{- $machine_network_interfaces := index . 1 -}}
-{{- $machine_network_interface_bond := index . 2 -}}
-{{- $machine_network_interface_list := list -}}
-{{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces -}}
-    {{/* check if interface's bond is for the one of interest and save interface name in list of bond physical components if so */}}
-    {{- if eq (dig "bond" "no_bond" $machine_network_interface_def) $machine_network_interface_bond -}}
-        {{- $machine_network_interface_list = append $machine_network_interface_list $machine_network_interface_name -}}
-    {{- end -}}
-{{- end -}}
-{{ join "," $machine_network_interface_list }}
-{{- end -}}
-
-{{/*
-Return a list of all VLAN IDs that are configured on same bond
--- Currently not working
 
 {{- define "listOfVlansPerBond" -}}
 {{- $envAll := index . 0 -}}
-{{- $machine_network_interfaces := index . 1 -}}
-{{- $machine_network_interface_bond := index . 2 -}}
-{{- $machine_network_interface_vlan_list := list -}}
-{{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces -}}
-    {{- range $machine_network_interface_per_bond := (tuple $ $machine_network_interfaces $machine_network_interface_bond | include "listOfInterfacesPerBond"  | split ",") -}}
-        {{- if eq $machine_network_interface_name $machine_network_interface_per_bond -}}
-            {{- range $machine_network_interface_vlan := (dig "id" "no_id" (dig "vlans" "no_vlans" $machine_network_interface_def | fromJson)) -}}
-                {{- if not (hasKey $machine_network_interface_vlan_list $machine_network_interface_vlan) -}}
-                    {{- $machine_network_interface_vlan_list = append $machine_network_interface_vlan_list $machine_network_interface_vlan -}}
-                {{- end -}}
-            {{- end -}}
-        {{- end -}}
-    {{- end -}}
+{{- $machine_network_interface_name := index . 1 -}}
+{{- $machine_network_interface_def  := index . 2 -}}
+{{- $machine_bond_vlan_list := list -}}
+{{- if hasKey $machine_network_interface_def "vlans" }}
+  {{- range $vlan := $machine_network_interface_def.vlans }}
+     {{- $vland_id := cat $machine_network_interface_name "." $vlan.id | nospace | toYaml }}
+     {{- $machine_bond_vlan_dict := dict "id" $vland_id  -}}
+     {{- $_ := set $machine_bond_vlan_dict "vlanID" $vlan.id -}}
+     {{- $_ := set $machine_bond_vlan_dict "vlanLink" $machine_network_interface_name -}}
+     {{- $_ := set $machine_bond_vlan_dict  "macAddress" (dict "fromHostInterface" (first $machine_network_interface_def.interfaces | toYaml)) -}}
+     {{- $machine_bond_vlan_list = append $machine_bond_vlan_list $machine_bond_vlan_dict -}}
+  {{- end -}}
 {{- end -}}
-{{ join "," $machine_network_interface_vlan_list }}
+{{- if not (empty $machine_bond_vlan_list) -}}
+{{- $machine_bond_vlan_list | toYaml }}
 {{- end -}}
+{{- end -}}
+
+{{/*
+Return a list of all VLANs that are configured on same interface
+
+values: |
+  tuple $ $machine_network_interface_name $machine_network_interface_def | include "listOfVlansPerInterface"
+
+usage: |
+  In values.yaml:
+    machine_deployments:
+      md0:
+        :
+        network_interfaces:
+          ens1f0:
+            vlans:
+              - id: 92
+          ens1f1:
+            vlans:
+              - id: 92
+
+  Inside Metal3DataTemplateSpec-MD named template:
+    vlans:
+    {{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
+    {{- if hasKey $machine_network_interface_def "bond_mode" }}
+{{ tuple $ $machine_network_interface_name $machine_network_interface_def | include "listOfVlansPerBond" | indent 4}}
+    {{- else }}
+{{ tuple $ $machine_network_interface_name $machine_network_interface_def | include "listOfVlansPerInterface" | indent 4}}
+    {{- end }}
+    {{- end }}
+
+return: |
+  networkData:
+    links:
+      vlans:
+      - id: ens1f0.92
+        vlanID: 92
+        vlanLink: ens1f0
+        macAddress:
+          fromHostInterface: ens1f0
+      - id: ens1f1.92
+        vlanID: 92
+        vlanLink: ens1f1
+        macAddress:
+          fromHostInterface: ens1f1
 */}}
+
+{{- define "listOfVlansPerInterface" -}}
+{{- $envAll := index . 0 -}}
+{{- $machine_network_interface_name := index . 1 -}}
+{{- $machine_network_interface_def  := index . 2 -}}
+{{- $machine_interface_vlan_list := list -}}
+{{- if hasKey $machine_network_interface_def "vlans" }}
+  {{- range $vlan := $machine_network_interface_def.vlans }}
+     {{- $vland_id := cat $machine_network_interface_name "." $vlan.id | nospace | toYaml }}
+     {{- $machine_interface_vlan_dict := dict "id" $vland_id  -}}
+     {{- $_ := set $machine_interface_vlan_dict "vlanID" $vlan.id -}}
+     {{- $_ := set $machine_interface_vlan_dict "vlanLink" $machine_network_interface_name -}}
+     {{- $_ := set $machine_interface_vlan_dict  "macAddress" (dict "fromHostInterface" $machine_network_interface_name) -}}
+     {{- $machine_interface_vlan_list = append $machine_interface_vlan_list $machine_interface_vlan_dict -}}
+  {{- end -}}
+{{- end -}}
+{{- if not (empty $machine_interface_vlan_list) -}}
+{{- $machine_interface_vlan_list | toYaml }}
+{{- end -}}
+{{- end -}}
