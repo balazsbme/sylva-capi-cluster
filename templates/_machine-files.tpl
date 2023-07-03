@@ -78,6 +78,14 @@ Create the Kubernetes manifest for kubeadm VIP .yaml file
           value: "1"
         - name: address
           value: {{ .Values.cluster_external_ip }}
+        {{- if .Values.bgp_lbs.kube_vip }}
+        - name: bgp_enable
+          value: "true"
+        {{- range $key, $value := .Values.bgp_lbs.kube_vip }}
+        - name: {{ $key }}
+          value: {{ $value }}
+        {{- end }}
+        {{- end }}
         - name: prometheus_server
           value: :2112
         # Renovate Bot needs additional information to detect the kube-vip version:
