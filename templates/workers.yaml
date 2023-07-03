@@ -23,6 +23,11 @@
   {{- $_ := set $machine_deployment_def "identity_ref_secret" (printf "%s-cloud-config" $envAll.Values.name) -}}
   {{ end }}
   {{ end }}
+
+  {{/*********** Set the default machine_deployments.X.kubelet_extra_args to empty dict, if not specifically defined */}}
+  {{ if not ($machine_deployment_def.kubelet_extra_args) }}
+  {{- $_ := set $machine_deployment_def "kubelet_extra_args" (dict) -}}
+  {{ end }}
 ---
 apiVersion: cluster.x-k8s.io/v1beta1
 kind: MachineDeployment
@@ -67,7 +72,7 @@ spec:
 {{ else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpr" }}
           apiVersion: bootstrap.cluster.x-k8s.io/v1alpha1
           kind: RKE2ConfigTemplate
-          name: {{ $envAll.Values.name }}-{{ include "RKE2ConfigTemplateSpec" $envAll | sha1sum | trunc 10 }}
+          name: {{ $envAll.Values.name }}-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.kubelet_extra_args | include "RKE2ConfigTemplateSpec" | sha1sum | trunc 10 }}
 {{ end }}
       infrastructureRef:
 {{ if eq $machine_deployment_def.infra_provider "capd" }}
