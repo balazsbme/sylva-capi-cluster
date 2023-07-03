@@ -120,7 +120,7 @@ baremetal_host_default: {}
 #      password: admin
 #    bmh_metadata:
 #      labels:
-#        cluster-role: master
+#        cluster-role: control-plane
 #    bmh_spec:
 #      online: true
 #      externallyProvisioned: false
