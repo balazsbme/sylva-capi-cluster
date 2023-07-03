@@ -90,14 +90,12 @@ metal3:
   worker_machine_image_checksum: # checksum for BM worker node image
   worker_machine_image_checksum_type: md5 # checksum type for BM worker node image
   public_pool_name: "public-pool"
-  public_pool_interface: "bond0"
   public_pool_network: 172.20.36.128
   public_pool_gateway: "172.20.36.129"
   public_pool_end: 172.20.36.150
   public_pool_start: 172.20.36.140
   public_pool_prefix: "26"
   provisioning_pool_name: "provisioning-pool"
-  provisioning_pool_interface: "bond0.13"
   provisioning_pool_network: 172.20.39.192
   provisioning_pool_gateway: 172.20.39.193
   provisioning_pool_end: 172.20.39.219
@@ -161,7 +159,25 @@ default:
 control_plane:
   kubelet_extra_args:
     anonymous-auth: "true"
-      
+  infra:
+    provisioning_pool_interface: "bond0.13"
+    public_pool_interface: "bond0"
+    network_interfaces:
+      # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
+      bond0:
+        # bond_mode can be one of balance-rr, active-backup, balance-xor, broadcast, balance-tlb, balance-alb, 802.3ad
+        # https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/api/v1alpha5/metal3datatemplate_types.go#L201-L202
+        bond_mode: 802.3ad
+        interfaces:
+          - ens1f0
+          - ens1f1
+        vlans:
+          - id: 13
+      ens1f0:
+        type: phy
+      ens1f1:
+        type: phy
+
 machine_deployment_default: # set of default values for MachineDeployments
   kubelet_extra_args:
     anonymous-auth: "true"
@@ -170,6 +186,8 @@ machine_deployment_default: # set of default values for MachineDeployments
   metadata:
     labels: {}
     annotations: {}
+  provisioning_pool_interface: "bond0.13"
+  public_pool_interface: "bond0"
   network_interfaces: {} # set of default values for MachineDeployments network interfaces; currently implemented for CAPO and CAPM3
 
 machine_deployments: {} # set of MachineDeployments

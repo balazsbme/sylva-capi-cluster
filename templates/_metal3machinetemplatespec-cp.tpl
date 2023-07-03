@@ -45,41 +45,48 @@ metaData:
 networkData:
   links:
     ethernets:
-    - id: ens1f0
+    {{- range $interface_name, $interface_def := .Values.control_plane.infra.network_interfaces }}
+    {{- if not (hasKey $interface_def "bond_mode") }}
+    - id: {{ $interface_name }}
       macAddress:
-        fromHostInterface: ens1f0
-      type: phy
-    - id: ens1f1
-      macAddress:
-        fromHostInterface: ens1f1
-      type: phy
+        fromHostInterface: {{ $interface_name }}
+      type: {{ dig "type" "phy" $interface_def  }}
+    {{- end }}
+    {{- end }}
     bonds:
-    - id: bond0
+    {{- range $interface_name, $interface_def := .Values.control_plane.infra.network_interfaces }}
+    {{- if hasKey $interface_def "bond_mode" }}
+    - id: {{ $interface_name }}
       bondLinks:
-        - ens1f0
-        - ens1f1
-      bondMode: 802.3ad
+        {{- range $bond_interfaces := $interface_def.interfaces }}
+        - {{ $bond_interfaces }}
+        {{- end }}
+      bondMode: {{ $interface_def.bond_mode }}
       macAddress:
-        fromHostInterface: ens1f0
+        fromHostInterface: {{ first $interface_def.interfaces }}
+    {{- end }}
+    {{- end }}
     vlans:
-    - id: bond0.13
-      vlanID: 13
-      vlanLink: bond0
-      macAddress:
-        fromHostInterface: ens1f0
+    {{- range $interface_name, $interface_def := .Values.control_plane.infra.network_interfaces }}
+    {{- if hasKey $interface_def "bond_mode" }}
+{{ tuple $ $interface_name $interface_def | include "listOfVlansPerBond" | indent 4 }}
+    {{- else }}
+{{ tuple $ $interface_name $interface_def | include "listOfVlansPerInterface" | indent 4 }}
+    {{- end }}
+    {{- end }}
   networks:
     ipv4:
-    - id: bond0
+    - id: {{ .Values.control_plane.infra.provisioning_pool_interface }}
       ipAddressFromIPPool: {{ .Values.metal3.provisioning_pool_name }}
-      link: bond0
+      link: {{ .Values.control_plane.infra.provisioning_pool_interface }}
       routes:
       - gateway:
           fromIPPool: {{ .Values.metal3.provisioning_pool_name }}
         network: {{ .Values.metal3.provisioning_pool_network }}
         prefix: {{ .Values.metal3.provisioning_pool_prefix }}
-    - id: bond0.13
+    - id: {{ .Values.control_plane.infra.public_pool_interface }}
       ipAddressFromIPPool: {{ .Values.metal3.public_pool_name }}
-      link: bond0.13
+      link: {{ .Values.control_plane.infra.public_pool_interface }}
       routes:
       - gateway:
           fromIPPool: {{ .Values.metal3.public_pool_name }}
