@@ -106,6 +106,7 @@ metal3:
 capi_rancher_import: false # boolean conditioning `cluster.provisioning.cattle.io` resource creation for the cluster, to trigger [`capi-rancher-import operator`](https://gitlab.com/sylva-projects/sylva-elements/helm-charts/capi-rancher-import.git); also conditions DNS client configuration
 
 cluster_external_ip: 55.55.55.55 # address for kube-api (and other services) exposure
+cluster_external_ip_interfaces: [] ## list, will default to [control_plane.infra.provisioning_pool_interface]
 
 mgmt_cluster_external_ip: 11.11.11.11 # management cluster external IP used as DNS resolver for Rancher (hosted in a CAPI management cluster in Sylva) FQDN in case `capi_rancher_import` is set to true
 mgmt_cluster_external_domain: sylva # management cluster external domain, for defining the DNS client

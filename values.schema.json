@@ -86,6 +86,12 @@
       "type": "string",
       "format": "ipv4"
     },
+    "cluster_external_ip_interfaces": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "metallb_helm_oci_url": {
       "anyOf": [
         {
