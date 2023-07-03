@@ -326,6 +326,14 @@ registry_mirrors: {} #add your local registry mirror to avoid rate limiting if r
     #  - mirror_url: https://<provide_your_url>
 
 bgp_lbs:
+  kube_vip: {} # add your kube-vip config if required
+    #bgp_routerid: # Typically the address of the local node
+    #bgp_routerinterface: # Used to associate the routerID with the control plane's interface.
+    #bgp_sourceif: # Determines which interface BGP should peer from
+    #bgp_sourceip: # Determines which IP address BGP should peer from
+    #bgp_as: # The AS we peer from
+    #bgp_peers: # <address:AS:password:multihop> # Comma separated list of BGP peers 
+    #vip_cidr: # Defaults "32" # Used when advertising BGP addresses (typically as x.x.x.x/32)
   metallb: {} # add your metallb-l3 config if required
     #l3_options:
     #  bgp_peers:

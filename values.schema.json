@@ -200,6 +200,35 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "kube_vip": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "bgp_routerid": {
+              "type": "string",
+              "format": "ipv4"
+            },
+            "bgp_routerinterface": {
+              "type": "string"
+            },
+            "bgp_sourceif": {
+              "type": "string"
+            },
+            "bgp_sourceip": {
+              "type": "string",
+              "format": "ipv4"
+            },
+            "bgp_as": {
+              "type": "integer"
+            },
+            "bgp_peers": {
+              "type": "string"
+            },
+            "vip_cidr": {
+              "type": "integer"
+            }
+          }
+        },
         "metallb": {
           "type": "object",
           "additionalProperties": false,
