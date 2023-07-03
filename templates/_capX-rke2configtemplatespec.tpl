@@ -32,6 +32,8 @@ files: []
 {{- end }}
 
 {{- define "capm3-RKE2ConfigTemplateSpec" }}
+registrationMethod: address
+registrationAddress: {{ .Values.cluster_external_ip }}
 agentConfig:
   kubelet:
     extraArgs:
