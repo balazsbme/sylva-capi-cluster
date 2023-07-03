@@ -2,9 +2,11 @@
 {{- $envAll := index . 0 -}}
 {{- $machine_deployment_name := index . 1 -}}
 {{- $machine_network_interfaces := index . 2 -}}
+{{- $machine_provisioning_pool_interface := index . 3 -}}
+{{- $machine_public_pool_interface := index . 4 -}}
 # https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/examples/machinedeployment/machinedeployment.yaml
 dataTemplate:
-  name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}
+  name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces $machine_provisioning_pool_interface $machine_public_pool_interface | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}
 hostSelector:
   matchLabels:
     cluster-role: worker
@@ -20,15 +22,17 @@ image:
 {{- $envAll := index . 0 -}}
 {{- $machine_deployment_name := index . 1 -}}
 {{- $machine_network_interfaces := index . 2 -}}
+{{- $machine_provisioning_pool_interface := index . 3 -}}
+{{- $machine_public_pool_interface := index . 4 -}}
 apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
 kind: Metal3DataTemplate
 metadata:
-  name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}
+  name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces $machine_provisioning_pool_interface $machine_public_pool_interface | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}
   namespace: {{ $envAll.Release.Namespace }}
 spec:
 # NOTE: the Metal3DataTemplate.spec fields .metaData & .networkData are immutable
 # per https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/docs/api.md#updating-metadata-and-networkdata
-{{ tuple $envAll $machine_network_interfaces | include "Metal3DataTemplateSpec-MD" | indent 2 }}
+{{ tuple $envAll $machine_network_interfaces $machine_provisioning_pool_interface $machine_public_pool_interface | include "Metal3DataTemplateSpec-MD" | indent 2 }}
 {{ end }}
 
 
@@ -37,7 +41,7 @@ abstract: |
   Returns the complete Metal3DataTemplate.spec.template.spec
 
 values: |
-  tuple $envAll $machine_deployment_def.network_interfaces
+  tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.provisioning_pool_interface $machine_deployment_def.public_pool_interface
 
 usage: |
   In values.yaml:
@@ -93,11 +97,11 @@ usage: |
 
   Inside XMachineTemplate-MD named template:
     {{ range $machine_deployment_name, $machine_deployment_def := $envAll.Values.machine_deployments }}
-    {{ tuple $envAll $machine_deployment_def.network_interfaces | include "Metal3DataTemplate-MD" }}
+    {{ tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.provisioning_pool_interface $machine_deployment_def.public_pool_interface | include "Metal3DataTemplate-MD" }}
     apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
     kind: Metal3MachineTemplate
     metadata:
-      name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces | include "Metal3MachineTemplateSpec-MD" | sha1sum | trunc 10 }}
+      name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.provisioning_pool_interface $machine_deployment_def.public_pool_interface | include "Metal3MachineTemplateSpec-MD" | sha1sum | trunc 10 }}
       namespace: {{ $envAll.Release.Namespace }}
       labels:
         role: worker
@@ -105,28 +109,32 @@ usage: |
     spec:
       template:
         spec:
-    {{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces | include "Metal3MachineTemplateSpec-MD" | indent 6 }}
+    {{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.provisioning_pool_interface $machine_deployment_def.public_pool_interface | include "Metal3MachineTemplateSpec-MD" | indent 6 }}
     ---
-    {{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces | include "Metal3DataTemplate-MD" }}
+    {{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.provisioning_pool_interface $machine_deployment_def.public_pool_interface | include "Metal3DataTemplate-MD" }}
 
   Inside Metal3MachineTemplateSpec-MD named template:
     {{- $envAll := index . 0 -}}
     {{- $machine_deployment_name := index . 1 -}}
     {{- $machine_network_interfaces := index . 2 -}}
+    {{- $machine_provisioning_pool_interface := index . 3 -}}
+    {{- $machine_public_pool_interface := index . 4 -}}
     dataTemplate:
-      name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}
+      name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces $machine_provisioning_pool_interface $machine_public_pool_interface | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}
 
   Inside Metal3DataTemplate-MD named template:
     {{- $envAll := index . 0 -}}
     {{- $machine_deployment_name := index . 1 -}}
     {{- $machine_network_interfaces := index . 2 -}}
+    {{- $machine_provisioning_pool_interface := index . 3 -}}
+    {{- $machine_public_pool_interface := index . 4 -}}
     apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
     kind: Metal3DataTemplate
     metadata:
-      name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}
+      name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces $machine_provisioning_pool_interface $machine_public_pool_interface | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}
       namespace: {{ $envAll.Release.Namespace }}
     spec:
-    {{ tuple $envAll $machine_network_interfaces | include "Metal3DataTemplateSpec-MD" | indent 2 }}
+    {{ tuple $envAll $machine_network_interfaces $machine_provisioning_pool_interface $machine_public_pool_interface | include "Metal3DataTemplateSpec-MD" | indent 2 }}
 
 return: |
   Renders the machine_deployments.X.network_interfaces for what's needed in CAPO only:
@@ -215,6 +223,8 @@ return: |
 {{- define "Metal3DataTemplateSpec-MD" -}}
 {{- $envAll := index . 0 -}}
 {{- $machine_network_interfaces := index . 1 -}}
+{{- $machine_provisioning_pool_interface := index . 2 -}}
+{{- $machine_public_pool_interface := index . 3 -}}
 # https://gitlab.com/sylva-projects/sylva-core/-/merge_requests/368
 # TODO: try to templatize, get diff with https://github.com/metal3-io/cluster-api-provider-metal3/blob/6a9fe1d9e9fbea791094a709d5e79ad99c63b34b/examples/machinedeployment/machinedeployment.yaml#LL56C1-L136C18
 clusterName: {{ $envAll.Values.name }}
@@ -266,17 +276,17 @@ networkData:
     {{- end }}
   networks:
     ipv4:
-    - id: {{ $envAll.Values.metal3.provisioning_pool_interface }}
+    - id: {{ $machine_provisioning_pool_interface }}
       ipAddressFromIPPool: {{ $envAll.Values.metal3.provisioning_pool_name }}
-      link: {{ $envAll.Values.metal3.provisioning_pool_interface }}
+      link: {{ $machine_provisioning_pool_interface }}
       routes:
       - gateway:
           fromIPPool: {{ $envAll.Values.metal3.provisioning_pool_name }}
         network: {{ $envAll.Values.metal3.provisioning_pool_network }}
-        prefix: {{ $envAll.Values.metal3.provisioning_pool_prefix }}
-    - id: {{ $envAll.Values.metal3.public_pool_interface }}
+        prefix: {{ $machine_public_pool_interface }}
+    - id: {{ $envAll.Values.metal3.public_pool_interface_worker }}
       ipAddressFromIPPool: {{ $envAll.Values.metal3.public_pool_name }}
-      link: {{ $envAll.Values.metal3.public_pool_interface }}
+      link: {{ $machine_public_pool_interface }}
       routes:
       - gateway:
           fromIPPool: {{ $envAll.Values.metal3.public_pool_name }}
