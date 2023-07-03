@@ -40,14 +40,14 @@ files: []
 {{- end }}
 
 {{- define "capm3-RKE2ControlPlaneSpec" }}
+registrationMethod: address
+registrationAddress: {{ .Values.cluster_external_ip }}
 agentConfig:
   cisProfile: {{ .Values.cis_profile }}
   kubelet:
     extraArgs:
       - "provider-id=metal3://{{`{{ ds.meta_data.uuid }}`}}"
   nodeName: {{`'{{ ds.meta_data.local_hostname }}'`}}
-serverConfig:
-  advertiseAddress: {{ .Values.cluster_external_ip }}
 preRKE2Commands:
   - netplan apply
   - sleep 30 # fix to give OS time to become ready
