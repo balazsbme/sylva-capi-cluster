@@ -33,7 +33,7 @@ spec:
     name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
 {{ end }}
   agentConfig: {{ mergeOverwrite $infra.agentConfig $base.agentConfig (dict "kubelet" (dict "extraArgs" (concat $base.agentConfig.kubelet.extraArgs $infra.agentConfig.kubelet.extraArgs))) | toYaml | nindent 4 }}
-  serverConfig: {{ mergeOverwrite $base.serverConfig $infra.serverConfig | toYaml | nindent 4 }}
+  serverConfig: {{ mergeOverwrite ($base.serverConfig | default dict) ($infra.serverConfig | default dict) | toYaml | nindent 4 }} 
   preRKE2Commands:
     {{ $infra.preRKE2Commands | toYaml | nindent 4 }}
     {{ $base.preRKE2Commands | toYaml | nindent 4 }}
