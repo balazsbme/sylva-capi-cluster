@@ -51,6 +51,14 @@ $defs:
     type: string
     pattern: ^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(?:\/([1-9]|[12]\d|3[01]))$
 
+  ipv4-cidr-full:
+    type: string
+    pattern: ^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(?:\/([1-9]|[12]\d|3[012]))$
+
+  ipv4-range:
+    type: string
+    pattern: ^(?:(?:[01]?[0-9]{1,2}|2[0-4][0-9]|25[0-5])\.){3}(?:[01]?[0-9]{1,2}|2[0-4][0-9]|25[0-5])-(?:(?:[01]?[0-9]{1,2}|2[0-4][0-9]|25[0-5])\.){3}(?:[01]?[0-9]{1,2}|2[0-4][0-9]|25[0-5])$
+
 # lines with '# -------------------------------' correspond to keys in values.yaml
 # (the rest being the JSONSchema language itself)
 
@@ -196,6 +204,61 @@ properties:
                   format: uri
                   pattern: "^(https?://.*|)$"
 
+  bgp_lbs:  # -------------------------------
+    type: object
+    additionalProperties: false
+    properties:
+      metallb:  # -------------------------------
+        type: object
+        additionalProperties: false
+        properties:
+          address_pools: # -------------------------------
+            type: array
+            items:
+              type: object
+              required:
+                - name
+                - addresses
+              properties:
+                name: # -------------------------------
+                  type: string
+                addresses: # -------------------------------
+                  type: array
+                  items:
+                    anyOf:
+                      - $ref: "#/$defs/ipv4-cidr-full"
+                      - $ref: "#/$defs/ipv4-range"
+          l3_options: # -------------------------------
+            type: object
+            additionalProperties: false
+            properties:
+              bgp_peers: # -------------------------------
+                type: array
+                items:
+                  type: object
+                  required:
+                    - name
+                    - local_asn
+                    - peer_asn
+                    - peer_address
+                  properties:
+                    name: # -------------------------------
+                      type: string
+                    local_asn: # -------------------------------
+                      type: integer
+                      minimum: 1
+                      maximum: 4294967295  # 2**32
+                    peer_asn: # -------------------------------
+                      type: integer
+                      minimum: 1
+                      maximum: 4294967295  # 2**32
+                    peer_address: # -------------------------------
+                      type: string
+                      format: ipv4
+                    advertised_pools: # -------------------------------
+                      type: array
+                      items:
+                        type: string
 
   # TODO: add schema properties for default, control_plane, machine_deployment_default, machine_deployments, images and metal3 once we agree on the data structure format
 

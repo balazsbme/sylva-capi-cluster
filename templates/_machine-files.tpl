@@ -213,6 +213,50 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
 {{- end }}
 
 {{/*
+Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
+*/}}
+{{- define "kubernetes_rke2_metallb_l3" -}}
+{{- if .Values.bgp_lbs.metallb }}
+- path: /var/lib/rancher/rke2/server/manifests/metallb-l3.yaml
+  owner: "root:root"
+  permissions: "0644"
+  content: |
+    {{- range .Values.bgp_lbs.metallb.address_pools }}
+      ---
+      apiVersion: metallb.io/v1beta1
+      kind: IPAddressPool
+      metadata:
+        name: {{ .name }}
+        namespace: metallb-system
+      spec:
+        addresses: {{ .addresses | toYaml | nindent 8 }}
+    {{- end -}}
+    {{- range .Values.bgp_lbs.metallb.l3_options.bgp_peers }}
+      ---
+      apiVersion: metallb.io/v1beta2
+      kind: BGPPeer
+      metadata:
+        name: {{ .name }}
+        namespace: metallb-system
+      spec:
+        myASN: {{ .local_asn }}
+        peerASN: {{ .peer_asn }}
+        peerAddress: {{ .peer_address }}
+      ---
+      apiVersion: metallb.io/v1beta1
+      kind: BGPAdvertisement
+      metadata:
+        name: {{ .name }}
+        namespace: metallb-system
+      spec:
+        ipAddressPools: {{ .advertised_pools | toYaml | nindent 8 }}
+        peers:
+        - {{ .name }}
+    {{- end }}
+{{- end }}
+{{- end }}
+
+{{/*
 Create the Kubernetes manifest for RKE2 VIP .yaml file
 */}}
 {{- define "kubernetes_rke2_vip" -}}
