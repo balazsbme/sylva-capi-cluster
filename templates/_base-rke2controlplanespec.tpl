@@ -1,4 +1,6 @@
 {{- define "base-RKE2ControlPlaneSpec" }}
+registrationMethod: internal-first
+registrationAddress: {{ .Values.cluster_external_ip }}
 agentConfig:
   version: {{ .Values.k8s_version }}
   airGapped: {{ .Values.air_gapped }}

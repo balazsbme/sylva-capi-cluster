@@ -38,4 +38,6 @@ spec:
     {{ $infra.preRKE2Commands | toYaml | nindent 4 }}
     {{ $base.preRKE2Commands | toYaml | nindent 4 }}
   files: {{ concat $base.files $infra.files | toYaml | nindent 4 }}
+  registrationMethod: {{ $infra.registrationMethod | default $base.registrationMethod }}
+  registrationAddress: {{ $infra.registrationAddress | default $base.registrationAddress }}
 {{- end }}

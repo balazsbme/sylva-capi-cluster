@@ -2,6 +2,8 @@
 {{- $envAll := index . 0 -}}
 {{- $machine_kubelet_extra_args := index . 1 -}}
 
+registrationMethod: internal-first
+registrationAddress: {{ .Values.cluster_external_ip }}
 agentConfig:
   cisProfile: {{ $envAll.Values.cis_profile }}
   version: {{ $envAll.Values.k8s_version }}

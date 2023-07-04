@@ -11,4 +11,6 @@ preRKE2Commands:
   {{ $infra.preRKE2Commands | toYaml | nindent 2 }}
   {{ $base.preRKE2Commands | toYaml | nindent 2 }}
 files: {{ concat $base.files $infra.files | toYaml | nindent 2 }}
+registrationMethod: {{ $infra.registrationMethod | default $base.registrationMethod }}
+registrationAddress: {{ $infra.registrationAddress | default $base.registrationAddress }}
 {{- end }}
