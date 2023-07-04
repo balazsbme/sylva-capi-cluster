@@ -29,11 +29,24 @@ stringData:
 apiVersion: metal3.io/v1alpha1
 kind: BareMetalHost
 metadata:
-  name: {{ $bmh_name }}-{{ tuple $envAll $bmh_name $bmh_spec | include "BaremetalHostSpec"  | indent 2 | sha1sum | trunc 10 }}
+  name: {{ $bmh_name }}
   namespace: {{ $envAll.Release.Namespace }}
   labels:
 {{ $labels | toYaml | indent 4 }}
 spec:
-{{- tuple $envAll $bmh_name $bmh_spec | include "BaremetalHostSpec"  | indent 2 }}
+  {{- if $bmh_spec.description }}
+  description: {{ $bmh_spec.description }}
+  {{- end }}
+  online: {{ $bmh_spec.online }}
+  externallyProvisioned: {{ $bmh_spec.externallyProvisioned }}
+  bmc:
+    address: {{ $bmh_spec.bmc.address }}
+    credentialsName: {{ $bmh_name }}-secret
+    disableCertificateVerification: {{ $bmh_spec.bmc.disableCertificateVerification }}
+  automatedCleaningMode: {{ $bmh_spec.automatedCleaningMode }}
+  bootMACAddress: {{ $bmh_spec.bootMACAddress }}
+  bootMode: {{ $bmh_spec.bootMode }}
+  rootDeviceHints:
+    hctl: {{ $bmh_spec.rootDeviceHints.hctl }}
 {{- end }}
 {{- end }}
