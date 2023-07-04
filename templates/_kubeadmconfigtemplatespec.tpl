@@ -1,11 +1,13 @@
 {{- define "KubeadmConfigTemplateSpec" -}}
+{{- $envAll := index . 0 -}}
+{{- $machine_kubelet_extra_args := index . 1 -}}
 
   {{/*********** Initialize the components of the KubeadmConfigTemplate.spec.template.spec fields */}}
-  {{- $base := include "base-KubeadmConfigTemplateSpec" . | fromYaml }}
-  {{- $infra := include (printf "%s-KubeadmConfigTemplateSpec" .Values.capi_providers.infra_provider) . | fromYaml }}
+  {{- $base := tuple $envAll $machine_kubelet_extra_args | include "base-KubeadmConfigTemplateSpec" | fromYaml }}
+  {{- $infra := include (printf "%s-KubeadmConfigTemplateSpec" $envAll.Values.capi_providers.infra_provider) $envAll | fromYaml }}
 
 joinConfiguration: {{ mergeOverwrite $base.joinConfiguration $infra.joinConfiguration | toYaml | nindent 2 }}
-{{- if .Values.ntp }}
+{{- if $envAll.Values.ntp }}
 ntp: {{ mergeOverwrite $base.ntp $infra.ntp | toYaml | nindent 2 }}
 {{- end }}
 preKubeadmCommands:

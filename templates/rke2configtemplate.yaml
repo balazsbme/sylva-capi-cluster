@@ -1,15 +1,37 @@
-{{- if eq .Values.capi_providers.bootstrap_provider "cabpr" }}
-{{- if .Values.machine_deployments }}
-{{- include "XMachineTemplate-MD" . }}
+{{- $envAll := . }}
+{{- if eq $envAll.Values.capi_providers.bootstrap_provider "cabpr" }}
+{{- if $envAll.Values.machine_deployments }}
+{{- include "XMachineTemplate-MD" $envAll }}
+
+{{- range $machine_deployment_name, $machine_deployment_specs := $envAll.Values.machine_deployments }}
+
+  {{/*********** Finalize the definition of the machine_deployments.X
+  item by merging the machine_deployment_default */}}
+  {{- $machine_deployment_def := dict -}}
+  {{- $machine_deployment_def := deepCopy ($envAll.Values.machine_deployment_default | default dict) -}}
+  {{- $machine_deployment_def := mergeOverwrite $machine_deployment_def $machine_deployment_specs -}}
+
+  {{/*********** Prepare complete labels used in generated object */}}
+  {{- $labels := dict -}}
+  {{- $labels := deepCopy ($machine_deployment_def.metadata.labels | default dict) -}}
+  {{- $_ := mergeOverwrite $labels (include "sylva-capi-cluster.labels" $envAll | fromYaml) -}}
+
+  {{/*********** Set the default machine_deployments.X.kubelet_extra_args to empty dict, if not specifically defined */}}
+  {{ if not ($machine_deployment_def.kubelet_extra_args) }}
+  {{- $_ := set $machine_deployment_def "kubelet_extra_args" (dict) -}}
+  {{ end }}
 ---
 apiVersion: bootstrap.cluster.x-k8s.io/v1alpha1
 kind: RKE2ConfigTemplate
 metadata:
-  name: {{ .Values.name }}-{{ include "RKE2ConfigTemplateSpec" . | sha1sum | trunc 10 }}
-  namespace: {{ .Release.Namespace }}
+  name: {{ $envAll.Values.name }}-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.kubelet_extra_args | include "RKE2ConfigTemplateSpec" | sha1sum | trunc 10 }}
+  namespace: {{ $envAll.Release.Namespace }}
+  labels:
+{{ $labels | toYaml | indent 4 }}
 spec:
   template:
     spec:
-{{- include "RKE2ConfigTemplateSpec" . | indent 6 }}
+{{- tuple $envAll $machine_deployment_def.kubelet_extra_args | include "RKE2ConfigTemplateSpec" | indent 6 }}
+{{- end }}
 {{- end }}
 {{- end }}
