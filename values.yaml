@@ -161,8 +161,8 @@ control_plane:
   kubelet_extra_args:
     anonymous-auth: "true"
   infra:
-    provisioning_pool_interface: "bond0.13"
-    public_pool_interface: "bond0"
+    provisioning_pool_interface: bond0
+    public_pool_interface: bond0.13
     network_interfaces:
       # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
       bond0:
@@ -187,8 +187,8 @@ machine_deployment_default: # set of default values for MachineDeployments
   metadata:
     labels: {}
     annotations: {}
-  provisioning_pool_interface: "bond0.13"
-  public_pool_interface: "bond0"
+  provisioning_pool_interface: bond0
+  public_pool_interface: bond0.13
   network_interfaces: {} # set of default values for MachineDeployments network interfaces; currently implemented for CAPO and CAPM3
 
 machine_deployments: {} # set of MachineDeployments
