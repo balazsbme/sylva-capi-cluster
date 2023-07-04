@@ -262,8 +262,7 @@ networkData:
         - {{ $bond_interfaces }}
         {{- end }}
       bondMode: {{ $machine_network_interface_def.bond_mode }}
-      macAddress:
-        fromHostInterface: {{ first $machine_network_interface_def.interfaces }}
+      macAddress: {}
     {{- end }}
     {{- end }}
     vlans:
