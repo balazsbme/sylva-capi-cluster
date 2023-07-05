@@ -2,9 +2,7 @@
 # https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/examples/machinedeployment/machinedeployment.yaml
 dataTemplate:
   name: {{ .Values.name }}-cp-metadata-{{ include "Metal3DataTemplateSpec-CP" . | sha1sum | trunc 10 }}
-hostSelector:
-  matchLabels:
-    cluster-role: control-plane
+hostSelector: {{ .Values.control_plane.infra.capm3.hostSelector | toYaml | nindent 2 }}
 image:
   checksum: {{ .Values.metal3.machine_image_checksum }}
   checksumType: {{ .Values.metal3.machine_image_checksum_type }}
