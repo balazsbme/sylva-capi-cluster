@@ -2,7 +2,7 @@
 agentConfig:
   # TODO: test a rke2-capd deployment with "cis_profile: cis-1.23" to see what breaks
   # excluding from rke2-capd for now
-  # cisProfile: {{ .Values.cis_profile }}
+  cisProfile: null
   kubelet:
     extraArgs:
       - "eviction-hard=nodefs.available<0%,nodefs.inodesFree<0%,imagefs.available<0%"
@@ -17,7 +17,6 @@ files: []
 
 {{- define "capo-RKE2ControlPlaneSpec" }}
 agentConfig:
-  cisProfile: {{ .Values.cis_profile }}
   kubelet:
     extraArgs:
       - "provider-id=openstack:///{{`{{ ds.meta_data.uuid }}`}}"
@@ -29,7 +28,6 @@ files: []
 
 {{- define "capv-RKE2ControlPlaneSpec" }}
 agentConfig:
-  cisProfile: {{ .Values.cis_profile }}
   kubelet:
     extraArgs:
       - "--cloud-provider=external"
@@ -43,7 +41,6 @@ files: []
 registrationMethod: address
 registrationAddress: {{ .Values.cluster_external_ip }}
 agentConfig:
-  cisProfile: {{ .Values.cis_profile }}
   kubelet:
     extraArgs:
       - "provider-id=metal3://{{`{{ ds.meta_data.uuid }}`}}"

@@ -25,8 +25,16 @@
       "type": "boolean"
     },
     "cis_profile": {
-      "type": "string",
-      "pattern": "cis-1.6|cis-1.23"
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "",
+            "cis-1.6",
+            "cis-1.23"
+          ]
+        }
+      ]
     },
     "image": {
       "type": "string"
