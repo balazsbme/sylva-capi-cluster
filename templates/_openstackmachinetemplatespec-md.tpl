@@ -50,7 +50,7 @@ return: |
           flavor: m1.large
           identityRef:
             kind: Secret
-            name: workload-cluster-cloud-config
+            name: workload-cluster-capo-cloud-config
           image: Ubuntu 20.04 Pack
           sshKeyName: sylva
           serverGroupID: foo
