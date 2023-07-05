@@ -3,7 +3,9 @@
 {{- $machine_kubelet_extra_args := index . 1 -}}
 
 agentConfig:
+{{- if $envAll.Values.cis_profile }}
   cisProfile: {{ $envAll.Values.cis_profile }}
+{{- end }}
   version: {{ $envAll.Values.k8s_version }}
   airGapped: {{ $envAll.Values.air_gapped }}
   kubelet:
