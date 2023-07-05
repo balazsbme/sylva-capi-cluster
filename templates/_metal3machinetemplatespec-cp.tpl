@@ -60,8 +60,7 @@ networkData:
         - {{ $bond_interfaces }}
         {{- end }}
       bondMode: {{ $interface_def.bond_mode }}
-      macAddress:
-        fromHostInterface: {{ first $interface_def.interfaces }}
+      macAddress: {}
     {{- end }}
     {{- end }}
     vlans:
