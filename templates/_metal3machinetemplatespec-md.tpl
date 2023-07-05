@@ -4,12 +4,11 @@
 {{- $machine_network_interfaces := index . 2 -}}
 {{- $machine_provisioning_pool_interface := index . 3 -}}
 {{- $machine_public_pool_interface := index . 4 -}}
+{{- $machine_hostSelector := index . 5 -}}
 # https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/examples/machinedeployment/machinedeployment.yaml
 dataTemplate:
   name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces $machine_provisioning_pool_interface $machine_public_pool_interface | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}
-hostSelector:
-  matchLabels:
-    cluster-role: worker
+hostSelector: {{ $machine_hostSelector | toYaml | nindent 2 }}
 image:
   checksum: {{ $envAll.Values.metal3.worker_machine_image_checksum }}
   checksumType: {{ $envAll.Values.metal3.worker_machine_image_checksum_type }}
@@ -101,7 +100,7 @@ usage: |
     apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
     kind: Metal3MachineTemplate
     metadata:
-      name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.provisioning_pool_interface $machine_deployment_def.public_pool_interface | include "Metal3MachineTemplateSpec-MD" | sha1sum | trunc 10 }}
+      name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.provisioning_pool_interface $machine_deployment_def.public_pool_interface $machine_deployment_def.capm3.hostSelector | include "Metal3MachineTemplateSpec-MD" | sha1sum | trunc 10 }}
       namespace: {{ $envAll.Release.Namespace }}
       labels:
         role: worker
@@ -109,7 +108,7 @@ usage: |
     spec:
       template:
         spec:
-    {{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.provisioning_pool_interface $machine_deployment_def.public_pool_interface | include "Metal3MachineTemplateSpec-MD" | indent 6 }}
+    {{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.provisioning_pool_interface $machine_deployment_def.public_pool_interface $machine_deployment_def.capm3.hostSelector | include "Metal3MachineTemplateSpec-MD" | indent 6 }}
     ---
     {{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.provisioning_pool_interface $machine_deployment_def.public_pool_interface | include "Metal3DataTemplate-MD" }}
 
@@ -119,6 +118,7 @@ usage: |
     {{- $machine_network_interfaces := index . 2 -}}
     {{- $machine_provisioning_pool_interface := index . 3 -}}
     {{- $machine_public_pool_interface := index . 4 -}}
+    {{- $machine_hostSelector := index . 5 -}}
     dataTemplate:
       name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces $machine_provisioning_pool_interface $machine_public_pool_interface | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}
 
