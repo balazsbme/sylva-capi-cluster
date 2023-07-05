@@ -228,8 +228,10 @@ return: |
 clusterName: {{ $envAll.Values.name }}
 metaData:
   ipAddressesFromIPPool:
-  - key: provisioningIP
+  - kind: IPPool
+    apiGroup: ipam.metal3.io
     name: {{ $envAll.Values.metal3.provisioning_pool_name }}
+    key: provisioningIP
   objectNames:
   - key: name
     object: machine
@@ -238,8 +240,10 @@ metaData:
   - key: local_hostname
     object: machine
   prefixesFromIPPool:
-  - key: provisioningCIDR
+  - kind: IPPool
+    apiGroup: ipam.metal3.io
     name: {{ $envAll.Values.metal3.provisioning_pool_name }}
+    key: provisioningCIDR
 networkData:
   links:
     ethernets:
