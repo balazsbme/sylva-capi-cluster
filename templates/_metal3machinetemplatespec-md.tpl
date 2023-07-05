@@ -283,7 +283,7 @@ networkData:
       - gateway:
           fromIPPool: {{ $envAll.Values.metal3.provisioning_pool_name }}
         network: {{ $envAll.Values.metal3.provisioning_pool_network }}
-        prefix: {{ $machine_public_pool_interface }}
+        prefix: {{ $envAll.Values.metal3.provisioning_pool_prefix }}
     - id: {{ $envAll.Values.metal3.public_pool_interface_worker }}
       ipAddressFromIPPool: {{ $envAll.Values.metal3.public_pool_name }}
       link: {{ $machine_public_pool_interface }}
