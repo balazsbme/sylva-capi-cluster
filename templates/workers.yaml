@@ -20,7 +20,7 @@
   {{/*********** Set the default machine_deployments.X.identity_ref_secret, if not specifically defined for CAPO MD */}}
   {{ if eq $machine_deployment_def.infra_provider "capo" }}
   {{ if not ($machine_deployment_def.identity_ref_secret) }}
-  {{- $_ := set $machine_deployment_def "identity_ref_secret" (printf "%s-cloud-config" $envAll.Values.name) -}}
+  {{- $_ := set $machine_deployment_def "identity_ref_secret" (printf "%s-capo-cloud-config" $envAll.Values.name) -}}
   {{ end }}
   {{ end }}
 

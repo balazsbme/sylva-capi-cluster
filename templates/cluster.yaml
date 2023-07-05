@@ -66,7 +66,7 @@ spec:
   apiServerFixedIP: {{ .Values.cluster_external_ip }}
   identityRef:
     kind: Secret
-    name: {{ .Values.name }}-cloud-config
+    name: {{ .Values.name }}-capo-cloud-config
   managedSecurityGroups: true
   disableAPIServerFloatingIP: true
   allowAllInClusterTraffic: true
