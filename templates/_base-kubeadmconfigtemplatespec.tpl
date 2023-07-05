@@ -18,13 +18,13 @@ preKubeadmCommands:
 files:
 {{- $kubeadmctfiles := list -}}
 {{- if $envAll.Values.capi_rancher_import -}}
-    {{- $kubeadmctfiles = include "resolv_conf" . | append $kubeadmctfiles -}}
+    {{- $kubeadmctfiles = include "resolv_conf" $envAll | append $kubeadmctfiles -}}
 {{- end }}
 {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") -}}
-    {{-  $kubeadmctfiles = include "registry_mirrors" . | append $kubeadmctfiles -}}
+    {{-  $kubeadmctfiles = include "registry_mirrors" $envAll | append $kubeadmctfiles -}}
 {{- end }}
 {{- if $envAll.Values.proxies.http_proxy }}
-    {{-  $kubeadmctfiles = include "containerd_proxy_conf" . | append $kubeadmctfiles -}}
+    {{-  $kubeadmctfiles = include "containerd_proxy_conf" $envAll | append $kubeadmctfiles -}}
 {{- end }}
 {{- if $kubeadmctfiles }}
     {{- range $kubeadmctfiles -}}
