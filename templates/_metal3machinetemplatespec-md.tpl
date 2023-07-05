@@ -184,15 +184,13 @@ return: |
               - ens1f0
               - ens1f1
             bondMode: 802.3ad
-            macAddress:
-              fromHostInterface: ens1f0
+            macAddress: {}
           - id: bond1
             bondLinks:
               - ens2f0
               - ens2f1
             bondMode: 802.3ad
-            macAddress:
-              fromHostInterface: ens2f0
+            macAddress: {}
           vlans:
           - id: bond0.13
             vlanID: 13
@@ -262,8 +260,7 @@ networkData:
         - {{ $bond_interfaces }}
         {{- end }}
       bondMode: {{ $machine_network_interface_def.bond_mode }}
-      macAddress:
-        fromHostInterface: {{ first $machine_network_interface_def.interfaces }}
+      macAddress: {}
     {{- end }}
     {{- end }}
     vlans:
