@@ -1,5 +1,5 @@
 {{- define "base-RKE2ControlPlaneSpec" }}
-registrationMethod: internal-first
+registrationMethod: address
 registrationAddress: {{ .Values.cluster_external_ip }}
 agentConfig:
 {{- if .Values.control_plane.rke2.additionalUserData }}
