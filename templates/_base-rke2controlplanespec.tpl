@@ -34,7 +34,12 @@ preRKE2Commands:
   - export HTTP_PROXY={{ .Values.proxies.http_proxy }}
   - export HTTPS_PROXY={{ .Values.proxies.https_proxy }}
   - export NO_PROXY={{ .Values.proxies.no_proxy }}
+  - export http_proxy={{ .Values.proxies.http_proxy }}
+  - export https_proxy={{ .Values.proxies.https_proxy }}
+  - export no_proxy={{ .Values.proxies.no_proxy }}
   {{- end }}
+  - apt update
+  - apt-get -y install iptables
   - echo 'alias ctr="/var/lib/rancher/rke2/bin/ctr --namespace k8s.io --address /run/k3s/containerd/containerd.sock"' >> /root/.bashrc
   - echo 'alias crictl="/var/lib/rancher/rke2/bin/crictl --runtime-endpoint /run/k3s/containerd/containerd.sock"' >> /root/.bashrc
   - echo 'alias kubectl="KUBECONFIG=/etc/rancher/rke2/rke2.yaml /var/lib/rancher/rke2/bin/kubectl"' >> /root/.bashrc

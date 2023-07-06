@@ -28,7 +28,12 @@ preRKE2Commands:
   - export HTTP_PROXY={{ $envAll.Values.proxies.http_proxy }}
   - export HTTPS_PROXY={{ $envAll.Values.proxies.https_proxy }}
   - export NO_PROXY={{ $envAll.Values.proxies.no_proxy }}
+  - export http_proxy={{ $envAll.Values.proxies.http_proxy }}
+  - export https_proxy={{ $envAll.Values.proxies.https_proxy }}
+  - export no_proxy={{ $envAll.Values.proxies.no_proxy }}
   {{- end }}
+  - apt update
+  - apt-get -y install iptables
 files:
 {{ $rke2ctfiles := list }}
 {{ $rke2ctfiles = include "rke2_config_toml" $envAll | append $rke2ctfiles -}}
