@@ -767,7 +767,13 @@ data:
       annotations:
         storageclass.kubernetes.io/is-default-class: "true"
     provisioner: csi.vsphere.vmware.com
+    {{- if or .Values.capv.storageClass.storagePolicyName .Values.capv.storageClass.fsType }}
     parameters:
-      storagepolicyname: "vSAN Default Storage Policy" #Optional Parameter
-      csi.storage.k8s.io/fstype: ext4 #Optional Parameter
+      {{- if .Values.capv.storageClass.storagePolicyName }}
+      storagepolicyname: {{ .Values.capv.storageClass.storagePolicyName }}
+      {{- end }}
+      {{- if .Values.capv.storageClass.fsType }}
+      csi.storage.k8s.io/fstype: {{ .Values.capv.storageClass.fsType }}
+      {{- end }}
+    {{- end }}
 {{ end }}

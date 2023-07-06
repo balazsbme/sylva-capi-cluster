@@ -66,18 +66,33 @@ capo:
 capv:
   username: replace_me # vSphere username
   password: replace_me # vSphere password
-  dataCenter: replace_me # Datacenter to use
-  network: replace_me # vSphere network for VMs and CSI
-  server: replace_me # vSphere server DNS name
-  dataStore: replace_me # vSphere datastore name
+  dataCenter: "*" # Datacenter to use
+  networks: # vSphere network for VMs and CSI
+    default:
+      networkName: "replace_me"
+      dhcp4: true
+    # additional:
+    #   networkName: "replace_me"
+    #   dhcp4: true
+  server: replace_me # vSphere server DNS name or IP
+  #dataStore: replace_me # vSphere datastore name
   tlsThumbprint: replace_me # vSphere https TLS thumbprint
   ssh_key: replace_me # SSH public key for VM access
   folder: replace_me # vSphere folder
   resourcePool: replace_me # vSphere resourcepool
-  storagePolicyName: replace_me # vSphere storage policy name
-  diskGiB: 25 # disk size for vSphereMachineTemplate
-  memoryMiB: 8192  # memory size for vSphereMachineTemplate
-  numCPUs: 2 # CPUs for vSphereMachineTemplate
+  #storagePolicyName: replace_me # vSphere storage policy name
+  template_clone_mode: "fullClone" # possible values: "fullClone", "linkedClone"
+  control_plane_profile: # hardware profile for control plane nodes
+    diskGiB: 25 # disk size for vSphereMachineTemplate
+    memoryMiB: 8192  # memory size for vSphereMachineTemplate
+    numCPUs: 2 # CPUs for vSphereMachineTemplate
+  worker_profile: # hardware profile for worker nodes
+    diskGiB: 25 # disk size for vSphereMachineTemplate
+    memoryMiB: 8192  # memory size for vSphereMachineTemplate
+    numCPUs: 2 # CPUs for vSphereMachineTemplate
+  storageClass: # vSphere CSI storageClass
+    #storagePolicyName: replace_me # vSphere storage policy name
+    #fsType: ext4 # storageClass fs type
 
 metal3:
   # cluster_external_ip may be reused to expose ironic too
