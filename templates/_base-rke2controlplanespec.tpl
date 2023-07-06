@@ -2,6 +2,10 @@
 registrationMethod: internal-first
 registrationAddress: {{ .Values.cluster_external_ip }}
 agentConfig:
+{{- if .Values.control_plane.rke2.additionalUserData }}
+  additionalUserData:
+    config: |{{ .Values.control_plane.rke2.additionalUserData | toYaml | nindent 6 }}
+{{- end }}
   version: {{ .Values.k8s_version }}
   airGapped: {{ .Values.air_gapped }}
   nodeTaints: []
