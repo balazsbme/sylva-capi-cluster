@@ -1,6 +1,6 @@
 {{ define "VSphereMachineTemplateSpec-MD" }}
 cloneMode: {{ .Values.capv.template_clone_mode }}
-datacenter: {{ .Values.capv.dataCenter }}
+datacenter: {{ .Values.capv.dataCenter | quote }}
 {{- if .Values.capv.dataStore }}
 datastore: {{ .Values.capv.dataStore }}
 {{- end }}

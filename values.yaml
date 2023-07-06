@@ -90,7 +90,7 @@ capv:
     diskGiB: 25 # disk size for vSphereMachineTemplate
     memoryMiB: 8192  # memory size for vSphereMachineTemplate
     numCPUs: 2 # CPUs for vSphereMachineTemplate
-  storageClass: # vSphere CSI storageClass
+  storageClass: {} # vSphere CSI storageClass
     #storagePolicyName: replace_me # vSphere storage policy name
     #fsType: ext4 # storageClass fs type
 
