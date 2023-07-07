@@ -7,6 +7,7 @@ agentConfig:
   kubelet:
     extraArgs:
       - "eviction-hard=nodefs.available<0%,nodefs.inodesFree<0%,imagefs.available<0%"
+  ntp: null {{/* CAPD infra provider does not support NTP configuration for RKE2ControlPlane.spec.agentConfig */}}
 serverConfig:
   tlsSan:
     - localhost
