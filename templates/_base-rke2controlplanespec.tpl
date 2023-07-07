@@ -2,6 +2,9 @@
 registrationMethod: address
 registrationAddress: {{ .Values.cluster_external_ip }}
 agentConfig:
+{{- if .Values.cis_profile }}
+  cisProfile: {{ .Values.cis_profile }}
+{{- end }}
 {{- if .Values.control_plane.rke2.additionalUserData }}
   additionalUserData:
     config: |{{ .Values.control_plane.rke2.additionalUserData | toYaml | nindent 6 }}
