@@ -160,7 +160,7 @@ default:
 control_plane:
   kubelet_extra_args:
     anonymous-auth: "true"
-#  infra:
+  infra: {}
 #    capm3:
 #      hostSelector:  # criteria for matching labels on BareMetalHost objects; can be used to limit the set of available BareMetalHost objects chosen for this Machine type; see `kubectl explain metal3machinetemplate.spec.template.spec.hostSelector`
 #        matchLabels:
