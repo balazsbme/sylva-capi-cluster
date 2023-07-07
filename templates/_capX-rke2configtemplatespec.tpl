@@ -46,6 +46,5 @@ preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
   - sleep 30 # fix to give OS time to become ready, per https://github.com/rancher-sandbox/cluster-api-provider-rke2/blob/main/samples/metal3/sample-cluster.yaml
   - netplan apply
-  - INSTALL_RKE2_ARTIFACT_PATH=/opt/rke2 INSTALL_RKE2_VERSION={{ $envAll.Values.k8s_version }} INSTALL_RKE2_TYPE=agent sh /opt/rke2/install.sh
 files: []
 {{- end }}

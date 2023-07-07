@@ -47,6 +47,5 @@ agentConfig:
 preRKE2Commands:
   - netplan apply
   - sleep 30 # fix to give OS time to become ready
-  - INSTALL_RKE2_ARTIFACT_PATH=/opt/rke2 INSTALL_RKE2_VERSION={{ .Values.k8s_version }} INSTALL_RKE2_TYPE=server sh /opt/rke2/install.sh
 files: []
 {{- end }}
