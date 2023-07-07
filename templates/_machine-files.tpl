@@ -469,7 +469,7 @@ Create the Kubernetes manifest for RKE2 CIS profile tigera pod security policy .
       volumes:
       - hostPath
       - configMap
-      - emptyDi
+      - emptyDir
       - projected
       - secret
       - downwardAPI
