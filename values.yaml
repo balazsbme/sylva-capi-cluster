@@ -160,30 +160,30 @@ default:
 control_plane:
   kubelet_extra_args:
     anonymous-auth: "true"
-  infra:
-    capm3:
-      hostSelector:  # criteria for matching labels on BareMetalHost objects; can be used to limit the set of available BareMetalHost objects chosen for this Machine type; see `kubectl explain metal3machinetemplate.spec.template.spec.hostSelector`
-        matchLabels:
-          cluster-role: control-plane
-    provisioning_pool_interface: bond0
-    public_pool_interface: bond0.13
-    network_interfaces:
-      # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
-      bond0:
-        # bond_mode can be one of balance-rr, active-backup, balance-xor, broadcast, balance-tlb, balance-alb, 802.3ad
-        # https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/api/v1alpha5/metal3datatemplate_types.go#L201-L202
-        bond_mode: 802.3ad
-        interfaces:
-          - ens1f0
-          - ens1f1
-        vlans:
-          - id: 13
-      ens1f0:
-        type: phy
-      ens1f1:
-        type: phy
-  rke2:
-    additionalUserData: {}
+#  infra:
+#    capm3:
+#      hostSelector:  # criteria for matching labels on BareMetalHost objects; can be used to limit the set of available BareMetalHost objects chosen for this Machine type; see `kubectl explain metal3machinetemplate.spec.template.spec.hostSelector`
+#        matchLabels:
+#          cluster-role: control-plane
+#    provisioning_pool_interface: bond0
+#    public_pool_interface: bond0.13
+#    network_interfaces:
+#      # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
+#      bond0:
+#        # bond_mode can be one of balance-rr, active-backup, balance-xor, broadcast, balance-tlb, balance-alb, 802.3ad
+#        # https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/api/v1alpha5/metal3datatemplate_types.go#L201-L202
+#        bond_mode: 802.3ad
+#        interfaces:
+#          - ens1f0
+#          - ens1f1
+#        vlans:
+#          - id: 13
+#      ens1f0:
+#        type: phy
+#      ens1f1:
+#        type: phy
+#  rke2:
+#    additionalUserData: {}
 
 machine_deployment_default: # set of default values for MachineDeployments
   kubelet_extra_args:
