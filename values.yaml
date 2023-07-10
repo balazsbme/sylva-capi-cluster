@@ -8,7 +8,7 @@ air_gapped: false # can be set to true to do an RKE2 deployment disconnected fro
 
 cis_profile: cis-1.6 # CIS profile to be used. Curently supported only for rke2 clusters. "cis-1.6" for k8s prior to 1.25, "cis-1.23" for 1.25+
 
-image: registry.gitlab.com/sylva-projects/sylva-elements/container-images/rke2-in-docker:v1-24-12-rke2r1 # image used for control plane nodes
+image: registry.gitlab.com/sylva-projects/sylva-elements/container-images/rke2-in-docker:v1-24-12-rke2r1 # image used for control plane nodes (except for CAPM3)
 
 worker_machine_image: "Ubuntu 20.04 Pack" # OpenStack image for worker nodes
 
@@ -90,22 +90,22 @@ metal3:
   worker_machine_image_checksum: # checksum for BM worker node image
   worker_machine_image_checksum_type: md5 # checksum type for BM worker node image
   public_pool_name: "public-pool"
-  public_pool_network: 172.20.36.128
-  public_pool_gateway: "172.20.36.129"
-  public_pool_end: 172.20.36.150
-  public_pool_start: 172.20.36.140
+  public_pool_network: 10.122.22.128
+  public_pool_gateway: "10.122.22.129"
+  public_pool_end: 10.122.22.150
+  public_pool_start: 10.122.22.140
   public_pool_prefix: "26"
   provisioning_pool_name: "provisioning-pool"
-  provisioning_pool_network: 172.20.39.192
-  provisioning_pool_gateway: 172.20.39.193
-  provisioning_pool_end: 172.20.39.219
-  provisioning_pool_start: 172.20.39.213
+  provisioning_pool_network: 10.91.91.192
+  provisioning_pool_gateway: 10.91.91.193
+  provisioning_pool_end: 10.91.91.219
+  provisioning_pool_start: 10.91.91.213
   provisioning_pool_prefix: "26"
-  dns_server: 10.193.21.160
+  dns_server: 1.1.1.1
 
 capi_rancher_import: false # boolean conditioning `cluster.provisioning.cattle.io` resource creation for the cluster, to trigger [`capi-rancher-import operator`](https://gitlab.com/sylva-projects/sylva-elements/helm-charts/capi-rancher-import.git); also conditions DNS client configuration
 
-cluster_external_ip: 55.55.55.55 # address for kube-api (and other services) exposure
+cluster_external_ip: 10.122.22.151 # address for kube-api (and other services) exposure
 cluster_external_ip_interfaces: [] ## list, will default to [control_plane.infra.provisioning_pool_interface]
 
 mgmt_cluster_external_ip: 11.11.11.11 # management cluster external IP used as DNS resolver for Rancher (hosted in a CAPI management cluster in Sylva) FQDN in case `capi_rancher_import` is set to true
@@ -168,22 +168,22 @@ control_plane:
         matchLabels:
           cluster-role: control-plane
     provisioning_pool_interface: bond0
-    public_pool_interface: bond0.13
-    network_interfaces:
+    # public_pool_interface: bond0.13
+    network_interfaces: {}
       # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
-      bond0:
-        # bond_mode can be one of balance-rr, active-backup, balance-xor, broadcast, balance-tlb, balance-alb, 802.3ad
-        # https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/api/v1alpha5/metal3datatemplate_types.go#L201-L202
-        bond_mode: 802.3ad
-        interfaces:
-          - ens1f0
-          - ens1f1
-        vlans:
-          - id: 13
-      ens1f0:
-        type: phy
-      ens1f1:
-        type: phy
+      # bond0:
+      #   # bond_mode can be one of balance-rr, active-backup, balance-xor, broadcast, balance-tlb, balance-alb, 802.3ad
+      #   # https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/api/v1alpha5/metal3datatemplate_types.go#L201-L202
+      #   bond_mode: 802.3ad
+      #   interfaces:
+      #     - ens1f0
+      #     - ens1f1
+      #   vlans:
+      #     - id: 13
+      # ens1f0:
+      #   type: phy
+      # ens1f1:
+      #   type: phy
   rke2:
     additionalUserData: {}
 
@@ -201,7 +201,7 @@ machine_deployment_default: # set of default values for MachineDeployments
         cluster-role: worker
 
   provisioning_pool_interface: bond0
-  public_pool_interface: bond0.13
+  # public_pool_interface: bond0.13
   network_interfaces: {} # set of default values for MachineDeployments network interfaces; currently implemented for CAPO and CAPM3
   rke2:
     additionalUserData: {}
@@ -394,12 +394,12 @@ bgp_lbs:
     #    - name: peerName
     #      local_asn: 64511  # example only, must be updated
     #      peer_asn: 64510  # example only, must be updated
-    #      peer_address: 55.55.55.55
+    #      peer_address: 10.122.22.129
     #      advertised_pools:
     #        - lbpool  # default IP pool used for kube-api and ingress exposure
     #        - my-custom-pool  # additional IP pools to be advertised to this peer
     #address_pools:
     #  - name: my-custom-pool
     #    addresses:
-    #      - 55.55.55.55/32
-    #      - 10.10.10.10-255.10.10.12
+    #      - 10.122.22.151/32
+    #      - 10.10.10.10-10.10.10.120
