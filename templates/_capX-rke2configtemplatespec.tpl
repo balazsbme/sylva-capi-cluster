@@ -36,7 +36,7 @@ files: []
 agentConfig:
 {{- if $machine_rke2_additional_user_data }}
   additionalUserData: 
-    config: |{{ mergeOverwrite (deepCopy $envAll.Values.machine_deployment_default.rke2.additionalUserData) $machine_rke2_additional_user_data | toYaml | nindent 6 }}
+    config: |{{ mergeOverwrite (deepCopy $envAll.Values.default.rke2.additionalUserData) (deepCopy $envAll.Values.machine_deployment_default.rke2.additionalUserData) $machine_rke2_additional_user_data | toYaml | nindent 6 }}
 {{- end }}
   kubelet:
     extraArgs:

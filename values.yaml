@@ -156,6 +156,8 @@ baremetal_hosts: {}
 default:
   kubelet_extra_args:
     anonymous-auth: "true"
+  rke2:
+    additionalUserData: {}
 
 control_plane:
   kubelet_extra_args:

@@ -7,7 +7,7 @@ agentConfig:
 {{- end }}
 {{- if .Values.control_plane.rke2.additionalUserData }}
   additionalUserData:
-    config: |{{ .Values.control_plane.rke2.additionalUserData | toYaml | nindent 6 }}
+    config: |{{ mergeOverwrite (deepCopy .Values.default.rke2.additionalUserData) (deepCopy .Values.control_plane.rke2.additionalUserData) | toYaml | nindent 6 }}
 {{- end }}
   version: {{ .Values.k8s_version }}
   airGapped: {{ .Values.air_gapped }}
