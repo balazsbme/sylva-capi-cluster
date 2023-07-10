@@ -34,6 +34,7 @@ preRKE2Commands:
   {{- end }}
   - apt update
   - apt-get -y install iptables
+  - apt-get -y install nfs-common
 files:
 {{ $rke2ctfiles := list }}
 {{ $rke2ctfiles = include "rke2_config_toml" $envAll | append $rke2ctfiles -}}
