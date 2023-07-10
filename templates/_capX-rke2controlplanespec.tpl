@@ -45,6 +45,8 @@ agentConfig:
     extraArgs:
       - "provider-id=metal3://{{`{{ ds.meta_data.uuid }}`}}"
   nodeName: {{`'{{ ds.meta_data.local_hostname }}'`}}
+  nodeLabels:
+    - node.longhorn.io/create-default-disk=true
 preRKE2Commands:
   - netplan apply
   - sleep 30 # fix to give OS time to become ready

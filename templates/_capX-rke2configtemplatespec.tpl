@@ -42,6 +42,8 @@ agentConfig:
     extraArgs:
       - provider-id=metal3://{{`{{ ds.meta_data.uuid }}`}}
   nodeName: {{`"{{ ds.meta_data.local_hostname }}"`}}
+  nodeLabels:
+    - node.longhorn.io/create-default-disk=true
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
   - sleep 30 # fix to give OS time to become ready, per https://github.com/rancher-sandbox/cluster-api-provider-rke2/blob/main/samples/metal3/sample-cluster.yaml
