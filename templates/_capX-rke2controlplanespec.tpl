@@ -22,6 +22,10 @@ agentConfig:
   kubelet:
     extraArgs:
       - "provider-id=openstack:///{{`{{ ds.meta_data.uuid }}`}}"
+  {{- if .Values.enable_longhorn }}
+    nodeLabels:
+      - node.longhorn.io/create-default-disk=true
+  {{- end }}
 serverConfig: {}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
@@ -45,8 +49,17 @@ agentConfig:
     extraArgs:
       - "provider-id=metal3://{{`{{ ds.meta_data.uuid }}`}}"
   nodeName: {{`'{{ ds.meta_data.local_hostname }}'`}}
+  {{- if .Values.enable_longhorn }}
+  nodeLabels:
+    - node.longhorn.io/create-default-disk={{`"{{ds.meta_data.longhorn}}"`}}
+  {{- end }}
 preRKE2Commands:
   - netplan apply
   - sleep 30 # fix to give OS time to become ready
+  {{- if .Values.enable_longhorn }}
+  - mkfs.ext4 {{`"{{ds.meta_data.disk}}"`}}
+  - mkdir -p /var/lib/longhorn
+  - mount -t ext4 {{`"{{ds.meta_data.disk}}"`}} /var/lib/longhorn
+  {{- end }}
 files: []
 {{- end }}

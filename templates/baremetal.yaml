@@ -13,6 +13,10 @@
   {{- $labels := deepCopy ($bmh_def.bmh_metadata.labels | default dict) -}}
   {{- $_ := mergeOverwrite $labels (include "sylva-capi-cluster.labels" $envAll | fromYaml) -}}
 
+  {{/*********** Prepare complete annotations used in generated object */}}
+  {{- $annotations := dict -}}
+  {{- $annotations := deepCopy ($bmh_def.bmh_metadata.annotations | default dict) -}}
+
   {{- $bmh_credentials := $bmh_def.credentials }}
   {{- $bmh_spec := $bmh_def.bmh_spec }}
 ---
@@ -33,6 +37,8 @@ metadata:
   namespace: {{ $envAll.Release.Namespace }}
   labels:
 {{ $labels | toYaml | indent 4 }}
+  annotations:
+{{ $annotations | toYaml | indent 4 }}
 spec:
   {{- if $bmh_spec.description }}
   description: {{ $bmh_spec.description }}

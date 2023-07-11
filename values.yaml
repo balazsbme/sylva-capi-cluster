@@ -105,6 +105,7 @@ metal3:
 
 capi_rancher_import: false # boolean conditioning `cluster.provisioning.cattle.io` resource creation for the cluster, to trigger [`capi-rancher-import operator`](https://gitlab.com/sylva-projects/sylva-elements/helm-charts/capi-rancher-import.git); also conditions DNS client configuration
 
+enable_longhorn: true 
 cluster_external_ip: 10.122.22.151 # address for kube-api (and other services) exposure
 cluster_external_ip_interfaces: [] ## list, will default to [control_plane.infra.provisioning_pool_interface]
 
@@ -152,6 +153,11 @@ baremetal_hosts: {}
 #    bmh_metadata:
 #      labels:
 #        cluster-role: worker
+# in case you set `enable_longhorn:true`  you have to set following metadata on BMH:
+#        nodepool: control
+#        longhorn: "true"
+#      annotations:
+#        disk: "/dev/sdb"
 
 default:
   kubelet_extra_args:

@@ -44,6 +44,16 @@ metaData:
     apiGroup: ipam.metal3.io
     name: {{ .Values.metal3.provisioning_pool_name }}
     key: provisioningCIDR
+  {{- if .Values.enable_longhorn }}
+  fromLabels:
+  - key: longhorn
+    object: baremetalhost
+    label: longhorn
+  fromAnnotations:
+  - key: disk
+    object: baremetalhost
+    annotation: disk
+  {{- end }}
 networkData:
   links:
     ethernets:
