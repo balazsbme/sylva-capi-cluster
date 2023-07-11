@@ -244,7 +244,7 @@ metaData:
     apiGroup: ipam.metal3.io
     name: {{ $envAll.Values.metal3.provisioning_pool_name }}
     key: provisioningCIDR
-  {{- if .Values.enable_longhorn }}
+  {{- if $envAll.Values.enable_longhorn }}
   fromLabels:
   - key: longhorn
     object: baremetalhost

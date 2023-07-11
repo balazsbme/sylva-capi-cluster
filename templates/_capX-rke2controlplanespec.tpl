@@ -51,7 +51,7 @@ agentConfig:
   nodeName: {{`'{{ ds.meta_data.local_hostname }}'`}}
   {{- if .Values.enable_longhorn }}
   nodeLabels:
-    - node.longhorn.io/create-default-disk={{`"{{ds.meta_data.longhorn}}"`}}
+    - node.longhorn.io/create-default-disk={{`{{ds.meta_data.longhorn}}`}}
   {{- end }}
 preRKE2Commands:
   - netplan apply
