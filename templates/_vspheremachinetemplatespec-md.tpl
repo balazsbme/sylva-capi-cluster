@@ -1,24 +1,35 @@
 {{ define "VSphereMachineTemplateSpec-MD" }}
-cloneMode: {{ .Values.capv.template_clone_mode }}
-datacenter: {{ .Values.capv.dataCenter | quote }}
-{{- if .Values.capv.dataStore }}
-datastore: {{ .Values.capv.dataStore }}
+{{- $envAll := index . 0 -}}
+{{- $machine_network_interfaces := index . 1 -}}
+{{- $profile := index . 2 -}}
+cloneMode: {{ $envAll.Values.capv.template_clone_mode }}
+datacenter: {{ $envAll.Values.capv.dataCenter | quote }}
+{{- if $envAll.Values.capv.dataStore }}
+datastore: {{ $envAll.Values.capv.dataStore }}
 {{- end }}
-diskGiB: {{ .Values.capv.worker_profile.diskGiB }}
-folder: {{ .Values.capv.folder }}
-memoryMiB: {{ .Values.capv.worker_profile.memoryMiB }}
+folder: {{ $envAll.Values.capv.folder }}
+resourcePool: {{ $envAll.Values.capv.resourcePool }}
+server: {{ $envAll.Values.capv.server }}
+{{- if $envAll.Values.capv.storagePolicyName }}
+storagePolicyName: {{ $envAll.Values.capv.storagePolicyName }}
+{{- end }}
+template: {{ $envAll.Values.image }}
+thumbprint: {{ $envAll.Values.capv.tlsThumbprint }}
+diskGiB: {{ $profile.diskGiB }}
+memoryMiB: {{ $profile.memoryMiB }}
+numCPUs: {{ $profile.numCPUs }}
 network:
   devices:
-  {{- range $network_key, $network_def := .Values.capv.networks }}
-    - dhcp4: {{ $network_def.dhcp4 | default false }}
-      networkName: {{ $network_def.networkName }}
+  {{- range $common_network_interface_name, $common_network_interface_def := $envAll.Values.capv.networks }}
+  {{- if $common_network_interface_def.networkName }}
+    - dhcp4: {{ $common_network_interface_def.dhcp4 | default false }}
+      networkName: {{ $common_network_interface_def.networkName }}
   {{- end }}
-numCPUs: {{ .Values.capv.worker_profile.numCPUs }}
-resourcePool: {{ .Values.capv.resourcePool }}
-server: {{ .Values.capv.server }}
-{{- if .Values.capv.storagePolicyName }}
-storagePolicyName: {{ .Values.capv.storagePolicyName }}
-{{- end }}
-template: {{ .Values.image }}
-thumbprint: {{ .Values.capv.tlsThumbprint }}
+  {{- end }}
+  {{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
+  {{- if $machine_network_interface_def.networkName }}
+    - dhcp4: {{ $machine_network_interface_def.dhcp4 | default false }}
+      networkName: {{ $machine_network_interface_def.networkName }}
+  {{- end }}
+  {{- end }}
 {{ end }}

@@ -538,19 +538,6 @@ allOf:
                 numCPUs:  # -------------------------------
                   type: integer
 
-            worker_profile:  # -------------------------------
-              type: object
-              properties:
-
-                diskGiB:  # -------------------------------
-                  type: integer
-
-                memoryMiB:  # -------------------------------
-                  type: integer
-
-                numCPUs:  # -------------------------------
-                  type: integer
-
             storageClass:  # -------------------------------
               type: object
               properties:

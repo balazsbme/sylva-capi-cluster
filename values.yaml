@@ -67,11 +67,11 @@ capv:
   username: replace_me # vSphere username
   password: replace_me # vSphere password
   dataCenter: "*" # Datacenter to use
-  networks: # vSphere network for VMs and CSI
+  networks: # vSphere network for all VMs and CSI
     default:
       networkName: "replace_me"
       dhcp4: true
-    # additional:
+    # additional-common:
     #   networkName: "replace_me"
     #   dhcp4: true
   server: replace_me # vSphere server DNS name or IP
@@ -83,10 +83,6 @@ capv:
   #storagePolicyName: replace_me # vSphere storage policy name
   template_clone_mode: "fullClone" # possible values: "fullClone", "linkedClone"
   control_plane_profile: # hardware profile for control plane nodes
-    diskGiB: 25 # disk size for vSphereMachineTemplate
-    memoryMiB: 8192  # memory size for vSphereMachineTemplate
-    numCPUs: 2 # CPUs for vSphereMachineTemplate
-  worker_profile: # hardware profile for worker nodes
     diskGiB: 25 # disk size for vSphereMachineTemplate
     memoryMiB: 8192  # memory size for vSphereMachineTemplate
     numCPUs: 2 # CPUs for vSphereMachineTemplate
@@ -300,6 +296,15 @@ machine_deployments: {} # set of MachineDeployments
   #                E0+x2PYVHw4Bnh78VV4ez/PbWO/FkztBVlfh4X+K\
   #                NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
   #                XPL6yIQySw=="
+  #     # for CAPV following are used and mapped to VSphereMachineTemplate.spec.template.spec.network.devices
+  #     additional:
+  #       networkName: "replace_me"
+  #       dhcp4: true # this parameter, for each networkName, is default to false
+  #     # for CAPV following are used to fill the corresponding values (i.e. numCPUs, memoryMiB and diskGiB) in VSphereMachineTemplate of corresponding md
+  #     profile:
+  #       numCPUs: 4
+  #       memoryMiB: 8192
+  #       diskGiB: 40
   # md1:
   #   # infra_provider: capo # capd, capo, capm3 or capv
   #   # replicas: 3
