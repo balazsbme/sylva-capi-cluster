@@ -1,0 +1,85 @@
+
+workflow:
+  rules:
+    # prevent branch pipeline when an MR is open (prefer MR pipeline)
+    - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
+      when: never
+    - when: always
+
+stages:
+  - test
+
+default:
+  image: registry.gitlab.com/sylva-projects/sylva-elements/container-images/ci-image:v1.0.7
+
+variables:
+  GITLEAKS_ARGS: '--verbose --log-opts=$CI_COMMIT_SHA'
+
+include:
+  - project: "to-be-continuous/gitleaks"
+    ref: 2.2.0
+    file: "templates/gitlab-ci-gitleaks.yml"
+
+.lint-base:
+  stage: test
+  needs: []
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+
+avoid-typo-on-bootstrap:
+  extends: .lint-base
+  script:
+    - |
+      rm -rf .git  # because busybox grep does not support --exclude-dir
+      echo "Check against frequent typos on 'bootstrap'..."
+      set +e
+      typos=$(grep -rnsiE 'boostrap|bootrap|bootsrap' . | grep -v '.gitlab-ci.yaml:      typos=')
+      set -e
+      if [ -n "$typos" ]; then
+        echo "A few typos were found on the 'bootstrap' word:"
+        echo "-----------------"
+        echo "$typos"
+        echo "-----------------"
+        exit 1
+      fi
+
+check-docs-markdown:
+  extends: .lint-base
+  image: registry.gitlab.com/gitlab-org/gitlab-docs/lint-markdown:alpine-3.16-vale-2.20.2-markdownlint-0.32.2-markdownlint2-0.5.1
+  script:
+    - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+    - |
+      md_files=$(git diff --name-only $CI_COMMIT_SHA origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME | grep "\.md$" || true)
+      if [ -n "$md_files" ] ; then
+        markdownlint-cli2-config .gitlab/configuration/.markdownlint.yml $md_files
+      else
+        echo "No modified .md files"
+      fi
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+      changes:
+        - "**/*.md"
+
+helm-lint:
+  extends: .lint-base
+  script:
+    - helm lint .
+
+helm-yamllint:
+  extends: .lint-base
+  script:
+    - yamllint . -d "$(cat < .gitlab/configuration/yamllint.yaml) $(cat < .gitlab/configuration/yamllint-helm-exclude-chart-templates.yaml)"
+
+helm-template-yamllint:
+  extends: .lint-base
+  script:
+    - .gitlab/scripts/helm-template-yamllint.sh
+  variables:
+    HELM_NAME: sylva-capi-cluster
+
+helm-schema-validation:
+  extends: .lint-base
+  script:
+    - .gitlab/scripts/helm-schema-validation.sh
+  variables:
+    HELM_NAME: sylva-capi-cluster
