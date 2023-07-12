@@ -285,7 +285,7 @@ networkData:
           fromIPPool: {{ $envAll.Values.metal3.provisioning_pool_name }}
         network: {{ $envAll.Values.metal3.provisioning_pool_network }}
         prefix: {{ $envAll.Values.metal3.provisioning_pool_prefix }}
-    - id: {{ $envAll.Values.metal3.public_pool_interface_worker }}
+    - id: {{ $machine_public_pool_interface }}
       ipAddressFromIPPool: {{ $envAll.Values.metal3.public_pool_name }}
       link: {{ $machine_public_pool_interface }}
       routes:
