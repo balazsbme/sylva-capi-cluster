@@ -20,18 +20,23 @@
   {{ if not ($machine_deployment_def.kubelet_extra_args) }}
   {{- $_ := set $machine_deployment_def "kubelet_extra_args" (dict) -}}
   {{ end }}
+
+  {{/*********** Set the default machine_deployments.X.additional_commands to empty dict, if not specifically defined */}}
+  {{ if not ($machine_deployment_def.additional_commands) }}
+  {{- $_ := set $machine_deployment_def "additional_commands" (dict) -}}
+  {{ end }}
 ---
 apiVersion: bootstrap.cluster.x-k8s.io/v1beta1
 kind: KubeadmConfigTemplate
 metadata:
-  name: {{ $envAll.Values.name }}-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.kubelet_extra_args | include "KubeadmConfigTemplateSpec" | sha1sum | trunc 10 }}
+  name: {{ $envAll.Values.name }}-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.kubelet_extra_args $machine_deployment_def.additional_commands | include "KubeadmConfigTemplateSpec" | sha1sum | trunc 10 }}
   namespace: {{ $envAll.Release.Namespace }}
   labels:
 {{ $labels | toYaml | indent 4 }}
 spec:
   template:
     spec:
-{{- tuple $envAll $machine_deployment_def.kubelet_extra_args | include "KubeadmConfigTemplateSpec" | indent 6 }}
+{{- tuple $envAll $machine_deployment_def.kubelet_extra_args $machine_deployment_def.additional_commands | include "KubeadmConfigTemplateSpec" | indent 6 }}
 {{- end }}
 {{- end }}
 {{- end }}
