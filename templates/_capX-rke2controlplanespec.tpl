@@ -22,9 +22,9 @@ agentConfig:
   kubelet:
     extraArgs:
       - "provider-id=openstack:///{{`{{ ds.meta_data.uuid }}`}}"
-  {{- if .Values.enable_longhorn }}
+  {{- if .Values.control_plane.node_additional_labels }}
   nodeLabels:
-    - node.longhorn.io/create-default-disk=true
+    {{ .Values.control_plane.node_additional_labels | toYaml | nindent 4 }}
   {{- end }}
 serverConfig: {}
 preRKE2Commands:
@@ -49,9 +49,9 @@ agentConfig:
     extraArgs:
       - "provider-id=metal3://{{`{{ ds.meta_data.uuid }}`}}"
   nodeName: {{`'{{ ds.meta_data.local_hostname }}'`}}
-  {{- if .Values.enable_longhorn }}
+  {{- if .Values.control_plane.node_additional_labels }}
   nodeLabels:
-    - node.longhorn.io/create-default-disk={{`{{ds.meta_data.longhorn}}`}}
+    {{ .Values.control_plane.node_additional_labels | toYaml | nindent 4 }}
   {{- end }}
 preRKE2Commands:
   - netplan apply

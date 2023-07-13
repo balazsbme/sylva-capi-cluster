@@ -35,9 +35,6 @@ files: []
 {{- $envAll := index . 0 }}
 {{- $machine_rke2_additional_user_data := index . 1 -}}
 {{- $node_additional_labels := index . 2 -}}
-{{- if $envAll.Values.enable_longhorn }}
-{{- $node_additional_labels := printf "node.longhorn.io/create-default-disk={{`{{ds.meta_data.longhorn}}`}}" | append $node_additional_labels }}
-{{- end }}
 agentConfig:
 {{- if $machine_rke2_additional_user_data }}
   additionalUserData: 
