@@ -38,6 +38,11 @@ files: []
 {{- define "capm3-RKE2ConfigTemplateSpec" }}
 {{- $envAll := index . 0 }}
 {{- $machine_rke2_additional_user_data := index . 1 -}}
+{{- $node_additional_labels := index . 2 -}}
+# {{- if $envAll.Values.enable_longhorn }}
+{{- $node_additional_labels := concat ($node_additional_labels "node.longhorn.io/create-default-disk={{`{{ds.meta_data.longhorn}}`}}") }}
+# {{- end }}
+
 agentConfig:
 {{- if $machine_rke2_additional_user_data }}
   additionalUserData: 
@@ -47,9 +52,8 @@ agentConfig:
     extraArgs:
       - provider-id=metal3://{{`{{ ds.meta_data.uuid }}`}}
   nodeName: {{`"{{ ds.meta_data.local_hostname }}"`}}
-  {{- if $envAll.Values.enable_longhorn }}
-  nodeLabels:
-    - node.longhorn.io/create-default-disk={{`{{ds.meta_data.longhorn}}`}}
+  {{- if $node_additional_labels }}
+  nodeLabels: {{ $node_additional_labels | toYaml | nindent 4 }}
   {{- end }}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
