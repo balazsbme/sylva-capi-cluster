@@ -23,8 +23,8 @@ agentConfig:
     extraArgs:
       - "provider-id=openstack:///{{`{{ ds.meta_data.uuid }}`}}"
   {{- if .Values.enable_longhorn }}
-    nodeLabels:
-      - node.longhorn.io/create-default-disk=true
+  nodeLabels:
+    - node.longhorn.io/create-default-disk=true
   {{- end }}
 serverConfig: {}
 preRKE2Commands:
