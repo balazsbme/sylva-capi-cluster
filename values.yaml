@@ -191,6 +191,9 @@ control_plane:
       #   type: phy
   rke2:
     additionalUserData: {}
+  additional_commands:
+    pre_bootstrap_commands: [] # set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider)
+    post_bootstrap_commands: [] # set additional postKubeadmCommands (for cabpk bootstrap_provider) or postRKE2Commands (for cabpr bootstrap_provider)
 
 machine_deployment_default: # set of default values for MachineDeployments
   kubelet_extra_args:
@@ -210,6 +213,9 @@ machine_deployment_default: # set of default values for MachineDeployments
   network_interfaces: {} # set of default values for MachineDeployments network interfaces; currently implemented for CAPO and CAPM3
   rke2:
     additionalUserData: {}
+  additional_commands:
+    pre_bootstrap_commands: [] # set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider)
+    post_bootstrap_commands: [] # set additional postKubeadmCommands (for cabpk bootstrap_provider) or postRKE2Commands (for cabpr bootstrap_provider)
 
 machine_deployments: {} # set of MachineDeployments
   # md0:
@@ -290,6 +296,9 @@ machine_deployments: {} # set of MachineDeployments
   #                E0+x2PYVHw4Bnh78VV4ez/PbWO/FkztBVlfh4X+K\
   #                NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
   #                XPL6yIQySw=="
+  #   additional_commands:
+  #     pre_bootstrap_commands:
+  #     post_bootstrap_commands:
   # md1:
   #   # infra_provider: capo # capd, capo, capm3 or capv
   #   # replicas: 3
