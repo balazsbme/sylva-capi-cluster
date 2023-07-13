@@ -15,10 +15,6 @@ agentConfig:
       - "provider-id=openstack:///{{`{{ ds.meta_data.uuid }}`}}"
   # TODO: confirm agentConfig.nodeName for CAPO
   # nodeName: {}
-  {{- if $envAll.Values.enable_longhorn }}
-  nodeLabels:
-    - node.longhorn.io/create-default-disk=true
-  {{- end }}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
 files: []
@@ -39,10 +35,9 @@ files: []
 {{- $envAll := index . 0 }}
 {{- $machine_rke2_additional_user_data := index . 1 -}}
 {{- $node_additional_labels := index . 2 -}}
-# {{- if $envAll.Values.enable_longhorn }}
-{{- $node_additional_labels := concat ($node_additional_labels "node.longhorn.io/create-default-disk={{`{{ds.meta_data.longhorn}}`}}") }}
-# {{- end }}
-
+{{- if $envAll.Values.enable_longhorn }}
+{{- $node_additional_labels := printf "node.longhorn.io/create-default-disk={{`{{ds.meta_data.longhorn}}`}}" | append $node_additional_labels }}
+{{- end }}
 agentConfig:
 {{- if $machine_rke2_additional_user_data }}
   additionalUserData: 
@@ -52,9 +47,10 @@ agentConfig:
     extraArgs:
       - provider-id=metal3://{{`{{ ds.meta_data.uuid }}`}}
   nodeName: {{`"{{ ds.meta_data.local_hostname }}"`}}
-  {{- if $node_additional_labels }}
-  nodeLabels: {{ $node_additional_labels | toYaml | nindent 4 }}
-  {{- end }}
+{{- if $node_additional_labels }}
+  nodeLabels: 
+    {{ $node_additional_labels | toYaml | nindent 6 }}
+{{- end }}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
   - sleep 30 # fix to give OS time to become ready, per https://github.com/rancher-sandbox/cluster-api-provider-rke2/blob/main/samples/metal3/sample-cluster.yaml

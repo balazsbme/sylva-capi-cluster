@@ -3,7 +3,7 @@
 {{- $machine_kubelet_extra_args := index . 1 -}}
 {{- $machine_rke2_additional_user_data := index . 2 -}}
 {{- $machine_additional_commands := index . 3 -}}
-{{- $node_additional_labels := index . 3 -}}
+{{- $node_additional_labels := index . 4 -}}
 
   {{/*********** Initialize the components of the RKE2ConfigTemplateSpec.spec.template.spec fields */}}
   {{- $base := tuple $envAll $machine_kubelet_extra_args | include "base-RKE2ConfigTemplateSpec" | fromYaml }}

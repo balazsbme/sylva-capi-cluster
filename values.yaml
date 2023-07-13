@@ -216,6 +216,7 @@ machine_deployment_default: # set of default values for MachineDeployments
   additional_commands:
     pre_bootstrap_commands: [] # set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider)
     post_bootstrap_commands: [] # set additional postKubeadmCommands (for cabpk bootstrap_provider) or postRKE2Commands (for cabpr bootstrap_provider)
+  node_additional_labels: []
 
 machine_deployments: {} # set of MachineDeployments
   # md0:

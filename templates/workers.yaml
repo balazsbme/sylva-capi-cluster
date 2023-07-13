@@ -28,6 +28,11 @@
   {{ if not ($machine_deployment_def.kubelet_extra_args) }}
   {{- $_ := set $machine_deployment_def "kubelet_extra_args" (dict) -}}
   {{ end }}
+
+  {{/*********** Set the default node_additional_labels to empty list if not specifically defined */}}
+  {{ if not ($machine_deployment_def.node_additional_labels) }}
+  {{- $_ := set $machine_deployment_def "node_additional_labels" (list) -}}
+  {{ end }}
 ---
 apiVersion: cluster.x-k8s.io/v1beta1
 kind: MachineDeployment
@@ -72,7 +77,7 @@ spec:
 {{ else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpr" }}
           apiVersion: bootstrap.cluster.x-k8s.io/v1alpha1
           kind: RKE2ConfigTemplate
-          name: {{ $envAll.Values.name }}-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.kubelet_extra_args $machine_deployment_def.rke2.additionalUserData $machine_deployment_def.additional_commands | include "RKE2ConfigTemplateSpec" | sha1sum | trunc 10 }}
+          name: {{ $envAll.Values.name }}-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.kubelet_extra_args $machine_deployment_def.rke2.additionalUserData $machine_deployment_def.additional_commands $machine_deployment_def.node_additional_labels | include "RKE2ConfigTemplateSpec" | sha1sum | trunc 10 }}
 {{ end }}
       infrastructureRef:
 {{ if eq $machine_deployment_def.infra_provider "capd" }}
