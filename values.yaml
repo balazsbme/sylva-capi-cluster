@@ -265,6 +265,15 @@ machine_deployments: {} # set of MachineDeployments
   #     secondary: # .description
   #       network_id: c314d52c-80fe-42b6-9092-55be383d1951 # .network.id; VN needs to exist in OpenStack tenant
   #       vnic_type: direct # .vnicType; can be "direct" or "normal"
+  #     # for CAPV following are used and mapped to VSphereMachineTemplate.spec.template.spec.network.devices
+  #     additional:
+  #       networkName: "replace_me"
+  #       dhcp4: true # this parameter, for each networkName, is default to false
+  #   # for CAPV following are used to fill the corresponding values (i.e. numCPUs, memoryMiB and diskGiB) in VSphereMachineTemplate of corresponding md
+  #   profile:
+  #     numCPUs: 4
+  #     memoryMiB: 8192
+  #     diskGiB: 40
   #   rke2:
   #     additionalUserData:
   #       ssh_pwauth: True
@@ -296,15 +305,6 @@ machine_deployments: {} # set of MachineDeployments
   #                E0+x2PYVHw4Bnh78VV4ez/PbWO/FkztBVlfh4X+K\
   #                NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
   #                XPL6yIQySw=="
-  #     # for CAPV following are used and mapped to VSphereMachineTemplate.spec.template.spec.network.devices
-  #     additional:
-  #       networkName: "replace_me"
-  #       dhcp4: true # this parameter, for each networkName, is default to false
-  #     # for CAPV following are used to fill the corresponding values (i.e. numCPUs, memoryMiB and diskGiB) in VSphereMachineTemplate of corresponding md
-  #     profile:
-  #       numCPUs: 4
-  #       memoryMiB: 8192
-  #       diskGiB: 40
   # md1:
   #   # infra_provider: capo # capd, capo, capm3 or capv
   #   # replicas: 3
