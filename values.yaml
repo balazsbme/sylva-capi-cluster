@@ -113,7 +113,9 @@ mgmt_cluster_external_ip: 11.11.11.11 # management cluster external IP used as D
 mgmt_cluster_external_domain: sylva # management cluster external domain, for defining the DNS client
 
 metallb_helm_oci_url: oci://replace_me # OCI registry endpoint for MetalLB chart used in RKE2 deployments; leave it unset/empty for non-OCI based deployments (with Internet access)
-metallb_helm_version: 0.13.9 # MetalLB chart version
+# Renovate Bot needs additional information to detect the metallb version:
+# renovate: registryUrl=https://metallb.github.io/metallb/ chart=metallb
+metallb_helm_version: 0.13.9
 
 baremetal_host_default: {}
 #    credentials:
