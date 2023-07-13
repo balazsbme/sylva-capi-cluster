@@ -477,8 +477,23 @@ allOf:
             dataCenter:  # -------------------------------
               type: string
 
-            network:  # -------------------------------
-              type: string
+            networks:  # -------------------------------
+              type: object
+              additionalProperties: true
+              patternProperties:
+
+                "^[a-z0-9][a-z0-9-]*[a-z0-9]$":
+                  type: object
+                  additionalProperties: false
+                  properties:
+
+                    dhcp4:
+                      type: boolean
+                    networkName:
+                      type: string
+
+                  required:
+                    - networkName
 
             server:  # -------------------------------
               type: string
@@ -507,14 +522,34 @@ allOf:
             storagePolicyName:  # -------------------------------
               type: string
 
-            diskGiB:  # -------------------------------
-              type: integer
+            template_clone_mode:  # -------------------------------
+              type: string
+              enum:
+                - "linkedClone"
+                - "fullClone"
 
-            memoryMiB:  # -------------------------------
-              type: integer
+            control_plane_profile:  # -------------------------------
+              type: object
+              properties:
 
-            numCPUs:  # -------------------------------
-              type: integer
+                diskGiB:  # -------------------------------
+                  type: integer
+
+                memoryMiB:  # -------------------------------
+                  type: integer
+
+                numCPUs:  # -------------------------------
+                  type: integer
+
+            storageClass:  # -------------------------------
+              type: object
+              properties:
+
+                storagePolicyName:  # -------------------------------
+                  type: string
+
+                fsType:  # -------------------------------
+                  type: string
 
   - if:
       properties:
