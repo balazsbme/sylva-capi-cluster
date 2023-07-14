@@ -5,8 +5,8 @@
 {{- $machine_additional_commands := index . 3 -}}
 
   {{/*********** Initialize the components of the RKE2ConfigTemplateSpec.spec.template.spec fields */}}
-  {{- $base := tuple $envAll $machine_kubelet_extra_args | include "base-RKE2ConfigTemplateSpec" | fromYaml }}
-  {{- $infra := tuple $envAll $machine_rke2_additional_user_data | include (printf "%s-RKE2ConfigTemplateSpec" $envAll.Values.capi_providers.infra_provider) | fromYaml }}
+  {{- $base := tuple $envAll $machine_kubelet_extra_args $machine_rke2_additional_user_data | include "base-RKE2ConfigTemplateSpec" | fromYaml }}
+  {{- $infra := include (printf "%s-RKE2ConfigTemplateSpec" $envAll.Values.capi_providers.infra_provider) $envAll | fromYaml }}
 
 agentConfig: {{ mergeOverwrite $base.agentConfig $infra.agentConfig (dict "kubelet" (dict "extraArgs" (concat $base.agentConfig.kubelet.extraArgs $infra.agentConfig.kubelet.extraArgs))) | toYaml | nindent 2 }}
 preRKE2Commands:
