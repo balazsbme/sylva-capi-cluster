@@ -22,9 +22,9 @@ control_plane_replicas: 3 # nodes number for control plane
 worker_replicas: 0 # nodes number for workers
 
 cluster_services_cidrs: # network ranges (in CIDR notation) from which Services networks are allocated
- - 10.43.0.0/16
+  - 10.43.0.0/16
 cluster_pods_cidrs: # network ranges (in CIDR notation) from which Pod networks are allocated
- - 10.42.0.0/16
+  - 10.42.0.0/16
 
 capd:
   docker_host_socket: /var/run/docker.sock # host path extra mount for CAPD controller
@@ -422,7 +422,7 @@ bgp_lbs:
     #bgp_sourceif: # Determines which interface BGP should peer from
     #bgp_sourceip: # Determines which IP address BGP should peer from
     #bgp_as: # The AS we peer from
-    #bgp_peers: # <address:AS:password:multihop> # Comma separated list of BGP peers 
+    #bgp_peers: # <address:AS:password:multihop> # Comma separated list of BGP peers
     #vip_cidr: # Defaults "32" # Used when advertising BGP addresses (typically as x.x.x.x/32)
   metallb: {} # add your metallb-l3 config if required
     #l3_options:
