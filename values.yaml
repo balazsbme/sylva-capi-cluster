@@ -300,6 +300,9 @@ machine_deployments: {} # set of MachineDeployments
   #   additional_commands:
   #     pre_bootstrap_commands:
   #     post_bootstrap_commands:
+  #   node_additional_labels:
+  #     # Add as many labels as needed. If you want to use these for Longhorn set
+  #     node.longhorn.io/create-default-disk: "true"
   # md1:
   #   # infra_provider: capo # capd, capo, capm3 or capv
   #   # replicas: 3
