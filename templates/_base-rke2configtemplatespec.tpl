@@ -1,10 +1,15 @@
 {{- define "base-RKE2ConfigTemplateSpec" }}
 {{- $envAll := index . 0 -}}
 {{- $machine_kubelet_extra_args := index . 1 -}}
+{{- $machine_rke2_additional_user_data := index . 2 -}}
 
 agentConfig:
 {{- if $envAll.Values.cis_profile }}
   cisProfile: {{ $envAll.Values.cis_profile }}
+{{- end }}
+{{- if $machine_rke2_additional_user_data }}
+  additionalUserData:
+    config: |{{ mergeOverwrite (deepCopy $envAll.Values.default.rke2.additionalUserData) (deepCopy $envAll.Values.machine_deployment_default.rke2.additionalUserData) $machine_rke2_additional_user_data | toYaml | nindent 6 }}
 {{- end }}
   version: {{ $envAll.Values.k8s_version }}
   airGapped: {{ $envAll.Values.air_gapped }}
