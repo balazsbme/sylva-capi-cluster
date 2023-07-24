@@ -39,11 +39,12 @@ files: []
 agentConfig:
   kubelet:
     extraArgs:
-      - provider-id=metal3://{{`{{ ds.meta_data.uuid }}`}}
+      - provider-id=metal3://{{`{{ ds.meta_data.providerid }}`}}
   nodeName: {{`"{{ ds.meta_data.local_hostname }}"`}}
   {{- if .Values.enable_longhorn }}
   nodeLabels:
     - node.longhorn.io/create-default-disk={{`{{ds.meta_data.longhorn}}`}}
+    - metal3.io/uuid={{`{{ ds.meta_data.uuid }}`}}
   {{- end }}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log

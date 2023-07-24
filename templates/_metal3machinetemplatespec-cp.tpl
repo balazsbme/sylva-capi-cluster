@@ -27,11 +27,13 @@ spec:
 # TODO: try to templatize, get diff with https://github.com/metal3-io/cluster-api-provider-metal3/blob/6a9fe1d9e9fbea791094a709d5e79ad99c63b34b/examples/machinedeployment/machinedeployment.yaml#LL56C1-L136C18
 clusterName: {{ .Values.name }}
 metaData:
+  {{- if not .Values.metal3.dhcp_enable }}
   ipAddressesFromIPPool:
   - kind: IPPool
     apiGroup: ipam.metal3.io
     name: {{ .Values.metal3.provisioning_pool_name }}
     key: provisioningIP
+  {{- end }}
   objectNames:
   - key: name
     object: machine
@@ -39,11 +41,13 @@ metaData:
     object: machine
   - key: local_hostname
     object: machine
+  {{- if not .Values.metal3.dhcp_enable }}
   prefixesFromIPPool:
   - kind: IPPool
     apiGroup: ipam.metal3.io
     name: {{ .Values.metal3.provisioning_pool_name }}
     key: provisioningCIDR
+  {{- end }}
   {{- if .Values.enable_longhorn }}
   fromLabels:
   - key: longhorn
@@ -86,6 +90,13 @@ networkData:
     {{- end }}
     {{- end }}
   networks:
+    {{- if .Values.metal3.dhcp_enable }}
+    ipv4DHCP:
+    - id: {{ .Values.control_plane.infra.provisioning_pool_interface }}
+      link: {{ .Values.control_plane.infra.provisioning_pool_interface }}
+    - id: {{ .Values.control_plane.infra.public_pool_interface }}
+      link: {{ .Values.control_plane.infra.public_pool_interface }}
+    {{- else }}
     ipv4:
     - id: {{ .Values.control_plane.infra.provisioning_pool_interface }}
       ipAddressFromIPPool: {{ .Values.metal3.provisioning_pool_name }}
@@ -102,6 +113,7 @@ networkData:
       - gateway:
           fromIPPool: {{ .Values.metal3.public_pool_name }}
         network: 0.0.0.0
+    {{- end }}
   services:
     dns:
     - {{ .Values.metal3.dns_server }}

@@ -216,6 +216,27 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
 {{- if eq .Values.capi_providers.infra_provider "capm3" }}
         interfaces: {{ .Values.cluster_external_ip_interfaces | default (list .Values.control_plane.infra.public_pool_interface) | toYaml | nindent 10 }}
 {{- end }}
+{{- if .Values.metal3.cluster_provision_external_ip }}
+      ---
+      apiVersion: metallb.io/v1beta1
+      kind: IPAddressPool
+      metadata:
+        name: lbpoolprovision
+        namespace: metallb-system
+      spec:
+        addresses:
+          - {{ .Values.metal3.cluster_provision_external_ip }}/32
+      ---
+      apiVersion: metallb.io/v1beta1
+      kind: L2Advertisement
+      metadata:
+        name: l2advertisementprovision
+        namespace: metallb-system
+      spec:
+        ipAddressPools:
+        - lbpoolprovision
+        interfaces: {{ (list .Values.control_plane.infra.provisioning_pool_interface) | toYaml | nindent 10 }}
+{{- end }}
 {{- end }}
 
 {{/*

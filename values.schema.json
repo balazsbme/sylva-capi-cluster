@@ -320,7 +320,8 @@
       }
     },
     "metal3": {
-      "type": "object"
+      "type": "object",
+      "additionalProperties": true
     },
     "images": {
       "type": "object"

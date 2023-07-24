@@ -239,11 +239,13 @@ metaData:
     object: machine
   - key: local_hostname
     object: machine
+  {{- if not $envAll.Values.metal3.dhcp_enable }}
   prefixesFromIPPool:
   - kind: IPPool
     apiGroup: ipam.metal3.io
     name: {{ $envAll.Values.metal3.provisioning_pool_name }}
     key: provisioningCIDR
+  {{- end }}
   {{- if $envAll.Values.enable_longhorn }}
   fromLabels:
   - key: longhorn
@@ -286,6 +288,13 @@ networkData:
     {{- end }}
     {{- end }}
   networks:
+    {{- if $envAll.Values.metal3.dhcp_enable }}
+    ipv4DHCP:
+    - id: {{ $envAll.Values.control_plane.infra.provisioning_pool_interface }}
+      link: {{ $envAll.Values.control_plane.infra.provisioning_pool_interface }}
+    - id: {{ $envAll.Values.control_plane.infra.public_pool_interface }}
+      link: {{ $envAll.Values.control_plane.infra.public_pool_interface }}
+    {{- else }}
     ipv4:
     - id: {{ $machine_provisioning_pool_interface }}
       ipAddressFromIPPool: {{ $envAll.Values.metal3.provisioning_pool_name }}
@@ -302,6 +311,7 @@ networkData:
       - gateway:
           fromIPPool: {{ $envAll.Values.metal3.public_pool_name }}
         network: 0.0.0.0
+    {{- end }}
   services:
     dns:
     - {{ $envAll.Values.metal3.dns_server }}

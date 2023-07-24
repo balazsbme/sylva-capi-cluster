@@ -296,6 +296,7 @@ properties:
 
   metal3: # -------------------------------
     type: object
+    additionalProperties: true
 
   images: # -------------------------------
     type: object
