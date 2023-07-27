@@ -10,7 +10,7 @@ stages:
   - test
 
 default:
-  image: registry.gitlab.com/sylva-projects/sylva-elements/container-images/ci-image:v1.0.7
+  image: registry.gitlab.com/sylva-projects/sylva-elements/container-images/ci-image:v1.0.8
 
 variables:
   GITLEAKS_ARGS: '--verbose --log-opts=$CI_COMMIT_SHA'
