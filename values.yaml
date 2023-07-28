@@ -6,7 +6,7 @@ name: workload-cluster # name of the CAPI cluster
 
 air_gapped: false # can be set to true to do an RKE2 deployment disconnected from the Internet
 
-cis_profile: cis-1.6 # CIS profile to be used. Curently supported only for rke2 clusters. "cis-1.6" for k8s prior to 1.25, "cis-1.23" for 1.25+
+cis_profile: "" # CIS profile to be used. Curently supported only for rke2 clusters. "cis-1.6" for k8s prior to 1.25, "cis-1.23" for 1.25+
 
 image: registry.gitlab.com/sylva-projects/sylva-elements/container-images/rke2-in-docker:v1-24-12-rke2r1 # image used for control plane nodes (except for CAPM3)
 
