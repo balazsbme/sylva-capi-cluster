@@ -419,18 +419,6 @@
               "external_network_id": {
                 "type": "string"
               },
-              "additional_networks": {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "virtio_network_id": {
-                    "type": "string"
-                  },
-                  "direct_network_id": {
-                    "type": "string"
-                  }
-                }
-              },
               "rootVolume": {
                 "type": "object",
                 "additionalProperties": false,

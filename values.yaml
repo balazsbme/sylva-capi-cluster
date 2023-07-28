@@ -37,9 +37,6 @@ capo:
   ssh_key_name: replace_me # OpenStack VM SSH key
   network_id: replace_me # OpenStack network used for nodes and VIP port
   #external_network_id # Can be provided if a FIP is needed in order to reach the management cluster VIP
-  additional_networks: # Leave these parameters empty or specify additional networks to be used. Only one network of each type can be added and supported types are virtio or direct
-    virtio_network_id: "" # additional network to create an OpenStackMachine port of type virtio
-    direct_network_id: "" # additional network to create an OpenStackMachine port of type direct
   rootVolume: {} # Let this parameter empty if you don't intend to use root volume
   # otherwise, provide following values
   # diskSize: 20 # Size of the VMs root disk
