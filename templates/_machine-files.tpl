@@ -30,9 +30,8 @@ Create the RKE2 containerd config .toml file
   encoding: base64
   # Template copied from https://github.com/k3s-io/k3s/blob/master/pkg/agent/templates/templates_linux.go
   # adapted to use /etc/containerd/registry.d directory for registry configuration (to be consistent with kubeadm)
-  # it is base64-encoded otherwise it causes errors in flux substitution (see https://github.com/fluxcd/flux2/issues/3520)
   content: |
-{{ .Files.Get "files/rke2.config.toml" | b64enc | indent 4 }}
+{{ .Files.Get "files/rke2.config.toml" | indent 4 }}
 {{- end }}
 
 {{/*
