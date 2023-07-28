@@ -52,7 +52,7 @@ spec:
 apiVersion: ipam.metal3.io/v1alpha1
 kind: IPPool
 metadata:
-  name: {{ .Values.metal3.provisioning_pool_name }}
+  name: {{ printf "%s-%s" .Values.name .Values.metal3.provisioning_pool_name }}
   namespace: {{ .Release.Namespace }}
 spec:
   clusterName: {{ .Values.name }}
@@ -66,7 +66,7 @@ spec:
 apiVersion: ipam.metal3.io/v1alpha1
 kind: IPPool
 metadata:
-  name: {{ .Values.metal3.public_pool_name }}
+  name: {{ printf "%s-%s" .Values.name .Values.metal3.public_pool_name }}
   namespace: {{ .Release.Namespace }}
 spec:
   clusterName: {{ .Values.name }}

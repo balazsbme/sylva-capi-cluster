@@ -30,7 +30,7 @@ metaData:
   ipAddressesFromIPPool:
   - kind: IPPool
     apiGroup: ipam.metal3.io
-    name: {{ .Values.metal3.provisioning_pool_name }}
+    name: {{ printf "%s-%s" .Values.name .Values.metal3.provisioning_pool_name }}
     key: provisioningIP
   objectNames:
   - key: name
@@ -42,7 +42,7 @@ metaData:
   prefixesFromIPPool:
   - kind: IPPool
     apiGroup: ipam.metal3.io
-    name: {{ .Values.metal3.provisioning_pool_name }}
+    name: {{ printf "%s-%s" .Values.name .Values.metal3.provisioning_pool_name }}
     key: provisioningCIDR
   {{- if .Values.enable_longhorn }}
   fromLabels:
@@ -88,19 +88,19 @@ networkData:
   networks:
     ipv4:
     - id: {{ .Values.control_plane.provisioning_pool_interface }}
-      ipAddressFromIPPool: {{ .Values.metal3.provisioning_pool_name }}
+      ipAddressFromIPPool: {{ printf "%s-%s" .Values.name .Values.metal3.provisioning_pool_name }}
       link: {{ .Values.control_plane.provisioning_pool_interface }}
       routes:
       - gateway:
-          fromIPPool: {{ .Values.metal3.provisioning_pool_name }}
+          fromIPPool: {{ printf "%s-%s" .Values.name .Values.metal3.provisioning_pool_name }}
         network: {{ .Values.metal3.provisioning_pool_network }}
         prefix: {{ .Values.metal3.provisioning_pool_prefix }}
     - id: {{ .Values.control_plane.public_pool_interface }}
-      ipAddressFromIPPool: {{ .Values.metal3.public_pool_name }}
+      ipAddressFromIPPool: {{ printf "%s-%s" .Values.name .Values.metal3.public_pool_name }}
       link: {{ .Values.control_plane.public_pool_interface }}
       routes:
       - gateway:
-          fromIPPool: {{ .Values.metal3.public_pool_name }}
+          fromIPPool: {{ printf "%s-%s" .Values.name .Values.metal3.public_pool_name }}
         network: 0.0.0.0
   services:
     dns:
