@@ -26,7 +26,6 @@ agentConfig:
   nodeLabels:
     - node.longhorn.io/create-default-disk=true
   {{- end }}
-serverConfig: {}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
 files: []
@@ -37,7 +36,6 @@ agentConfig:
   kubelet:
     extraArgs:
       - "--cloud-provider=external"
-serverConfig: {}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
 files: []
