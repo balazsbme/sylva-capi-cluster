@@ -77,9 +77,9 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `metal3.provisioning_pool_start` |  | `"172.20.39.213"` |
 | `metal3.provisioning_pool_prefix` |  | `"26"` |
 | `metal3.dns_server` |  | `"10.193.21.160"` |
-| `capi_rancher_import` | boolean conditioning `cluster.provisioning.cattle.io` resource creation for the cluster, to trigger [`capi-rancher-import operator`](https://gitlab.com/sylva-projects/sylva-elements/helm-charts/capi-rancher-import.git); also conditions DNS client configuration | `false` |
+| `dns_resolver` | boolean conditioning `cluster.provisioning.cattle.io` resource creation for the cluster, to trigger [`capi-rancher-import operator`](https://gitlab.com/sylva-projects/sylva-elements/helm-charts/capi-rancher-import.git); also conditions DNS client configuration | `false` |
 | `cluster_external_ip` | address for kube-api (and other services) exposure | `"55.55.55.55"` |
-| `mgmt_cluster_external_ip` | management cluster external IP used as DNS resolver for Rancher (hosted in a CAPI management cluster in Sylva) FQDN in case `capi_rancher_import` is set to true | `"11.11.11.11"` |
+| `mgmt_cluster_external_ip` | management cluster external IP used as DNS resolver for Rancher (hosted in a CAPI management cluster in Sylva) FQDN in case `dns_resolver` is set to true | `"11.11.11.11"` |
 | `mgmt_cluster_external_domain` | management cluster external domain, for defining the DNS client | `"sylva"` |
 | `metallb_helm_oci_url` | OCI registry endpoint for MetalLB chart used in RKE2 deployments; leave it unset/empty for non-OCI based deployments (with Internet access) | `"oci://replace_me"` |
 | `metallb_helm_version` | MetalLB chart version | `"0.13.9"` |

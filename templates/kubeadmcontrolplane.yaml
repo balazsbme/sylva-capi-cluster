@@ -46,7 +46,7 @@ spec:
     ntp: {{ mergeOverwrite $base.ntp $infra.ntp | toYaml | nindent 6 }}
     {{- end }}
     # TODO: check if all infra providers can agree on same set of KubeadmControlPlane.spec.kubeadmConfigSpec.preKubeadmCommands
-    # except the .Values.capi_rancher_import (DNS client config) scenario, which differs for CAPD (no service restart)
+    # except the .Values.dns_resolver (DNS client config) scenario, which differs for CAPD (no service restart)
     preKubeadmCommands:
       {{ $infra.preKubeadmCommands | toYaml | nindent 6 }}
       {{ $base.preKubeadmCommands | toYaml | nindent 6 }}

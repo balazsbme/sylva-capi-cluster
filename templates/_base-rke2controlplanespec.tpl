@@ -27,7 +27,7 @@ preRKE2Commands:
   - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
   - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
   - sysctl --system
-  {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.capi_rancher_import }}
+  {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.dns_resolver }}
   - systemctl restart systemd-resolved
   {{- end }}
   {{- if .Values.proxies.http_proxy }}
@@ -47,7 +47,7 @@ files:
         {{ $rke2cpfiles = include "kubernetes_rke2_tigera_psp" . | append $rke2cpfiles  }}
     {{- end }}
 {{- end }}
-{{- if .Values.capi_rancher_import }}
+{{- if .Values.dns_resolver }}
     {{- $rke2cpfiles = include "resolv_conf" . | append $rke2cpfiles -}}
 {{- end }}
 {{- if (.Values.registry_mirrors | dig "hosts_config" "") }}

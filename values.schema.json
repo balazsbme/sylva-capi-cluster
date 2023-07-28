@@ -119,7 +119,7 @@
     "metallb_helm_version": {
       "type": "string"
     },
-    "capi_rancher_import": {
+    "dns_resolver": {
       "type": "boolean"
     },
     "enable_longhorn": {
@@ -645,12 +645,12 @@
     {
       "if": {
         "properties": {
-          "capi_rancher_import": {
+          "dns_resolver": {
             "const": true
           }
         },
         "required": [
-          "capi_rancher_import"
+          "dns_resolver"
         ]
       },
       "then": {
