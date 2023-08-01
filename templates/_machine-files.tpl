@@ -164,6 +164,7 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         name: metallb
         namespace: metallb-system
       spec:
+        bootstrap: true
         chart: {{ .Values.metallb_helm_oci_url | default "metallb" }}
         repo: {{ empty .Values.metallb_helm_oci_url | ternary "https://metallb.github.io/metallb" "" }}
         version: {{ .Values.metallb_helm_version }}
@@ -533,4 +534,47 @@ Create the RKE2-agent containerd proxy settings file
     HTTP_PROXY={{ .Values.proxies.http_proxy }}
     HTTPS_PROXY={{ .Values.proxies.https_proxy }}
     NO_PROXY={{ .Values.proxies.no_proxy }}
+{{- end }}
+
+{{/*
+Configure rke2-calico HelmChart to tolerate node.cloudprovider.kubernetes.io/uninitialized
+*/}}
+{{- define "rke2_calico_helm_chart_config" }}
+- path: /var/lib/rancher/rke2/server/manifests/rke2-calico-toleration.yaml
+  owner: root:root
+  permissions: "0644"
+  content: |
+    apiVersion: helm.cattle.io/v1
+    kind: HelmChartConfig
+    metadata:
+      name: rke2-calico
+      namespace: kube-system
+    spec:
+      valuesContent: |-
+        installation:
+          controlPlaneTolerations:
+            - key: "node.cloudprovider.kubernetes.io/uninitialized"
+              effect: "NoSchedule"
+              value: "true"
+{{- end }}
+
+{{/*
+Configure rke2-coredns HelmChart to tolerate node.cloudprovider.kubernetes.io/uninitialized
+*/}}
+{{- define "rke2_coredns_helm_chart_config" }}
+- path: /var/lib/rancher/rke2/server/manifests/rke2-coredns-toleration.yaml
+  owner: root:root
+  permissions: "0644"
+  content: |
+    apiVersion: helm.cattle.io/v1
+    kind: HelmChartConfig
+    metadata:
+      name: rke2-coredns
+      namespace: kube-system
+    spec:
+      valuesContent: |-
+        tolerations:
+          - key: "node.cloudprovider.kubernetes.io/uninitialized"
+            effect: "NoSchedule"
+            value: "true"
 {{- end }}
