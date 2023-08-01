@@ -27,7 +27,8 @@ files: []
 {{- define "capv-RKE2ConfigTemplateSpec" }}
 agentConfig:
   kubelet:
-    extraArgs: []
+    extraArgs:
+      - "--cloud-provider=external"
   nodeName: {{`"{{ ds.meta_data.hostname }}"`}}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
