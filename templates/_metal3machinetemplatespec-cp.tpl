@@ -23,14 +23,27 @@ spec:
 {{ end }}
 
 {{ define "Metal3DataTemplateSpec-CP" }}
-# https://gitlab.com/sylva-projects/sylva-core/-/merge_requests/368
-# TODO: try to templatize, get diff with https://github.com/metal3-io/cluster-api-provider-metal3/blob/6a9fe1d9e9fbea791094a709d5e79ad99c63b34b/examples/machinedeployment/machinedeployment.yaml#LL56C1-L136C18
-clusterName: {{ .Values.name }}
+{{- $envAll := . -}}
+
+  {{/*********** Get the BMC addresses for all baremetal_hosts in a list
+  to create /32 routes for them from Metal3Machine */}}
+  {{- $bmh_address_list := list -}}
+  {{- range $bmh_name, $bmh_data := $envAll.Values.baremetal_hosts -}}
+    {{/*********** Finalize the definition of the baremetal_host.X
+    item by merging the baremetal_host_default */}}
+    {{- $bmh_def := dict -}}
+    {{- $bmh_def := deepCopy ($envAll.Values.baremetal_host_default | default dict) -}}
+    {{- $bmh_def := mergeOverwrite $bmh_def $bmh_data -}}
+    {{- $bmh_spec := $bmh_def.bmh_spec -}}
+    {{- $bmh_address_list = append $bmh_address_list (splitn ":" 2 (splitn "/" 2 (splitn "//" 2 $bmh_spec.bmc.address)._1)._0)._0 -}}
+  {{- end -}}
+
+clusterName: {{ $envAll.Values.name }}
 metaData:
   ipAddressesFromIPPool:
   - kind: IPPool
     apiGroup: ipam.metal3.io
-    name: {{ printf "%s-%s" .Values.name .Values.metal3.provisioning_pool_name }}
+    name: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.metal3.provisioning_pool_name }}
     key: provisioningIP
   objectNames:
   - key: name
@@ -42,9 +55,9 @@ metaData:
   prefixesFromIPPool:
   - kind: IPPool
     apiGroup: ipam.metal3.io
-    name: {{ printf "%s-%s" .Values.name .Values.metal3.provisioning_pool_name }}
+    name: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.metal3.provisioning_pool_name }}
     key: provisioningCIDR
-  {{- if .Values.enable_longhorn }}
+  {{- if $envAll.Values.enable_longhorn }}
   fromLabels:
   - key: longhorn
     object: baremetalhost
@@ -57,7 +70,7 @@ metaData:
 networkData:
   links:
     ethernets:
-    {{- range $interface_name, $interface_def := .Values.control_plane.network_interfaces }}
+    {{- range $interface_name, $interface_def := $envAll.Values.control_plane.network_interfaces }}
     {{- if not (hasKey $interface_def "bond_mode") }}
     - id: {{ $interface_name }}
       macAddress:
@@ -66,7 +79,7 @@ networkData:
     {{- end }}
     {{- end }}
     bonds:
-    {{- range $interface_name, $interface_def := .Values.control_plane.network_interfaces }}
+    {{- range $interface_name, $interface_def := $envAll.Values.control_plane.network_interfaces }}
     {{- if hasKey $interface_def "bond_mode" }}
     - id: {{ $interface_name }}
       bondLinks:
@@ -78,7 +91,7 @@ networkData:
     {{- end }}
     {{- end }}
     vlans:
-    {{- range $interface_name, $interface_def := .Values.control_plane.network_interfaces }}
+    {{- range $interface_name, $interface_def := $envAll.Values.control_plane.network_interfaces }}
     {{- if hasKey $interface_def "bond_mode" }}
 {{ tuple $ $interface_name $interface_def | include "listOfVlansPerBond" | indent 4 }}
     {{- else }}
@@ -87,22 +100,28 @@ networkData:
     {{- end }}
   networks:
     ipv4:
-    - id: {{ .Values.control_plane.provisioning_pool_interface }}
-      ipAddressFromIPPool: {{ printf "%s-%s" .Values.name .Values.metal3.provisioning_pool_name }}
-      link: {{ .Values.control_plane.provisioning_pool_interface }}
+    - id: {{ $envAll.Values.control_plane.provisioning_pool_interface }}
+      ipAddressFromIPPool: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.metal3.provisioning_pool_name }}
+      link: {{ $envAll.Values.control_plane.provisioning_pool_interface }}
+      routes:
+      {{- if not (empty $bmh_address_list) }}
+        {{- range $bmh_address := $bmh_address_list }}
+      - gateway:
+          fromIPPool: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.metal3.provisioning_pool_name }}
+        network: {{ $bmh_address }}
+        prefix: 32
+        {{- end }}
+      {{- else }}
+        []
+      {{- end }}
+    - id: {{ $envAll.Values.control_plane.public_pool_interface }}
+      ipAddressFromIPPool: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.metal3.public_pool_name }}
+      link: {{ $envAll.Values.control_plane.public_pool_interface }}
       routes:
       - gateway:
-          fromIPPool: {{ printf "%s-%s" .Values.name .Values.metal3.provisioning_pool_name }}
-        network: {{ .Values.metal3.provisioning_pool_network }}
-        prefix: {{ .Values.metal3.provisioning_pool_prefix }}
-    - id: {{ .Values.control_plane.public_pool_interface }}
-      ipAddressFromIPPool: {{ printf "%s-%s" .Values.name .Values.metal3.public_pool_name }}
-      link: {{ .Values.control_plane.public_pool_interface }}
-      routes:
-      - gateway:
-          fromIPPool: {{ printf "%s-%s" .Values.name .Values.metal3.public_pool_name }}
+          fromIPPool: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.metal3.public_pool_name }}
         network: 0.0.0.0
   services:
     dns:
-    - {{ .Values.metal3.dns_server }}
+    - {{ $envAll.Values.metal3.dns_server }}
 {{ end }}

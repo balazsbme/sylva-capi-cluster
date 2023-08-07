@@ -223,8 +223,20 @@ return: |
 {{- $machine_network_interfaces := index . 1 -}}
 {{- $machine_provisioning_pool_interface := index . 2 -}}
 {{- $machine_public_pool_interface := index . 3 -}}
-# https://gitlab.com/sylva-projects/sylva-core/-/merge_requests/368
-# TODO: try to templatize, get diff with https://github.com/metal3-io/cluster-api-provider-metal3/blob/6a9fe1d9e9fbea791094a709d5e79ad99c63b34b/examples/machinedeployment/machinedeployment.yaml#LL56C1-L136C18
+
+  {{/*********** Get the BMC addresses for all baremetal_hosts in a list
+  to create /32 routes for them from Metal3Machine */}}
+  {{- $bmh_address_list := list -}}
+  {{- range $bmh_name, $bmh_data := $envAll.Values.baremetal_hosts -}}
+    {{/*********** Finalize the definition of the baremetal_host.X
+    item by merging the baremetal_host_default */}}
+    {{- $bmh_def := dict -}}
+    {{- $bmh_def := deepCopy ($envAll.Values.baremetal_host_default | default dict) -}}
+    {{- $bmh_def := mergeOverwrite $bmh_def $bmh_data -}}
+    {{- $bmh_spec := $bmh_def.bmh_spec -}}
+    {{- $bmh_address_list = append $bmh_address_list (splitn ":" 2 (splitn "/" 2 (splitn "//" 2 $bmh_spec.bmc.address)._1)._0)._0 -}}
+  {{- end -}}
+
 clusterName: {{ $envAll.Values.name }}
 metaData:
   ipAddressesFromIPPool:
@@ -291,10 +303,16 @@ networkData:
       ipAddressFromIPPool: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.metal3.provisioning_pool_name }}
       link: {{ $machine_provisioning_pool_interface }}
       routes:
+      {{- if not (empty $bmh_address_list) }}
+        {{- range $bmh_address := $bmh_address_list }}
       - gateway:
           fromIPPool: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.metal3.provisioning_pool_name }}
-        network: {{ $envAll.Values.metal3.provisioning_pool_network }}
-        prefix: {{ $envAll.Values.metal3.provisioning_pool_prefix }}
+        network: {{ $bmh_address }}
+        prefix: 32
+        {{- end }}
+      {{- else }}
+        []
+      {{- end }}
     - id: {{ $machine_public_pool_interface }}
       ipAddressFromIPPool: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.metal3.public_pool_name }}
       link: {{ $machine_public_pool_interface }}
