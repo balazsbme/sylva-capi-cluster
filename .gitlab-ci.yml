@@ -20,7 +20,6 @@ include:
   - project: "to-be-continuous/gitleaks"
     ref: 2.2.0
     file: "templates/gitlab-ci-gitleaks.yml"
-  - template: Jobs/SAST.gitlab-ci.yml
 
 .lint-base:
   stage: test
