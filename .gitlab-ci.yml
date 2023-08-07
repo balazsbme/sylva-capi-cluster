@@ -14,6 +14,7 @@ default:
 
 variables:
   GITLEAKS_ARGS: '--verbose --log-opts=$CI_COMMIT_SHA'
+  SCAN_KUBERNETES_MANIFESTS: "true"
 
 include:
   - project: "to-be-continuous/gitleaks"
