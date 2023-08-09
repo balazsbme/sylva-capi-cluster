@@ -53,12 +53,12 @@ spec:
 {{- if .Values.control_plane.additional_commands.pre_bootstrap_commands }}
       {{ .Values.control_plane.additional_commands.pre_bootstrap_commands | toYaml | nindent 6 }}
 {{- end }}
-    files: {{ concat $base.files $infra.files | toYaml | nindent 6 }}
+    files: {{ concat $base.files $infra.files | default list | toYaml | nindent 6 }}
     postKubeadmCommands:
       {{ $infra.postKubeadmCommands | toYaml | nindent 6 }}
       {{ $base.postKubeadmCommands | toYaml | nindent 6 }}
 {{- if .Values.control_plane.additional_commands.post_bootstrap_commands }}
       {{ .Values.control_plane.additional_commands.post_bootstrap_commands | toYaml | nindent 6 }}
 {{- end }}
-    users: {{ concat $base.users $infra.users | toYaml | nindent 6 }}
+    users: {{ concat $base.users $infra.users | default list | toYaml | nindent 6 }}
 {{- end }}

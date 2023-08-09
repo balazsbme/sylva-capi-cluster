@@ -17,8 +17,8 @@ preKubeadmCommands:
 {{- if $machine_additional_commands.pre_bootstrap_commands }}
   {{ $machine_additional_commands.pre_bootstrap_commands | toYaml | nindent 2 }}
 {{- end }}
-files: {{ concat $base.files $infra.files | toYaml | nindent 2 }}
-users: {{ concat $base.users $infra.users | toYaml | nindent 2 }}
+files: {{ concat $base.files $infra.files | default list | toYaml | nindent 2 }}
+users: {{ concat $base.users $infra.users | default list | toYaml | nindent 2 }}
 postKubeadmCommands:
 {{- if $machine_additional_commands.post_bootstrap_commands }}
   {{ $machine_additional_commands.post_bootstrap_commands | toYaml | nindent 2 }}
