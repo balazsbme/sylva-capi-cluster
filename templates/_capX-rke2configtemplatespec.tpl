@@ -40,7 +40,7 @@ files: []
 agentConfig:
   kubelet:
     extraArgs:
-      - provider-id=metal3://{{`{{ ds.meta_data.uuid }}`}}
+      - provider-id=metal3://{{`{{ ds.meta_data.providerid }}`}}
   nodeName: {{`"{{ ds.meta_data.local_hostname }}"`}}
   {{- if .Values.enable_longhorn }}
   nodeLabels:
