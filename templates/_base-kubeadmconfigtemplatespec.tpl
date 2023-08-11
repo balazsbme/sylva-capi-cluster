@@ -7,7 +7,7 @@ joinConfiguration:
     kubeletExtraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.default.kubelet_extra_args) $machine_kubelet_extra_args | toYaml | nindent 6 }}
 ntp: {{ $envAll.Values.ntp | toYaml | nindent 2 }}
 preKubeadmCommands:
-  {{- if and (not (eq $envAll.Values.capi_providers.infra_provider "capd")) $envAll.Values.capi_rancher_import }}
+  {{- if and (not (eq $envAll.Values.capi_providers.infra_provider "capd")) $envAll.Values.dns_resolver }}
   - systemctl restart systemd-resolved
   {{- end }}
   {{- if $envAll.Values.proxies.http_proxy }}
@@ -17,7 +17,7 @@ preKubeadmCommands:
   - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
 files:
 {{- $kubeadmctfiles := list -}}
-{{- if $envAll.Values.capi_rancher_import -}}
+{{- if $envAll.Values.dns_resolver -}}
     {{- $kubeadmctfiles = include "resolv_conf" $envAll | append $kubeadmctfiles -}}
 {{- end }}
 {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") -}}

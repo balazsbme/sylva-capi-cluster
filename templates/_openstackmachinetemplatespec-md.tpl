@@ -14,7 +14,7 @@ usage: |
       worker_flavor_name: m1.large
       ssh_key_name: sylva
       network_id: 489b1587-4aa4-49b2-be56-62af67efa68f
-      worker_servergroup_id: foo 
+      worker_servergroup_id: foo
       worker_security_group_name: capo-cluster-security-group-worker
     :
     machine_deployments:
@@ -86,18 +86,6 @@ ports:
   - network:
       id: {{ $envAll.Values.capo.network_id }}
     description: primary
-# TODO: check if .Values.capo.additional_networks should be superseeded by .Values.machine_deployments.X.network_interfaces
-{{- if $envAll.Values.capo.additional_networks.virtio_network_id }}
-  - network:
-      id: {{ $envAll.Values.capo.additional_networks.virtio_network_id }}
-    vnicType: "normal"
-    description: additional_virtio
-{{- else if $envAll.Values.capo.additional_networks.direct_network_id }}
-  - network:
-      id: {{ $envAll.Values.capo.additional_networks.direct_network_id }}
-    vnicType: "direct"
-    description: additional_direct
-{{- end }}
 {{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
 {{- if $machine_network_interface_def.network_id }}
   - network:

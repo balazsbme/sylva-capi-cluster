@@ -6,7 +6,7 @@ name: workload-cluster # name of the CAPI cluster
 
 air_gapped: false # can be set to true to do an RKE2 deployment disconnected from the Internet
 
-cis_profile: cis-1.6 # CIS profile to be used. Curently supported only for rke2 clusters. "cis-1.6" for k8s prior to 1.25, "cis-1.23" for 1.25+
+cis_profile: "" # CIS profile to be used. Curently supported only for rke2 clusters. "cis-1.6" for k8s prior to 1.25, "cis-1.23" for 1.25+
 
 image: registry.gitlab.com/sylva-projects/sylva-elements/container-images/rke2-in-docker:v1-24-12-rke2r1 # image used for control plane nodes (except for CAPM3)
 
@@ -37,9 +37,6 @@ capo:
   ssh_key_name: replace_me # OpenStack VM SSH key
   network_id: replace_me # OpenStack network used for nodes and VIP port
   #external_network_id # Can be provided if a FIP is needed in order to reach the management cluster VIP
-  additional_networks: # Leave these parameters empty or specify additional networks to be used. Only one network of each type can be added and supported types are virtio or direct
-    virtio_network_id: "" # additional network to create an OpenStackMachine port of type virtio
-    direct_network_id: "" # additional network to create an OpenStackMachine port of type direct
   rootVolume: {} # Let this parameter empty if you don't intend to use root volume
   # otherwise, provide following values
   # diskSize: 20 # Size of the VMs root disk
@@ -114,13 +111,13 @@ metal3:
   provisioning_pool_prefix: "26"
   dns_server: 1.1.1.1
 
-capi_rancher_import: false # boolean conditioning `cluster.provisioning.cattle.io` resource creation for the cluster, to trigger [`capi-rancher-import operator`](https://gitlab.com/sylva-projects/sylva-elements/helm-charts/capi-rancher-import.git); also conditions DNS client configuration
+dns_resolver: false # boolean conditioning DNS client configuration
 
 enable_longhorn: false
 cluster_external_ip: 10.122.22.151 # address for kube-api (and other services) exposure
-cluster_external_ip_interfaces: [] ## list, will default to [control_plane.infra.provisioning_pool_interface]
+cluster_external_ip_interfaces: [] ## list, will default to [control_plane.provisioning_pool_interface]
 
-mgmt_cluster_external_ip: 11.11.11.11 # management cluster external IP used as DNS resolver for Rancher (hosted in a CAPI management cluster in Sylva) FQDN in case `capi_rancher_import` is set to true
+mgmt_cluster_external_ip: 11.11.11.11 # management cluster external IP used as DNS resolver for Rancher (hosted in a CAPI management cluster in Sylva) FQDN in case `dns_resolver` is set to true
 mgmt_cluster_external_domain: sylva # management cluster external domain, for defining the DNS client
 
 metallb_helm_oci_url: oci://replace_me # OCI registry endpoint for MetalLB chart used in RKE2 deployments; leave it unset/empty for non-OCI based deployments (with Internet access)
@@ -180,28 +177,27 @@ default:
 control_plane:
   kubelet_extra_args:
     anonymous-auth: "true"
-  infra:
-    capm3:
-      hostSelector:  # criteria for matching labels on BareMetalHost objects; can be used to limit the set of available BareMetalHost objects chosen for this Machine type; see `kubectl explain metal3machinetemplate.spec.template.spec.hostSelector`
-        matchLabels:
-          cluster-role: control-plane
-    provisioning_pool_interface: bond0
-    # public_pool_interface: bond0.13
-    network_interfaces: {}
-      # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
-      # bond0:
-      #   # bond_mode can be one of balance-rr, active-backup, balance-xor, broadcast, balance-tlb, balance-alb, 802.3ad
-      #   # https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/api/v1alpha5/metal3datatemplate_types.go#L201-L202
-      #   bond_mode: 802.3ad
-      #   interfaces:
-      #     - ens1f0
-      #     - ens1f1
-      #   vlans:
-      #     - id: 13
-      # ens1f0:
-      #   type: phy
-      # ens1f1:
-      #   type: phy
+  capm3:
+    hostSelector:  # criteria for matching labels on BareMetalHost objects; can be used to limit the set of available BareMetalHost objects chosen for this Machine type; see `kubectl explain metal3machinetemplate.spec.template.spec.hostSelector`
+      matchLabels:
+        cluster-role: control-plane
+  provisioning_pool_interface: bond0
+  # public_pool_interface: bond0.13
+  network_interfaces: {}
+    # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
+    # bond0:
+    #   # bond_mode can be one of balance-rr, active-backup, balance-xor, broadcast, balance-tlb, balance-alb, 802.3ad
+    #   # https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/api/v1alpha5/metal3datatemplate_types.go#L201-L202
+    #   bond_mode: 802.3ad
+    #   interfaces:
+    #     - ens1f0
+    #     - ens1f1
+    #   vlans:
+    #     - id: 13
+    # ens1f0:
+    #   type: phy
+    # ens1f1:
+    #   type: phy
   rke2:
     additionalUserData: {}
   additional_commands:

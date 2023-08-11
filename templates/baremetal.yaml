@@ -23,7 +23,7 @@
 apiVersion: v1
 kind: Secret
 metadata:
-  name: {{ $bmh_name }}-secret
+  name: {{ printf "%s-%s" $envAll.Values.name $bmh_name }}-secret
   namespace: {{ $envAll.Release.Namespace }}
 type: Opaque
 stringData:
@@ -33,7 +33,7 @@ stringData:
 apiVersion: metal3.io/v1alpha1
 kind: BareMetalHost
 metadata:
-  name: {{ $bmh_name }}
+  name: {{ printf "%s-%s" $envAll.Values.name $bmh_name }}
   namespace: {{ $envAll.Release.Namespace }}
   labels:
 {{ $labels | toYaml | indent 4 }}
@@ -47,7 +47,7 @@ spec:
   externallyProvisioned: {{ $bmh_spec.externallyProvisioned }}
   bmc:
     address: {{ $bmh_spec.bmc.address }}
-    credentialsName: {{ $bmh_name }}-secret
+    credentialsName: {{ printf "%s-%s" $envAll.Values.name $bmh_name }}-secret
     disableCertificateVerification: {{ $bmh_spec.bmc.disableCertificateVerification }}
   automatedCleaningMode: {{ $bmh_spec.automatedCleaningMode }}
   bootMACAddress: {{ $bmh_spec.bootMACAddress }}

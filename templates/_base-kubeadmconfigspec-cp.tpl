@@ -10,7 +10,7 @@ joinConfiguration:
 clusterConfiguration: {}
 ntp: {{ .Values.ntp | toYaml | nindent 2 }}
 preKubeadmCommands:
-  {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.capi_rancher_import }}
+  {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.dns_resolver }}
   - systemctl restart systemd-resolved
   {{- end }}
   {{- if .Values.proxies.http_proxy }}
@@ -23,7 +23,7 @@ files:
 {{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") }}
     {{- $kubeadmcpfiles = include "kubernetes_kubeadm_vip" . | append $kubeadmcpfiles }}
 {{- end }}
-{{- if .Values.capi_rancher_import }}
+{{- if .Values.dns_resolver }}
     {{- $kubeadmcpfiles = include "resolv_conf" . | append $kubeadmcpfiles -}}
 {{- end }}
 {{- if (.Values.registry_mirrors | dig "hosts_config" "") }}

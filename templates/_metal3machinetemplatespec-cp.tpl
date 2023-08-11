@@ -2,7 +2,7 @@
 # https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/examples/machinedeployment/machinedeployment.yaml
 dataTemplate:
   name: {{ .Values.name }}-cp-metadata-{{ include "Metal3DataTemplateSpec-CP" . | sha1sum | trunc 10 }}
-hostSelector: {{ .Values.control_plane.infra.capm3.hostSelector | toYaml | nindent 2 }}
+hostSelector: {{ .Values.control_plane.capm3.hostSelector | toYaml | nindent 2 }}
 image:
   checksum: {{ .Values.metal3.machine_image_checksum }}
   checksumType: {{ .Values.metal3.machine_image_checksum_type }}
@@ -30,7 +30,7 @@ metaData:
   ipAddressesFromIPPool:
   - kind: IPPool
     apiGroup: ipam.metal3.io
-    name: {{ .Values.metal3.provisioning_pool_name }}
+    name: {{ printf "%s-%s" .Values.name .Values.metal3.provisioning_pool_name }}
     key: provisioningIP
   objectNames:
   - key: name
@@ -42,7 +42,7 @@ metaData:
   prefixesFromIPPool:
   - kind: IPPool
     apiGroup: ipam.metal3.io
-    name: {{ .Values.metal3.provisioning_pool_name }}
+    name: {{ printf "%s-%s" .Values.name .Values.metal3.provisioning_pool_name }}
     key: provisioningCIDR
   {{- if .Values.enable_longhorn }}
   fromLabels:
@@ -57,7 +57,7 @@ metaData:
 networkData:
   links:
     ethernets:
-    {{- range $interface_name, $interface_def := .Values.control_plane.infra.network_interfaces }}
+    {{- range $interface_name, $interface_def := .Values.control_plane.network_interfaces }}
     {{- if not (hasKey $interface_def "bond_mode") }}
     - id: {{ $interface_name }}
       macAddress:
@@ -66,7 +66,7 @@ networkData:
     {{- end }}
     {{- end }}
     bonds:
-    {{- range $interface_name, $interface_def := .Values.control_plane.infra.network_interfaces }}
+    {{- range $interface_name, $interface_def := .Values.control_plane.network_interfaces }}
     {{- if hasKey $interface_def "bond_mode" }}
     - id: {{ $interface_name }}
       bondLinks:
@@ -78,7 +78,7 @@ networkData:
     {{- end }}
     {{- end }}
     vlans:
-    {{- range $interface_name, $interface_def := .Values.control_plane.infra.network_interfaces }}
+    {{- range $interface_name, $interface_def := .Values.control_plane.network_interfaces }}
     {{- if hasKey $interface_def "bond_mode" }}
 {{ tuple $ $interface_name $interface_def | include "listOfVlansPerBond" | indent 4 }}
     {{- else }}
@@ -87,20 +87,20 @@ networkData:
     {{- end }}
   networks:
     ipv4:
-    - id: {{ .Values.control_plane.infra.provisioning_pool_interface }}
-      ipAddressFromIPPool: {{ .Values.metal3.provisioning_pool_name }}
-      link: {{ .Values.control_plane.infra.provisioning_pool_interface }}
+    - id: {{ .Values.control_plane.provisioning_pool_interface }}
+      ipAddressFromIPPool: {{ printf "%s-%s" .Values.name .Values.metal3.provisioning_pool_name }}
+      link: {{ .Values.control_plane.provisioning_pool_interface }}
       routes:
       - gateway:
-          fromIPPool: {{ .Values.metal3.provisioning_pool_name }}
+          fromIPPool: {{ printf "%s-%s" .Values.name .Values.metal3.provisioning_pool_name }}
         network: {{ .Values.metal3.provisioning_pool_network }}
         prefix: {{ .Values.metal3.provisioning_pool_prefix }}
-    - id: {{ .Values.control_plane.infra.public_pool_interface }}
-      ipAddressFromIPPool: {{ .Values.metal3.public_pool_name }}
-      link: {{ .Values.control_plane.infra.public_pool_interface }}
+    - id: {{ .Values.control_plane.public_pool_interface }}
+      ipAddressFromIPPool: {{ printf "%s-%s" .Values.name .Values.metal3.public_pool_name }}
+      link: {{ .Values.control_plane.public_pool_interface }}
       routes:
       - gateway:
-          fromIPPool: {{ .Values.metal3.public_pool_name }}
+          fromIPPool: {{ printf "%s-%s" .Values.name .Values.metal3.public_pool_name }}
         network: 0.0.0.0
   services:
     dns:

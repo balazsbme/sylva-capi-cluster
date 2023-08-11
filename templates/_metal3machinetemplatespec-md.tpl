@@ -148,7 +148,7 @@ return: |
       metaData:
         ipAddressesFromIPPool:
         - key: provisioningIP
-          name: provisioning-pool
+          name: workload-cluster-provisioning-pool
         objectNames:
         - key: name
           object: machine
@@ -158,7 +158,7 @@ return: |
           object: machine
         prefixesFromIPPool:
         - key: provisioningCIDR
-          name: provisioning-pool
+          name: workload-cluster-provisioning-pool
       networkData:
         links:
           ethernets:
@@ -230,7 +230,7 @@ metaData:
   ipAddressesFromIPPool:
   - kind: IPPool
     apiGroup: ipam.metal3.io
-    name: {{ $envAll.Values.metal3.provisioning_pool_name }}
+    name: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.metal3.provisioning_pool_name }}
     key: provisioningIP
   objectNames:
   - key: name
@@ -242,7 +242,7 @@ metaData:
   prefixesFromIPPool:
   - kind: IPPool
     apiGroup: ipam.metal3.io
-    name: {{ $envAll.Values.metal3.provisioning_pool_name }}
+    name: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.metal3.provisioning_pool_name }}
     key: provisioningCIDR
   {{- if $envAll.Values.enable_longhorn }}
   fromLabels:
@@ -288,19 +288,19 @@ networkData:
   networks:
     ipv4:
     - id: {{ $machine_provisioning_pool_interface }}
-      ipAddressFromIPPool: {{ $envAll.Values.metal3.provisioning_pool_name }}
+      ipAddressFromIPPool: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.metal3.provisioning_pool_name }}
       link: {{ $machine_provisioning_pool_interface }}
       routes:
       - gateway:
-          fromIPPool: {{ $envAll.Values.metal3.provisioning_pool_name }}
+          fromIPPool: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.metal3.provisioning_pool_name }}
         network: {{ $envAll.Values.metal3.provisioning_pool_network }}
         prefix: {{ $envAll.Values.metal3.provisioning_pool_prefix }}
     - id: {{ $machine_public_pool_interface }}
-      ipAddressFromIPPool: {{ $envAll.Values.metal3.public_pool_name }}
+      ipAddressFromIPPool: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.metal3.public_pool_name }}
       link: {{ $machine_public_pool_interface }}
       routes:
       - gateway:
-          fromIPPool: {{ $envAll.Values.metal3.public_pool_name }}
+          fromIPPool: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.metal3.public_pool_name }}
         network: 0.0.0.0
   services:
     dns:
