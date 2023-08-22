@@ -297,6 +297,20 @@ machine_deployment_default: # set of default values for MachineDeployments
     hostSelector:  # criteria for matching labels on BareMetalHost objects; can be used to limit the set of available BareMetalHost objects chosen for this Machine type; see `kubectl explain metal3machinetemplate.spec.template.spec.hostSelector`
       matchLabels:
         cluster-role: worker
+    networkData:
+      provisioning_pool_interface: {}
+        # routes:
+        # - network: "192.168.210.0"
+        #   prefix: 24
+        #   gateway:
+        #     string: "192.168.110.254"
+      public_pool_interface: {}
+        # routes:
+        # - network: "0.0.0.0"
+        #   prefix: 0
+        #   gateway:
+        #     string: "192.168.2.254"
+
   provisioning_pool_interface: bond0
   # public_pool_interface: bond0.13
   network_interfaces: {} # set of default values for MachineDeployments network interfaces; currently implemented for CAPO and CAPM3
@@ -344,6 +358,19 @@ machine_deployments: {} # set of MachineDeployments
   #     hostSelector:
   #       matchLabels:
   #         cluster-role: worker-intensive
+  #      networkData:
+  #        provisioning_pool_interface:
+  #          routes:
+  #          - network: "192.168.211.0"
+  #            prefix: 24
+  #            gateway:
+  #              string: "192.168.111.254"
+  #        public_pool_interface:
+  #          routes:
+  #          - network: "0.0.0.0"
+  #            prefix: 0
+  #            gateway:
+  #              string: "192.168.2.254"
   #   failure_domain: region0 # the AZ; currently implemented for CAPO and CAPM3
   #   network_interfaces:
   #    # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
