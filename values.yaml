@@ -202,6 +202,18 @@ default:
 #              E0+x2PYVHw4Bnh78VV4ez/PbWO/FkztBVlfh4X+K\
 #              NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
 #              XPL6yIQySw=="
+  capm3:
+    networkData:
+      provisioning_pool_interface: {}
+      public_pool_interface: {}
+        # routes:
+        # - network: "0.0.0.0"
+        #   prefix: 0
+        #   gateway:
+        #     string: "192.168.1.254"
+        #   services:
+        #     dns:
+        #     - "8.8.4.4"
 
 control_plane:
   kubelet_extra_args:
@@ -210,6 +222,19 @@ control_plane:
     hostSelector:  # criteria for matching labels on BareMetalHost objects; can be used to limit the set of available BareMetalHost objects chosen for this Machine type; see `kubectl explain metal3machinetemplate.spec.template.spec.hostSelector`
       matchLabels:
         cluster-role: control-plane
+    networkData:
+      provisioning_pool_interface:
+        # routes:
+        # - network: "192.168.220.0"
+        #   prefix: 24
+        #   gateway:
+        #     string: "192.168.120.254"
+      public_pool_interface: {}
+        # routes:
+        # - network: "0.0.0.0"
+        #   prefix: 0
+        #   gateway:
+        #     string: "192.168.2.254"
   provisioning_pool_interface: bond0
   # public_pool_interface: bond0.13
   network_interfaces: {}
