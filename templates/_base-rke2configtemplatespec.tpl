@@ -7,11 +7,12 @@ agentConfig:
 {{- if $envAll.Values.cis_profile }}
   cisProfile: {{ $envAll.Values.cis_profile }}
 {{- end }}
-{{- if $machine_rke2_additional_user_data }}
+  {{- if or $machine_rke2_additional_user_data $envAll.Values.default.rke2.additionalUserData $envAll.Values.machine_deployment_default.rke2.additionalUserData}}
   additionalUserData:
-    config: |{{ mergeOverwrite (deepCopy $envAll.Values.default.rke2.additionalUserData) (deepCopy $envAll.Values.machine_deployment_default.rke2.additionalUserData) $machine_rke2_additional_user_data | toYaml | nindent 6 }}
-{{- end }}
-  version: {{ $envAll.Values.k8s_version }}
+    config: |{{ mergeOverwrite (dict) ( $envAll.Values.default.rke2.additionalUserData.config | default "" | fromYaml) ( $envAll.Values.machine_deployment_default.rke2.additionalUserData.config | default "" | fromYaml) ( $machine_rke2_additional_user_data.config | default "" | fromYaml) | toYaml | nindent 6 }}
+    strict: {{ pluck "strict" $envAll.Values.default.rke2.additionalUserData $envAll.Values.machine_deployment_default.rke2.additionalUserData $machine_rke2_additional_user_data | last | default false | toYaml }}
+    {{- end }}
+    version: {{ $envAll.Values.k8s_version }}
   airGapped: {{ $envAll.Values.air_gapped }}
   kubelet:
     extraArgs:
