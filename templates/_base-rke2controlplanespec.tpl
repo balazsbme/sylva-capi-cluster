@@ -1,13 +1,15 @@
 {{- define "base-RKE2ControlPlaneSpec" }}
+
 registrationMethod: address
 registrationAddress: {{ .Values.cluster_external_ip }}
 agentConfig:
 {{- if .Values.cis_profile }}
   cisProfile: {{ .Values.cis_profile }}
 {{- end }}
-{{- if .Values.control_plane.rke2.additionalUserData }}
+{{- if or .Values.default.rke2.additionalUserData .Values.control_plane.rke2.additionalUserData }}
   additionalUserData:
-    config: |{{ mergeOverwrite (deepCopy .Values.default.rke2.additionalUserData) (deepCopy .Values.control_plane.rke2.additionalUserData) | toYaml | nindent 6 }}
+    config: |{{ mergeOverwrite (dict) ( .Values.default.rke2.additionalUserData.config | default "" | fromYaml) ( .Values.control_plane.rke2.additionalUserData.config | default "" | fromYaml) | toYaml | nindent 6 }}
+    strict: {{ pluck "strict" .Values.default.rke2.additionalUserData .Values.control_plane.rke2.additionalUserData | last | default false | toYaml }}
 {{- end }}
   version: {{ .Values.k8s_version }}
   airGapped: {{ .Values.air_gapped }}
