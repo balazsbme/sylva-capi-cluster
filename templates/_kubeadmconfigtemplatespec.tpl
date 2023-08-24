@@ -1,7 +1,8 @@
 {{- define "KubeadmConfigTemplateSpec" -}}
 {{- $envAll := index . 0 -}}
 {{- $machine_kubelet_extra_args := index . 1 -}}
-{{- $machine_additional_commands := index . 2 -}}
+{{- $machine_kubeadm := index . 2 -}}
+{{- $machine_additional_commands := index . 3 -}}
 
   {{/*********** Initialize the components of the KubeadmConfigTemplate.spec.template.spec fields */}}
   {{- $base := tuple $envAll $machine_kubelet_extra_args | include "base-KubeadmConfigTemplateSpec" | fromYaml }}
@@ -18,7 +19,7 @@ preKubeadmCommands:
   {{ $machine_additional_commands.pre_bootstrap_commands | toYaml | nindent 2 }}
 {{- end }}
 files: {{ concat $base.files $infra.files | default list | toYaml | nindent 2 }}
-users: {{ concat $base.users $infra.users | default list | toYaml | nindent 2 }}
+users: {{ mergeOverwrite (deepCopy ($envAll.Values.default.kubeadm | default dict)) $machine_kubeadm | dig "users" list | toYaml | nindent 2 }}
 postKubeadmCommands:
 {{- if $machine_additional_commands.post_bootstrap_commands }}
   {{ $machine_additional_commands.post_bootstrap_commands | toYaml | nindent 2 }}

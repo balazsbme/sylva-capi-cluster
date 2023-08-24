@@ -187,6 +187,20 @@ default:
       #            E0+x2PYVHw4Bnh78VV4ez/PbWO/FkztBVlfh4X+K\
       #            NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
       #            XPL6yIQySw=="
+  kubeadm: {}
+#    users:
+#      - name: ubuntu
+#        groups: users
+#        sudo: ALL=(ALL) NOPASSWD:ALL
+#        shell: /bin/bash
+#        sshAuthorizedKeys:
+#          - "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAAgQC4\
+#              S9DxGu2ej3BbMmgbnQHMWyan2j5OW1V3DsR93XSu\
+#              neCNt13AXNTsqOtiEwUwv2Ii/rXPjYDJ4i1wJAHP\
+#              E0+x2PYVHw4Bnh78VV4ez/PbWO/FkztBVlfh4X+K\
+#              NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
+#              XPL6yIQySw=="
+
 control_plane:
   kubelet_extra_args:
     anonymous-auth: "true"
@@ -227,6 +241,19 @@ control_plane:
       #            E0+x2PYVHw4Bnh78VV4ez/PbWO/FkztBVlfh4X+K\
       #            NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
       #            XPL6yIQySw=="
+  #kubeadm:
+  #   users:
+  #     - name: ubuntu
+  #       groups: users
+  #       sudo: ALL=(ALL) NOPASSWD:ALL
+  #       shell: /bin/bash
+  #       ssh_authorized_keys:
+  #         - "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAAgQC4\
+  #             S9DxGu2ej3BbMmgbnQHMWyan2j5OW1V3DsR93XSu\
+  #             neCNt13AXNTsqOtiEwUwv2Ii/rXPjYDJ4i1wJAHP\
+  #             E0+x2PYVHw4Bnh78VV4ez/PbWO/FkztBVlfh4X+K\
+  #             NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
+  #             XPL6yIQySw=="
   additional_commands:
     pre_bootstrap_commands: [] # set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider)
     post_bootstrap_commands: [] # set additional postKubeadmCommands (for cabpk bootstrap_provider) or postRKE2Commands (for cabpr bootstrap_provider)
@@ -243,7 +270,6 @@ machine_deployment_default: # set of default values for MachineDeployments
     hostSelector:  # criteria for matching labels on BareMetalHost objects; can be used to limit the set of available BareMetalHost objects chosen for this Machine type; see `kubectl explain metal3machinetemplate.spec.template.spec.hostSelector`
       matchLabels:
         cluster-role: worker
-
   provisioning_pool_interface: bond0
   # public_pool_interface: bond0.13
   network_interfaces: {} # set of default values for MachineDeployments network interfaces; currently implemented for CAPO and CAPM3
@@ -263,6 +289,19 @@ machine_deployment_default: # set of default values for MachineDeployments
       #            E0+x2PYVHw4Bnh78VV4ez/PbWO/FkztBVlfh4X+K\
       #            NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
       #            XPL6yIQySw=="
+  #kubeadm:
+  #  users:
+  #    - name: ubuntu
+  #      groups: users
+  #      sudo: ALL=(ALL) NOPASSWD:ALL
+  #      shell: /bin/bash
+  #      ssh_authorized_keys:
+  #        - "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAAgQC4\
+  #            S9DxGu2ej3BbMmgbnQHMWyan2j5OW1V3DsR93XSu\
+  #            neCNt13AXNTsqOtiEwUwv2Ii/rXPjYDJ4i1wJAHP\
+  #            E0+x2PYVHw4Bnh78VV4ez/PbWO/FkztBVlfh4X+K\
+  #            NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
+  #            XPL6yIQySw=="
   additional_commands:
     pre_bootstrap_commands: [] # set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider)
     post_bootstrap_commands: [] # set additional postKubeadmCommands (for cabpk bootstrap_provider) or postRKE2Commands (for cabpr bootstrap_provider)
@@ -357,6 +396,19 @@ machine_deployments: {} # set of MachineDeployments
   #                  E0+x2PYVHw4Bnh78VV4ez/PbWO/FkztBVlfh4X+K\
   #                  NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
   #                  XPL6yIQySw=="
+  #   kubeadm:
+  #     users:
+  #       - name: ubuntu
+  #         groups: users
+  #         sudo: ALL=(ALL) NOPASSWD:ALL
+  #         shell: /bin/bash
+  #         sshAuthorizedKeys:
+  #           - "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAAgQC4\
+  #              S9DxGu2ej3BbMmgbnQHMWyan2j5OW1V3DsR93XSu\
+  #              neCNt13AXNTsqOtiEwUwv2Ii/rXPjYDJ4i1wJAHP\
+  #              E0+x2PYVHw4Bnh78VV4ez/PbWO/FkztBVlfh4X+K\
+  #              NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
+  #              XPL6yIQySw=="
   #   additional_commands:
   #     pre_bootstrap_commands:
   #     post_bootstrap_commands:

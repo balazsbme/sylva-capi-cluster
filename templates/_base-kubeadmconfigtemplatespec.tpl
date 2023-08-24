@@ -33,5 +33,4 @@ files:
 {{- else }}
         []
 {{- end }}
-users: []
 {{- end }}

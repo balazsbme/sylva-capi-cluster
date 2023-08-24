@@ -14,7 +14,6 @@ preKubeadmCommands:
   - sed -i '/k8s.gcr.io/d' /etc/containerd/config.toml
   - grep -q config_path /etc/containerd/config.toml || echo "[plugins.\"io.containerd.grpc.v1.cri\".registry]\n  config_path = \"/etc/containerd/registry.d\"" >>  /etc/containerd/config.toml
 files: []
-users: []
 {{- end }}
 
 {{- define "capo-KubeadmConfigTemplateSpec" }}
@@ -32,7 +31,6 @@ preKubeadmCommands:
   - sed -i '/k8s.gcr.io/d' /etc/containerd/config.toml
   - grep -q config_path /etc/containerd/config.toml || echo "[plugins.\"io.containerd.grpc.v1.cri\".registry]\n  config_path = \"/etc/containerd/registry.d\"" >>  /etc/containerd/config.toml
 files: []
-users: []
 {{- end }}
 
 {{- define "capv-KubeadmConfigTemplateSpec" }}
@@ -51,11 +49,6 @@ preKubeadmCommands:
   - echo {{`"{{ ds.meta_data.hostname }}"`}} >/etc/hostname
   - update-ca-certificates
 files: []
-users:
-  - name: capv
-    sshAuthorizedKeys:
-      - ${SSH_KEY}
-    sudo: ALL=(ALL) NOPASSWD:ALL
 {{- end }}
 
 {{- define "capm3-KubeadmConfigTemplateSpec" }}
@@ -69,5 +62,4 @@ preKubeadmCommands:
   # dummy; added to cover for the case of empty list of commands
   - hostname {{`"{{ ds.meta_data.hostname }}"`}}
 files: []
-users: []
 {{- end }}
