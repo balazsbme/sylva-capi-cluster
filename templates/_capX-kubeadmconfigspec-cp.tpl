@@ -32,7 +32,6 @@ files: []
 postKubeadmCommands:
   # dummy; added to cover for the case of empty list of commands
   - export KUBECONFIG=/etc/kubernetes/admin.conf
-users: []
 {{- end }}
 
 {{- define "capo-kubeadmConfigSpec-CP" }}
