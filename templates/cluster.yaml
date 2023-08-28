@@ -63,7 +63,7 @@ spec:
   externalNetworkId: {{ .Values.capo.network_id }}
   network:
     id: {{ .Values.capo.network_id }}
-  apiServerFixedIP: {{ .Values.cluster_external_ip }}
+  apiServerFixedIP: {{ eq .Values.cluster_public_ip "" | ternary .Values.cluster_external_ip .Values.cluster_public_ip }}
   identityRef:
     kind: Secret
     name: {{ .Values.name }}-capo-cloud-config

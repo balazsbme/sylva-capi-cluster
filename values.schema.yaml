@@ -143,6 +143,13 @@ properties:
     type: string
     format: ipv4
 
+  cluster_public_ip:  # -------------------------------
+    anyOf:
+      - type: string
+        format: ipv4
+      - type: string
+        maxLength: 0
+
   cluster_external_ip_interfaces:  # -------------------------------
     type: array
     items:

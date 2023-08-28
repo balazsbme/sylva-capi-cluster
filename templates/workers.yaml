@@ -126,7 +126,7 @@ spec:
   externalNetworkId: {{ $envAll.Values.capo.network_id }}
   network:
     id: {{ $envAll.Values.capo.network_id }}
-  apiServerFixedIP: {{ $envAll.Values.cluster_external_ip }}
+  apiServerFixedIP: {{ eq $envAll.Values.cluster_public_ip "" | ternary $envAll.Values.cluster_external_ip $envAll.Values.cluster_public_ip }}
   identityRef:
     kind: Secret
     name: {{ $machine_deployment_def.identity_ref_secret }}
