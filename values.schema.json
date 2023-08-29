@@ -36,6 +36,17 @@
         }
       ]
     },
+    "cluster_cni": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "calico",
+            "cilium"
+          ]
+        }
+      ]
+    },
     "image": {
       "type": "string"
     },
