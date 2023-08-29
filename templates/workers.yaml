@@ -28,6 +28,11 @@
   {{ if not ($machine_deployment_def.kubelet_extra_args) }}
   {{- $_ := set $machine_deployment_def "kubelet_extra_args" (dict) -}}
   {{ end }}
+
+  {{/*********** Set the default machine_deployments.X.rke2.additionalUserData.config to empty string, if not specifically defined */}}
+  {{ if not ($machine_deployment_def.rke2.additionalUserData.config) }}
+  {{- $_ := set $machine_deployment_def "rke2" (dict "additionalUserData" (dict "config" "")) -}}
+  {{ end }}
 ---
 apiVersion: cluster.x-k8s.io/v1beta1
 kind: MachineDeployment
