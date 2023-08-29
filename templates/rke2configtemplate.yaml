@@ -25,6 +25,11 @@
   {{ if not ($machine_deployment_def.additional_commands) }}
   {{- $_ := set $machine_deployment_def "additional_commands" (dict) -}}
   {{ end }}
+
+  {{/*********** Set the default machine_deployments.X.rke2.additionalUserData.config to empty string, if not specifically defined */}}
+  {{ if not ($machine_deployment_def.rke2.additionalUserData.config) }}
+  {{- $_ := set $machine_deployment_def "rke2" (dict "additionalUserData" (dict "config" "")) -}}
+  {{ end }}
 ---
 apiVersion: bootstrap.cluster.x-k8s.io/v1alpha1
 kind: RKE2ConfigTemplate
