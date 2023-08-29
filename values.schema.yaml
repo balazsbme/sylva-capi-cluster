@@ -82,6 +82,12 @@ properties:
           - ""
           - cis-1.6
           - cis-1.23
+  cluster_cni:  # -------------------------------
+    anyOf:
+      - type: string
+        enum:
+          - calico
+          - cilium
   image:  # -------------------------------
     type: string
   worker_machine_image:  # -------------------------------
