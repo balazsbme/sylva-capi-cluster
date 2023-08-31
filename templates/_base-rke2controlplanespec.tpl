@@ -22,7 +22,7 @@ agentConfig:
 {{ .Values.ntp | toYaml | indent 4 }} {{/* this line needs to have no leading spaces to ensure correct rendering */}}
   {{- end }}
 serverConfig:
-  cni: {{ .Values.cluster_cni }}
+  cni: {{ .Values.default_cni }}
 preRKE2Commands:
   - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
   - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
@@ -63,7 +63,7 @@ files:
     {{- $rke2cpfiles = include "kubernetes_rke2_metallb_l3" . | append $rke2cpfiles  -}}
     {{- $rke2cpfiles = include "kubernetes_rke2_vip" . | append $rke2cpfiles  -}}
     {{- $rke2cpfiles = include "rke2_config_toml" . | append $rke2cpfiles  -}}
-    {{- $rke2cpfiles = include "rke2_calico_helm_chart_config" . | append $rke2cpfiles -}}
+    {{- $rke2cpfiles = include (printf "rke2_%s_helm_chart_config" .Values.default_cni) . | append $rke2cpfiles -}}
     {{- $rke2cpfiles = include "rke2_coredns_helm_chart_config" . | append $rke2cpfiles -}}
 {{- end }}
 {{- if $rke2cpfiles -}}
