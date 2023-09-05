@@ -5,7 +5,7 @@
 {{- $machine_additional_commands := index . 3 -}}
 
   {{/*********** Initialize the components of the KubeadmConfigTemplate.spec.template.spec fields */}}
-  {{- $base := tuple $envAll $machine_kubelet_extra_args | include "base-KubeadmConfigTemplateSpec" | fromYaml }}
+  {{- $base := tuple $envAll $machine_kubelet_extra_args ($machine_kubeadm | dig "pre_kubeadm_commands" list) | include "base-KubeadmConfigTemplateSpec" | fromYaml }}
   {{- $infra := include (printf "%s-KubeadmConfigTemplateSpec" $envAll.Values.capi_providers.infra_provider) $envAll | fromYaml }}
 
 joinConfiguration: {{ mergeOverwrite $base.joinConfiguration $infra.joinConfiguration | toYaml | nindent 2 }}
@@ -13,8 +13,8 @@ joinConfiguration: {{ mergeOverwrite $base.joinConfiguration $infra.joinConfigur
 ntp: {{ mergeOverwrite $base.ntp $infra.ntp | toYaml | nindent 2 }}
 {{- end }}
 preKubeadmCommands:
-  {{ $infra.preKubeadmCommands | toYaml | nindent 2 }}
   {{ $base.preKubeadmCommands | toYaml | nindent 2 }}
+  {{ $infra.preKubeadmCommands | toYaml | nindent 2 }}
 {{- if $machine_additional_commands.pre_bootstrap_commands }}
   {{ $machine_additional_commands.pre_bootstrap_commands | toYaml | nindent 2 }}
 {{- end }}
