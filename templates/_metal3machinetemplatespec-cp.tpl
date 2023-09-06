@@ -90,18 +90,19 @@ networkData:
     - id: {{ .Values.control_plane.provisioning_pool_interface }}
       ipAddressFromIPPool: {{ printf "%s-%s" .Values.name .Values.metal3.provisioning_pool_name }}
       link: {{ .Values.control_plane.provisioning_pool_interface }}
-      routes:
-      - gateway:
-          fromIPPool: {{ printf "%s-%s" .Values.name .Values.metal3.provisioning_pool_name }}
-        network: {{ .Values.metal3.provisioning_pool_network }}
-        prefix: {{ .Values.metal3.provisioning_pool_prefix }}
+      routes: {{ pluck "routes" (.Values.default.capm3.networkData.provisioning_pool_interface | default dict) (.Values.control_plane.capm3.networkData.provisioning_pool_interface | default dict) | last | default list | toYaml | nindent 8 }}
     - id: {{ .Values.control_plane.public_pool_interface }}
       ipAddressFromIPPool: {{ printf "%s-%s" .Values.name .Values.metal3.public_pool_name }}
       link: {{ .Values.control_plane.public_pool_interface }}
+      {{- if or .Values.default.capm3.networkData.public_pool_interface .Values.control_plane.capm3.networkData.public_pool_interface }}
       routes:
-      - gateway:
-          fromIPPool: {{ printf "%s-%s" .Values.name .Values.metal3.public_pool_name }}
-        network: 0.0.0.0
+{{ pluck "routes" .Values.default.capm3.networkData.public_pool_interface .Values.control_plane.capm3.networkData.public_pool_interface | last | toYaml | indent 8 }}
+      {{- else }}
+      routes:
+        - gateway:
+            fromIPPool: {{ printf "%s-%s" .Values.name .Values.metal3.public_pool_name }}
+          network: 0.0.0.0
+      {{- end }}
   services:
     dns:
     - {{ .Values.metal3.dns_server }}
