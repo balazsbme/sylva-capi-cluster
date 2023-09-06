@@ -14,14 +14,13 @@ image: registry.gitlab.com/sylva-projects/sylva-elements/container-images/rke2-i
 
 worker_machine_image: "Ubuntu 20.04 Pack" # OpenStack image for worker nodes
 
-capi_providers:
-  infra_provider: capo # capd, capo, capm3 or capv
-  bootstrap_provider: cabpk # cabpr (RKE2) or cabpk (kubeadm)
+# capi_providers: (required)
+#   infra_provider: capo # capd, capo, capm3 or capv
+#   bootstrap_provider: cabpk # cabpr (RKE2) or cabpk (kubeadm)
 
 k8s_version: v1.24.12 # kubernetes version to be used; add "+rke2r1" for cabpr (RKE2) clusters
 
 control_plane_replicas: 3 # nodes number for control plane
-worker_replicas: 0 # nodes number for workers
 
 cluster_services_cidrs: # network ranges (in CIDR notation) from which Services networks are allocated
   - 10.43.0.0/16
@@ -35,7 +34,6 @@ capo:
   flavor_name: m1.large # OpenStack flavor name for control plane
   worker_flavor_name: m1.large # OpenStack flavor name for workers
   #control_plane_az: replace_me # list of OpenStack availability zones to deploy control planes nodes to, otherwise all would be candidates
-  #worker_az: # only required to be provided when .Values.worker_replicas > 0
   ssh_key_name: replace_me # OpenStack VM SSH key
   network_id: replace_me # OpenStack network used for nodes and VIP port
   #external_network_id # Can be provided if a FIP is needed in order to reach the management cluster VIP

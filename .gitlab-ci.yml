@@ -63,7 +63,7 @@ check-docs-markdown:
 helm-lint:
   extends: .lint-base
   script:
-    - helm lint .
+    - helm lint . --values test-values/base/values.yaml
 
 helm-yamllint:
   extends: .lint-base

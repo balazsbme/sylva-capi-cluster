@@ -64,11 +64,12 @@ $defs:
 
 additionalProperties: false
 
-# the default values.yaml covers all required keys, so in general
-# no top-level key will be missing, this check is here only to
-# cover the case where a user would mistakenly remove one of them by "nulling" it
-# (e.g. by setting `proxies:` without any subdict in override values)
-#required:
+# According to this thread https://gitlab.com/sylva-projects/sylva-elements/helm-charts/sylva-capi-cluster/-/issues/31#note_1543882342
+# no default values are provided for required values as they must be provided by user
+# non required values have sane default which may be overidden by user if necessary
+required:
+  - capi_providers
+  - cluster_external_ip
 
 properties:
   name:  # -------------------------------
@@ -95,6 +96,9 @@ properties:
   capi_providers:  # -------------------------------
     type: object
     additionalProperties: false
+    required:
+      - infra_provider
+      - bootstrap_provider
     properties:
       infra_provider:  # -------------------------------
         enum:
@@ -111,9 +115,6 @@ properties:
     type: string
 
   control_plane_replicas:  # -------------------------------
-    type: integer
-
-  worker_replicas:  # -------------------------------
     type: integer
 
   cluster_services_cidrs:  # -------------------------------
@@ -338,27 +339,9 @@ allOf:
           properties:
             infra_provider:
               const: capo
-        worker_replicas:
-          type: integer
-          minimum: 1
     then:
-      properties:
-        capo:  # -------------------------------
-          type: object
-          properties:
-
-            worker_az:  # -------------------------------
-              type: string
-
-          required:
-            - worker_az
-  - if:
-      properties:
-        capi_providers:
-          properties:
-            infra_provider:
-              const: capo
-    then:
+      required:
+        - capo
       properties:
         capo:  # -------------------------------
           type: object
@@ -375,9 +358,6 @@ allOf:
               type: array
               items:
                 type: string
-
-            worker_az:  # -------------------------------
-              type: string
 
             ssh_key_name:  # -------------------------------
               type: string
@@ -565,3 +545,13 @@ allOf:
       required:
         - mgmt_cluster_external_ip  # -------------------------------
         - mgmt_cluster_external_domain  # -------------------------------
+
+  - if:
+      properties:
+        capi_providers:
+          properties:
+            bootstrap_provider:
+              const: cabpr
+    then:
+      required:
+        - cis_profile
