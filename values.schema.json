@@ -17,6 +17,10 @@
     }
   },
   "additionalProperties": false,
+  "required": [
+    "capi_providers",
+    "cluster_external_ip"
+  ],
   "properties": {
     "name": {
       "type": "string"
@@ -56,6 +60,10 @@
     "capi_providers": {
       "type": "object",
       "additionalProperties": false,
+      "required": [
+        "infra_provider",
+        "bootstrap_provider"
+      ],
       "properties": {
         "infra_provider": {
           "enum": [
@@ -77,9 +85,6 @@
       "type": "string"
     },
     "control_plane_replicas": {
-      "type": "integer"
-    },
-    "worker_replicas": {
       "type": "integer"
     },
     "cluster_services_cidrs": {
@@ -377,42 +382,13 @@
                 "const": "capo"
               }
             }
-          },
-          "worker_replicas": {
-            "type": "integer",
-            "minimum": 1
           }
         }
       },
       "then": {
-        "properties": {
-          "capo": {
-            "type": "object",
-            "properties": {
-              "worker_az": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "worker_az"
-            ]
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "capi_providers": {
-            "properties": {
-              "infra_provider": {
-                "const": "capo"
-              }
-            }
-          }
-        }
-      },
-      "then": {
+        "required": [
+          "capo"
+        ],
         "properties": {
           "capo": {
             "type": "object",
@@ -429,9 +405,6 @@
                 "items": {
                   "type": "string"
                 }
-              },
-              "worker_az": {
-                "type": "string"
               },
               "ssh_key_name": {
                 "type": "string"
@@ -668,6 +641,24 @@
         "required": [
           "mgmt_cluster_external_ip",
           "mgmt_cluster_external_domain"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "capi_providers": {
+            "properties": {
+              "bootstrap_provider": {
+                "const": "cabpr"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "cis_profile"
         ]
       }
     }

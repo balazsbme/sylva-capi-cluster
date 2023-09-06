@@ -14,8 +14,8 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `cis_profile` | CIS profile to be used. Curently supported only for rke2 clusters. "cis-1.6" for k8s prior to 1.25, "cis-1.23" for 1.25+ | `"cis-1.6"` |
 | `image` | image used for control plane nodes | `"registry.gitlab.com/sylva-projects/sylva-elements/container-images/rke2-in-docker:v1-24-12-rke2r1"` |
 | `worker_machine_image` | OpenStack image for worker nodes | `"Ubuntu 20.04 Pack"` |
-| `capi_providers.infra_provider` | capd, capo, capm3 or capv | `"capo"` |
-| `capi_providers.bootstrap_provider` | cabpr (RKE2) or cabpk (kubeadm) | `"cabpk"` |
+| `capi_providers.infra_provider` | capd, capo, capm3 or capv | mandatory |
+| `capi_providers.bootstrap_provider` | cabpr (RKE2) or cabpk (kubeadm) | mandatory |
 | `k8s_version` | kubernetes version to be used; add "+rke2r1" for cabpr (RKE2) clusters | `"v1.24.12"` |
 | `control_plane_replicas` | nodes number for control plane | `3` |
 | `worker_replicas` | nodes number for workers | `0` |
