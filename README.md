@@ -76,8 +76,8 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `metal3.provisioning_pool_prefix` |  | `"26"` |
 | `metal3.dns_server` |  | `"10.193.21.160"` |
 | `dns_resolver` | boolean conditioning DNS client configuration | `false` |
-| `cluster_external_ip` | address for kube-api (and other services) exposure | `"55.55.55.55"` |
-| `cluster_public_ip` | Public IP bound to `cluster_external_ip` | `""` |
+| `cluster_external_ip` | virtual IP address to which for kube-api/metallb will be bound to expose k8s API and Ingresses | `"55.55.55.55"` |
+| `cluster_public_ip` | (optional) defines the address used by CAPI to connect to the cluster instead of `cluster_external_ip`. Only supported today for CAPO/OpenStackCluster; used typically with a Floating IP bound to the `cluster_external_ip` IP). | `""` |
 | `mgmt_cluster_external_ip` | management cluster external IP used as DNS resolver for Rancher (hosted in a CAPI management cluster in Sylva) FQDN in case `dns_resolver` is set to true | `"11.11.11.11"` |
 | `mgmt_cluster_external_domain` | management cluster external domain, for defining the DNS client | `"sylva"` |
 | `metallb_helm_oci_url` | OCI registry endpoint for MetalLB chart used in RKE2 deployments; leave it unset/empty for non-OCI based deployments (with Internet access) | `"oci://replace_me"` |
