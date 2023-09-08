@@ -36,7 +36,6 @@ capo:
   #control_plane_az: replace_me # list of OpenStack availability zones to deploy control planes nodes to, otherwise all would be candidates
   ssh_key_name: replace_me # OpenStack VM SSH key
   network_id: replace_me # OpenStack network used for nodes and VIP port
-  #external_network_id # Can be provided if a FIP is needed in order to reach the management cluster VIP
   rootVolume: {} # Let this parameter empty if you don't intend to use root volume
   # otherwise, provide following values
   # diskSize: 20 # Size of the VMs root disk
