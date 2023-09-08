@@ -52,7 +52,8 @@ spec:
   automatedCleaningMode: {{ $bmh_spec.automatedCleaningMode }}
   bootMACAddress: {{ $bmh_spec.bootMACAddress }}
   bootMode: {{ $bmh_spec.bootMode }}
-  rootDeviceHints:
-    hctl: {{ $bmh_spec.rootDeviceHints.hctl }}
+  {{- if $bmh_spec.rootDeviceHints }}
+  rootDeviceHints: {{ $bmh_spec.rootDeviceHints | toYaml | nindent 4 }}
+  {{- end }}
 {{- end }}
 {{- end }}

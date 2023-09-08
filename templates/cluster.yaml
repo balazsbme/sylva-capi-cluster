@@ -98,7 +98,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   controlPlaneEndpoint:
-    host: {{ .Values.cluster_external_ip }}
-    port: 6443
+    host: {{ eq .Values.cluster_public_ip "" | ternary .Values.cluster_external_ip .Values.cluster_public_ip }}
+    port: 8443
   noCloudProvider: true
 {{ end }}
