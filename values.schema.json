@@ -149,10 +149,13 @@
       }
     },
     "metallb_helm_oci_url": {
+      "type": "string",
       "anyOf": [
         {
-          "type": "string",
           "pattern": "^oci://.*"
+        },
+        {
+          "const": ""
         }
       ]
     },
