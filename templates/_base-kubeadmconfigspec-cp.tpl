@@ -7,7 +7,9 @@ joinConfiguration:
   nodeRegistration:
     taints: []
     kubeletExtraArgs: {{ mergeOverwrite (deepCopy .Values.default.kubelet_extra_args) (deepCopy .Values.control_plane.kubelet_extra_args) | toYaml | nindent 6 }}
-clusterConfiguration: {}
+clusterConfiguration:
+  apiServer:
+    certSANs: {{ .Values.cluster_api_cert_extra_SANs | default list }}
 ntp: {{ .Values.ntp | toYaml | nindent 2 }}
 preKubeadmCommands:
   {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.dns_resolver }}

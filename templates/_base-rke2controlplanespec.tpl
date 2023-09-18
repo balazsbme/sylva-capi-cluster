@@ -23,6 +23,7 @@ agentConfig:
   {{- end }}
 serverConfig:
   cni: {{ .Values.default_cni }}
+  tlsSan: {{ .Values.cluster_api_cert_extra_SANs | default list }}
 preRKE2Commands:
   - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
   - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
