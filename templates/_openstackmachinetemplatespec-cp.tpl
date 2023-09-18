@@ -8,8 +8,12 @@ image: {{ .Values.image }}
 sshKeyName: {{ .Values.capo.ssh_key_name }}
 serverGroupID: {{ .Values.capo.control_plane_servergroup_id }}
 securityGroups:
-  - name: default
-  - name: {{ .Values.capo.control_plane_security_group_name }}
+- filter: {}
+  name: default
+- filter: {}
+  name: {{ .Values.capo.control_plane_security_group_name }}
+- filter: {}
+  name: capo-management-cluster-security-group-common
 ports:
   - network:
       id: {{ .Values.capo.network_id }}

@@ -80,8 +80,12 @@ image: {{ $envAll.Values.worker_machine_image | default $envAll.Values.image }}
 sshKeyName: {{ $envAll.Values.capo.ssh_key_name }}
 serverGroupID: {{ $envAll.Values.capo.worker_servergroup_id }}
 securityGroups:
-  - name: default
-  - name: {{ $envAll.Values.capo.worker_security_group_name }}
+  - filter: {}
+    name: default
+  - filter: {}
+    name: {{ $envAll.Values.capo.worker_security_group_name }}
+  - filter: {}
+    name: capo-management-cluster-security-group-common
 ports:
   - network:
       id: {{ $envAll.Values.capo.network_id }}
