@@ -136,7 +136,7 @@ Create the Kubernetes manifest for RKE2 ingress .yaml file
               enabled: true
               loadBalancerIP: "{{ .Values.cluster_external_ip }}"
               annotations:
-                metallb.universe.tf/allow-shared-ip: "{{ .Values.cluster_external_ip }}"
+                metallb.universe.tf/allow-shared-ip: cluster-external-ip
 {{- end }}
 
 {{/*
@@ -277,7 +277,7 @@ Create the Kubernetes manifest for RKE2 VIP .yaml file
         name: kubernetes-vip
         namespace: kube-system
         annotations:
-          metallb.universe.tf/allow-shared-ip: "{{ .Values.cluster_external_ip }}"
+          metallb.universe.tf/allow-shared-ip: cluster-external-ip
       spec:
         type: LoadBalancer
         loadBalancerIP: {{ .Values.cluster_external_ip }}
