@@ -104,7 +104,19 @@
       "additionalProperties": false,
       "properties": {
         "docker_host_socket": {
-          "type": "string"
+          "type": "string",
+          "not": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^file://.*"
+              },
+              {
+                "type": "string",
+                "pattern": "^unix://.*"
+              }
+            ]
+          }
         }
       }
     },

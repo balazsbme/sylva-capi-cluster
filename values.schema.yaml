@@ -133,6 +133,12 @@ properties:
     properties:
       docker_host_socket:  # -------------------------------
         type: string
+        not:
+          anyOf:
+            - type: string
+              pattern: ^file://.*
+            - type: string
+              pattern: ^unix://.*
 
   capo: # -------------------------------
     type: object
