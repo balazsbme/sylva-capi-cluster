@@ -18,11 +18,15 @@
   {{- $_ := set $machine_deployment_def "infra_provider" $envAll.Values.capi_providers.infra_provider -}}
   {{ end }}
 
-  {{/*********** Set the default machine_deployments.X.identity_ref_secret, if not specifically defined for CAPO MD */}}
+  {{/*********** Set the default machine_deployments.X.capo.identity_ref_secret.name, if not specifically defined for CAPO MD */}}
   {{ if eq $machine_deployment_def.infra_provider "capo" }}
-  {{ if not ($machine_deployment_def.identity_ref_secret) }}
-  {{- $_ := set $machine_deployment_def "identity_ref_secret" (printf "%s-capo-cloud-config" $envAll.Values.name) -}}
-  {{ end }}
+    {{ if not $machine_deployment_def.capo.identity_ref_secret }}
+    {{- $_ := set $machine_deployment_def "capo" (dict "identity_ref_secret" (dict "name" (printf "%s-capo-cloud-config" $envAll.Values.name))) -}}
+    {{ else if $machine_deployment_def.capo.identity_ref_secret.clouds_yaml }}
+      {{ if not $machine_deployment_def.capo.identity_ref_secret.name }}
+      {{- $_ := mergeOverwrite $machine_deployment_def.capo.identity_ref_secret (dict "name" (printf "%s-capo-cloud-config" (printf "%s-worker-md-%s" $envAll.Values.name $machine_deployment_name))) -}}
+      {{ end }}
+    {{ end }}
   {{ end }}
 ---
 {{ if eq $machine_deployment_def.infra_provider "capd" }}
@@ -42,7 +46,7 @@ spec:
 apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
 kind: OpenStackMachineTemplate
 metadata:
-  name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.identity_ref_secret $machine_deployment_def.network_interfaces | include "OpenStackMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
+  name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.capo | include "OpenStackMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
   namespace: {{ $envAll.Release.Namespace }}
   labels:
     role: worker
@@ -50,12 +54,12 @@ metadata:
 spec:
   template:
     spec:
-{{ tuple $envAll $machine_deployment_def.identity_ref_secret $machine_deployment_def.network_interfaces | include "OpenStackMachineTemplateSpec-MD" | indent 6 }}
+{{ tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.capo | include "OpenStackMachineTemplateSpec-MD" | indent 6 }}
 {{ else if eq $machine_deployment_def.infra_provider "capv" }}
 apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
 kind: VSphereMachineTemplate
 metadata:
-  name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.profile | include "VSphereMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
+  name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.capv | include "VSphereMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
   namespace: {{ $envAll.Release.Namespace }}
   labels:
     role: worker
@@ -63,12 +67,12 @@ metadata:
 spec:
   template:
     spec:
-{{ tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.profile | include "VSphereMachineTemplateSpec-MD" | indent 6 }}
+{{ tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.capv | include "VSphereMachineTemplateSpec-MD" | indent 6 }}
 {{ else if eq $machine_deployment_def.infra_provider "capm3" }}
 apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
 kind: Metal3MachineTemplate
 metadata:
-  name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.provisioning_pool_interface $machine_deployment_def.public_pool_interface $machine_deployment_def.capm3 | include "Metal3MachineTemplateSpec-MD" | sha1sum | trunc 10 }}
+  name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.capm3 | include "Metal3MachineTemplateSpec-MD" | sha1sum | trunc 10 }}
   namespace: {{ $envAll.Release.Namespace }}
   labels:
     role: worker
@@ -76,9 +80,9 @@ metadata:
 spec:
   template:
     spec:
-{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.provisioning_pool_interface $machine_deployment_def.public_pool_interface $machine_deployment_def.capm3 | include "Metal3MachineTemplateSpec-MD" | indent 6 }}
+{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.capm3 | include "Metal3MachineTemplateSpec-MD" | indent 6 }}
 ---
-{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.provisioning_pool_interface $machine_deployment_def.public_pool_interface $machine_deployment_def.capm3 | include "Metal3DataTemplate-MD" }}
+{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.capm3.provisioning_pool_interface $machine_deployment_def.capm3.public_pool_interface $machine_deployment_def.capm3 | include "Metal3DataTemplate-MD" }}
 {{ end }}
 {{- end }}
 {{- end }}

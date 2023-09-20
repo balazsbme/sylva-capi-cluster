@@ -52,29 +52,29 @@ spec:
 apiVersion: ipam.metal3.io/v1alpha1
 kind: IPPool
 metadata:
-  name: {{ printf "%s-%s" .Values.name .Values.metal3.provisioning_pool_name }}
+  name: {{ printf "%s-%s" .Values.name .Values.capm3.provisioning_pool_name }}
   namespace: {{ .Release.Namespace }}
 spec:
   clusterName: {{ .Values.name }}
   namePrefix: {{ .Values.name }}-prov
-  gateway: {{ .Values.metal3.provisioning_pool_gateway }}
+  gateway: {{ .Values.capm3.provisioning_pool_gateway }}
   pools:
-  - start: {{ .Values.metal3.provisioning_pool_start }}
-    end: {{ .Values.metal3.provisioning_pool_end }}
-  prefix: {{ .Values.metal3.provisioning_pool_prefix }}
+  - start: {{ .Values.capm3.provisioning_pool_start }}
+    end: {{ .Values.capm3.provisioning_pool_end }}
+  prefix: {{ .Values.capm3.provisioning_pool_prefix }}
 ---
 apiVersion: ipam.metal3.io/v1alpha1
 kind: IPPool
 metadata:
-  name: {{ printf "%s-%s" .Values.name .Values.metal3.public_pool_name }}
+  name: {{ printf "%s-%s" .Values.name .Values.capm3.public_pool_name }}
   namespace: {{ .Release.Namespace }}
 spec:
   clusterName: {{ .Values.name }}
   namePrefix: {{ .Values.name }}-bmv4
-  gateway: {{ .Values.metal3.public_pool_gateway }}
+  gateway: {{ .Values.capm3.public_pool_gateway }}
   pools:
-  - start: {{ .Values.metal3.public_pool_start }}
-    end: {{ .Values.metal3.public_pool_end }}
-  prefix: {{ .Values.metal3.public_pool_prefix }}
+  - start: {{ .Values.capm3.public_pool_start }}
+    end: {{ .Values.capm3.public_pool_end }}
+  prefix: {{ .Values.capm3.public_pool_prefix }}
 {{ end }}
 {{- end }}
