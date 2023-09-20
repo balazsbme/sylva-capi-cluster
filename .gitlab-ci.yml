@@ -1,19 +1,20 @@
 
 workflow:
   rules:
-    # prevent branch pipeline when an MR is open (prefer MR pipeline)
-    - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
-      when: never
     - when: always
 
 stages:
   - test
+  - deploy
 
 default:
   image: registry.gitlab.com/sylva-projects/sylva-elements/container-images/ci-image:v1.0.8
 
 variables:
   GITLEAKS_ARGS: '--verbose --log-opts=$CI_COMMIT_SHA'
+  SYLVA_CORE_BRANCH:
+    value: main
+    description: "Sylva-core branch to use for cross-repo pipeline"
 
 include:
   - project: "to-be-continuous/gitleaks"
@@ -83,3 +84,23 @@ helm-schema-validation:
     - .gitlab/scripts/helm-schema-validation.sh
   variables:
     HELM_NAME: sylva-capi-cluster
+
+
+sylva-core-cross-project:
+  stage: deploy
+  variables:
+    REMOTE_VALUES: >
+      source_templates:
+        sylva-capi-cluster:
+          kind: GitRepository
+          spec:
+            url: https://gitlab.com/sylva-projects/sylva-elements/helm-charts/sylva-capi-cluster.git
+            ref:
+              commit: $CI_COMMIT_SHA
+  trigger:
+    project: sylva-projects/sylva-core
+    branch: $SYLVA_CORE_BRANCH
+    strategy: depend
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_PIPELINE_SOURCE == 'web'
