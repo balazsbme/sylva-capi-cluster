@@ -30,18 +30,21 @@
   {{ if not ($machine_deployment_def.rke2.additionalUserData.config) }}
   {{- $_ := set $machine_deployment_def "rke2" (dict "additionalUserData" (dict "config" "")) -}}
   {{ end }}
+
+  {{/*********** Set the k8s node labels from machine_deployments.X.node_additional_labels and Longhorn */}}
+  {{- $node_additional_labels := dict "1" "2" -}}
 ---
 apiVersion: bootstrap.cluster.x-k8s.io/v1alpha1
 kind: RKE2ConfigTemplate
 metadata:
-  name: {{ $envAll.Values.name }}-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.kubelet_extra_args $machine_deployment_def.rke2.additionalUserData $machine_deployment_def.additional_commands | include "RKE2ConfigTemplateSpec" | sha1sum | trunc 10 }}
+  name: {{ $envAll.Values.name }}-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.kubelet_extra_args $machine_deployment_def.rke2.additionalUserData $machine_deployment_def.additional_commands $node_additional_labels| include "RKE2ConfigTemplateSpec" | sha1sum | trunc 10 }}
   namespace: {{ $envAll.Release.Namespace }}
   labels:
 {{ $labels | toYaml | indent 4 }}
 spec:
   template:
     spec:
-{{- tuple $envAll $machine_deployment_def.kubelet_extra_args $machine_deployment_def.rke2.additionalUserData $machine_deployment_def.additional_commands | include "RKE2ConfigTemplateSpec" | indent 6 }}
+{{- tuple $envAll $machine_deployment_def.kubelet_extra_args $machine_deployment_def.rke2.additionalUserData $machine_deployment_def.additional_commands $node_additional_labels | include "RKE2ConfigTemplateSpec" | indent 6 }}
 {{- end }}
 {{- end }}
 {{- end }}

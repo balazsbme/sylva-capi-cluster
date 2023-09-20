@@ -47,9 +47,10 @@ agentConfig:
     extraArgs:
       - "provider-id=metal3://{{`{{ ds.meta_data.providerid }}`}}"
   nodeName: {{`'{{ ds.meta_data.local_hostname }}'`}}
-  {{- if .Values.enable_longhorn }}
+  {{- if (or .Values.enable_longhorn .Values.control_plane.node_additional_labels) }}
   nodeLabels:
     - node.longhorn.io/create-default-disk={{`{{ds.meta_data.longhorn}}`}}
+    {{ .Values.control_plane.node_additional_labels | toYaml | indent 4 }}
   {{- end }}
 preRKE2Commands:
   - netplan apply

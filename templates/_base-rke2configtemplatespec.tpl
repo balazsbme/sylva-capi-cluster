@@ -2,10 +2,14 @@
 {{- $envAll := index . 0 -}}
 {{- $machine_kubelet_extra_args := index . 1 -}}
 {{- $machine_rke2_additional_user_data := index . 2 -}}
+{{- $node_additional_labels := index . 3 -}}
 
 agentConfig:
 {{- if $envAll.Values.cis_profile }}
   cisProfile: {{ $envAll.Values.cis_profile }}
+{{- end }}
+{{- if $node_additional_labels }}
+  nodeLabels: {{ $node_additional_labels | toYaml | nindent 4 }}
 {{- end }}
   additionalUserData:
     config: |{{ mergeOverwrite (dict) ( $envAll.Values.default.rke2.additionalUserData.config | default "" | fromYaml) ( $machine_rke2_additional_user_data.config | fromYaml) | toYaml | nindent 6 }}
