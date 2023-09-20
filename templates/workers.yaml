@@ -34,7 +34,7 @@
   {{- $_ := set $machine_deployment_def "rke2" (dict "additionalUserData" (dict "config" "")) -}}
   {{ end }}
 ---
-apiVersion: cluster.x-k8s.io/v1beta1
+apiVersion: {{ .Values.apiVersions.MachineDeployment }}
 kind: MachineDeployment
 metadata:
   name: {{ $envAll.Values.name }}-worker-md-{{ $machine_deployment_name }}
@@ -71,30 +71,30 @@ spec:
       bootstrap:
         configRef:
 {{ if eq $envAll.Values.capi_providers.bootstrap_provider "cabpk" }}
-          apiVersion: bootstrap.cluster.x-k8s.io/v1beta1
+          apiVersion: {{ .Values.apiVersions.KubeadmConfigTemplate }}
           kind: KubeadmConfigTemplate
           name: {{ $envAll.Values.name }}-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.kubelet_extra_args $machine_deployment_def.kubeadm $machine_deployment_def.additional_commands | include "KubeadmConfigTemplateSpec" | sha1sum | trunc 10 }}
 {{ else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpr" }}
-          apiVersion: bootstrap.cluster.x-k8s.io/v1alpha1
+          apiVersion: {{ .Values.apiVersions.RKE2ConfigTemplate }}
           kind: RKE2ConfigTemplate
           name: {{ $envAll.Values.name }}-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.kubelet_extra_args $machine_deployment_def.rke2.additionalUserData $machine_deployment_def.additional_commands | include "RKE2ConfigTemplateSpec" | sha1sum | trunc 10 }}
 {{ end }}
       infrastructureRef:
 {{ if eq $machine_deployment_def.infra_provider "capd" }}
         # https://github.com/kubernetes-sigs/cluster-api/blob/main/test/infrastructure/docker/examples/simple-cluster.yaml
-        apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+        apiVersion: {{ .Values.apiVersions.DockerMachineTemplate }}
         kind: DockerMachineTemplate
         name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ include "DockerMachineTemplateSpec" $envAll | sha1sum | trunc 10 }}
 {{ else if eq $machine_deployment_def.infra_provider "capo" }}
-        apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
+        apiVersion: {{ .Values.apiVersions.OpenStackMachineTemplate }}
         kind: OpenStackMachineTemplate
         name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.identity_ref_secret $machine_deployment_def.network_interfaces | include "OpenStackMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
 {{ else if eq $machine_deployment_def.infra_provider "capv" }}
-        apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+        apiVersion: {{ .Values.apiVersions.VSphereMachineTemplate }}
         kind: VSphereMachineTemplate
         name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.profile | include "VSphereMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
 {{ else if eq $machine_deployment_def.infra_provider "capm3" }}
-        apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
+        apiVersion: {{ .Values.apiVersions.Metal3MachineTemplate }}
         kind: Metal3MachineTemplate
         name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.provisioning_pool_interface $machine_deployment_def.public_pool_interface $machine_deployment_def.capm3 | include "Metal3MachineTemplateSpec-MD" | sha1sum | trunc 10 }}
 {{ end }}
@@ -106,7 +106,7 @@ both owned by one common Cluster.cluster.x-k8s.io resource */}}
 {{ if not (eq $machine_deployment_def.infra_provider $envAll.Values.capi_providers.infra_provider) }}
 ---
 {{ if eq $machine_deployment_def.infra_provider "capd" }}
-apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+apiVersion: {{ .Values.apiVersions.DockerCluster }}
 kind: DockerCluster
 metadata:
   name: {{ $envAll.Values.name }}
@@ -116,7 +116,7 @@ spec:
     host: {{ $envAll.Values.cluster_external_ip }}
     port: 6443
 {{ else if eq $machine_deployment_def.infra_provider "capo" }}
-apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
+apiVersion: {{ .Values.apiVersions.OpenStackCluster }}
 kind: OpenStackCluster
 metadata:
   name: {{ $envAll.Values.name }}
@@ -139,7 +139,7 @@ spec:
   controlPlaneAvailabilityZones: {{ $envAll.Values.capo.control_plane_az | toJson }}
 {{ end }}
 {{ else if eq $machine_deployment_def.infra_provider "capv" }}
-apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+apiVersion: {{ .Values.apiVersions.VSphereCluster }}
 kind: VSphereCluster
 metadata:
   name: {{ $envAll.Values.name }}
@@ -154,7 +154,7 @@ spec:
   server: {{ $envAll.Values.capv.server }}
   thumbprint: {{ $envAll.Values.capv.tlsThumbprint }}
 {{ else if eq $machine_deployment_def.infra_provider "capm3" }}
-apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+apiVersion: {{ .Values.apiVersions.Metal3Cluster }}
 kind: Metal3Cluster
 metadata:
   name: {{ $envAll.Values.name }}

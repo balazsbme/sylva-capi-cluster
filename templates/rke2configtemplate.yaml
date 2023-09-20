@@ -31,7 +31,7 @@
   {{- $_ := set $machine_deployment_def "rke2" (dict "additionalUserData" (dict "config" "")) -}}
   {{ end }}
 ---
-apiVersion: bootstrap.cluster.x-k8s.io/v1alpha1
+apiVersion: {{ .Values.apiVersions.RKE2ConfigTemplate }}
 kind: RKE2ConfigTemplate
 metadata:
   name: {{ $envAll.Values.name }}-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.kubelet_extra_args $machine_deployment_def.rke2.additionalUserData $machine_deployment_def.additional_commands | include "RKE2ConfigTemplateSpec" | sha1sum | trunc 10 }}
