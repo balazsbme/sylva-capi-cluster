@@ -11,8 +11,6 @@ capi_providers:
 capd: null
 capv: null
 
-image: null
-
 # kubernetes version to be used
 k8s_version: v1.24.12 # add "+rke2r1" for cabpr (RKE2) clusters
 

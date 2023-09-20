@@ -2,19 +2,16 @@
 {{- $envAll := index . 0 -}}
 {{- $machine_deployment_name := index . 1 -}}
 {{- $machine_network_interfaces := index . 2 -}}
-{{- $machine_provisioning_pool_interface := index . 3 -}}
-{{- $machine_public_pool_interface := index . 4 -}}
-{{- $machine_hostSelector := (index . 5).hostSelector -}}
-{{- $machine_networkData := (index . 5).networkData -}}
+{{- $machine_capm3_specs := index . 3 -}}
 # https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/examples/machinedeployment/machinedeployment.yaml
 dataTemplate:
-  name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces $machine_provisioning_pool_interface $machine_public_pool_interface $machine_networkData | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}
-hostSelector: {{ $machine_hostSelector | toYaml | nindent 2 }}
+  name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces $machine_capm3_specs.provisioning_pool_interface $machine_capm3_specs.public_pool_interface $machine_capm3_specs.networkData | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}
+hostSelector: {{ $machine_capm3_specs.hostSelector | toYaml | nindent 2 }}
 image:
-  checksum: {{ $envAll.Values.metal3.worker_machine_image_checksum }}
-  checksumType: {{ $envAll.Values.metal3.worker_machine_image_checksum_type }}
-  format: {{ $envAll.Values.metal3.worker_machine_image_format }}
-  url: {{ $envAll.Values.metal3.worker_machine_image_url }}
+  checksum: {{ pluck "machine_image_checksum" $envAll.Values.default.capm3 ($machine_capm3_specs | default dict) | last }}
+  checksumType: {{ pluck "machine_image_checksum_type" $envAll.Values.default.capm3 ($machine_capm3_specs | default dict) | last }}
+  format: {{ pluck "machine_image_format" $envAll.Values.default.capm3 ($machine_capm3_specs | default dict) | last }}
+  url: {{ pluck "machine_image_url" $envAll.Values.default.capm3 ($machine_capm3_specs | default dict) | last }}
 {{ end }}
 
 
@@ -42,13 +39,13 @@ abstract: |
   Returns the complete Metal3DataTemplate.spec.template.spec
 
 values: |
-  tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.provisioning_pool_interface $machine_deployment_def.public_pool_interface
+  tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.capm3.provisioning_pool_interface $machine_deployment_def.capm3.public_pool_interface
 
 usage: |
   In values.yaml:
     name: workload-cluster
     worker_machine_image: "Ubuntu 20.04 Pack"
-    metal3:
+    capm3:
       public_pool_name: "public-pool"
       public_pool_network: 172.20.36.128
       public_pool_gateway: "172.20.36.129"
@@ -98,11 +95,11 @@ usage: |
 
   Inside XMachineTemplate-MD named template:
     {{ range $machine_deployment_name, $machine_deployment_def := $envAll.Values.machine_deployments }}
-    {{ tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.provisioning_pool_interface $machine_deployment_def.public_pool_interface | include "Metal3DataTemplate-MD" }}
+    {{ tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.capm3.provisioning_pool_interface $machine_deployment_def.capm3.public_pool_interface | include "Metal3DataTemplate-MD" }}
     apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
     kind: Metal3MachineTemplate
     metadata:
-      name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.provisioning_pool_interface $machine_deployment_def.public_pool_interface $machine_deployment_def.capm3 | include "Metal3MachineTemplateSpec-MD" | sha1sum | trunc 10 }}
+      name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.capm3 | include "Metal3MachineTemplateSpec-MD" | sha1sum | trunc 10 }}
       namespace: {{ $envAll.Release.Namespace }}
       labels:
         role: worker
@@ -110,9 +107,9 @@ usage: |
     spec:
       template:
         spec:
-    {{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.provisioning_pool_interface $machine_deployment_def.public_pool_interface $machine_deployment_def.capm3 | include "Metal3MachineTemplateSpec-MD" | indent 6 }}
+    {{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.capm3 | include "Metal3MachineTemplateSpec-MD" | indent 6 }}
     ---
-    {{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.provisioning_pool_interface $machine_deployment_def.public_pool_interface | include "Metal3DataTemplate-MD" }}
+    {{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.capm3.provisioning_pool_interface $machine_deployment_def.capm3.public_pool_interface | include "Metal3DataTemplate-MD" }}
 
   Inside Metal3MachineTemplateSpec-MD named template:
     {{- $envAll := index . 0 -}}
@@ -234,7 +231,7 @@ metaData:
   ipAddressesFromIPPool:
   - kind: IPPool
     apiGroup: ipam.metal3.io
-    name: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.metal3.provisioning_pool_name }}
+    name: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.capm3.provisioning_pool_name }}
     key: provisioningIP
   objectNames:
   - key: name
@@ -246,7 +243,7 @@ metaData:
   prefixesFromIPPool:
   - kind: IPPool
     apiGroup: ipam.metal3.io
-    name: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.metal3.provisioning_pool_name }}
+    name: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.capm3.provisioning_pool_name }}
     key: provisioningCIDR
   {{- if $envAll.Values.enable_longhorn }}
   fromLabels:
@@ -292,11 +289,11 @@ networkData:
   networks:
     ipv4:
     - id: {{ $machine_provisioning_pool_interface }}
-      ipAddressFromIPPool: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.metal3.provisioning_pool_name }}
+      ipAddressFromIPPool: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.capm3.provisioning_pool_name }}
       link: {{ $machine_provisioning_pool_interface }}
       routes: {{ pluck "routes" ($envAll.Values.default.capm3.networkData.provisioning_pool_interface | default dict) ($machine_networkData.provisioning_pool_interface | default dict) | last | default list | toYaml | nindent 8 }}
     - id: {{ $machine_public_pool_interface }}
-      ipAddressFromIPPool: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.metal3.public_pool_name }}
+      ipAddressFromIPPool: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.capm3.public_pool_name }}
       link: {{ $machine_public_pool_interface }}
       {{- if or $envAll.Values.default.capm3.networkData.public_pool_interface $machine_networkData.public_pool_interface }}
       routes:
@@ -304,10 +301,10 @@ networkData:
       {{- else }}
       routes:
       - gateway:
-          fromIPPool: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.metal3.public_pool_name }}
+          fromIPPool: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.capm3.public_pool_name }}
         network: 0.0.0.0
       {{- end }}
   services:
     dns:
-    - {{ $envAll.Values.metal3.dns_server }}
+    - {{ $envAll.Values.capm3.dns_server }}
 {{- end -}}

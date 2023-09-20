@@ -89,10 +89,6 @@ properties:
         enum:
           - calico
           - cilium
-  image:  # -------------------------------
-    type: string
-  worker_machine_image:  # -------------------------------
-    type: string
   capi_providers:  # -------------------------------
     type: object
     additionalProperties: false
@@ -313,9 +309,9 @@ properties:
                       items:
                         type: string
 
-  # TODO: add schema properties for default, control_plane, machine_deployment_default, machine_deployments, images and metal3 once we agree on the data structure format
+  # TODO: add schema properties for default, control_plane, machine_deployment_default, machine_deployments, images and capm3 once we agree on the data structure format
 
-  metal3: # -------------------------------
+  capm3: # -------------------------------
     type: object
 
   images: # -------------------------------
@@ -323,9 +319,137 @@ properties:
 
   default: # -------------------------------
     type: object
+    properties:
+
+      image_name:  # -------------------------------
+        type: string
+
+      capo:  # -------------------------------
+        type: object
+        properties:
+
+          flavor_name:  # -------------------------------
+            type: string
+
+          rootVolume:  # -------------------------------
+            type: object
+            additionalProperties: false
+            properties:
+              diskSize:  # -------------------------------
+                type: integer
+              volumeType:  # -------------------------------
+                type: string
+
+      capv:  # -------------------------------
+        type: object
+        properties:
+
+          diskGiB:  # -------------------------------
+            type: integer
+
+          memoryMiB:  # -------------------------------
+            type: integer
+
+          numCPUs:  # -------------------------------
+            type: integer
+
+      capm3:  # -------------------------------
+        type: object
+        properties:
+
+          machine_image_url:  # -------------------------------
+            type: string
+
+          machine_image_format:  # -------------------------------
+            type: string
+
+          machine_image_checksum:  # -------------------------------
+            type: string
+
+          machine_image_checksum_type:  # -------------------------------
+            type: string
+
+          provisioning_pool_interface:  # -------------------------------
+            type: string
+
+          public_pool_interface:  # -------------------------------
+            type: string
+
+          networkData:  # -------------------------------
+            type: object
+            additionalProperties: false
+            properties:
+              provisioning_pool_interface:  # -------------------------------
+                type: object
+              public_pool_interface:  # -------------------------------
+                type: object
 
   control_plane: # -------------------------------
     type: object
+    properties:
+
+      image_name:  # -------------------------------
+        type: string
+
+      capo:  # -------------------------------
+        type: object
+        properties:
+
+          flavor_name:  # -------------------------------
+            type: string
+
+          rootVolume:  # -------------------------------
+            type: object
+            additionalProperties: false
+            properties:
+              diskSize:  # -------------------------------
+                type: integer
+              volumeType:  # -------------------------------
+                type: string
+
+      capv:  # -------------------------------
+        type: object
+        properties:
+
+          diskGiB:  # -------------------------------
+            type: integer
+
+          memoryMiB:  # -------------------------------
+            type: integer
+
+          numCPUs:  # -------------------------------
+            type: integer
+
+      capm3:  # -------------------------------
+        type: object
+        properties:
+
+          machine_image_url:  # -------------------------------
+            type: string
+
+          machine_image_format:  # -------------------------------
+            type: string
+
+          machine_image_checksum:  # -------------------------------
+            type: string
+
+          machine_image_checksum_type:  # -------------------------------
+            type: string
+
+          provisioning_pool_interface:  # -------------------------------
+            type: string
+
+          public_pool_interface:  # -------------------------------
+            type: string
+
+          networkData:  # -------------------------------
+            type: object
+            additionalProperties: false
+            properties:
+              provisioning_pool_interface:  # -------------------------------
+                type: object
+              public_pool_interface:  # -------------------------------
+                type: object
 
   machine_deployments: # -------------------------------
     type: object
@@ -355,12 +479,6 @@ allOf:
           additionalProperties: false
           properties:
 
-            flavor_name:  # -------------------------------
-              type: string
-
-            worker_flavor_name:  # -------------------------------
-              type: string
-
             control_plane_az:
               type: array
               items:
@@ -371,18 +489,6 @@ allOf:
 
             network_id:  # -------------------------------
               type: string
-
-            external_network_id:  # -------------------------------
-              type: string
-
-            rootVolume:  # -------------------------------
-              type: object
-              additionalProperties: false
-              properties:
-                diskSize:  # -------------------------------
-                  type: integer
-                volumeType:  # -------------------------------
-                  type: string
 
             control_plane_servergroup_id:  # -------------------------------
               type: string
@@ -518,19 +624,6 @@ allOf:
               enum:
                 - "linkedClone"
                 - "fullClone"
-
-            control_plane_profile:  # -------------------------------
-              type: object
-              properties:
-
-                diskGiB:  # -------------------------------
-                  type: integer
-
-                memoryMiB:  # -------------------------------
-                  type: integer
-
-                numCPUs:  # -------------------------------
-                  type: integer
 
             storageClass:  # -------------------------------
               type: object

@@ -30,11 +30,11 @@ usage: |
     apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
     kind: OpenStackMachineTemplate
     metadata:
-      name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.identity_ref_secret $machine_deployment_def.network_interfaces | include "OpenStackMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
+      name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.capo | include "OpenStackMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
     spec:
       template:
         spec:
-    {{ tuple $envAll $machine_deployment_def.identity_ref_secret $machine_deployment_def.network_interfaces | include "OpenStackMachineTemplateSpec-MD" | indent 6 }}
+    {{ tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.capo | include "OpenStackMachineTemplateSpec-MD" | indent 6 }}
 
 return: |
   Renders the machine_deployments.X.network_interfaces for what's needed in CAPO only:
@@ -69,14 +69,14 @@ return: |
 */}}
 {{- define "OpenStackMachineTemplateSpec-MD" -}}
 {{- $envAll := index . 0 -}}
-{{- $machine_identity_ref_secret := index . 1 -}}
-{{- $machine_network_interfaces := index . 2 -}}
+{{- $machine_network_interfaces := index . 1 -}}
+{{- $machine_capo_specs := index . 2 -}}
 cloudName: capo_cloud
-flavor: {{  $envAll.Values.capo.worker_flavor_name | default $envAll.Values.capo.flavor_name }}
+flavor: {{ pluck "flavor_name" $envAll.Values.default.capo ($machine_capo_specs | default dict) | last }}
 identityRef:
   kind: Secret
-  name: {{ $machine_identity_ref_secret }}
-image: {{ $envAll.Values.worker_machine_image | default $envAll.Values.image }}
+  name: {{ $machine_capo_specs.identity_ref_secret.name }}
+image: {{ pluck "image_name" $envAll.Values.default.capo ($machine_capo_specs | default dict) | last }}
 sshKeyName: {{ $envAll.Values.capo.ssh_key_name }}
 serverGroupID: {{ $envAll.Values.capo.worker_servergroup_id }}
 securityGroups:
@@ -84,7 +84,7 @@ securityGroups:
   - name: {{ $envAll.Values.capo.worker_security_group_name }}
 ports:
   - network:
-      id: {{ $envAll.Values.capo.network_id }}
+      id: {{ $machine_capo_specs.network_id | default $envAll.Values.capo.network_id }}
     description: primary
 {{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
 {{- if $machine_network_interface_def.network_id }}
@@ -94,9 +94,9 @@ ports:
     description: {{ $machine_network_interface_name }}
 {{- end }}
 {{- end }}
-{{- if $envAll.Values.capo.rootVolume }}
+{{- if (or $envAll.Values.default.capo.rootVolume $machine_capo_specs.rootVolume) }}
 rootVolume:
-  diskSize: {{ $envAll.Values.capo.rootVolume.diskSize | int }}
-  volumeType: {{ $envAll.Values.capo.rootVolume.volumeType }}
+  diskSize: {{ (mergeOverwrite $envAll.Values.default.capo.rootVolume ($machine_capo_specs.rootVolume | default dict)).diskSize | int }}
+  volumeType: {{ (mergeOverwrite $envAll.Values.default.capo.rootVolume ($machine_capo_specs.rootVolume | default dict)).volumeType }}
 {{- end }}
 {{- end -}}
