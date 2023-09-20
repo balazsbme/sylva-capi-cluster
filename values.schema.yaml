@@ -163,9 +163,10 @@ properties:
       type: string
 
   metallb_helm_oci_url: # -------------------------------
+    type: string
     anyOf:
-      - type: string
-        pattern: "^oci://.*"
+      - pattern: "^oci://.*"
+      - const: ""
 
   metallb_helm_version: # -------------------------------
     type: string
