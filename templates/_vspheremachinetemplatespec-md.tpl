@@ -1,7 +1,7 @@
 {{ define "VSphereMachineTemplateSpec-MD" }}
 {{- $envAll := index . 0 -}}
 {{- $machine_network_interfaces := index . 1 -}}
-{{- $profile := index . 2 -}}
+{{- $machine_capv_specs := index . 2 -}}
 cloneMode: {{ $envAll.Values.capv.template_clone_mode }}
 datacenter: {{ $envAll.Values.capv.dataCenter | quote }}
 {{- if $envAll.Values.capv.dataStore }}
@@ -13,11 +13,11 @@ server: {{ $envAll.Values.capv.server }}
 {{- if $envAll.Values.capv.storagePolicyName }}
 storagePolicyName: {{ $envAll.Values.capv.storagePolicyName }}
 {{- end }}
-template: {{ $envAll.Values.image }}
+template: {{ pluck "image_name" $envAll.Values.default.capv ($machine_capv_specs | default dict) | last }}
 thumbprint: {{ $envAll.Values.capv.tlsThumbprint }}
-diskGiB: {{ $profile.diskGiB }}
-memoryMiB: {{ $profile.memoryMiB }}
-numCPUs: {{ $profile.numCPUs }}
+diskGiB: {{ pluck "diskGiB" $envAll.Values.default.capv ($machine_capv_specs | default dict) | last }}
+memoryMiB: {{ pluck "memoryMiB" $envAll.Values.default.capv ($machine_capv_specs | default dict) | last }}
+numCPUs: {{ pluck "numCPUs" $envAll.Values.default.capv ($machine_capv_specs | default dict) | last }}
 network:
   devices:
   {{- range $common_network_interface_name, $common_network_interface_def := $envAll.Values.capv.networks }}

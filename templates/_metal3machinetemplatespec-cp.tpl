@@ -4,10 +4,10 @@ dataTemplate:
   name: {{ .Values.name }}-cp-metadata-{{ include "Metal3DataTemplateSpec-CP" . | sha1sum | trunc 10 }}
 hostSelector: {{ .Values.control_plane.capm3.hostSelector | toYaml | nindent 2 }}
 image:
-  checksum: {{ .Values.metal3.machine_image_checksum }}
-  checksumType: {{ .Values.metal3.machine_image_checksum_type }}
-  format: {{ .Values.metal3.machine_image_format }}
-  url: {{ .Values.metal3.machine_image_url }}
+  checksum: {{ pluck "machine_image_checksum" .Values.default.capm3 (.Values.control_plane.capm3 | default dict) | last }}
+  checksumType: {{ pluck "machine_image_checksum_type" .Values.default.capm3 (.Values.control_plane.capm3 | default dict) | last }}
+  format: {{ pluck "machine_image_format" .Values.default.capm3 (.Values.control_plane.capm3 | default dict) | last }}
+  url: {{ pluck "machine_image_url" .Values.default.capm3 (.Values.control_plane.capm3 | default dict) | last }}
 {{ end }}
 
 {{ define "Metal3DataTemplate-CP" }}
@@ -30,7 +30,7 @@ metaData:
   ipAddressesFromIPPool:
   - kind: IPPool
     apiGroup: ipam.metal3.io
-    name: {{ printf "%s-%s" .Values.name .Values.metal3.provisioning_pool_name }}
+    name: {{ printf "%s-%s" .Values.name .Values.capm3.provisioning_pool_name }}
     key: provisioningIP
   objectNames:
   - key: name
@@ -42,7 +42,7 @@ metaData:
   prefixesFromIPPool:
   - kind: IPPool
     apiGroup: ipam.metal3.io
-    name: {{ printf "%s-%s" .Values.name .Values.metal3.provisioning_pool_name }}
+    name: {{ printf "%s-%s" .Values.name .Values.capm3.provisioning_pool_name }}
     key: provisioningCIDR
   {{- if .Values.enable_longhorn }}
   fromLabels:
@@ -87,23 +87,23 @@ networkData:
     {{- end }}
   networks:
     ipv4:
-    - id: {{ .Values.control_plane.provisioning_pool_interface }}
-      ipAddressFromIPPool: {{ printf "%s-%s" .Values.name .Values.metal3.provisioning_pool_name }}
-      link: {{ .Values.control_plane.provisioning_pool_interface }}
+    - id: {{ .Values.control_plane.capm3.provisioning_pool_interface }}
+      ipAddressFromIPPool: {{ printf "%s-%s" .Values.name .Values.capm3.provisioning_pool_name }}
+      link: {{ .Values.control_plane.capm3.provisioning_pool_interface }}
       routes: {{ pluck "routes" (.Values.default.capm3.networkData.provisioning_pool_interface | default dict) (.Values.control_plane.capm3.networkData.provisioning_pool_interface | default dict) | last | default list | toYaml | nindent 8 }}
-    - id: {{ .Values.control_plane.public_pool_interface }}
-      ipAddressFromIPPool: {{ printf "%s-%s" .Values.name .Values.metal3.public_pool_name }}
-      link: {{ .Values.control_plane.public_pool_interface }}
+    - id: {{ .Values.control_plane.capm3.public_pool_interface }}
+      ipAddressFromIPPool: {{ printf "%s-%s" .Values.name .Values.capm3.public_pool_name }}
+      link: {{ .Values.control_plane.capm3.public_pool_interface }}
       {{- if or .Values.default.capm3.networkData.public_pool_interface .Values.control_plane.capm3.networkData.public_pool_interface }}
       routes:
 {{ pluck "routes" .Values.default.capm3.networkData.public_pool_interface .Values.control_plane.capm3.networkData.public_pool_interface | last | toYaml | indent 8 }}
       {{- else }}
       routes:
         - gateway:
-            fromIPPool: {{ printf "%s-%s" .Values.name .Values.metal3.public_pool_name }}
+            fromIPPool: {{ printf "%s-%s" .Values.name .Values.capm3.public_pool_name }}
           network: 0.0.0.0
       {{- end }}
   services:
     dns:
-    - {{ .Values.metal3.dns_server }}
+    - {{ .Values.capm3.dns_server }}
 {{ end }}
