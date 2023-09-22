@@ -127,7 +127,7 @@ clusterConfiguration:
 ntp: {}
 preKubeadmCommands:
   # dummy; added to cover for the case of empty list of commands
-  - hostname {{`"{{ ds.meta_data.hostname }}"`}}
+  - hostname {{`"{{ ds.meta_data.local_hostname }}"`}}
 files: []
 postKubeadmCommands:
   # dummy; added to cover for the case of empty list of commands
