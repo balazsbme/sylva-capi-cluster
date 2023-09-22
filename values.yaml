@@ -152,9 +152,9 @@ default:
   kubelet_extra_args:
     anonymous-auth: "true"
   rke2:
-    additionalUserData: {}
+    additionalUserData:
       # strict: true # if true, warnings are treated as error when parsing config section
-      # config: | # String to allows users to specify additional cloud-init configuration
+      config: {} # dict specifying additional cloud-init configuration
       #   users:
       #     - name: ubuntu
       #       groups: users
@@ -219,9 +219,9 @@ control_plane:
   kubelet_extra_args:
     anonymous-auth: "true"
   rke2:
-    additionalUserData: {}
+    additionalUserData:
       # strict: true # if true, warnings are treated as error when parsing config section
-      # config: | # String to allows users to specify additional cloud-init configuration
+      config: {} # dict specifying additional cloud-init configuration
       #   users:
       #     - name: ubuntu
       #       groups: users
@@ -307,9 +307,9 @@ machine_deployment_default: # set of default values for MachineDeployments
     anonymous-auth: "true"
   # infra_provider: capo # capd, capo, capm3 or capv
   rke2:
-    additionalUserData: {}
+    additionalUserData:
       # strict: true # if true, warnings are treated as error when parsing config section
-      # config: | # String to allows users to specify additional cloud-init configuration
+      config: {} # dict specifying additional cloud-init configuration
       #   users:
       #     - name: ubuntu
       #       groups: users
@@ -452,7 +452,7 @@ machine_deployments: {} # set of MachineDeployments
   #   rke2:
   #     additionalUserData:
   #       strict: true # if true, warnings are treated as error when parsing config section
-  #       config: | # String to allows users to specify additional cloud-init configuration
+  #       config: # dict specifying additional cloud-init configuration
   #         ssh_pwauth: True
   #         chpasswd:
   #           list: |

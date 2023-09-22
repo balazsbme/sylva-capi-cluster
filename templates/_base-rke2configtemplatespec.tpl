@@ -8,7 +8,7 @@ agentConfig:
   cisProfile: {{ $envAll.Values.cis_profile }}
 {{- end }}
   additionalUserData:
-    config: |{{ mergeOverwrite (dict) ( $envAll.Values.default.rke2.additionalUserData.config | default "" | fromYaml) ( $machine_rke2_additional_user_data.config | fromYaml) | toYaml | nindent 6 }}
+    config: |{{ mergeOverwrite (dict) $envAll.Values.default.rke2.additionalUserData.config $machine_rke2_additional_user_data.config | toYaml | nindent 6 }}
     strict: {{ pluck "strict" $envAll.Values.default.rke2.additionalUserData $machine_rke2_additional_user_data | last | default false | toYaml }}
   version: {{ $envAll.Values.k8s_version }}
   airGapped: {{ $envAll.Values.air_gapped }}

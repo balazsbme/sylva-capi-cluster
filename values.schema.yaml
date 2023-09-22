@@ -191,7 +191,7 @@ $defs:
             type: boolean
 
           config:  # -------------------------------
-            type: string
+            type: object
 
   kubeadm-users:  # -------------------------------
     type: object

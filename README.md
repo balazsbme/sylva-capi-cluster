@@ -81,7 +81,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `baremetal_hosts` | set of BareMetalHosts | `{}` |
 | `default.image_name` | image used for CP & MD nodes (except for CAPM3) | `"registry.gitlab.com/sylva-projects/sylva-elements/container-images/rke2-in-docker:v1-24-12-rke2r1"` |
 | `default.kubelet_extra_args` |  | `anonymous-auth: "true"` |
-| `default.rke2.additionalUserData` |  | `{}` |
+| `default.rke2.additionalUserData` | mapped to `RKE2ControlPlane.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
 | `default.kubeadm` |  | `{}` |
 | `default.capo.flavor_name` |  | `"m1.large"` |
 | `default.capo.rootVolume` | (optional) Let this parameter empty if you don't intend to use root volume for CAPO CP & MD nodes | `{}` |
@@ -95,7 +95,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `default.capm3.networkData.provisioning_pool_interface` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
 | `default.capm3.networkData.public_pool_interface` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
 | `control_plane.kubelet_extra_args` |  | `anonymous-auth: "true"` |
-| `control_plane.rke2.additionalUserData` |  | `{}` |
+| `control_plane.rke2.additionalUserData` | mapped to `RKE2ControlPlane.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
 | `control_plane.additional_commands.pre_bootstrap_commands` | set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider) | `[]` |
 | `control_plane.additional_commands.post_bootstrap_commands` | set additional postKubeadmCommands (for cabpk bootstrap_provider) or postRKE2Commands (for cabpr bootstrap_provider) | `[]` |
 | `control_plane.capo.flavor_name` |  | `"m1.large"` |
@@ -113,7 +113,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `machine_deployment_default.metadata.labels` |  | `{}` |
 | `machine_deployment_default.metadata.annotations` |  | `{}` |
 | `machine_deployment_default.kubelet_extra_args` |  | `anonymous-auth: "true"` |
-| `machine_deployment_default.rke2.additionalUserData` |  | `{}` |
+| `machine_deployment_default.rke2.additionalUserData` | mapped to `RKE2ControlPlane.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
 | `machine_deployment_default.additional_commands.pre_bootstrap_commands` | set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider) | `[]` |
 | `machine_deployment_default.additional_commands.post_bootstrap_commands` | set additional postKubeadmCommands (for cabpk bootstrap_provider) or postRKE2Commands (for cabpr bootstrap_provider) | `[]` |
 | `machine_deployment_default.capo.image_name` |  | `""` |

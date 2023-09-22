@@ -26,10 +26,6 @@
   {{- $_ := set $machine_deployment_def "additional_commands" (dict) -}}
   {{ end }}
 
-  {{/*********** Set the default machine_deployments.X.rke2.additionalUserData.config to empty string, if not specifically defined */}}
-  {{ if not ($machine_deployment_def.rke2.additionalUserData.config) }}
-  {{- $_ := set $machine_deployment_def "rke2" (dict "additionalUserData" (dict "config" "")) -}}
-  {{ end }}
 ---
 apiVersion: {{ .Values.apiVersions.RKE2ConfigTemplate }}
 kind: RKE2ConfigTemplate
