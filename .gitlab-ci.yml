@@ -102,5 +102,7 @@ sylva-core-cross-project:
     branch: $SYLVA_CORE_BRANCH
     strategy: depend
   rules:
+    - if: $CI_MERGE_REQUEST_LABELS =~ /renovate/
+      when: manual
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
     - if: $CI_PIPELINE_SOURCE == 'web'
