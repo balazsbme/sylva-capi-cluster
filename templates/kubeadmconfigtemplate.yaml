@@ -31,7 +31,7 @@
   {{- $_ := set $machine_deployment_def "kubeadm" (dict) -}}
   {{ end }}
 ---
-apiVersion: {{ .Values.apiVersions.KubeadmConfigTemplate }}
+apiVersion: {{ $envAll.Values.apiVersions.KubeadmConfigTemplate }}
 kind: KubeadmConfigTemplate
 metadata:
   name: {{ $envAll.Values.name }}-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.kubelet_extra_args $machine_deployment_def.kubeadm $machine_deployment_def.additional_commands | include "KubeadmConfigTemplateSpec" | sha1sum | trunc 10 }}
