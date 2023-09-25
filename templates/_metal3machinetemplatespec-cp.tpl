@@ -11,7 +11,7 @@ image:
 {{ end }}
 
 {{ define "Metal3DataTemplate-CP" }}
-apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+apiVersion: {{ .Values.apiVersions.Metal3DataTemplate }}
 kind: Metal3DataTemplate
 metadata:
   name: {{ .Values.name }}-cp-metadata-{{ include "Metal3DataTemplateSpec-CP" . | sha1sum | trunc 10 }}

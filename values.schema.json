@@ -527,6 +527,15 @@
     },
     "baremetal_host_default": {
       "type": "object"
+    },
+    "apiVersions": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[A-Za-z0-9]+$": {
+          "type": "string"
+        }
+      }
     }
   },
   "allOf": [

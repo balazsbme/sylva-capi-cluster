@@ -6,7 +6,7 @@
   {{- $infra := include (printf "%s-RKE2ControlPlaneSpec" .Values.capi_providers.infra_provider) . | fromYaml }}
 
 ---
-apiVersion: controlplane.cluster.x-k8s.io/v1alpha1
+apiVersion: {{ .Values.apiVersions.RKE2ControlPlane }}
 kind: RKE2ControlPlane
 metadata:
   name: {{ .Values.name }}-control-plane
@@ -16,19 +16,19 @@ spec:
   nodeDrainTimeout: 5m
   infrastructureRef:
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
-    apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+    apiVersion: {{ .Values.apiVersions.DockerMachineTemplate }}
     kind: DockerMachineTemplate
     name: {{ .Values.name }}-cp-{{ include "DockerMachineTemplateSpec" . | sha1sum | trunc 10 }}
 {{ else if eq .Values.capi_providers.infra_provider "capo" }}
-    apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
+    apiVersion: {{ .Values.apiVersions.OpenStackMachineTemplate }}
     kind: OpenStackMachineTemplate
     name: {{ .Values.name }}-cp-{{ include "OpenStackMachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
 {{ else if eq .Values.capi_providers.infra_provider "capv" }}
-    apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+    apiVersion: {{ .Values.apiVersions.VSphereMachineTemplate }}
     kind: VSphereMachineTemplate
     name: {{ .Values.name }}-cp-{{ include "VSphereMachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
-    apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
+    apiVersion: {{ .Values.apiVersions.Metal3MachineTemplate }}
     kind: Metal3MachineTemplate
     name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
 {{ end }}

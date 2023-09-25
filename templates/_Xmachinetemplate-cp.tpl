@@ -1,7 +1,7 @@
 {{- define "XMachineTemplate-CP" }}
 ---
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
-apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+apiVersion: {{ .Values.apiVersions.DockerMachineTemplate }}
 kind: DockerMachineTemplate
 metadata:
   name: {{ .Values.name }}-cp-{{ include "DockerMachineTemplateSpec" . | sha1sum | trunc 10 }}
@@ -11,7 +11,7 @@ spec:
     spec:
 {{ include "DockerMachineTemplateSpec" . | indent 6 }}
 {{ else if eq .Values.capi_providers.infra_provider "capo" }}
-apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
+apiVersion: {{ .Values.apiVersions.OpenStackMachineTemplate }}
 kind: OpenStackMachineTemplate
 metadata:
   name: {{ .Values.name }}-cp-{{ include "OpenStackMachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
@@ -23,7 +23,7 @@ spec:
     spec:
 {{ include "OpenStackMachineTemplateSpec-CP" . | indent 6 }}
 {{ else if eq .Values.capi_providers.infra_provider "capv" }}
-apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+apiVersion: {{ .Values.apiVersions.VSphereMachineTemplate }}
 kind: VSphereMachineTemplate
 metadata:
   name: {{ .Values.name }}-cp-{{ include "VSphereMachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
@@ -33,7 +33,7 @@ spec:
     spec:
 {{ include "VSphereMachineTemplateSpec-CP" . | indent 6 }}
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
-apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+apiVersion: {{ .Values.apiVersions.Metal3MachineTemplate }}
 kind: Metal3MachineTemplate
 metadata:
   name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
@@ -49,7 +49,7 @@ spec:
 ---
 # NOTE: API explained at https://github.com/metal3-io/ip-address-manager/blob/main/docs/api.md#ippool
 # TODO: review templating
-apiVersion: ipam.metal3.io/v1alpha1
+apiVersion: {{ .Values.apiVersions.IPPool }}
 kind: IPPool
 metadata:
   name: {{ printf "%s-%s" .Values.name .Values.capm3.provisioning_pool_name }}
@@ -63,7 +63,7 @@ spec:
     end: {{ .Values.capm3.provisioning_pool_end }}
   prefix: {{ .Values.capm3.provisioning_pool_prefix }}
 ---
-apiVersion: ipam.metal3.io/v1alpha1
+apiVersion: {{ .Values.apiVersions.IPPool }}
 kind: IPPool
 metadata:
   name: {{ printf "%s-%s" .Values.name .Values.capm3.public_pool_name }}

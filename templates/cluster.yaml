@@ -1,5 +1,5 @@
 ---
-apiVersion: cluster.x-k8s.io/v1beta1
+apiVersion: {{ .Values.apiVersions.Cluster }}
 kind: Cluster
 metadata:
   labels:
@@ -21,39 +21,39 @@ spec:
 {{ end }}
   controlPlaneRef:
 {{ if eq .Values.capi_providers.bootstrap_provider "cabpk" }}
-    apiVersion: controlplane.cluster.x-k8s.io/v1beta1
+    apiVersion: {{ .Values.apiVersions.KubeadmControlPlane }}
     kind: KubeadmControlPlane
 {{ else if eq .Values.capi_providers.bootstrap_provider "cabpr" }}
-    apiVersion: controlplane.cluster.x-k8s.io/v1alpha1
+    apiVersion: {{ .Values.apiVersions.RKE2ControlPlane }}
     kind: RKE2ControlPlane
 {{ end }}
     name: {{ .Values.name }}-control-plane
     namespace: {{ .Release.Namespace }}
   infrastructureRef:
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
-    apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+    apiVersion: {{ .Values.apiVersions.DockerCluster }}
     kind: DockerCluster
 {{ else if eq .Values.capi_providers.infra_provider "capo" }}
-    apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
+    apiVersion: {{ .Values.apiVersions.OpenStackCluster }}
     kind: OpenStackCluster
 {{ else if eq .Values.capi_providers.infra_provider "capv" }}
-    apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+    apiVersion: {{ .Values.apiVersions.VSphereCluster }}
     kind: VSphereCluster
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
-    apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+    apiVersion: {{ .Values.apiVersions.Metal3Cluster }}
     kind: Metal3Cluster
 {{ end }}
     name: {{ .Values.name }}
     namespace: {{ .Release.Namespace }}
 ---
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
-apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+apiVersion: {{ .Values.apiVersions.DockerCluster }}
 kind: DockerCluster
 metadata:
   name: {{ .Values.name }}
   namespace: {{ .Release.Namespace }}
 {{ else if eq .Values.capi_providers.infra_provider "capo" }}
-apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
+apiVersion: {{ .Values.apiVersions.OpenStackCluster }}
 kind: OpenStackCluster
 metadata:
   name: {{ .Values.name }}
@@ -76,7 +76,7 @@ spec:
   controlPlaneAvailabilityZones: {{ .Values.capo.control_plane_az | toJson }}
 {{ end }}
 {{ else if eq .Values.capi_providers.infra_provider "capv" }}
-apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+apiVersion: {{ .Values.apiVersions.VSphereCluster }}
 kind: VSphereCluster
 metadata:
   name: {{ .Values.name }}
@@ -91,7 +91,7 @@ spec:
   server: {{ .Values.capv.server }}
   thumbprint: {{ .Values.capv.tlsThumbprint }}
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
-apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+apiVersion: {{ .Values.apiVersions.Metal3Cluster }}
 kind: Metal3Cluster
 metadata:
   name: {{ .Values.name }}
