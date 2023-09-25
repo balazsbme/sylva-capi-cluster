@@ -177,7 +177,7 @@
               "type": "boolean"
             },
             "config": {
-              "type": "string"
+              "type": "object"
             }
           }
         }
