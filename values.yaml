@@ -167,6 +167,8 @@ default:
       #            E0+x2PYVHw4Bnh78VV4ez/PbWO/FkztBVlfh4X+K\
       #            NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
       #            XPL6yIQySw=="
+    nodeLabels:
+      distro: rke2
   kubeadm: {}
 #    users:
 #      - name: ubuntu
@@ -234,6 +236,7 @@ control_plane:
       #            E0+x2PYVHw4Bnh78VV4ez/PbWO/FkztBVlfh4X+K\
       #            NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
       #            XPL6yIQySw=="
+    # nodeLabels: {} # dict specifying labels for CP nodes
   #kubeadm:
   #   users:
   #     - name: ubuntu
@@ -322,6 +325,7 @@ machine_deployment_default: # set of default values for MachineDeployments
       #            E0+x2PYVHw4Bnh78VV4ez/PbWO/FkztBVlfh4X+K\
       #            NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
       #            XPL6yIQySw=="
+    # nodeLabels: {} # dict specifying labels for MD nodes
   #kubeadm:
   #  users:
   #    - name: ubuntu

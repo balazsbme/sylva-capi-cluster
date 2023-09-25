@@ -9,6 +9,7 @@ agentConfig:
   additionalUserData:
     config: |{{ mergeOverwrite (dict) .Values.default.rke2.additionalUserData.config .Values.control_plane.rke2.additionalUserData.config | toYaml | nindent 6 }}
     strict: {{ pluck "strict" .Values.default.rke2.additionalUserData .Values.control_plane.rke2.additionalUserData | last | default false | toYaml }}
+  nodeLabels: {{ mergeOverwrite (dict) ( .Values.default.rke2.nodeLabels | default dict) (.Values.control_plane.rke2.nodeLabels | default dict) | toYaml | nindent 4 }}
   version: {{ .Values.k8s_version }}
   airGapped: {{ .Values.air_gapped }}
   nodeTaints: []

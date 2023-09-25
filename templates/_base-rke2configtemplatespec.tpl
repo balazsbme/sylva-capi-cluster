@@ -1,15 +1,17 @@
 {{- define "base-RKE2ConfigTemplateSpec" }}
 {{- $envAll := index . 0 -}}
 {{- $machine_kubelet_extra_args := index . 1 -}}
-{{- $machine_rke2_additional_user_data := index . 2 -}}
+{{- $machine_rke2_additionalUserData := (index . 2).additionalUserData -}}
+{{- $machine_rke2_nodeLabels := (index . 2).nodeLabels -}}
 
 agentConfig:
 {{- if $envAll.Values.cis_profile }}
   cisProfile: {{ $envAll.Values.cis_profile }}
 {{- end }}
   additionalUserData:
-    config: |{{ mergeOverwrite (dict) $envAll.Values.default.rke2.additionalUserData.config $machine_rke2_additional_user_data.config | toYaml | nindent 6 }}
-    strict: {{ pluck "strict" $envAll.Values.default.rke2.additionalUserData $machine_rke2_additional_user_data | last | default false | toYaml }}
+    config: |{{ mergeOverwrite (dict) $envAll.Values.default.rke2.additionalUserData.config $machine_rke2_additionalUserData.config | toYaml | nindent 6 }}
+    strict: {{ pluck "strict" $envAll.Values.default.rke2.additionalUserData $machine_rke2_additionalUserData | last | default false | toYaml }}
+  nodeLabels: {{ mergeOverwrite (dict) ( $envAll.Values.default.rke2.nodeLabels | default dict) ($machine_rke2_nodeLabels | default dict) | toYaml | nindent 4 }}
   version: {{ $envAll.Values.k8s_version }}
   airGapped: {{ $envAll.Values.air_gapped }}
   kubelet:
