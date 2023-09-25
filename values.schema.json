@@ -1104,6 +1104,9 @@
               "network_id": {
                 "type": "string"
               },
+              "common_security_group_name": {
+                "type": "string"
+              },
               "clouds_yaml": {
                 "type": "object",
                 "additionalProperties": false,
