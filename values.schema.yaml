@@ -59,6 +59,368 @@ $defs:
     type: string
     pattern: ^(?:(?:[01]?[0-9]{1,2}|2[0-4][0-9]|25[0-5])\.){3}(?:[01]?[0-9]{1,2}|2[0-4][0-9]|25[0-5])-(?:(?:[01]?[0-9]{1,2}|2[0-4][0-9]|25[0-5])\.){3}(?:[01]?[0-9]{1,2}|2[0-4][0-9]|25[0-5])$
 
+  ipv4-prefix:
+    anyOf:
+      - type: integer
+        minimum: 0
+        maximum: 32
+      - type: string
+        pattern: ^([0-9]|[12]\d|3[012])$
+
+  capm3-NetworkDataRoutev4:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required:
+        - network
+        - prefix
+        - gateway
+      properties:
+        network: # -------------------------------
+          type: string
+          format: ipv4
+        prefix: # -------------------------------
+          $ref: "#/$defs/ipv4-prefix"
+        gateway: # -------------------------------
+          type: object
+          additionalProperties: false
+          properties:
+            string: # -------------------------------
+              type: string
+              format: ipv4
+            fromIPPool: # -------------------------------
+              type: string
+        services: # -------------------------------
+          type: object
+          additionalProperties: false
+          properties:
+            dns: # -------------------------------
+              type: array
+              items:
+                anyOf:
+                  - type: string
+                    format: ipv4
+                  - type: string
+                    format: hostname
+            dnsFromIPPool: # -------------------------------
+              type: string
+
+  capo-machine-rootVolume:  # -------------------------------
+    type: object
+    additionalProperties: false
+    properties:
+
+      diskSize:  # -------------------------------
+        type: integer
+
+      volumeType:  # -------------------------------
+        type: string
+
+  capv-machine:  # -------------------------------
+    type: object
+    additionalProperties: false
+    properties:
+
+      image_name:  # -------------------------------
+        type: string
+
+      diskGiB:  # -------------------------------
+        type: integer
+
+      memoryMiB:  # -------------------------------
+        type: integer
+
+      numCPUs:  # -------------------------------
+        type: integer
+
+  capm3-machine:  # -------------------------------
+    type: object
+    properties:
+
+      machine_image_url:  # -------------------------------
+        type: string
+        pattern: "^(https?://.*|)$"
+
+      machine_image_format:  # -------------------------------
+        type: string
+
+      machine_image_checksum:  # -------------------------------
+        type: string
+        pattern: "^(https?://.*|)$"
+
+      machine_image_checksum_type:  # -------------------------------
+        type: string
+
+      provisioning_pool_interface:  # -------------------------------
+        type: string
+
+      public_pool_interface:  # -------------------------------
+        type: string
+
+      networkData:  # -------------------------------
+        type: object
+        additionalProperties: false
+        properties:
+
+          provisioning_pool_interface:  # -------------------------------
+            type: object
+            properties:
+              routes: # -------------------------------
+                $ref: "#/$defs/capm3-NetworkDataRoutev4"
+
+          public_pool_interface:  # -------------------------------
+            type: object
+            properties:
+              routes: # -------------------------------
+                $ref: "#/$defs/capm3-NetworkDataRoutev4"
+
+      hostSelector:  # -------------------------------
+        type: object
+
+  rke2-additionalUserData:  # -------------------------------
+    type: object
+    properties:
+
+      additionalUserData:  # -------------------------------
+        type: object
+        additionalProperties: false
+        properties:
+
+          strict:  # -------------------------------
+            type: boolean
+
+          config:  # -------------------------------
+            type: string
+
+  kubeadm-users:  # -------------------------------
+    type: object
+    properties:
+
+      users:  # -------------------------------
+        type: array
+        items:
+          type: object
+          required:
+            - name
+            - groups
+            - sudo
+            - shell
+            - sshAuthorizedKeys
+
+  bootstrap-additional-commands:  # -------------------------------
+    type: object
+    properties:
+
+      pre_bootstrap_commands: # -------------------------------
+        type: array
+        items:
+          type: string
+
+      post_bootstrap_commands: # -------------------------------
+        type: array
+        items:
+          type: string
+
+  container-image:  # -------------------------------
+    type: object
+    properties:
+
+      repository: # -------------------------------
+        type: string
+
+      tag: # -------------------------------
+        type: string
+
+  baremetal-host: # -------------------------------
+    type: object
+    additionalProperties: false
+    properties:
+
+      credentials:  # -------------------------------
+        type: object
+        additionalProperties: false
+        properties:
+
+          username:  # -------------------------------
+            type: string
+
+          password:  # -------------------------------
+            type: string
+
+      bmh_metadata:  # -------------------------------
+        type: object
+        properties:
+
+          labels:  # -------------------------------
+            type: object
+
+          annotations:  # -------------------------------
+            type: object
+
+      bmh_spec:  # -------------------------------
+        type: object
+        # can't use required since it will enforce definition on both .baremetal_hosts & .baremetal_host_default
+        # required:
+        #   - automatedCleaningMode
+        #   - bmc
+        #   - bootMACAddress
+        #   - bootMode
+        #   - externallyProvisioned
+        #   - rootDeviceHints
+        properties:
+          automatedCleaningMode: # -------------------------------
+            type: string
+          bmc: # -------------------------------
+            type: object
+            additionalProperties: false
+            # can't use required since it will enforce definition on both .baremetal_hosts & .baremetal_host_default
+            # required:
+            #   - address
+            properties:
+              address: # -------------------------------
+                type: string
+              credentialsName: # -------------------------------
+                type: string
+              disableCertificateVerification: # -------------------------------
+                type: boolean
+          bootMACAddress: # -------------------------------
+            type: string
+          bootMode: # -------------------------------
+            type: string
+          description: # -------------------------------
+            type: string
+          externallyProvisioned: # -------------------------------
+            type: boolean
+          rootDeviceHints: # -------------------------------
+            type: object
+            # more available at https://github.com/metal3-io/baremetal-operator/blob/main/docs/api.md#rootdevicehints but enforcing these
+            anyOf:
+              - required:
+                - hctl
+              - required:
+                - deviceName
+            properties:
+              hctl: # -------------------------------
+                type: string
+              deviceName: # -------------------------------
+                type: string
+
+  machine-deployment: # -------------------------------
+    type: object
+    additionalProperties: false
+    properties:
+
+      infra_provider:  # -------------------------------
+        type: string
+
+      replicas:  # -------------------------------
+        type: integer
+
+      metadata:  # -------------------------------
+        type: object
+        properties:
+
+          labels:  # -------------------------------
+            type: object
+
+          annotations:  # -------------------------------
+            type: object
+
+      kubelet_extra_args:  # -------------------------------
+        type: object
+
+      rke2:  # -------------------------------
+        $ref: "#/$defs/rke2-additionalUserData"
+
+      kubeadm:  # -------------------------------
+        $ref: "#/$defs/kubeadm-users"
+
+      additional_commands:  # -------------------------------
+        $ref: "#/$defs/bootstrap-additional-commands"
+
+      capo:  # -------------------------------
+        type: object
+        properties:
+
+          image_name:  # -------------------------------
+            type: string
+
+          flavor_name:  # -------------------------------
+            type: string
+
+          rootVolume:
+            $ref: "#/$defs/capo-machine-rootVolume"
+
+          network_id:  # -------------------------------
+            type: string
+
+          identity_ref_secret:  # -------------------------------
+            type: object
+            properties:
+
+              name:  # -------------------------------
+                type: string
+
+              clouds_yaml:  # -------------------------------
+                type: object
+                additionalProperties: false
+                properties:
+
+                  clouds:  # -------------------------------
+                    type: object
+                    additionalProperties: false
+                    required:
+                      - capo_cloud
+                    patternProperties:
+
+                      "(capo_cloud|.*)":  # -------------------------------
+                        type: object
+                        additionalProperties: true
+                        required:
+                          - auth
+                        properties:
+
+                          auth:  # -------------------------------
+                            type: object
+                            additionalProperties: true
+                            required:
+                              - auth_url
+                              - username
+                              - password
+                              - project_name
+                              - project_domain_name
+                              - user_domain_name
+                            properties:
+                              auth_url:  # -------------------------------
+                                type: string
+                                format: uri
+                              user_domain_name:  # -------------------------------
+                                type: string
+                              project_domain_name:  # -------------------------------
+                                type: string
+                              project_name:  # -------------------------------
+                                type: string
+                              username:  # -------------------------------
+                                type: string
+                              password:  # -------------------------------
+                                type: string
+                          region_name:  # -------------------------------
+                            anyOf:
+                              - type: string
+                              - type: "null"
+                          verify:  # -------------------------------
+                            type: boolean
+
+      capv:  # -------------------------------
+        $ref: "#/$defs/capv-machine"
+
+      capm3:  # -------------------------------
+        $ref: "#/$defs/capm3-machine"
+
+      network_interfaces:  # -------------------------------
+        type: object
+
 # lines with '# -------------------------------' correspond to keys in values.yaml
 # (the rest being the JSONSchema language itself)
 
@@ -309,159 +671,205 @@ properties:
                       items:
                         type: string
 
-  # TODO: add schema properties for default, control_plane, machine_deployment_default, machine_deployments, images and capm3 once we agree on the data structure format
+  # TODO: add more specific schema properties for machine_deployments and baremetal_hosts
 
-  capm3: # -------------------------------
+  capm3:  # -------------------------------
     type: object
+    additionalProperties: false
+    properties:
+
+      public_pool_name:  # -------------------------------
+        type: string
+
+      public_pool_network:  # -------------------------------
+        type: string
+        format: ipv4
+
+      public_pool_gateway:  # -------------------------------
+        type: string
+        format: ipv4
+
+      public_pool_end:  # -------------------------------
+        type: string
+        format: ipv4
+
+      public_pool_start:  # -------------------------------
+        type: string
+        format: ipv4
+
+      public_pool_prefix:  # -------------------------------
+        $ref: "#/$defs/ipv4-prefix"
+
+      provisioning_pool_name:  # -------------------------------
+        type: string
+
+      provisioning_pool_network:  # -------------------------------
+        type: string
+        format: ipv4
+
+      provisioning_pool_gateway:  # -------------------------------
+        type: string
+        format: ipv4
+
+      provisioning_pool_end:  # -------------------------------
+        type: string
+        format: ipv4
+
+      provisioning_pool_start:  # -------------------------------
+        type: string
+        format: ipv4
+
+      provisioning_pool_prefix:  # -------------------------------
+        $ref: "#/$defs/ipv4-prefix"
+
+      dns_server:  # -------------------------------
+        type: string
+        format: ipv4
 
   images: # -------------------------------
     type: object
+    additionalProperties: false
+    properties:
+
+      vsphere_csi_node:  # -------------------------------
+        type: object
+        properties:
+
+          node_driver_registrar:  # -------------------------------
+            $ref: "#/$defs/container-image"
+
+          vsphere_csi_node:  # -------------------------------
+            $ref: "#/$defs/container-image"
+
+          liveness_probe:  # -------------------------------
+            $ref: "#/$defs/container-image"
+
+      vsphere_csi_controller:  # -------------------------------
+        type: object
+        properties:
+
+          csi_attacher:  # -------------------------------
+            $ref: "#/$defs/container-image"
+
+          vsphere_csi_controller:  # -------------------------------
+            $ref: "#/$defs/container-image"
+
+          liveness_probe:  # -------------------------------
+            $ref: "#/$defs/container-image"
+
+          vsphere_syncer:  # -------------------------------
+            $ref: "#/$defs/container-image"
+
+          csi_provisioner:  # -------------------------------
+            $ref: "#/$defs/container-image"
+
+      vsphere_cloud_controller_manager:  # -------------------------------
+        $ref: "#/$defs/container-image"
+
+      kube_vip:  # -------------------------------
+        $ref: "#/$defs/container-image"
 
   default: # -------------------------------
     type: object
+    additionalProperties: false
     properties:
 
-      image_name:  # -------------------------------
-        type: string
+      kubelet_extra_args:  # -------------------------------
+        type: object
+
+      rke2:  # -------------------------------
+        $ref: "#/$defs/rke2-additionalUserData"
+
+      kubeadm:  # -------------------------------
+        $ref: "#/$defs/kubeadm-users"
+
+      capd:  # -------------------------------
+        type: object
+        properties:
+
+          image_name:  # -------------------------------
+            type: string
 
       capo:  # -------------------------------
         type: object
         properties:
 
+          image_name:  # -------------------------------
+            type: string
+
           flavor_name:  # -------------------------------
             type: string
 
-          rootVolume:  # -------------------------------
-            type: object
-            additionalProperties: false
-            properties:
-              diskSize:  # -------------------------------
-                type: integer
-              volumeType:  # -------------------------------
-                type: string
+          rootVolume:
+            $ref: "#/$defs/capo-machine-rootVolume"
 
       capv:  # -------------------------------
-        type: object
-        properties:
-
-          diskGiB:  # -------------------------------
-            type: integer
-
-          memoryMiB:  # -------------------------------
-            type: integer
-
-          numCPUs:  # -------------------------------
-            type: integer
+        $ref: "#/$defs/capv-machine"
 
       capm3:  # -------------------------------
+        $ref: "#/$defs/capm3-machine"
+
+      network_interfaces:  # -------------------------------
         type: object
-        properties:
-
-          machine_image_url:  # -------------------------------
-            type: string
-
-          machine_image_format:  # -------------------------------
-            type: string
-
-          machine_image_checksum:  # -------------------------------
-            type: string
-
-          machine_image_checksum_type:  # -------------------------------
-            type: string
-
-          provisioning_pool_interface:  # -------------------------------
-            type: string
-
-          public_pool_interface:  # -------------------------------
-            type: string
-
-          networkData:  # -------------------------------
-            type: object
-            additionalProperties: false
-            properties:
-              provisioning_pool_interface:  # -------------------------------
-                type: object
-              public_pool_interface:  # -------------------------------
-                type: object
 
   control_plane: # -------------------------------
     type: object
+    additionalProperties: false
     properties:
 
-      image_name:  # -------------------------------
-        type: string
+      kubelet_extra_args:  # -------------------------------
+        type: object
+
+      rke2:  # -------------------------------
+        $ref: "#/$defs/rke2-additionalUserData"
+
+      kubeadm:  # -------------------------------
+        $ref: "#/$defs/kubeadm-users"
+
+      additional_commands:  # -------------------------------
+        $ref: "#/$defs/bootstrap-additional-commands"
 
       capo:  # -------------------------------
         type: object
         properties:
 
+          image_name:  # -------------------------------
+            type: string
+
           flavor_name:  # -------------------------------
             type: string
 
           rootVolume:  # -------------------------------
-            type: object
-            additionalProperties: false
-            properties:
-              diskSize:  # -------------------------------
-                type: integer
-              volumeType:  # -------------------------------
-                type: string
+            $ref: "#/$defs/capo-machine-rootVolume"
 
       capv:  # -------------------------------
-        type: object
-        properties:
-
-          diskGiB:  # -------------------------------
-            type: integer
-
-          memoryMiB:  # -------------------------------
-            type: integer
-
-          numCPUs:  # -------------------------------
-            type: integer
+        $ref: "#/$defs/capv-machine"
 
       capm3:  # -------------------------------
+        $ref: "#/$defs/capm3-machine"
+
+      network_interfaces:  # -------------------------------
         type: object
-        properties:
 
-          machine_image_url:  # -------------------------------
-            type: string
-
-          machine_image_format:  # -------------------------------
-            type: string
-
-          machine_image_checksum:  # -------------------------------
-            type: string
-
-          machine_image_checksum_type:  # -------------------------------
-            type: string
-
-          provisioning_pool_interface:  # -------------------------------
-            type: string
-
-          public_pool_interface:  # -------------------------------
-            type: string
-
-          networkData:  # -------------------------------
-            type: object
-            additionalProperties: false
-            properties:
-              provisioning_pool_interface:  # -------------------------------
-                type: object
-              public_pool_interface:  # -------------------------------
-                type: object
+  machine_deployment_default: # -------------------------------
+    $ref: "#/$defs/machine-deployment"
 
   machine_deployments: # -------------------------------
     type: object
+    patternProperties:
 
-  machine_deployment_default: # -------------------------------
-    type: object
+      "^[a-z0-9][a-z0-9-]*[a-z0-9]$":  # -------------------------------
+        $ref: "#/$defs/machine-deployment"
+
+  baremetal_host_default: # -------------------------------
+    $ref: "#/$defs/baremetal-host"
 
   baremetal_hosts: # -------------------------------
     type: object
+    patternProperties:
 
-  baremetal_host_default: # -------------------------------
-    type: object
+      "^[a-z0-9][a-z0-9-]*[a-z0-9]$":  # -------------------------------
+        $ref: "#/$defs/baremetal-host"
 
   apiVersions: # -------------------------------
     type: object
