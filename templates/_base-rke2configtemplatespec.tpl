@@ -11,7 +11,10 @@ agentConfig:
   additionalUserData:
     config: |{{ mergeOverwrite (dict) $envAll.Values.default.rke2.additionalUserData.config $machine_rke2_additionalUserData.config | toYaml | nindent 6 }}
     strict: {{ pluck "strict" $envAll.Values.default.rke2.additionalUserData $machine_rke2_additionalUserData | last | default false | toYaml }}
-  nodeLabels: {{ mergeOverwrite (dict) ( $envAll.Values.default.rke2.nodeLabels | default dict) ($machine_rke2_nodeLabels | default dict) | toYaml | nindent 4 }}
+  nodeLabels:
+    {{ range $node_label_key, $node_label_value := mergeOverwrite (deepCopy $envAll.Values.default.rke2.nodeLabels) ($machine_rke2_nodeLabels | default dict) }}
+    - {{ printf "%s=%s" $node_label_key $node_label_value }}
+    {{ end }}
   version: {{ $envAll.Values.k8s_version }}
   airGapped: {{ $envAll.Values.air_gapped }}
   kubelet:
