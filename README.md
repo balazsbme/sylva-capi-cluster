@@ -134,24 +134,6 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `machine_deployment_default.capm3.public_pool_interface` |  | `""` |
 | `machine_deployment_default.network_interfaces` | set of default values for MachineDeployments network interfaces | `{}` |
 | `machine_deployments` | set of MachineDeployments | `{}` |
-| `images.vsphere_csi_node.node_driver_registrar.repository` |  | `"quay.io/k8scsi/csi-node-driver-registrar"` |
-| `images.vsphere_csi_node.node_driver_registrar.tag` |  | `"v2.0.1"` |
-| `images.vsphere_csi_node.vsphere_csi_node.repository` |  | `"gcr.io/cloud-provider-vsphere/csi/release/driver"` |
-| `images.vsphere_csi_node.vsphere_csi_node.tag` |  | `"v2.1.0"` |
-| `images.vsphere_csi_node.liveness_probe.repository` |  | `"quay.io/k8scsi/livenessprobe"` |
-| `images.vsphere_csi_node.liveness_probe.tag` |  | `"v2.1.0"` |
-| `images.vsphere_csi_controller.csi_attacher.repository` |  | `"quay.io/k8scsi/csi-attacher"` |
-| `images.vsphere_csi_controller.csi_attacher.tag` |  | `"v3.0.0"` |
-| `images.vsphere_csi_controller.vsphere_csi_controller.repository` |  | `"gcr.io/cloud-provider-vsphere/csi/release/driver"` |
-| `images.vsphere_csi_controller.vsphere_csi_controller.tag` |  | `"v2.1.0"` |
-| `images.vsphere_csi_controller.liveness_probe.repository` |  | `"quay.io/k8scsi/livenessprobe"` |
-| `images.vsphere_csi_controller.liveness_probe.tag` |  | `"v2.1.0"` |
-| `images.vsphere_csi_controller.vsphere_syncer.repository` |  | `"gcr.io/cloud-provider-vsphere/csi/release/syncer"` |
-| `images.vsphere_csi_controller.vsphere_syncer.tag` |  | `"v2.1.0"` |
-| `images.vsphere_csi_controller.csi_provisioner.repository` |  | `"quay.io/k8scsi/csi-provisioner"` |
-| `images.vsphere_csi_controller.csi_provisioner.tag` |  | `"v2.0.0"` |
-| `images.vsphere_cloud_controller_manager.repository` |  | `"gcr.io/cloud-provider-vsphere/cpi/release/manager"` |
-| `images.vsphere_cloud_controller_manager.tag` |  | `"v1.24.4"` |
 | `images.kube_vip.repository` |  | `"ghcr.io/kube-vip/kube-vip"` |
 | `images.kube_vip.tag` |  | `"v0.5.12"` |
 | `ntp` | Let this parameter empty if you don't intend to configure NTP on machines | `{}` |
