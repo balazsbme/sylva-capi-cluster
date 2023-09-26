@@ -545,35 +545,6 @@ machine_deployments: {} # set of MachineDeployments
   #     image_name: "" # image for this specific nodes
 
 images:
-  vsphere_csi_node:
-    node_driver_registrar:
-      repository: quay.io/k8scsi/csi-node-driver-registrar
-      tag: v2.0.1
-    vsphere_csi_node:
-      repository: gcr.io/cloud-provider-vsphere/csi/release/driver
-      tag: v2.1.0
-    liveness_probe:
-      repository: quay.io/k8scsi/livenessprobe
-      tag: v2.1.0
-  vsphere_csi_controller:
-    csi_attacher:
-      repository: quay.io/k8scsi/csi-attacher
-      tag: v3.0.0
-    vsphere_csi_controller:
-      repository: gcr.io/cloud-provider-vsphere/csi/release/driver
-      tag: v2.1.0
-    liveness_probe:
-      repository: quay.io/k8scsi/livenessprobe
-      tag: v2.1.0
-    vsphere_syncer:
-      repository: gcr.io/cloud-provider-vsphere/csi/release/syncer
-      tag: v2.1.0
-    csi_provisioner:
-      repository: quay.io/k8scsi/csi-provisioner
-      tag: v2.0.0
-  vsphere_cloud_controller_manager:
-    repository: gcr.io/cloud-provider-vsphere/cpi/release/manager
-    tag: v1.24.4
   kube_vip:
     repository: ghcr.io/kube-vip/kube-vip
     tag: v0.5.12
