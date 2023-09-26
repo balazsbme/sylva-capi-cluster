@@ -8,10 +8,10 @@ dataTemplate:
   name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces $machine_capm3_specs.provisioning_pool_interface $machine_capm3_specs.public_pool_interface $machine_capm3_specs.networkData | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}
 hostSelector: {{ $machine_capm3_specs.hostSelector | toYaml | nindent 2 }}
 image:
-  checksum: {{ pluck "machine_image_checksum" $envAll.Values.default.capm3 ($machine_capm3_specs | default dict) | last }}
-  checksumType: {{ pluck "machine_image_checksum_type" $envAll.Values.default.capm3 ($machine_capm3_specs | default dict) | last }}
-  format: {{ pluck "machine_image_format" $envAll.Values.default.capm3 ($machine_capm3_specs | default dict) | last }}
-  url: {{ pluck "machine_image_url" $envAll.Values.default.capm3 ($machine_capm3_specs | default dict) | last }}
+  checksum: {{ pluck "machine_image_checksum" $envAll.Values.capm3 ($machine_capm3_specs | default dict) | last }}
+  checksumType: {{ pluck "machine_image_checksum_type" $envAll.Values.capm3 ($machine_capm3_specs | default dict) | last }}
+  format: {{ pluck "machine_image_format" $envAll.Values.capm3 ($machine_capm3_specs | default dict) | last }}
+  url: {{ pluck "machine_image_url" $envAll.Values.capm3 ($machine_capm3_specs | default dict) | last }}
 {{ end }}
 
 
@@ -291,13 +291,13 @@ networkData:
     - id: {{ $machine_provisioning_pool_interface }}
       ipAddressFromIPPool: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.capm3.provisioning_pool_name }}
       link: {{ $machine_provisioning_pool_interface }}
-      routes: {{ pluck "routes" ($envAll.Values.default.capm3.networkData.provisioning_pool_interface | default dict) ($machine_networkData.provisioning_pool_interface | default dict) | last | default list | toYaml | nindent 8 }}
+      routes: {{ pluck "routes" ($envAll.Values.capm3.networkData.provisioning_pool_interface | default dict) ($machine_networkData.provisioning_pool_interface | default dict) | last | default list | toYaml | nindent 8 }}
     - id: {{ $machine_public_pool_interface }}
       ipAddressFromIPPool: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.capm3.public_pool_name }}
       link: {{ $machine_public_pool_interface }}
-      {{- if or $envAll.Values.default.capm3.networkData.public_pool_interface $machine_networkData.public_pool_interface }}
+      {{- if or $envAll.Values.capm3.networkData.public_pool_interface $machine_networkData.public_pool_interface }}
       routes:
-{{ pluck "routes" $envAll.Values.default.capm3.networkData.public_pool_interface $machine_networkData.public_pool_interface | last | toYaml | indent 8 }}
+{{ pluck "routes" $envAll.Values.capm3.networkData.public_pool_interface $machine_networkData.public_pool_interface | last | toYaml | indent 8 }}
       {{- else }}
       routes:
       - gateway:

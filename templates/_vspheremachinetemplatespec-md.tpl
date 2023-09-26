@@ -13,11 +13,11 @@ server: {{ $envAll.Values.capv.server }}
 {{- if $envAll.Values.capv.storagePolicyName }}
 storagePolicyName: {{ $envAll.Values.capv.storagePolicyName }}
 {{- end }}
-template: {{ pluck "image_name" $envAll.Values.default.capv ($machine_capv_specs | default dict) | last }}
+template: {{ pluck "image_name" $envAll.Values.capv ($machine_capv_specs | default dict) | last }}
 thumbprint: {{ $envAll.Values.capv.tlsThumbprint }}
-diskGiB: {{ pluck "diskGiB" $envAll.Values.default.capv ($machine_capv_specs | default dict) | last }}
-memoryMiB: {{ pluck "memoryMiB" $envAll.Values.default.capv ($machine_capv_specs | default dict) | last }}
-numCPUs: {{ pluck "numCPUs" $envAll.Values.default.capv ($machine_capv_specs | default dict) | last }}
+diskGiB: {{ pluck "diskGiB" $envAll.Values.capv ($machine_capv_specs | default dict) | last }}
+memoryMiB: {{ pluck "memoryMiB" $envAll.Values.capv ($machine_capv_specs | default dict) | last }}
+numCPUs: {{ pluck "numCPUs" $envAll.Values.capv ($machine_capv_specs | default dict) | last }}
 network:
   devices:
   {{- range $common_network_interface_name, $common_network_interface_def := $envAll.Values.capv.networks }}

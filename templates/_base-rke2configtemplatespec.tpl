@@ -9,17 +9,17 @@ agentConfig:
   cisProfile: {{ $envAll.Values.cis_profile }}
 {{- end }}
   additionalUserData:
-    config: |{{ mergeOverwrite (dict) $envAll.Values.default.rke2.additionalUserData.config $machine_rke2_additionalUserData.config | toYaml | nindent 6 }}
-    strict: {{ pluck "strict" $envAll.Values.default.rke2.additionalUserData $machine_rke2_additionalUserData | last | default false | toYaml }}
+    config: |{{ mergeOverwrite (dict) $envAll.Values.rke2.additionalUserData.config $machine_rke2_additionalUserData.config | toYaml | nindent 6 }}
+    strict: {{ pluck "strict" $envAll.Values.rke2.additionalUserData $machine_rke2_additionalUserData | last | default false | toYaml }}
   nodeLabels:
-    {{ range $node_label_key, $node_label_value := mergeOverwrite (deepCopy $envAll.Values.default.rke2.nodeLabels) ($machine_rke2_nodeLabels | default dict) }}
+    {{ range $node_label_key, $node_label_value := mergeOverwrite (deepCopy $envAll.Values.rke2.nodeLabels) ($machine_rke2_nodeLabels | default dict) }}
     - {{ printf "%s=%s" $node_label_key $node_label_value }}
     {{ end }}
   version: {{ $envAll.Values.k8s_version }}
   airGapped: {{ $envAll.Values.air_gapped }}
   kubelet:
     extraArgs:
-      {{ range $kubelet_flag_key, $kubelet_flag_value := mergeOverwrite (deepCopy $envAll.Values.default.kubelet_extra_args) $machine_kubelet_extra_args }}
+      {{ range $kubelet_flag_key, $kubelet_flag_value := mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) $machine_kubelet_extra_args }}
       - {{ printf "%s=%s" $kubelet_flag_key $kubelet_flag_value | quote }}
       {{ end }}
   {{- if $envAll.Values.ntp }}
