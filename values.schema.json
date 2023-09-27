@@ -166,8 +166,9 @@
         }
       }
     },
-    "rke2-additionalUserData": {
+    "rke2": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "additionalUserData": {
           "type": "object",
@@ -180,6 +181,9 @@
               "type": "object"
             }
           }
+        },
+        "nodeLabels": {
+          "type": "object"
         }
       }
     },
@@ -341,7 +345,7 @@
           "type": "object"
         },
         "rke2": {
-          "$ref": "#/$defs/rke2-additionalUserData"
+          "$ref": "#/$defs/rke2"
         },
         "kubeadm": {
           "$ref": "#/$defs/kubeadm-users"
@@ -904,7 +908,7 @@
           "type": "object"
         },
         "rke2": {
-          "$ref": "#/$defs/rke2-additionalUserData"
+          "$ref": "#/$defs/rke2"
         },
         "kubeadm": {
           "$ref": "#/$defs/kubeadm-users"
@@ -950,7 +954,7 @@
           "type": "object"
         },
         "rke2": {
-          "$ref": "#/$defs/rke2-additionalUserData"
+          "$ref": "#/$defs/rke2"
         },
         "kubeadm": {
           "$ref": "#/$defs/kubeadm-users"
