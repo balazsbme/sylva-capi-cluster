@@ -78,7 +78,7 @@ spec:
 {{ else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpr" }}
           apiVersion: {{ $envAll.Values.apiVersions.RKE2ConfigTemplate }}
           kind: RKE2ConfigTemplate
-          name: {{ $envAll.Values.name }}-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.kubelet_extra_args $machine_deployment_def.rke2.additionalUserData $machine_deployment_def.additional_commands | include "RKE2ConfigTemplateSpec" | sha1sum | trunc 10 }}
+          name: {{ $envAll.Values.name }}-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.kubelet_extra_args $machine_deployment_def.rke2 $machine_deployment_def.additional_commands | include "RKE2ConfigTemplateSpec" | sha1sum | trunc 10 }}
 {{ end }}
       infrastructureRef:
 {{ if eq $machine_deployment_def.infra_provider "capd" }}

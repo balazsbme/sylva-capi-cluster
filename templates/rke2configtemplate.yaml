@@ -30,14 +30,14 @@
 apiVersion: {{ $envAll.Values.apiVersions.RKE2ConfigTemplate }}
 kind: RKE2ConfigTemplate
 metadata:
-  name: {{ $envAll.Values.name }}-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.kubelet_extra_args $machine_deployment_def.rke2.additionalUserData $machine_deployment_def.additional_commands | include "RKE2ConfigTemplateSpec" | sha1sum | trunc 10 }}
+  name: {{ $envAll.Values.name }}-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.kubelet_extra_args $machine_deployment_def.rke2 $machine_deployment_def.additional_commands | include "RKE2ConfigTemplateSpec" | sha1sum | trunc 10 }}
   namespace: {{ $envAll.Release.Namespace }}
   labels:
 {{ $labels | toYaml | indent 4 }}
 spec:
   template:
     spec:
-{{- tuple $envAll $machine_deployment_def.kubelet_extra_args $machine_deployment_def.rke2.additionalUserData $machine_deployment_def.additional_commands | include "RKE2ConfigTemplateSpec" | indent 6 }}
+{{- tuple $envAll $machine_deployment_def.kubelet_extra_args $machine_deployment_def.rke2 $machine_deployment_def.additional_commands | include "RKE2ConfigTemplateSpec" | indent 6 }}
 {{- end }}
 {{- end }}
 {{- end }}
