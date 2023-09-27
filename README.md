@@ -29,6 +29,10 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `metallb_helm_oci_url` | OCI registry endpoint for MetalLB chart used in RKE2 deployments; leave it unset/empty for non-OCI based deployments (with Internet access) | `"oci://replace_me"` |
 | `metallb_helm_version` |  | `"0.13.9"` |
 | `capd.docker_host_socket` | host path extra mount for CAPD controller | `"/var/run/docker.sock"` |
+| `capd.image_name` | image used for CABPR (RKE2) CAPD CP & MD nodes | `"registry.gitlab.com/sylva-projects/sylva-elements/container-images/rke2-in-docker:v1-24-12-rke2r1"` |
+| `capo.image_name` | image used for CAPO CP & MD nodes | `"replace_me"` |
+| `capo.flavor_name` |  | `"m1.large"` |
+| `capo.rootVolume` | Let this parameter empty if you don't intend to use root volume for CAPO CP & MD nodes | `{}` |
 | `capo.control_plane_az` | ist of OpenStack availability zones to deploy control planes nodes to, otherwise all would be candidates | `["replace_me"]` |
 | `capo.ssh_key_name` | OpenStack VM SSH key | `"replace_me"` |
 | `capo.network_id` | OpenStack network used for nodes and VIP port | `"replace_me"` |
@@ -49,6 +53,10 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `capv.username` | vSphere username | `"replace_me"` |
 | `capv.password` | vSphere password | `"replace_me"` |
 | `capv.dataCenter` | Datacenter to use | `"*"` |
+| `capv.image_name` | image used for CAPV CP & MD nodes | `"replace_me"` |
+| `capv.diskGiB` | disk size for CP & MD vSphereMachineTemplate | `25` |
+| `capv.memoryMiB` | memory size for CP & MD vSphereMachineTemplate | `8192` |
+| `capv.numCPUs` | CPUs for CP & MD vSphereMachineTemplate | `2` |
 | `capv.networks.default.networkName` | vSphere network name for VMs and CSI | `"replace_me"` |
 | `capv.networks.default.dhcp4` | vSphere network DHCPv4 enable boolean | `true` |
 | `capv.server` | vSphere server DNS name or IP | `"replace_me"` |
@@ -73,27 +81,21 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `capm3.provisioning_pool_start` |  | `"172.20.39.213"` |
 | `capm3.provisioning_pool_prefix` |  | `"26"` |
 | `capm3.dns_server` |  | `"10.193.21.160"` |
+| `capm3.machine_image_url` | URL for BM CP & MD node image on a webserver | `"http://55.55.55.55/ubuntu-22.04-plain.qcow2"` |
+| `capm3.machine_image_format` | format for BM CP & MD node image | `"qcow2"` |
+| `capm3.machine_image_checksum` | checksum for BM CP & MD node image, hosted on a webserver | `"http://55.55.55.55/ubuntu-22.04-plain.qcow2.sha256sum"` |
+| `capm3.machine_image_checksum_type` | checksum type for BM CP & MD node image | `"md5"` |
+| `capm3.networkData.provisioning_pool_interface` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
+| `capm3.networkData.public_pool_interface` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
 | `baremetal_host_default.credentials.username` | BMC inteface username | `""` |
 | `baremetal_host_default.credentials.password` | BMC inteface password | `""` |
 | `baremetal_host_default.bmh_metadata.labels` |  | `{}` |
 | `baremetal_host_default.bmh_metadata.annotations` |  | `{}` |
 | `baremetal_host_default.bmh_spec` | [BMO BMH spec](https://github.com/metal3-io/baremetal-operator/blob/main/docs/api.md#baremetalhost-spec) | `{}` |
 | `baremetal_hosts` | set of BareMetalHosts | `{}` |
-| `default.image_name` | image used for CP & MD nodes (except for CAPM3) | `"registry.gitlab.com/sylva-projects/sylva-elements/container-images/rke2-in-docker:v1-24-12-rke2r1"` |
-| `default.kubelet_extra_args` |  | `anonymous-auth: "true"` |
-| `default.rke2.additionalUserData` | mapped to `RKE2ControlPlane.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
-| `default.kubeadm` |  | `{}` |
-| `default.capo.flavor_name` |  | `"m1.large"` |
-| `default.capo.rootVolume` | (optional) Let this parameter empty if you don't intend to use root volume for CAPO CP & MD nodes | `{}` |
-| `default.capv.diskGiB` | disk size for CP & MD vSphereMachineTemplate | `25` |
-| `default.capv.memoryMiB` | memory size for CP & MD vSphereMachineTemplate | `8192` |
-| `default.capv.numCPUs` | CPUs for CP & MD vSphereMachineTemplate | `2` |
-| `default.capm3.machine_image_url` | URL for BM CP & MD node image on a webserver | `"http://55.55.55.55/ubuntu-22.04-plain.qcow2"` |
-| `default.capm3.machine_image_format` | format for BM CP & MD node image | `"qcow2"` |
-| `default.capm3.machine_image_checksum` | checksum for BM CP & MD node image, hosted on a webserver | `"http://55.55.55.55/ubuntu-22.04-plain.qcow2.sha256sum"` |
-| `default.capm3.machine_image_checksum_type` | checksum type for BM CP & MD node image | `"md5"` |
-| `default.capm3.networkData.provisioning_pool_interface` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
-| `default.capm3.networkData.public_pool_interface` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
+| `kubelet_extra_args` | dict of kubelet args | `anonymous-auth: "true"` |
+| `rke2.additionalUserData` | mapped to `RKE2ControlPlane.spec.agentConfig.additionalUserData` & `RKE2ConfigTemplate.spec.template.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
+| `kubeadm` | mapped to `KubeadmControlPlane.spec.kubeadmConfigSpec` & `KubeadmConfigTemplate.spec.template.spec` | `{}` |
 | `control_plane.kubelet_extra_args` |  | `anonymous-auth: "true"` |
 | `control_plane.rke2.additionalUserData` | mapped to `RKE2ControlPlane.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
 | `control_plane.additional_commands.pre_bootstrap_commands` | set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider) | `[]` |
@@ -171,13 +173,12 @@ Examples of these are `.name`, `.k8s_version`, `.control_plane_replicas`, all th
 
 - Global parameters that apply to all machines (CP and MD) and which can get overriden for each role.
 
-Such values are places under `.default` and can be overriden for the CP specific needs by their equivalent under `.control_plane` and for MD under  `.machine_deployment_default` or `.machine_deployments.X`, respectively. For these values following _machine_deployments > machine_deployment_default > default_ and _control_plane > default_ logic, we'd have for example:
+Such values are `.kubelet_extra_args`, `.rke2`, `.kubeadm` and some specific keys of cluster level parameters (like `.capv.memoryMiB` for example) and can be overriden for the CP specific needs by their equivalent under `.control_plane` and for MD under  `.machine_deployment_default` or `.machine_deployments.X`, respectively. For these values following _machine_deployments > machine_deployment_default > default_ and _control_plane > default_ logic, we'd have for example:
 
 ```yaml
 
-default:
-  capo:
-    flavor_name: m1.medium # default OpenStack flavor name for both CP & MD
+capo:
+  flavor_name: m1.medium # default OpenStack flavor name for both CP & MD
 
 control_plane:
   capo:
@@ -205,14 +206,14 @@ We make fair use of [pluck](https://helm.sh/docs/chart_template_guide/function_l
 ```go
 
 // templates/_openstackmachinetemplatespec-cp.tpl
-flavor: {{ pluck "flavor_name" .Values.default.capo (.Values.control_plane.capo | default dict) | last }}
+flavor: {{ pluck "flavor_name" .Values.capo (.Values.control_plane.capo | default dict) | last }}
 
 ```
 
 ```go
 
 // templates/_openstackmachinetemplatespec-md.tpl
-flavor: {{ pluck "flavor_name" $envAll.Values.default.capo ($machine_capo_specs | default dict) | last }}
+flavor: {{ pluck "flavor_name" $envAll.Values.capo ($machine_capo_specs | default dict) | last }}
 
 ```
 
@@ -247,18 +248,18 @@ templates/_Xmachinetemplate-md.tpl
 
 ```yaml
 
-default:  # Docker/OpenStack/vSphere image name for both CP & MD
-  capd:
-    image_name: registry.gitlab.com/sylva-projects/sylva-elements/container-images/rke2-in-docker:v1-24-12-rke2r1
-  capo:
-    image_name: "Ubuntu 20.04"
-  capv:
-    image_name: "Ubuntu 20.04 Packer"
-  capm3:
-    machine_image_url: http://55.55.55.55/ubuntu-22.04-plain.qcow2 # URL for BM CP & MD node image on a webserver
-    machine_image_format: qcow2 # format for BM CP & MD node image
-    machine_image_checksum: http://55.55.55.55/ubuntu-22.04-plain.qcow2.sha256sum # checksum for BM CP & MD node image, hosted on a webserver
-    machine_image_checksum_type: md5 # checksum type for BM CP & MD node image
+# Docker/OpenStack/vSphere/Metal3 image definition for both CP & MD
+capd:
+  image_name: registry.gitlab.com/sylva-projects/sylva-elements/container-images/rke2-in-docker:v1-24-12-rke2r1
+capo:
+  image_name: "Ubuntu 20.04"
+capv:
+  image_name: "Ubuntu 20.04 Packer"
+capm3:
+  machine_image_url: http://55.55.55.55/ubuntu-22.04-plain.qcow2 # URL for BM CP & MD node image on a webserver
+  machine_image_format: qcow2 # format for BM CP & MD node image
+  machine_image_checksum: http://55.55.55.55/ubuntu-22.04-plain.qcow2.sha256sum # checksum for BM CP & MD node image, hosted on a webserver
+  machine_image_checksum_type: md5 # checksum type for BM CP & MD node image
 
 control_plane: # Docker/OpenStack/vSphere image name for CP only
   capd:
@@ -267,7 +268,7 @@ control_plane: # Docker/OpenStack/vSphere image name for CP only
     image_name: "replace_me"
   capv:
     image_name: "replace_me"
-  capm3:
+  capm3: # Metal3 image definition for CP only
     machine_image_url: "replace_me" # URL for BM CP image on a webserver
     machine_image_format: qcow2 # format for BM CP node image
     machine_image_checksum: "replace_me" # checksum for BM CP node image, hosted on a webserver
@@ -278,7 +279,7 @@ machine_deployment_default: # OpenStack/vSphere image name for all MDs
     image_name: "Ubuntu 22.04 Packer"
   capv:
     image_name: "Ubuntu 22.04 Packer"
-  capm3:
+  capm3: # Metal3 image definition for all MDs
     machine_image_url: "replace_me" # URL for BM MD node image on a webserver
     machine_image_format: qcow2 # format for BM MD node image
     machine_image_checksum: "replace_me" # checksum for BM MD node image, hosted on a webserver

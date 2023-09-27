@@ -502,6 +502,9 @@ properties:
             - type: string
               pattern: ^unix://.*
 
+      image_name:  # -------------------------------
+        type: string
+
   capo: # -------------------------------
     type: object
 
@@ -675,8 +678,6 @@ properties:
                       items:
                         type: string
 
-  # TODO: add more specific schema properties for machine_deployments and baremetal_hosts
-
   capm3:  # -------------------------------
     type: object
     additionalProperties: false
@@ -730,6 +731,43 @@ properties:
         type: string
         format: ipv4
 
+      machine_image_url:  # -------------------------------
+        type: string
+        pattern: "^(https?://.*|)$"
+
+      machine_image_format:  # -------------------------------
+        type: string
+
+      machine_image_checksum:  # -------------------------------
+        type: string
+        pattern: "^(https?://.*|)$"
+
+      machine_image_checksum_type:  # -------------------------------
+        type: string
+
+      provisioning_pool_interface:  # -------------------------------
+        type: string
+
+      public_pool_interface:  # -------------------------------
+        type: string
+
+      networkData:  # -------------------------------
+        type: object
+        additionalProperties: false
+        properties:
+
+          provisioning_pool_interface:  # -------------------------------
+            type: object
+            properties:
+              routes: # -------------------------------
+                $ref: "#/$defs/capm3-NetworkDataRoutev4"
+
+          public_pool_interface:  # -------------------------------
+            type: object
+            properties:
+              routes: # -------------------------------
+                $ref: "#/$defs/capm3-NetworkDataRoutev4"
+
   images: # -------------------------------
     type: object
     additionalProperties: false
@@ -773,48 +811,14 @@ properties:
       kube_vip:  # -------------------------------
         $ref: "#/$defs/container-image"
 
-  default: # -------------------------------
+  kubelet_extra_args:  # -------------------------------
     type: object
-    additionalProperties: false
-    properties:
 
-      kubelet_extra_args:  # -------------------------------
-        type: object
+  rke2:  # -------------------------------
+    $ref: "#/$defs/rke2"
 
-      rke2:  # -------------------------------
-        $ref: "#/$defs/rke2"
-
-      kubeadm:  # -------------------------------
-        $ref: "#/$defs/kubeadm-users"
-
-      capd:  # -------------------------------
-        type: object
-        properties:
-
-          image_name:  # -------------------------------
-            type: string
-
-      capo:  # -------------------------------
-        type: object
-        properties:
-
-          image_name:  # -------------------------------
-            type: string
-
-          flavor_name:  # -------------------------------
-            type: string
-
-          rootVolume:
-            $ref: "#/$defs/capo-machine-rootVolume"
-
-      capv:  # -------------------------------
-        $ref: "#/$defs/capv-machine"
-
-      capm3:  # -------------------------------
-        $ref: "#/$defs/capm3-machine"
-
-      network_interfaces:  # -------------------------------
-        type: object
+  kubeadm:  # -------------------------------
+    $ref: "#/$defs/kubeadm-users"
 
   control_plane: # -------------------------------
     type: object
@@ -897,6 +901,15 @@ allOf:
           type: object
           additionalProperties: false
           properties:
+
+            image_name:  # -------------------------------
+              type: string
+
+            flavor_name:  # -------------------------------
+              type: string
+
+            rootVolume:
+              $ref: "#/$defs/capo-machine-rootVolume"
 
             control_plane_az:
               type: array
@@ -993,6 +1006,24 @@ allOf:
             dataCenter:  # -------------------------------
               type: string
 
+            username:  # -------------------------------
+              type: string
+
+            password:  # -------------------------------
+              type: string
+
+            image_name:  # -------------------------------
+              type: string
+
+            diskGiB:  # -------------------------------
+              type: integer
+
+            memoryMiB:  # -------------------------------
+              type: integer
+
+            numCPUs:  # -------------------------------
+              type: integer
+
             networks:  # -------------------------------
               type: object
               additionalProperties: true
@@ -1018,12 +1049,6 @@ allOf:
               type: string
 
             tlsThumbprint:  # -------------------------------
-              type: string
-
-            username:  # -------------------------------
-              type: string
-
-            password:  # -------------------------------
               type: string
 
             ssh_key:  # -------------------------------

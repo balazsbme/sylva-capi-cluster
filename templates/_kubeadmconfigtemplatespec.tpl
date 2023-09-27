@@ -19,7 +19,7 @@ preKubeadmCommands:
   {{ $machine_additional_commands.pre_bootstrap_commands | toYaml | nindent 2 }}
 {{- end }}
 files: {{ concat $base.files $infra.files | default list | toYaml | nindent 2 }}
-users: {{ mergeOverwrite (deepCopy ($envAll.Values.default.kubeadm | default dict)) $machine_kubeadm | dig "users" list | toYaml | nindent 2 }}
+users: {{ mergeOverwrite (deepCopy ($envAll.Values.kubeadm | default dict)) $machine_kubeadm | dig "users" list | toYaml | nindent 2 }}
 postKubeadmCommands:
 {{- if $machine_additional_commands.post_bootstrap_commands }}
   {{ $machine_additional_commands.post_bootstrap_commands | toYaml | nindent 2 }}

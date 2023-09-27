@@ -1,10 +1,10 @@
 {{ define "OpenStackMachineTemplateSpec-CP" }}
 cloudName: capo_cloud
-flavor: {{ pluck "flavor_name" .Values.default.capo (.Values.control_plane.capo | default dict) | last }}
+flavor: {{ pluck "flavor_name" .Values.capo (.Values.control_plane.capo | default dict) | last }}
 identityRef:
   kind: Secret
   name: {{ .Values.name }}-capo-cloud-config
-image: {{ pluck "image_name" .Values.default.capo .Values.control_plane.capo | last }}
+image: {{ pluck "image_name" .Values.capo .Values.control_plane.capo | last }}
 sshKeyName: {{ .Values.capo.ssh_key_name }}
 serverGroupID: {{ .Values.capo.control_plane_servergroup_id }}
 securityGroups:
@@ -37,9 +37,9 @@ ports:
         {{- end }}
       {{- end }}
     {{- end }}
-{{ if (or .Values.default.capo.rootVolume .Values.control_plane.capo.rootVolume) }}
+{{ if (or .Values.capo.rootVolume .Values.control_plane.capo.rootVolume) }}
 rootVolume:
-  diskSize: {{ (mergeOverwrite .Values.default.capo.rootVolume (.Values.control_plane.capo.rootVolume | default dict)).diskSize | int }}
-  volumeType: {{ (mergeOverwrite .Values.default.capo.rootVolume (.Values.control_plane.capo.rootVolume | default dict)).volumeType }}
+  diskSize: {{ (mergeOverwrite .Values.capo.rootVolume (.Values.control_plane.capo.rootVolume | default dict)).diskSize | int }}
+  volumeType: {{ (mergeOverwrite .Values.capo.rootVolume (.Values.control_plane.capo.rootVolume | default dict)).volumeType }}
 {{ end }}
 {{ end }}

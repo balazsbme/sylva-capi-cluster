@@ -41,8 +41,15 @@ metallb_helm_version: 0.13.9
 
 capd:
   docker_host_socket: /var/run/docker.sock # host path extra mount for CAPD controller
+  image_name: registry.gitlab.com/sylva-projects/sylva-elements/container-images/rke2-in-docker:v1-24-12-rke2r1 # image used for CABPR (RKE2) CAPD CP & MD nodes
 
 capo:
+  image_name: replace_me # image used for CAPO CP & MD nodes
+  flavor_name: m1.large
+  rootVolume: {} # Let this parameter empty if you don't intend to use root volume for CAPO CP & MD nodes
+  # otherwise, provide following values
+  # diskSize: 20 # Size of the VMs root disk
+  # volumeType: '__DEFAULT__' # Type of volume to be created
   #control_plane_az: replace_me # list of OpenStack availability zones to deploy control planes nodes to, otherwise all would be candidates
   ssh_key_name: replace_me # OpenStack VM SSH key
   network_id: replace_me # OpenStack network used for nodes and VIP port
@@ -69,6 +76,10 @@ capv:
   username: replace_me # vSphere username
   password: replace_me # vSphere password
   dataCenter: "*" # Datacenter to use
+  image_name: replace_me # image used for CAPV CP & MD nodes
+  diskGiB: 25 # disk size for CP & MD vSphereMachineTemplate
+  memoryMiB: 8192  # memory size for CP & MD vSphereMachineTemplate
+  numCPUs: 2 # CPUs for CP & MD vSphereMachineTemplate
   networks: # vSphere network for all VMs and CSI
     default:
       networkName: "replace_me"
@@ -102,6 +113,21 @@ capm3:
   provisioning_pool_start: 10.91.91.213
   provisioning_pool_prefix: 26
   dns_server: 1.1.1.1
+  machine_image_url: http://55.55.55.55/ubuntu-22.04-plain.qcow2 # URL for BM CP & MD node image on a webserver
+  machine_image_format: qcow2 # format for BM CP & MD node image
+  machine_image_checksum: http://55.55.55.55/ubuntu-22.04-plain.qcow2.sha256sum # checksum for BM CP & MD node image, hosted on a webserver
+  machine_image_checksum_type: md5 # checksum type for BM CP & MD node image
+  networkData:
+    provisioning_pool_interface: {}
+    public_pool_interface: {}
+      # routes:
+      # - network: "0.0.0.0"
+      #   prefix: 0
+      #   gateway:
+      #     string: "192.168.1.254"
+      #   services:
+      #     dns:
+      #     - "8.8.4.4"
 
 baremetal_host_default: {}
 #    credentials:
@@ -146,70 +172,39 @@ baremetal_hosts: {}
 #      annotations:
 #        disk: "/dev/sdb"
 
-default:
-  capd:
-    image_name: registry.gitlab.com/sylva-projects/sylva-elements/container-images/rke2-in-docker:v1-24-12-rke2r1 # image used for CAPD CP & MD nodes
-  kubelet_extra_args:
-    anonymous-auth: "true"
-  rke2:
-    additionalUserData:
-      # strict: true # if true, warnings are treated as error when parsing config section
-      config: {} # dict specifying additional cloud-init configuration
-      #   users:
-      #     - name: ubuntu
-      #       groups: users
-      #       sudo: ALL=(ALL) NOPASSWD:ALL
-      #       shell: /bin/bash
-      #       ssh_authorized_keys:
-      #         - "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAAgQC4\
-      #            S9DxGu2ej3BbMmgbnQHMWyan2j5OW1V3DsR93XSu\
-      #            neCNt13AXNTsqOtiEwUwv2Ii/rXPjYDJ4i1wJAHP\
-      #            E0+x2PYVHw4Bnh78VV4ez/PbWO/FkztBVlfh4X+K\
-      #            NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
-      #            XPL6yIQySw=="
-    nodeLabels:
-      distro: rke2
-  kubeadm: {}
-#    users:
-#      - name: ubuntu
-#        groups: users
-#        sudo: ALL=(ALL) NOPASSWD:ALL
-#        shell: /bin/bash
-#        sshAuthorizedKeys:
-#          - "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAAgQC4\
-#              S9DxGu2ej3BbMmgbnQHMWyan2j5OW1V3DsR93XSu\
-#              neCNt13AXNTsqOtiEwUwv2Ii/rXPjYDJ4i1wJAHP\
-#              E0+x2PYVHw4Bnh78VV4ez/PbWO/FkztBVlfh4X+K\
-#              NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
-#              XPL6yIQySw=="
-  capo:
-    image_name: replace_me # image used for CAPO CP & MD nodes
-    flavor_name: m1.large
-    rootVolume: {} # Let this parameter empty if you don't intend to use root volume for CAPO CP & MD nodes
-    # otherwise, provide following values
-    # diskSize: 20 # Size of the VMs root disk
-    # volumeType: '__DEFAULT__' # Type of volume to be created
-  capv: # hardware profile for CAPV CP & MD nodes
-    image_name: replace_me # image used for CAPV CP & MD nodes
-    diskGiB: 25 # disk size for CP & MD vSphereMachineTemplate
-    memoryMiB: 8192  # memory size for CP & MD vSphereMachineTemplate
-    numCPUs: 2 # CPUs for CP & MD vSphereMachineTemplate
-  capm3:
-    machine_image_url: http://55.55.55.55/ubuntu-22.04-plain.qcow2 # URL for BM CP & MD node image on a webserver
-    machine_image_format: qcow2 # format for BM CP & MD node image
-    machine_image_checksum: http://55.55.55.55/ubuntu-22.04-plain.qcow2.sha256sum # checksum for BM CP & MD node image, hosted on a webserver
-    machine_image_checksum_type: md5 # checksum type for BM CP & MD node image
-    networkData:
-      provisioning_pool_interface: {}
-      public_pool_interface: {}
-        # routes:
-        # - network: "0.0.0.0"
-        #   prefix: 0
-        #   gateway:
-        #     string: "192.168.1.254"
-        #   services:
-        #     dns:
-        #     - "8.8.4.4"
+kubelet_extra_args:
+  anonymous-auth: "true"
+rke2:
+  additionalUserData:
+    # strict: true # if true, warnings are treated as error when parsing config section
+    config: {} # dict specifying additional cloud-init configuration
+    #   users:
+    #     - name: ubuntu
+    #       groups: users
+    #       sudo: ALL=(ALL) NOPASSWD:ALL
+    #       shell: /bin/bash
+    #       ssh_authorized_keys:
+    #         - "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAAgQC4\
+    #            S9DxGu2ej3BbMmgbnQHMWyan2j5OW1V3DsR93XSu\
+    #            neCNt13AXNTsqOtiEwUwv2Ii/rXPjYDJ4i1wJAHP\
+    #            E0+x2PYVHw4Bnh78VV4ez/PbWO/FkztBVlfh4X+K\
+    #            NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
+    #            XPL6yIQySw=="
+  nodeLabels:
+    distro: rke2
+kubeadm: {}
+  # users:
+  #   - name: ubuntu
+  #     groups: users
+  #     sudo: ALL=(ALL) NOPASSWD:ALL
+  #     shell: /bin/bash
+  #     sshAuthorizedKeys:
+  #       - "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAAgQC4\
+  #           S9DxGu2ej3BbMmgbnQHMWyan2j5OW1V3DsR93XSu\
+  #           neCNt13AXNTsqOtiEwUwv2Ii/rXPjYDJ4i1wJAHP\
+  #           E0+x2PYVHw4Bnh78VV4ez/PbWO/FkztBVlfh4X+K\
+  #           NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
+  #           XPL6yIQySw=="
 
 control_plane:
   # capd:
