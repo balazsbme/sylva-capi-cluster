@@ -72,11 +72,11 @@ return: |
 {{- $machine_network_interfaces := index . 1 -}}
 {{- $machine_capo_specs := index . 2 -}}
 cloudName: capo_cloud
-flavor: {{ pluck "flavor_name" $envAll.Values.default.capo ($machine_capo_specs | default dict) | last }}
+flavor: {{ pluck "flavor_name" $envAll.Values.capo ($machine_capo_specs | default dict) | last }}
 identityRef:
   kind: Secret
   name: {{ $machine_capo_specs.identity_ref_secret.name }}
-image: {{ pluck "image_name" $envAll.Values.default.capo ($machine_capo_specs | default dict) | last }}
+image: {{ pluck "image_name" $envAll.Values.capo ($machine_capo_specs | default dict) | last }}
 sshKeyName: {{ $envAll.Values.capo.ssh_key_name }}
 serverGroupID: {{ $machine_capo_specs.servergroup_id | default $envAll.Values.capo.worker_servergroup_id }}
 securityGroups:
@@ -94,9 +94,9 @@ ports:
     description: {{ $machine_network_interface_name }}
 {{- end }}
 {{- end }}
-{{- if (or $envAll.Values.default.capo.rootVolume $machine_capo_specs.rootVolume) }}
+{{- if (or $envAll.Values.capo.rootVolume $machine_capo_specs.rootVolume) }}
 rootVolume:
-  diskSize: {{ (mergeOverwrite $envAll.Values.default.capo.rootVolume ($machine_capo_specs.rootVolume | default dict)).diskSize | int }}
-  volumeType: {{ (mergeOverwrite $envAll.Values.default.capo.rootVolume ($machine_capo_specs.rootVolume | default dict)).volumeType }}
+  diskSize: {{ (mergeOverwrite $envAll.Values.capo.rootVolume ($machine_capo_specs.rootVolume | default dict)).diskSize | int }}
+  volumeType: {{ (mergeOverwrite $envAll.Values.capo.rootVolume ($machine_capo_specs.rootVolume | default dict)).volumeType }}
 {{- end }}
 {{- end -}}

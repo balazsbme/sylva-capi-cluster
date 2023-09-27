@@ -7,10 +7,10 @@ agentConfig:
   cisProfile: {{ .Values.cis_profile }}
 {{- end }}
   additionalUserData:
-    config: |{{ mergeOverwrite (dict) .Values.default.rke2.additionalUserData.config .Values.control_plane.rke2.additionalUserData.config | toYaml | nindent 6 }}
-    strict: {{ pluck "strict" .Values.default.rke2.additionalUserData .Values.control_plane.rke2.additionalUserData | last | default false | toYaml }}
+    config: |{{ mergeOverwrite (dict) .Values.rke2.additionalUserData.config .Values.control_plane.rke2.additionalUserData.config | toYaml | nindent 6 }}
+    strict: {{ pluck "strict" .Values.rke2.additionalUserData .Values.control_plane.rke2.additionalUserData | last | default false | toYaml }}
   nodeLabels:
-    {{ range $node_label_key, $node_label_value := mergeOverwrite (deepCopy .Values.default.rke2.nodeLabels) (.Values.control_plane.rke2.nodeLabel | default dict) }}
+    {{ range $node_label_key, $node_label_value := mergeOverwrite (deepCopy .Values.rke2.nodeLabels) (.Values.control_plane.rke2.nodeLabel | default dict) }}
     - {{ printf "%s=%s" $node_label_key $node_label_value }}
     {{ end }}
   version: {{ .Values.k8s_version }}
@@ -18,7 +18,7 @@ agentConfig:
   nodeTaints: []
   kubelet:
     extraArgs:
-      {{ range $kubelet_flag_key, $kubelet_flag_value := mergeOverwrite (deepCopy .Values.default.kubelet_extra_args) (deepCopy .Values.control_plane.kubelet_extra_args) }}
+      {{ range $kubelet_flag_key, $kubelet_flag_value := mergeOverwrite (deepCopy .Values.kubelet_extra_args) (deepCopy .Values.control_plane.kubelet_extra_args) }}
       - {{ printf "%s=%s" $kubelet_flag_key $kubelet_flag_value | quote }}
       {{ end }}
   {{- if .Values.ntp }}

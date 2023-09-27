@@ -10,9 +10,9 @@
   {{- $_ := set .Values.control_plane "kubeadm" (dict) -}}
   {{ end }}
 
-  {{/*********** Set the default default.kubeadm to empty dict, if not specifically defined */}}
-  {{ if not (.Values.default.kubeadm) }}
-  {{- $_ := set .Values.default "kubeadm" (dict) -}}
+  {{/*********** Set the default .kubeadm to empty dict, if not specifically defined */}}
+  {{ if not (.Values.kubeadm) }}
+  {{- $_ := set .Values "kubeadm" (dict) -}}
   {{ end }}
 
 ---
@@ -70,5 +70,5 @@ spec:
 {{- if .Values.control_plane.additional_commands.post_bootstrap_commands }}
       {{ .Values.control_plane.additional_commands.post_bootstrap_commands | toYaml | nindent 6 }}
 {{- end }}
-    users: {{ mergeOverwrite (deepCopy .Values.default.kubeadm) (deepCopy .Values.control_plane.kubeadm) | dig "users" list | toYaml | nindent 6 }}
+    users: {{ mergeOverwrite (deepCopy .Values.kubeadm) (deepCopy .Values.control_plane.kubeadm) | dig "users" list | toYaml | nindent 6 }}
 {{- end }}
