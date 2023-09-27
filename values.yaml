@@ -346,6 +346,8 @@ machine_deployment_default: # set of default values for MachineDeployments
     #   diskSize: 20 # Size of the VMs root disk
     #   volumeType: '__DEFAULT__' # Type of volume to be created
     # image_name: "" # image for all CAPO MD nodes
+    # servergroup_id: 7fb8d72f-f25c-4ada-ab49-9a4fba4b6d91 # the OpenStack server group ID where nodes belong to, defaults to .capo.worker_servergroup_id
+    # security_group_name: 1876a1b1-488c-44ea-835c-055a7a17c0e7 # the OpenStack security group name assigned to nodes, defaults to .capo.worker_security_group_name
   capv: {} # hardware profile for CAPV MD nodes
     # diskGiB: 25 # disk size for vSphereMachineTemplate
     # memoryMiB: 8192  # memory size for vSphereMachineTemplate
@@ -543,6 +545,8 @@ machine_deployments: {} # set of MachineDeployments
   #             verify: false # boolean for server cert check
   #     network_id: 6bc87ec1-821b-4ee5-bd88-01151a45f3b3
   #     image_name: "" # image for this specific nodes
+  #     servergroup_id: 9f445ee4-1658-49d5-af99-a8b41906d252 # the OpenStack server group ID where these nodes belong to
+  #     security_group_name: cef7168b-d62c-4ad6-a706-a477369155fc # the OpenStack security group name assigned to these nodes
 
 images:
   kube_vip:

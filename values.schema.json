@@ -364,6 +364,12 @@
             "network_id": {
               "type": "string"
             },
+            "servergroup_id": {
+              "type": "string"
+            },
+            "security_group_name": {
+              "type": "string"
+            },
             "identity_ref_secret": {
               "type": "object",
               "properties": {
