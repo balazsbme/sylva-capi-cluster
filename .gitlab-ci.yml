@@ -85,7 +85,7 @@ helm-schema-validation:
   variables:
     HELM_NAME: sylva-capi-cluster
 
-
+# Cross repo pipeline is manual as only maintainers of Sylva-core can run it
 sylva-core-cross-project:
   stage: deploy
   variables:
@@ -105,4 +105,7 @@ sylva-core-cross-project:
     - if: $CI_MERGE_REQUEST_LABELS =~ /renovate/
       when: manual
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+      when: manual
     - if: $CI_PIPELINE_SOURCE == 'web'
+      when: manual
+  allow_failure: true
