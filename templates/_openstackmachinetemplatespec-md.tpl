@@ -14,8 +14,10 @@ usage: |
       worker_flavor_name: m1.large
       ssh_key_name: sylva
       network_id: 489b1587-4aa4-49b2-be56-62af67efa68f
-      worker_servergroup_id: foo
-      worker_security_group_name: capo-cluster-security-group-worker
+    machine_deployment_default:
+      capo:
+        server_group_id: foo
+        security_group_name: capo-cluster-security-group-worker
     :
     machine_deployments:
       md0:
@@ -78,10 +80,10 @@ identityRef:
   name: {{ $machine_capo_specs.identity_ref_secret.name }}
 image: {{ pluck "image_name" $envAll.Values.capo ($machine_capo_specs | default dict) | last }}
 sshKeyName: {{ $envAll.Values.capo.ssh_key_name }}
-serverGroupID: {{ $machine_capo_specs.servergroup_id | default $envAll.Values.capo.worker_servergroup_id }}
+serverGroupID: {{ $machine_capo_specs.server_group_id }}
 securityGroups:
   - name: default
-  - name: {{ $machine_capo_specs.security_group_name | default $envAll.Values.capo.worker_security_group_name }}
+  - name: {{ $machine_capo_specs.security_group_name }}
 ports:
   - network:
       id: {{ $machine_capo_specs.network_id | default $envAll.Values.capo.network_id }}

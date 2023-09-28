@@ -368,7 +368,7 @@
             "network_id": {
               "type": "string"
             },
-            "servergroup_id": {
+            "server_group_id": {
               "type": "string"
             },
             "security_group_name": {
@@ -987,6 +987,12 @@
             },
             "rootVolume": {
               "$ref": "#/$defs/capo-machine-rootVolume"
+            },
+            "server_group_id": {
+              "type": "string"
+            },
+            "security_group_name": {
+              "type": "string"
             }
           }
         },
@@ -1074,18 +1080,6 @@
                 "type": "string"
               },
               "network_id": {
-                "type": "string"
-              },
-              "control_plane_servergroup_id": {
-                "type": "string"
-              },
-              "worker_servergroup_id": {
-                "type": "string"
-              },
-              "control_plane_security_group_name": {
-                "type": "string"
-              },
-              "worker_security_group_name": {
                 "type": "string"
               },
               "clouds_yaml": {
