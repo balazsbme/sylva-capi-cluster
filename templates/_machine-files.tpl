@@ -1,4 +1,3 @@
-
 {{/*
 Create the registry hosts .toml file
 */}}
@@ -183,6 +182,8 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
             - effect: NoSchedule
               key: node-role.kubernetes.io/control-plane
           speaker:
+            frr:
+              enabled: false
             nodeSelector:
               node-role.kubernetes.io/control-plane: "true"
             tolerations:
