@@ -353,6 +353,9 @@ $defs:
           flavor_name:  # -------------------------------
             type: string
 
+          failure_domain:  # -------------------------------
+            type: string
+
           rootVolume:
             $ref: "#/$defs/capo-machine-rootVolume"
 
