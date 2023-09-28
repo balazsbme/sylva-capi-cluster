@@ -6,10 +6,10 @@ identityRef:
   name: {{ .Values.name }}-capo-cloud-config
 image: {{ pluck "image_name" .Values.capo .Values.control_plane.capo | last }}
 sshKeyName: {{ .Values.capo.ssh_key_name }}
-serverGroupID: {{ .Values.capo.control_plane_servergroup_id }}
+serverGroupID: {{ .Values.control_plane.capo.server_group_id }}
 securityGroups:
   - name: default
-  - name: {{ .Values.capo.control_plane_security_group_name }}
+  - name: {{ .Values.control_plane.capo.security_group_name }}
 ports:
   - network:
       id: {{ .Values.capo.network_id }}
