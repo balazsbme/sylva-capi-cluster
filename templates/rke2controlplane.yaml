@@ -5,6 +5,8 @@
   {{- $base := include "base-RKE2ControlPlaneSpec" . | fromYaml }}
   {{- $infra := include (printf "%s-RKE2ControlPlaneSpec" .Values.capi_providers.infra_provider) . | fromYaml }}
 
+  {{/*********** Append user-provided API Cert SANs over infra ones */}}
+  {{- $APICertSANs := concat (dig "serverConfig" "tlsSan" list $infra) (.Values.cluster_api_cert_extra_SANs | default list) }}
 ---
 apiVersion: {{ .Values.apiVersions.RKE2ControlPlane }}
 kind: RKE2ControlPlane
@@ -33,7 +35,7 @@ spec:
     name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
 {{ end }}
   agentConfig: {{ mergeOverwrite $base.agentConfig $infra.agentConfig (dict "kubelet" (dict "extraArgs" (concat $base.agentConfig.kubelet.extraArgs $infra.agentConfig.kubelet.extraArgs))) | toYaml | nindent 4 }}
-  serverConfig: {{ mergeOverwrite ($base.serverConfig | default dict) ($infra.serverConfig | default dict) | toYaml | nindent 4 }} 
+  serverConfig: {{ mergeOverwrite ($base.serverConfig | default dict) ($infra.serverConfig | default dict) (dict "tlsSan" $APICertSANs) | toYaml | nindent 4 }}
   preRKE2Commands:
     {{ $infra.preRKE2Commands | toYaml | nindent 4 }}
     {{ $base.preRKE2Commands | toYaml | nindent 4 }}

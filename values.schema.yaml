@@ -528,6 +528,11 @@ properties:
       - type: string
         maxLength: 0
 
+  cluster_api_cert_extra_SANs:  # -------------------------------
+    type: array
+    items:
+      type: string
+
   cluster_external_ip_interfaces:  # -------------------------------
     type: array
     items:
