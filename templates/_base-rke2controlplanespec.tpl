@@ -26,7 +26,7 @@ agentConfig:
 {{ .Values.ntp | toYaml | indent 4 }} {{/* this line needs to have no leading spaces to ensure correct rendering */}}
   {{- end }}
 serverConfig:
-  cni: {{ .Values.default_cni }}
+  cni: none
 preRKE2Commands:
   - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
   - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf

@@ -167,35 +167,20 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         repo: {{ empty .Values.metallb_helm_oci_url | ternary "https://metallb.github.io/metallb" "" }}
         version: {{ .Values.metallb_helm_version }}
         targetNamespace: metallb-system
+        
         valuesContent: |-
           controller:
             nodeSelector:
               node-role.kubernetes.io/control-plane: "true"
             tolerations:
-            - key: node.cloudprovider.kubernetes.io/uninitialized
-              value: "true"
-              effect: NoSchedule
-            - effect: NoExecute
-              key: node-role.kubernetes.io/etcd
-            - effect: NoSchedule
-              key: node-role.kubernetes.io/master
-            - effect: NoSchedule
-              key: node-role.kubernetes.io/control-plane
+            - operator: exists
           speaker:
             frr:
               enabled: false
             nodeSelector:
               node-role.kubernetes.io/control-plane: "true"
             tolerations:
-            - key: node.cloudprovider.kubernetes.io/uninitialized
-              value: "true"
-              effect: NoSchedule
-            - effect: NoExecute
-              key: node-role.kubernetes.io/etcd
-            - effect: NoSchedule
-              key: node-role.kubernetes.io/master
-            - effect: NoSchedule
-              key: node-role.kubernetes.io/control-plane
+            - operator: exists
       ---
       apiVersion: metallb.io/v1beta1
       kind: IPAddressPool
