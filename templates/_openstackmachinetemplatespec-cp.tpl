@@ -10,7 +10,7 @@ serverGroupID: {{ .Values.control_plane.capo.server_group_id }}
 securityGroups:
   - name: default
   - name: {{ .Values.control_plane.capo.security_group_name }}
-  - name: {{ .Values.capo.common_security_group_name }}
+  - name: {{ .Values.common_security_group.capo.security_group_name }}
 ports:
   - network:
       id: {{ .Values.capo.network_id }}
