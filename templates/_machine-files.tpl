@@ -559,28 +559,6 @@ Configure rke2-calico HelmChart to tolerate node.cloudprovider.kubernetes.io/uni
 {{- end }}
 
 {{/*
-Configure rke2-cilium HelmChart to tolerate node.cloudprovider.kubernetes.io/uninitialized
-*/}}
-{{- define "rke2_cilium_helm_chart_config" }}
-- path: /var/lib/rancher/rke2/server/manifests/rke2-cilium-toleration.yaml
-  owner: root:root
-  permissions: "0644"
-  content: |
-    apiVersion: helm.cattle.io/v1
-    kind: HelmChartConfig
-    metadata:
-      name: rke2-cilium
-      namespace: kube-system
-    spec:
-      valuesContent: |-
-        tolerations:
-          - key: "node.cloudprovider.kubernetes.io/uninitialized"
-            effect: "NoSchedule"
-            value: "true"
-            operator: Exists
-{{- end }}
-
-{{/*
 Configure rke2-coredns HelmChart to tolerate node.cloudprovider.kubernetes.io/uninitialized
 */}}
 {{- define "rke2_coredns_helm_chart_config" }}
