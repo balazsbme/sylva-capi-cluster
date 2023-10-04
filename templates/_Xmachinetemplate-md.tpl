@@ -21,7 +21,7 @@
   {{/*********** Set the default machine_deployments.X.capo.identity_ref_secret.name, if not specifically defined for CAPO MD */}}
   {{ if eq $machine_deployment_def.infra_provider "capo" }}
     {{ if not $machine_deployment_def.capo.identity_ref_secret }}
-    {{- $_ := set $machine_deployment_def "capo" (dict "identity_ref_secret" (dict "name" (printf "%s-capo-cloud-config" $envAll.Values.name))) -}}
+    {{- $_ := mergeOverwrite $machine_deployment_def.capo (dict "identity_ref_secret" (dict "name" (printf "%s-capo-cloud-config" $envAll.Values.name))) -}}
     {{ else if $machine_deployment_def.capo.identity_ref_secret.clouds_yaml }}
       {{ if not $machine_deployment_def.capo.identity_ref_secret.name }}
       {{- $_ := mergeOverwrite $machine_deployment_def.capo.identity_ref_secret (dict "name" (printf "%s-capo-cloud-config" (printf "%s-worker-md-%s" $envAll.Values.name $machine_deployment_name))) -}}
