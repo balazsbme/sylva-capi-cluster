@@ -84,7 +84,7 @@ serverGroupID: {{ $machine_capo_specs.server_group_id }}
 securityGroups:
   - name: default
   - name: {{ $machine_capo_specs.security_group_name }}
-  - name  {{ .Values.common_security_group.capo.security_group_name }}
+  - name  {{ .Values.capo.common_security_group_name }}
 ports:
   - network:
       id: {{ $machine_capo_specs.network_id | default $envAll.Values.capo.network_id }}
