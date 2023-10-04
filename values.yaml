@@ -297,7 +297,7 @@ control_plane:
     #   type: phy
 
 machine_deployment_default: # set of default values for MachineDeployments
-  replicas: 1 # default number of worker nodes for each MachineDeployment
+  replicas: 0 # default number of worker nodes for each MachineDeployment
   metadata:
     labels: {}
     annotations: {}
