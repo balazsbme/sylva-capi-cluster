@@ -64,7 +64,6 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `capv.resourcePool` | vSphere resourcepool | `"replace_me"` |
 | `capv.storagePolicyName` | vSphere storage policy name | `"replace_me"` |
 | `capv.template_clone_mode` | possible values: "fullClone", "linkedClone" | `"fullClone"` |
-| `capv.storageClass` | vSphere CSI storageClass | `{}` |
 | `capm3.public_pool_name` |  | `"public-pool"` |
 | `capm3.public_pool_network` |  | `"172.20.36.128"` |
 | `capm3.public_pool_gateway` |  | `"172.20.36.129"` |

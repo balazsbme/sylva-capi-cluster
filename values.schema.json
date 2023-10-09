@@ -1256,17 +1256,6 @@
                   "linkedClone",
                   "fullClone"
                 ]
-              },
-              "storageClass": {
-                "type": "object",
-                "properties": {
-                  "storagePolicyName": {
-                    "type": "string"
-                  },
-                  "fsType": {
-                    "type": "string"
-                  }
-                }
               }
             }
           }
