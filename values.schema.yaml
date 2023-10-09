@@ -1074,16 +1074,6 @@ allOf:
                 - "linkedClone"
                 - "fullClone"
 
-            storageClass:  # -------------------------------
-              type: object
-              properties:
-
-                storagePolicyName:  # -------------------------------
-                  type: string
-
-                fsType:  # -------------------------------
-                  type: string
-
   - if:
       properties:
         dns_resolver:

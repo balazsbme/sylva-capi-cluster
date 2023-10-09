@@ -91,11 +91,8 @@ capv:
   ssh_key: replace_me # SSH public key for VM access
   folder: replace_me # vSphere folder
   resourcePool: replace_me # vSphere resourcepool
-  #storagePolicyName: replace_me # vSphere storage policy name
   template_clone_mode: "fullClone" # possible values: "fullClone", "linkedClone"
-  storageClass: {} # vSphere CSI storageClass
-    #storagePolicyName: replace_me # vSphere storage policy name
-    #fsType: ext4 # storageClass fs type
+  storagePolicyName: "" # vSphere storage policy name
 
 capm3:
   public_pool_name: "public-pool"
