@@ -61,7 +61,7 @@ networkData:
     {{- if not (hasKey $interface_def "bond_mode") }}
     - id: {{ $interface_name }}
       macAddress:
-        fromHostInterface: {{ $interface_name }}
+        fromHostInterface: {{ dig "macAddress" "fromHostInterface" $interface_name $interface_def }}
       type: {{ dig "type" "phy" $interface_def  }}
     {{- end }}
     {{- end }}
