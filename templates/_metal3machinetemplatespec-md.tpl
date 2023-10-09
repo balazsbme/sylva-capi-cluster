@@ -262,7 +262,7 @@ networkData:
     {{- if not (hasKey $machine_network_interface_def "bond_mode") }}
     - id: {{ $machine_network_interface_name }}
       macAddress:
-        fromHostInterface: {{ $machine_network_interface_name }}
+        fromHostInterface: {{ dig "macAddress" "fromHostInterface" $machine_network_interface_name $machine_network_interface_def }}
       type: {{ dig "type" "phy" $machine_network_interface_def  }}
     {{- end }}
     {{- end }}
