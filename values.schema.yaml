@@ -379,6 +379,9 @@ $defs:
           security_group_name:  # -------------------------------
             type: string
 
+          common_security_group_name:   # -------------------------
+            type: string
+
           identity_ref_secret:  # -------------------------------
             type: object
             properties:
@@ -879,6 +882,9 @@ properties:
             type: string
 
           security_group_name:  # -------------------------------
+            type: string
+
+          common_security_group_name:   # -------------------------
             type: string
 
       capv:  # -------------------------------
