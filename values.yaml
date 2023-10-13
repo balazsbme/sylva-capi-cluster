@@ -186,7 +186,10 @@ rke2:
     #            NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
     #            XPL6yIQySw=="
   nodeLabels:
-    distro: rke2
+    sylva.org/annotate-node-from-label: "true"
+  node_annotations: {} # node label for Longhorn annotation that will get the value base64 encoded, which would match a Kyverno ClusterPolicy to move it to annotation
+    # node.longhorn.io/default-disks-config: '[ { "path":"/var/lib/longhorn", "allowScheduling":true}, { "name":"fast-ssd-disk", "path":"/mnt/extra", "allowScheduling":false, "storageReserved":10485760, "tags":[ "ssd", "fast" ] }]'
+    # node.longhorn.io/default-node-tags: '["fast","storage"]'
 kubeadm: {}
   # users:
   #   - name: ubuntu
@@ -227,6 +230,7 @@ control_plane:
       #            NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
       #            XPL6yIQySw=="
     # nodeLabels: {} # dict specifying labels for CP nodes
+    # node_annotations: {} # dict specifying labels for CP nodes that will get the value base64 encoded, which would match a Kyverno ClusterPolicy to move it to annotations
   #kubeadm:
   #   users:
   #     - name: ubuntu
@@ -322,6 +326,7 @@ machine_deployment_default: # set of default values for MachineDeployments
       #            NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
       #            XPL6yIQySw=="
     # nodeLabels: {} # dict specifying labels for MD nodes
+    # node_annotations: {} # dict specifying labels for MD nodes that will get the value base64 encoded, which would match a Kyverno ClusterPolicy to move it to annotations
   #kubeadm:
   #  users:
   #    - name: ubuntu
