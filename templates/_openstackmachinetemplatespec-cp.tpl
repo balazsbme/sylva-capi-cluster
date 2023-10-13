@@ -9,7 +9,6 @@ sshKeyName: {{ .Values.capo.ssh_key_name }}
 serverGroupID: {{ .Values.control_plane.capo.server_group_id }}
 securityGroups:
   - name: default
-  - name: {{ .Values.control_plane.capo.security_group_name }}
   - name: {{ .Values.control_plane.capo.common_security_group_name }}
 ports:
   - network:
