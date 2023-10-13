@@ -197,6 +197,9 @@ $defs:
       nodeLabels:  # -------------------------------
         type: object
 
+      node_annotations:  # -------------------------------
+        type: object
+
   kubeadm-users:  # -------------------------------
     type: object
     properties:
