@@ -20,8 +20,16 @@ control_plane_replicas: 1
 cluster_external_ip: 172.27.0.100 # use the .100 (or any other that wouldn't be assigned by Docker) IP from the local kind subnet, returned by: docker network inspect -f '{{json .}}' kind | jq -r .IPAM.Config[0].Subnet
 mgmt_cluster_external_domain: null
 
-machine_deployment_default: null
-
-machine_deployments: null
-
 dns_resolver: false
+
+machine_deployment_default:
+  capo:
+    security_group_name: capo-cluster-security-group-workers
+    server_group_id: 7fb8d72f-f25c-4ada-ab49-9a4fba4b6d91
+
+machine_deployments:
+  md0:
+    replicas: 1
+    metadata:
+      labels:
+        foo: bar
