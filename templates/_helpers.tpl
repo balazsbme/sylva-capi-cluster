@@ -52,8 +52,17 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 
 
 {{- define "containerd-config.toml-registry-config" }}
+c=/etc/containerd/config.toml
+
 # Remove default mirroring configuration for k8s.gcr.io as it can't coexist with registry config dir
-sed -i '/k8s.gcr.io/d' /etc/containerd/config.toml
-grep -q config_path /etc/containerd/config.toml || echo "[plugins.\"io.containerd.grpc.v1.cri\".registry]\n  config_path
-    = \"/etc/containerd/registry.d\"" >>  /etc/containerd/config.toml
+sed -i '/k8s.gcr.io/d' $c
+if ! grep -q "config_path *=.*/etc/containerd/registry.d" $c; then
+  if ! grep -q  '"io.containerd.grpc.v1.cri".registry\]' $c ; then
+    # we add the missing section
+    echo -e '[plugins."io.containerd.grpc.v1.cri".registry]\n  config_path = "/etc/containerd/registry.d"' >> $c
+  else
+    # we assume that it's a recent containerd config file, already having config_path set for this section
+    sed -i -e '/io.containerd.grpc.v1.cri".registry\]/ p;n; s|config_path.*|config_path = "/etc/containerd/registry.d"|' $c
+  fi
+fi
 {{ end -}}
