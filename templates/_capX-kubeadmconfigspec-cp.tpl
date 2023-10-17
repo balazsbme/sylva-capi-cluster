@@ -22,10 +22,7 @@ preKubeadmCommands:
   - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
   - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
   - sysctl --system
-  # Remove default mirroring configuration for k8s.gcr.io as it can't coexist with registry config dir
-  - sed -i '/k8s.gcr.io/d' /etc/containerd/config.toml
-  - grep -q config_path /etc/containerd/config.toml || echo "[plugins.\"io.containerd.grpc.v1.cri\".registry]\n  config_path
-    = \"/etc/containerd/registry.d\"" >>  /etc/containerd/config.toml
+  - |{{ include "containerd-config.toml-registry-config" . | nindent 4 }}
   - systemctl restart containerd.service
   - systemctl daemon-reload && systemctl restart containerd.service
 files: []
@@ -52,10 +49,7 @@ preKubeadmCommands:
   - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
   - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
   - sysctl --system
-  # Remove default mirroring configuration for k8s.gcr.io as it can't coexist with registry config dir
-  - sed -i '/k8s.gcr.io/d' /etc/containerd/config.toml
-  - grep -q config_path /etc/containerd/config.toml || echo "[plugins.\"io.containerd.grpc.v1.cri\".registry]\n  config_path
-    = \"/etc/containerd/registry.d\"" >>  /etc/containerd/config.toml
+  - |{{ include "containerd-config.toml-registry-config" . | nindent 4 }}
   - systemctl restart containerd.service
   - systemctl daemon-reload && systemctl restart containerd.service
 files: []
