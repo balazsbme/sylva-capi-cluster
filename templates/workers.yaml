@@ -9,7 +9,7 @@
 
   {{/*********** Prepare complete labels used in generated object */}}
   {{- $labels := dict -}}
-  {{- $labels := deepCopy ($machine_deployment_def.metadata.labels | default dict) -}}
+  {{- $labels := deepCopy ($machine_deployment_def | dig "metadata" "labels" dict) -}}
   {{- $_ := mergeOverwrite $labels (include "sylva-capi-cluster.labels" $envAll | fromYaml) -}}
 
   {{/*********** Set the default machine_deployments.X.infra_provider, if not specifically defined */}}
@@ -35,6 +35,30 @@
   {{- $_ := set $machine_deployment_def "kubelet_extra_args" (dict) -}}
   {{ end }}
 
+  {{/*********** Set the default machine_deployments.X.additional_commands to empty dict, if not specifically defined */}}
+  {{ if not ($machine_deployment_def.additional_commands) }}
+  {{- $_ := set $machine_deployment_def "additional_commands" (dict) -}}
+  {{ end }}
+
+  {{/*********** Set the default machine_deployments.X.kubeadm to empty dict, if not specifically defined */}}
+  {{ if not ($machine_deployment_def.kubeadm) }}
+  {{- $_ := set $machine_deployment_def "kubeadm" (dict) -}}    {{/* FIXME  ------------------------------------------------------------------------ */}}
+  {{ end }}
+
+
+  {{- $config_template_resource_kind := "" }}
+  {{- $config_template_helm_include := "" }}
+  {{- if eq $envAll.Values.capi_providers.bootstrap_provider "cabpr" -}}
+    {{ $config_template_resource_kind = "RKE2ConfigTemplate" -}}
+    {{ $config_template_helm_include = "RKE2ConfigTemplateSpec" -}}
+  {{- else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpk" -}}
+    {{ $config_template_resource_kind = "KubeadmConfigTemplate" -}}
+    {{ $config_template_helm_include = "KubeadmConfigTemplateSpec" -}}
+  {{- end -}}
+
+  {{- $config_template_resource_template_spec := tuple $envAll $machine_deployment_def | include $config_template_helm_include }}
+  {{- $config_template_resource_name := printf "%s-%s-%s" $envAll.Values.name $machine_deployment_name ($config_template_resource_template_spec | sha1sum | trunc 10) }}
+
 ---
 apiVersion: {{ $envAll.Values.apiVersions.MachineDeployment }}
 kind: MachineDeployment
@@ -44,8 +68,7 @@ metadata:
   labels:
     cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
 {{ $labels | toYaml | indent 4 }}
-  annotations:
-{{ $machine_deployment_def.metadata.annotations | toYaml | indent 4 }}
+  annotations: {{ $machine_deployment_def | dig "metadata" "annotations" dict | toYaml | nindent 4 }}
 spec:
   clusterName: {{ $envAll.Values.name }}
   replicas: {{ $machine_deployment_def.replicas }}
@@ -71,15 +94,9 @@ spec:
 {{ end }}
       bootstrap:
         configRef:
-{{ if eq $envAll.Values.capi_providers.bootstrap_provider "cabpk" }}
-          apiVersion: {{ $envAll.Values.apiVersions.KubeadmConfigTemplate }}
-          kind: KubeadmConfigTemplate
-          name: {{ $envAll.Values.name }}-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.kubelet_extra_args $machine_deployment_def.kubeadm $machine_deployment_def.additional_commands | include "KubeadmConfigTemplateSpec" | sha1sum | trunc 10 }}
-{{ else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpr" }}
-          apiVersion: {{ $envAll.Values.apiVersions.RKE2ConfigTemplate }}
-          kind: RKE2ConfigTemplate
-          name: {{ $envAll.Values.name }}-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.kubelet_extra_args $machine_deployment_def.rke2 $machine_deployment_def.additional_commands | include "RKE2ConfigTemplateSpec" | sha1sum | trunc 10 }}
-{{ end }}
+          apiVersion: {{ index $envAll.Values.apiVersions $config_template_resource_kind }}
+          kind: {{ $config_template_resource_kind }}
+          name: {{ $config_template_resource_name }}
       infrastructureRef:
 {{ if eq $machine_deployment_def.infra_provider "capd" }}
         # https://github.com/kubernetes-sigs/cluster-api/blob/main/test/infrastructure/docker/examples/simple-cluster.yaml
@@ -167,4 +184,16 @@ spec:
   noCloudProvider: true
 {{ end }}
 {{ end }}
+---
+{{ tuple $envAll $machine_deployment_name $machine_deployment_def $labels | include "XMachineTemplate-MD" }}
+---
+apiVersion: {{ index $envAll.Values.apiVersions $config_template_resource_kind }}
+kind: {{ $config_template_resource_kind }}
+metadata:
+  name: {{ $config_template_resource_name }}
+  namespace: {{ $envAll.Release.Namespace }}
+  labels: {{ $labels | toYaml | nindent 4 }}
+spec:
+  template:
+    spec: {{- $config_template_resource_template_spec | nindent 6 }}
 {{- end }}
