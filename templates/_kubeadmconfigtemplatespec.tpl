@@ -1,8 +1,10 @@
 {{- define "KubeadmConfigTemplateSpec" -}}
-{{- $envAll := index . 0 -}}
-{{- $machine_kubelet_extra_args := index . 1 -}}
-{{- $machine_kubeadm := index . 2 -}}
-{{- $machine_additional_commands := index . 3 -}}
+  {{- $envAll := index . 0 -}}
+  {{- $machine_deployment_def := index . 1 -}}
+
+  {{- $machine_kubelet_extra_args := $machine_deployment_def.kubelet_extra_args -}}
+  {{- $machine_kubeadm := $machine_deployment_def.kubeadm -}}
+  {{- $machine_additional_commands := $machine_deployment_def.additional_commands -}}
 
   {{/*********** Initialize the components of the KubeadmConfigTemplate.spec.template.spec fields */}}
   {{- $base := tuple $envAll $machine_kubelet_extra_args | include "base-KubeadmConfigTemplateSpec" | fromYaml }}

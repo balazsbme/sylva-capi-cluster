@@ -1,33 +1,8 @@
 {{- define "XMachineTemplate-MD" }}
-{{- $envAll := . }}
-{{- range $machine_deployment_name, $machine_deployment_specs := .Values.machine_deployments }}
-
-  {{/*********** Finalize the definition of the machine_deployments.X
-  item by merging the machine_deployment_default */}}
-  {{- $machine_deployment_def := dict -}}
-  {{- $machine_deployment_def := deepCopy ($envAll.Values.machine_deployment_default | default dict) -}}
-  {{- $machine_deployment_def := mergeOverwrite $machine_deployment_def $machine_deployment_specs -}}
-
-  {{/*********** Prepare complete labels used in generated object */}}
-  {{- $labels := dict -}}
-  {{- $labels := deepCopy ($machine_deployment_def.metadata.labels | default dict) -}}
-  {{- $_ := mergeOverwrite $labels (include "sylva-capi-cluster.labels" $envAll | fromYaml) -}}
-
-  {{/*********** Set the default machine_deployments.X.infra_provider, if not specifically defined */}}
-  {{ if not ($machine_deployment_def.infra_provider) }}
-  {{- $_ := set $machine_deployment_def "infra_provider" $envAll.Values.capi_providers.infra_provider -}}
-  {{ end }}
-
-  {{/*********** Set the default machine_deployments.X.capo.identity_ref_secret.name, if not specifically defined for CAPO MD */}}
-  {{ if eq $machine_deployment_def.infra_provider "capo" }}
-    {{ if not $machine_deployment_def.capo.identity_ref_secret }}
-    {{- $_ := mergeOverwrite $machine_deployment_def.capo (dict "identity_ref_secret" (dict "name" (printf "%s-capo-cloud-config" $envAll.Values.name))) -}}
-    {{ else if $machine_deployment_def.capo.identity_ref_secret.clouds_yaml }}
-      {{ if not $machine_deployment_def.capo.identity_ref_secret.name }}
-      {{- $_ := mergeOverwrite $machine_deployment_def.capo.identity_ref_secret (dict "name" (printf "%s-capo-cloud-config" (printf "%s-worker-md-%s" $envAll.Values.name $machine_deployment_name))) -}}
-      {{ end }}
-    {{ end }}
-  {{ end }}
+{{- $envAll := index . 0 }}
+{{- $machine_deployment_name := index . 1 }}
+{{- $machine_deployment_def := index . 2 }}
+{{- $labels := index . 3 }}
 ---
 {{ if eq $machine_deployment_def.infra_provider "capd" }}
 apiVersion: {{ $envAll.Values.apiVersions.DockerMachineTemplate }}
@@ -84,5 +59,4 @@ spec:
 ---
 {{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.capm3.provisioning_pool_interface $machine_deployment_def.capm3.public_pool_interface $machine_deployment_def.capm3 | include "Metal3DataTemplate-MD" }}
 {{ end }}
-{{- end }}
 {{- end }}
