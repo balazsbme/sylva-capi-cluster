@@ -6,6 +6,10 @@ stages:
 default:
   image: registry.gitlab.com/sylva-projects/sylva-elements/container-images/ci-image:v1.0.11
 
+workflow:
+  rules:
+    - when: always
+
 variables:
   GITLEAKS_ARGS: '--verbose --log-opts=$CI_COMMIT_SHA'
   SYLVA_CORE_BRANCH:
@@ -114,11 +118,5 @@ sylva-core-cross-project:
     project: sylva-projects/sylva-core
     branch: $SYLVA_CORE_BRANCH
     strategy: depend
-  rules:
-    - if: $CI_MERGE_REQUEST_LABELS =~ /renovate/
-      when: manual
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-      when: manual
-    - if: $CI_PIPELINE_SOURCE == 'web'
-      when: manual
+  when: manual
   allow_failure: true
