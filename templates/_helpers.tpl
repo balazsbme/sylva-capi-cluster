@@ -57,12 +57,14 @@ c=/etc/containerd/config.toml
 # Remove default mirroring configuration for k8s.gcr.io as it can't coexist with registry config dir
 sed -i '/k8s.gcr.io/d' $c
 if ! grep -q "config_path *=.*/etc/containerd/registry.d" $c; then
+  cp $c $c.orig
   if ! grep -q  '"io.containerd.grpc.v1.cri".registry\]' $c ; then
     # we add the missing section
-    echo -e '[plugins."io.containerd.grpc.v1.cri".registry]\n  config_path = "/etc/containerd/registry.d"' >> $c
+    echo '[plugins."io.containerd.grpc.v1.cri".registry]' >> $c
+    echo '  config_path = "/etc/containerd/registry.d"' >> $c
   else
     # we assume that it's a recent containerd config file, already having config_path set for this section
-    sed -i -e '/io.containerd.grpc.v1.cri".registry\]/ p;n; s|config_path.*|config_path = "/etc/containerd/registry.d"|' $c
+    sed -i -e '/io.containerd.grpc.v1.cri".registry\]/ { n; s|config_path.*|config_path = "/etc/containerd/registry.d"| }' $c
   fi
 fi
 {{ end -}}
