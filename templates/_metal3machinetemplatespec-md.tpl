@@ -6,12 +6,12 @@
 # https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/examples/machinedeployment/machinedeployment.yaml
 dataTemplate:
   name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces $machine_capm3_specs.provisioning_pool_interface $machine_capm3_specs.public_pool_interface $machine_capm3_specs.networkData | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}
-hostSelector: {{ $machine_capm3_specs.hostSelector | toYaml | nindent 2 }}
+hostSelector: {{ $machine_capm3_specs.hostSelector | required "'hostSelector' needs to be defined under capm3, machine_deployment_defaults.capm3, or machine_deployments.xxxx.capmp3" | toYaml | nindent 2 }}
 image:
-  checksum: {{ pluck "machine_image_checksum" $envAll.Values.capm3 ($machine_capm3_specs | default dict) | last }}
-  checksumType: {{ pluck "machine_image_checksum_type" $envAll.Values.capm3 ($machine_capm3_specs | default dict) | last }}
-  format: {{ pluck "machine_image_format" $envAll.Values.capm3 ($machine_capm3_specs | default dict) | last }}
-  url: {{ pluck "machine_image_url" $envAll.Values.capm3 ($machine_capm3_specs | default dict) | last }}
+  checksum: {{ pluck "machine_image_checksum" $envAll.Values.capm3 ($machine_capm3_specs | default dict) | last | required "'machine_image_checksum' needs to be defined under capm3, machine_deployment_defaults.capm3, or machine_deployments.xxxx.capmp3" }}
+  checksumType: {{ pluck "machine_image_checksum_type" $envAll.Values.capm3 ($machine_capm3_specs | default dict) | last | required "'machine_image_checksum_type' needs to be defined under capm3, machine_deployment_defaults.capm3, or machine_deployments.xxxx.capmp3" }}
+  format: {{ pluck "machine_image_format" $envAll.Values.capm3 ($machine_capm3_specs | default dict) | last | required "'machine_image_format' needs to be defined under capm3, machine_deployment_defaults.capm3, or machine_deployments.xxxx.capmp3" }}
+  url: {{ pluck "machine_image_url" $envAll.Values.capm3 ($machine_capm3_specs | default dict) | last | required "'machine_image_url' needs to be defined under capm3, machine_deployment_defaults.capm3, or machine_deployments.xxxx.capmp3" }}
 {{ end }}
 
 

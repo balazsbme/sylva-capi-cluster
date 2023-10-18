@@ -80,10 +80,10 @@ identityRef:
   name: {{ $machine_capo_specs.identity_ref_secret.name }}
 image: {{ pluck "image_name" $envAll.Values.capo ($machine_capo_specs | default dict) | last }}
 sshKeyName: {{ $envAll.Values.capo.ssh_key_name }}
-serverGroupID: {{ $machine_capo_specs.server_group_id }}
+serverGroupID: {{ $machine_capo_specs.server_group_id | required "you need to set a Nova server group UUID in machine_deployment_defaults.capo.server_group_id or machine_deployment.xxxx.capo.server_group_id" }}
 securityGroups:
   - name: default
-  - name: {{ $machine_capo_specs.security_group_name }}
+  - name: {{ $machine_capo_specs.security_group_name | required "you need to set a security group name in machine_deployment_defaults.capo.security_group_name or machine_deployment.xxxx.capo.security_group_name"}}
 ports:
   - network:
       id: {{ $machine_capo_specs.network_id | default $envAll.Values.capo.network_id }}

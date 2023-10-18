@@ -2,12 +2,12 @@
 # https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/examples/machinedeployment/machinedeployment.yaml
 dataTemplate:
   name: {{ .Values.name }}-cp-metadata-{{ include "Metal3DataTemplateSpec-CP" . | sha1sum | trunc 10 }}
-hostSelector: {{ .Values.control_plane.capm3.hostSelector | toYaml | nindent 2 }}
+hostSelector: {{ .Values.control_plane.capm3.hostSelector | required "'hostSelector' needs to be defined under capm3 or control_plane.capm3" | toYaml | nindent 2 }}
 image:
-  checksum: {{ pluck "machine_image_checksum" .Values.capm3 (.Values.control_plane.capm3 | default dict) | last }}
-  checksumType: {{ pluck "machine_image_checksum_type" .Values.capm3 (.Values.control_plane.capm3 | default dict) | last }}
-  format: {{ pluck "machine_image_format" .Values.capm3 (.Values.control_plane.capm3 | default dict) | last }}
-  url: {{ pluck "machine_image_url" .Values.capm3 (.Values.control_plane.capm3 | default dict) | last }}
+  checksum: {{ pluck "machine_image_checksum" .Values.capm3 (.Values.control_plane.capm3 | default dict) | last | required "'machine_image_checksum' needs to be defined under capm3 or control_plane.capm3" }}
+  checksumType: {{ pluck "machine_image_checksum_type" .Values.capm3 (.Values.control_plane.capm3 | default dict) | last | required "'machine_image_checksum_type' needs to be defined under capm3 or control_plane.capm3" }}
+  format: {{ pluck "machine_image_format" .Values.capm3 (.Values.control_plane.capm3 | default dict) | last | required "'machine_image_format' needs to be defined under capm3 or control_plane.capm3" }}
+  url: {{ pluck "machine_image_url" .Values.capm3 (.Values.control_plane.capm3 | default dict) | last | required "'machine_image_url' needs to be defined under capm3 or control_plane.capm3" }}
 {{ end }}
 
 {{ define "Metal3DataTemplate-CP" }}

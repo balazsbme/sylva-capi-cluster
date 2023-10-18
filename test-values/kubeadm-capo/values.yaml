@@ -8,8 +8,28 @@ capi_providers:
   infra_provider: capo
   bootstrap_provider: cabpk
 
-capd: null
-capv: null
+capo:
+  image_name: "foo image"
+  ssh_key_name: my-ssh-key
+  network_id: 8c174480-57ec-4162-81fe-5487db9002f7
+  clouds_yaml:
+    clouds:
+      capo_cloud:
+        auth:
+          auth_url: https://1.2.3.4:13002/v3
+          user_domain_name: Default
+          project_domain_name: default
+          project_name: Foo
+          username: MyUserName
+          password: _password_
+        region_name: RegionOne
+        verify: false
+  resources_tag: my-tag
+
+control_plane:
+  capo:
+    security_group_name: my-sg-name
+    server_group_id: 2af435f0-e4a4-4584-af7f-1034ae87b008
 
 # kubernetes version to be used
 k8s_version: v1.24.12 # add "+rke2r1" for cabpr (RKE2) clusters
@@ -18,9 +38,6 @@ k8s_version: v1.24.12 # add "+rke2r1" for cabpr (RKE2) clusters
 control_plane_replicas: 1
 
 cluster_external_ip: 172.27.0.100 # use the .100 (or any other that wouldn't be assigned by Docker) IP from the local kind subnet, returned by: docker network inspect -f '{{json .}}' kind | jq -r .IPAM.Config[0].Subnet
-mgmt_cluster_external_domain: null
-
-dns_resolver: false
 
 machine_deployment_default:
   capo:
