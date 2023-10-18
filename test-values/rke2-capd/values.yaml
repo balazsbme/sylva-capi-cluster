@@ -10,9 +10,6 @@ capi_providers:
   infra_provider: capd # capd, capo, capm3 or capv
   bootstrap_provider: cabpr # cabpr (RKE2) or cabpk (kubeadm)
 
-capo: null
-capv: null
-
 # kubernetes version to be used
 k8s_version: v1.24.12+rke2r1 # add "+rke2r1" for cabpr (RKE2) clusters
 
@@ -20,10 +17,4 @@ k8s_version: v1.24.12+rke2r1 # add "+rke2r1" for cabpr (RKE2) clusters
 control_plane_replicas: 1
 
 cluster_external_ip: 172.27.0.100 # use the .100 (or any other that wouldn't be assigned by Docker) IP from the local kind subnet, returned by: docker network inspect -f '{{json .}}' kind | jq -r .IPAM.Config[0].Subnet
-mgmt_cluster_external_domain: null
 
-machine_deployment_default: null
-
-machine_deployments: null
-
-dns_resolver: false

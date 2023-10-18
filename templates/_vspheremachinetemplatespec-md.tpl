@@ -13,11 +13,11 @@ server: {{ $envAll.Values.capv.server }}
 {{- if $envAll.Values.capv.storagePolicyName }}
 storagePolicyName: {{ $envAll.Values.capv.storagePolicyName }}
 {{- end }}
-template: {{ pluck "image_name" $envAll.Values.capv ($machine_capv_specs | default dict) | last }}
+template: {{ pluck "image_name" $envAll.Values.capv ($machine_capv_specs | default dict) | last | required "'image_name' needs to be defined under capv or machine_deployment(_default|s.xxx).capv" }}
 thumbprint: {{ $envAll.Values.capv.tlsThumbprint }}
-diskGiB: {{ pluck "diskGiB" $envAll.Values.capv ($machine_capv_specs | default dict) | last }}
-memoryMiB: {{ pluck "memoryMiB" $envAll.Values.capv ($machine_capv_specs | default dict) | last }}
-numCPUs: {{ pluck "numCPUs" $envAll.Values.capv ($machine_capv_specs | default dict) | last }}
+diskGiB: {{ pluck "diskGiB" $envAll.Values.capv ($machine_capv_specs | default dict) | last | required "'diskGiB' needs to be defined under capv or machine_deployment(_default|s.xxx).capv" }}
+memoryMiB: {{ pluck "memoryMiB" $envAll.Values.capv ($machine_capv_specs | default dict) | last | required "'memoryMiB' needs to be defined under capv or machine_deployment(_default|s.xxx).capv" }}
+numCPUs: {{ pluck "numCPUs" $envAll.Values.capv ($machine_capv_specs | default dict) | last | required "'numCPUs' needs to be defined under capv or machine_deployment(_default|s.xxx).capv" }}
 network:
   devices:
   {{- range $common_network_interface_name, $common_network_interface_def := $envAll.Values.capv.networks }}

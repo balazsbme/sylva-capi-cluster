@@ -27,13 +27,13 @@ dns_resolver: false # boolean conditioning DNS client configuration
 
 enable_longhorn: false
 
-cluster_external_ip: 10.122.22.151 # address for kube-api (and other services) exposure
+#cluster_external_ip: 10.122.22.151 # address for kube-api (and other services) exposure
 cluster_public_ip: ""  # (optional) when set, the cluster apiServerFixedIP will be set to this address and CAPI will connect to the cluster via this address (typically used with CAPO when a Floating IP is bound to `cluster_external_ip`)
 cluster_external_ip_interfaces: [] ## list, will default to [control_plane.capm3.public_pool_interface]
 
 cluster_api_cert_extra_SANs: [] # list of extra subjectAltNames to be added to cluster api endpoint certificate, useful if you want to access the api through a NAT or reverse-proxy
 
-mgmt_cluster_external_ip: 11.11.11.11 # management cluster external IP used as DNS resolver for Rancher (hosted in a CAPI management cluster in Sylva) FQDN in case `dns_resolver` is set to true
+#mgmt_cluster_external_ip: 11.11.11.11 # management cluster external IP used as DNS resolver for Rancher (hosted in a CAPI management cluster in Sylva) FQDN in case `dns_resolver` is set to true
 mgmt_cluster_external_domain: sylva # management cluster external domain, for defining the DNS client
 
 metallb_helm_oci_url: "" # OCI registry endpoint for MetalLB chart used in RKE2 deployments; leave it unset/empty for non-OCI based deployments (with Internet access)
@@ -46,29 +46,29 @@ capd:
   image_name: registry.gitlab.com/sylva-projects/sylva-elements/container-images/rke2-in-docker:v1-24-12-rke2r1 # image used for CABPR (RKE2) CAPD CP & MD nodes
 
 capo:
-  image_name: replace_me # image used for CAPO CP & MD nodes
+  # image_name: replace_me # image used for CAPO CP & MD nodes
   flavor_name: m1.large
-  rootVolume: {} # Let this parameter empty if you don't intend to use root volume for CAPO CP & MD nodes
+  # rootVolume: {} # Let this parameter empty if you don't intend to use root volume for CAPO CP & MD nodes
   # otherwise, provide following values
   # diskSize: 20 # Size of the VMs root disk
   # volumeType: '__DEFAULT__' # Type of volume to be created
   #control_plane_az: replace_me # list of OpenStack availability zones to deploy control planes nodes to, otherwise all would be candidates
-  ssh_key_name: replace_me # OpenStack VM SSH key
-  network_id: replace_me # OpenStack network used for nodes and VIP port
-  clouds_yaml: # (this is a dict, not a YAML string)
-    clouds:
-      capo_cloud:
-        auth:
-          auth_url: https://replace_me # $OS_AUTH_URL
-          user_domain_name: replace_me # $OS_USER_DOMAIN_NAME
-          project_domain_name: replace_me # $OS_PROJECT_DOMAIN_NAME
-          project_name: replace_me # $OS_PROJECT_DOMAIN_NAME
-          username: replace_me # $OS_USERNAME
-          password: replace_me # $OS_PASSWORD
-        region_name: replace_me # $OS_REGION_NAME
-        verify: false # boolean for server cert check
-  #cacert: # cert used to validate CA of OpenStack APIs
-  resources_tag: sylva-tag # tag set for OpenStack resources
+  # ssh_key_name: replace_me # OpenStack VM SSH key
+  # network_id: replace_me # OpenStack network used for nodes and VIP port
+  # clouds_yaml: # (this is a dict, not a YAML string)
+  #   clouds:
+  #     capo_cloud:
+  #       auth:
+  #         auth_url: https://replace_me # $OS_AUTH_URL
+  #         user_domain_name: replace_me # $OS_USER_DOMAIN_NAME
+  #         project_domain_name: replace_me # $OS_PROJECT_DOMAIN_NAME
+  #         project_name: replace_me # $OS_PROJECT_DOMAIN_NAME
+  #         username: replace_me # $OS_USERNAME
+  #         password: replace_me # $OS_PASSWORD
+  #       region_name: replace_me # $OS_REGION_NAME
+  #       verify: false # boolean for server cert check
+  # #cacert: # cert used to validate CA of OpenStack APIs
+  # resources_tag: sylva-tag # tag set for OpenStack resources
 
 capv:
   username: replace_me # vSphere username
