@@ -95,7 +95,6 @@ preRKE2Commands:
 files:
 {{ $rke2cpfiles := list }}
 {{- if .Values.cis_profile }}
-    {{ $rke2cpfiles = include "kubernetes_rke2_cert_manager_psp" . | append $rke2cpfiles }}
     {{- if eq .Values.cis_profile "cis-1.6" }}
         {{ $rke2cpfiles = include "kubernetes_rke2_metallb_psp" . | append $rke2cpfiles }}
         {{ $rke2cpfiles = include "kubernetes_rke2_tigera_psp" . | append $rke2cpfiles  }}

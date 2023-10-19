@@ -296,57 +296,6 @@ Create the Kubernetes manifest for RKE2 VIP .yaml file
 {{- end }}
 
 {{/*
-Create the Kubernetes manifest for RKE2 CIS profile cert-manager pod security policy .yaml file
-*/}}
-{{- define "kubernetes_rke2_cert_manager_psp" -}}
-- path: /var/lib/rancher/rke2/server/manifests/cert-manager-psp.yaml
-  owner: "root:root"
-  permissions: "0644"
-  content: |
-    ---
-    apiVersion: policy/v1beta1
-    kind: PodSecurityPolicy
-    metadata:
-      annotations:
-        meta.helm.sh/release-name: cert-manager
-        meta.helm.sh/release-namespace: cert-manager
-        seccomp.security.alpha.kubernetes.io/allowedProfileNames: '*'
-      labels:
-        app.kubernetes.io/managed-by: Helm
-      name: cert-manager
-    spec:
-      privileged: false
-      allowPrivilegeEscalation: false
-      allowedCapabilities: []  # default set of capabilities are implicitly allowed
-      volumes:
-      - 'configMap'
-      - 'emptyDir'
-      - 'projected'
-      - 'secret'
-      - 'downwardAPI'
-      hostNetwork: false
-      hostIPC: false
-      hostPID: false
-      runAsUser:
-        rule: 'MustRunAs'
-        ranges:
-        - min: 1000
-          max: 1000
-      seLinux:
-        rule: 'RunAsAny'
-      supplementalGroups:
-        rule: 'MustRunAs'
-        ranges:
-        - min: 1000
-          max: 1000
-      fsGroup:
-        rule: 'MustRunAs'
-        ranges:
-        - min: 1000
-          max: 1000
-{{- end }}
-
-{{/*
 Create the Kubernetes manifest for RKE2 CIS profile MetalLB pod security policy, role and role binding .yaml file
 */}}
 {{- define "kubernetes_rke2_metallb_psp" -}}
