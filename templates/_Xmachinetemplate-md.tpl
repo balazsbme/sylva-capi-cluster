@@ -53,9 +53,7 @@ metadata:
     role: worker
 {{ $labels | toYaml | indent 4 }}
 spec:
-  template:
-    spec:
-{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.capm3 | include "Metal3MachineTemplateSpec-MD" | indent 6 }}
+{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.capm3 | include "Metal3MachineTemplateSpec-MD" | indent 2 }}
 ---
 {{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.capm3.provisioning_pool_interface $machine_deployment_def.capm3.public_pool_interface $machine_deployment_def.capm3 | include "Metal3DataTemplate-MD" }}
 {{ end }}
