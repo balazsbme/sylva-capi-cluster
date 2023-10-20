@@ -24,7 +24,7 @@
     {{- $_ := mergeOverwrite $machine_deployment_def.capo (dict "identity_ref_secret" (dict "name" (printf "%s-capo-cloud-config" $envAll.Values.name))) -}}
     {{ else if $machine_deployment_def.capo.identity_ref_secret.clouds_yaml }}
       {{ if not $machine_deployment_def.capo.identity_ref_secret.name }}
-      {{- $_ := mergeOverwrite $machine_deployment_def.capo.identity_ref_secret (dict "name" (printf "%s-capo-cloud-config" (printf "%s-worker-md-%s" $envAll.Values.name $machine_deployment_name))) -}}
+      {{- $_ := mergeOverwrite $machine_deployment_def.capo.identity_ref_secret (dict "name" (printf "%s-capo-cloud-config" (printf "%s-%s" $envAll.Values.name $machine_deployment_name))) -}}
       {{ end }}
     {{- tuple $envAll $machine_deployment_def.capo.identity_ref_secret.name $machine_deployment_def.capo.identity_ref_secret.clouds_yaml | include "OpenStackIdentityReferenceSecret" }}
     {{ end }}
@@ -63,7 +63,7 @@
 apiVersion: {{ $envAll.Values.apiVersions.MachineDeployment }}
 kind: MachineDeployment
 metadata:
-  name: {{ $envAll.Values.name }}-worker-md-{{ $machine_deployment_name }}
+  name: {{ $envAll.Values.name }}-{{ $machine_deployment_name }}
   namespace: {{ $envAll.Release.Namespace }}
   labels:
     cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
