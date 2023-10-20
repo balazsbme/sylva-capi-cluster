@@ -302,6 +302,9 @@ $defs:
           - sha256
           - sha512
 
+      nodeReuse: # -------------------------------
+        type: boolean
+
       networkData:  # -------------------------------
         type: object
         additionalProperties: false

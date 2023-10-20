@@ -1,5 +1,6 @@
 {{ define "Metal3MachineTemplateSpec-CP" }}
 template:
+  nodeReuse: {{ pluck "nodeReuse" .Values.capm3 (.Values.control_plane.capm3 | default dict) | last }}
   spec:
     dataTemplate:
       name: {{ .Values.name }}-cp-metadata-{{ include "Metal3DataTemplateSpec-CP" . | sha1sum | trunc 10 }}
