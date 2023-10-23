@@ -303,6 +303,9 @@
             "sha512"
           ]
         },
+        "nodeReuse": {
+          "type": "boolean"
+        },
         "networkData": {
           "type": "object",
           "additionalProperties": false,
@@ -359,6 +362,9 @@
             "sha256",
             "sha512"
           ]
+        },
+        "nodeReuse": {
+          "type": "boolean"
         },
         "networkData": {
           "type": "object",
@@ -1049,6 +1055,9 @@
             "sha256",
             "sha512"
           ]
+        },
+        "nodeReuse": {
+          "type": "boolean"
         },
         "networkData": {
           "type": "object",

@@ -41,9 +41,7 @@ metadata:
   labels:
     role: control-plane
 spec:
-  template:
-    spec:
-{{ include "Metal3MachineTemplateSpec-CP" . | indent 6 }}
+{{ include "Metal3MachineTemplateSpec-CP" . | indent 2 }}
 ---
 {{ include "Metal3DataTemplate-CP" . }}
 ---

@@ -112,6 +112,7 @@ capm3:
   machine_image_format: qcow2 # format for BM CP & MD node image
   machine_image_checksum: http://55.55.55.55/ubuntu-22.04-plain.qcow2.sha256sum # checksum for BM CP & MD node image, hosted on a webserver
   machine_image_checksum_type: md5 # checksum type for BM CP & MD node image
+  nodeReuse: true # if true CAPM3 Machine controller will pick the same pool of BMHs' that were released during the upgrade operation
   networkData:
     provisioning_pool_interface: {}
     public_pool_interface: {}
@@ -263,6 +264,7 @@ control_plane:
     # machine_image_format: qcow2 # format for BM CP node image
     # machine_image_checksum: # checksum for BM CP node image, hosted on a webserver
     # machine_image_checksum_type: md5 # checksum type for BM CP node image
+    # nodeReuse: true # if true CAPM3 Machine controller will pick the same pool of CP BMHs' that were released during the upgrade operation
     hostSelector:  # criteria for matching labels on BareMetalHost objects; can be used to limit the set of available BareMetalHost objects chosen for this Machine type; see `kubectl explain metal3machinetemplate.spec.template.spec.hostSelector`
       matchLabels:
         cluster-role: control-plane
@@ -363,6 +365,7 @@ machine_deployment_default: # set of default values for MachineDeployments
     # machine_image_format: qcow2 # format for BM MD node image
     # machine_image_checksum: # checksum for BM MD node image, hosted on a webserver
     # machine_image_checksum_type: md5 # checksum type for BM MD node image
+    # nodeReuse: true # if true CAPM3 Machine controller will pick the same pool of MD BMHs' that were released during the upgrade operation
     hostSelector:  # criteria for matching labels on BareMetalHost objects; can be used to limit the set of available BareMetalHost objects chosen for this Machine type; see `kubectl explain metal3machinetemplate.spec.template.spec.hostSelector`
       matchLabels:
         cluster-role: worker
