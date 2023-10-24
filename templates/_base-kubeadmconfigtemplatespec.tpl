@@ -1,6 +1,7 @@
 {{- define "base-KubeadmConfigTemplateSpec" }}
 {{- $envAll := index . 0 -}}
 {{- $machine_kubelet_extra_args := index . 1 -}}
+{{- $machine_additional_files := index . 2 -}}
 
 joinConfiguration:
   nodeRegistration:
@@ -25,6 +26,10 @@ files:
 {{- end }}
 {{- if $envAll.Values.proxies.http_proxy }}
     {{-  $kubeadmctfiles = include "containerd_proxy_conf" $envAll | append $kubeadmctfiles -}}
+{{- end }}
+{{- $additional_files := mergeOverwrite (deepCopy $envAll.Values.additional_files) $machine_additional_files }}
+{{- if $additional_files }}
+    {{- $kubeadmctfiles = tuple $envAll $additional_files | include "additional_files" | append $kubeadmctfiles -}}
 {{- end }}
 {{- if $kubeadmctfiles }}
     {{- range $kubeadmctfiles -}}

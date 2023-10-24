@@ -32,6 +32,10 @@ files:
 {{- if .Values.proxies.http_proxy }}
     {{-  $kubeadmcpfiles = include "containerd_proxy_conf" . | append $kubeadmcpfiles -}}
 {{- end }}
+{{- $additional_files := mergeOverwrite (deepCopy .Values.additional_files) (deepCopy .Values.control_plane.additional_files) }}
+{{- if $additional_files }}
+    {{- $kubeadmcpfiles = tuple . $additional_files | include "additional_files" | append $kubeadmcpfiles -}}
+{{- end }}
 {{- if $kubeadmcpfiles -}}
   {{- range $kubeadmcpfiles -}}
     {{ . | indent 2 }}
