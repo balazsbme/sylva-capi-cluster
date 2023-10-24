@@ -353,8 +353,8 @@
         "automatedCleaningMode": {
           "type": "string",
           "enum": [
-            "Disabled",
-            "Metadata"
+            "disabled",
+            "metadata"
           ]
         },
         "networkData": {
@@ -420,8 +420,8 @@
         "automatedCleaningMode": {
           "type": "string",
           "enum": [
-            "Disabled",
-            "Metadata"
+            "disabled",
+            "metadata"
           ]
         },
         "networkData": {
@@ -677,7 +677,11 @@
           "type": "object",
           "properties": {
             "automatedCleaningMode": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "disabled",
+                "metadata"
+              ]
             },
             "bmc": {
               "type": "object",
@@ -1123,8 +1127,8 @@
         "automatedCleaningMode": {
           "type": "string",
           "enum": [
-            "Disabled",
-            "Metadata"
+            "disabled",
+            "metadata"
           ]
         },
         "networkData": {
