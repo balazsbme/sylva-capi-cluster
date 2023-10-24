@@ -37,8 +37,6 @@ cluster_api_cert_extra_SANs: [] # list of extra subjectAltNames to be added to c
 mgmt_cluster_external_domain: sylva # management cluster external domain, for defining the DNS client
 
 metallb_helm_oci_url: "" # OCI registry endpoint for MetalLB chart used in RKE2 deployments; leave it unset/empty for non-OCI based deployments (with Internet access)
-# Renovate Bot needs additional information to detect the metallb version:
-# renovate: registryUrl=https://metallb.github.io/metallb/ chart=metallb
 metallb_helm_version: 0.13.9
 
 capd:
