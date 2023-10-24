@@ -4,6 +4,7 @@
 {{- $machine_rke2_additionalUserData := (index . 2).additionalUserData -}}
 {{- $machine_rke2_nodeLabels := (index . 2).nodeLabels -}}
 {{- $machine_rke2_node_annotations := (index . 2).node_annotations -}}
+{{- $machine_additional_files := index . 3 -}}
 
 agentConfig:
 {{- if $envAll.Values.cis_profile }}
@@ -100,6 +101,10 @@ files:
 {{- end }}
 {{- if $envAll.Values.proxies.http_proxy }}
     {{- $rke2ctfiles = include "rke2_agent_containerd_proxy" $envAll | append $rke2ctfiles -}}
+{{- end }}
+{{- $additional_files := mergeOverwrite (deepCopy $envAll.Values.additional_files) $machine_additional_files }}
+{{- if $additional_files }}
+    {{- $rke2ctfiles = tuple $envAll $additional_files | include "additional_files" | append $rke2ctfiles -}}
 {{- end }}
 {{- if $rke2ctfiles -}}
     {{- range $rke2ctfiles -}}

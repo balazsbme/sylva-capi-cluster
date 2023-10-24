@@ -168,6 +168,50 @@
         }
       }
     },
+    "bootstrap-additional-files": {
+      "type": "object",
+      "patternProperties": {
+        "^(?:/([a-zA-Z0-9/.-]+)|(?:[a-z0-9][a-z0-9-]*[a-z0-9]))$": {
+          "additionalProperties": false,
+          "properties": {
+            "content": {
+              "type": "string"
+            },
+            "content_file": {
+              "type": "string"
+            },
+            "content_k8s_secret": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            },
+            "encoding": {
+              "type": "string",
+              "enum": [
+                "base64",
+                "gzip",
+                "zip+base64"
+              ]
+            },
+            "owner": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "permissions": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
     "container-image": {
       "type": "object",
       "additionalProperties": false,
@@ -735,6 +779,9 @@
         },
         "additional_commands": {
           "$ref": "#/$defs/bootstrap-additional-commands"
+        },
+        "additional_files": {
+          "$ref": "#/$defs/bootstrap-additional-files"
         },
         "capo": {
           "type": "object",
@@ -1453,6 +1500,9 @@
         "additional_commands": {
           "$ref": "#/$defs/bootstrap-additional-commands"
         },
+        "additional_files": {
+          "$ref": "#/$defs/bootstrap-additional-files"
+        },
         "capo": {
           "type": "object",
           "additionalProperties": false,
@@ -1558,6 +1608,9 @@
           "type": "string"
         }
       }
+    },
+    "additional_files": {
+      "$ref": "#/$defs/bootstrap-additional-files"
     }
   },
   "allOf": [

@@ -204,6 +204,21 @@ kubeadm: {}
   #           NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
   #           XPL6yIQySw=="
 
+additional_files: {}
+  # my-custom-file:
+  #   content:
+  #     "Lorem ipsum dolor sit amet,\n
+  #     consectetur adipiscing elit,\n
+  #     sed do eiusmod tempor."
+  #   content_file: "my-custom-file.toml"  # the path of a file with the actual content of the CAPI Machine file to be loaded; must be inside the chart (Helm .Files.Get not being able to access the file system arbitrarily is a security feature)
+  #   content_k8s_secret: {}  # used only if content_file is not provided, a referenced source of content in the form of K8s Secret (in `.Release.Namespace` ns) to populate the CAPI Machine file
+  #     # key: ""  # the key in the secret's data map for this value
+  #     # name: ""  # name of the secret (in the chart release namespace) to use
+  #   encoding: "base64"  # specifies the encoding of the `content_file` contents; skip if plain-text
+  #   owner: "root:root"  # the ownership of the CAPI Machine file, e.g. "root:root"
+  #   path: "/my/custom/file"  # the full path on disk where to store the CAPI Machine file
+  #   permissions: "0640"  # the permissions to assign to the CAPI Machine file, e.g. "0640"
+
 control_plane:
   # capd:
   #   image_name: replace_me # image used for CAPD CP nodes
@@ -247,6 +262,7 @@ control_plane:
   additional_commands:
     pre_bootstrap_commands: [] # set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider)
     post_bootstrap_commands: [] # set additional postKubeadmCommands (for cabpk bootstrap_provider) or postRKE2Commands (for cabpr bootstrap_provider)
+  additional_files: {} # set of additional file declarations for machines, where contents can be injected from an external file
   capo: {}
     # flavor_name: m1.large
     # rootVolume:
@@ -345,6 +361,7 @@ machine_deployment_default: # set of default values for MachineDeployments
   additional_commands:
     pre_bootstrap_commands: [] # set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider)
     post_bootstrap_commands: [] # set additional postKubeadmCommands (for cabpk bootstrap_provider) or postRKE2Commands (for cabpr bootstrap_provider)
+  additional_files: {} # set of additional file declarations for machines, where contents can be injected from an external file
   capo: {}
     # network_id: 6bc87ec1-821b-4ee5-bd88-01151a45f3b3 # the OpenStack VN to attach MD nodes to, defaults to .capo.network_id
     # failure_domain: region0 # the AZ for CAPO MD nodes

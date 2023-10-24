@@ -121,6 +121,10 @@ files:
 {{- end }}
     {{- $rke2cpfiles = include "rke2_coredns_helm_chart_config" . | append $rke2cpfiles -}}
 {{- end }}
+{{- $additional_files := mergeOverwrite (deepCopy .Values.additional_files) (deepCopy .Values.control_plane.additional_files) }}
+{{- if $additional_files }}
+    {{- $rke2cpfiles = tuple . $additional_files | include "additional_files" | append $rke2cpfiles -}}
+{{- end }}
 {{- if $rke2cpfiles -}}
 {{- range $rke2cpfiles }}
 {{ . | indent 2 }} {{/* this line needs to have no leading spaces to ensure correct rendering */}}
