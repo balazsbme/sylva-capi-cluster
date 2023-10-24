@@ -82,7 +82,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `capm3.machine_image_checksum` | checksum for BM CP & MD node image, hosted on a webserver | `"http://55.55.55.55/ubuntu-22.04-plain.qcow2.sha256sum"` |
 | `capm3.machine_image_checksum_type` | checksum type for BM CP & MD node image | `"md5"` |
 | `capm3.nodeReuse` | boolean conditioning CAPM3 Machine controller to pick the same pool of BMHs' that were released during the upgrade operation, see [Metal3MachineTemplate.spec.nodeReuse](https://github.com/metal3-io/metal3-docs/blob/main/design/cluster-api-provider-metal3/node_reuse.md#node-reuse) | `true` |
-| `capm3.automatedCleaningMode` | string, value "Disabled" means don’t perform [automated cleaning](https://docs.openstack.org/ironic/latest/admin/cleaning.html#automated-cleaning), while "Metadata" enables automated cleaning for BM CP & MD nodes | `"Metadata"` |
+| `capm3.automatedCleaningMode` | string, value "disabled" means don’t perform [automated cleaning](https://docs.openstack.org/ironic/latest/admin/cleaning.html#automated-cleaning), while "metadata" enables automated cleaning for BM CP & MD nodes | `"metadata"` |
 | `capm3.networkData.provisioning_pool_interface` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
 | `capm3.networkData.public_pool_interface` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
 | `baremetal_host_default.credentials.username` | BMC inteface username | `""` |
@@ -127,7 +127,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `control_plane.capv.numCPUs` | CPUs for CP vSphereMachineTemplate | `2` |
 | `control_plane.capm3.hostSelector.matchLabels.cluster-role` |  | `"control-plane"` |
 | `control_plane.capm3.nodeReuse` | boolean conditioning CAPM3 Machine controller to pick the same pool of CP BMHs' that were released during the upgrade operation, see [Metal3MachineTemplate.spec.nodeReuse](https://github.com/metal3-io/metal3-docs/blob/main/design/cluster-api-provider-metal3/node_reuse.md#node-reuse) | `true` |
-| `control_plane.capm3.automatedCleaningMode` | string, value "Disabled" means don’t perform automated cleaning, while "Metadata" enables automated cleaning for BM CP nodes | `"Metadata"` |
+| `control_plane.capm3.automatedCleaningMode` | string, value "disabled" means don’t perform automated cleaning, while "metadata" enables automated cleaning for BM CP nodes | `"metadata"` |
 | `control_plane.capm3.networkData.provisioning_pool_interface` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
 | `control_plane.capm3.networkData.public_pool_interface` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
 | `control_plane.capm3.provisioning_pool_interface` |  | `"bond0"` |
@@ -165,7 +165,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `machine_deployment_default.capv.numCPUs` | CPUs for CP vSphereMachineTemplate | `2` |
 | `machine_deployment_default.capm3.hostSelector.matchLabels.cluster-role` |  | `"worker"` |
 | `machine_deployment_default.capm3.nodeReuse` | boolean conditioning CAPM3 Machine controller to pick the same pool of CP BMHs' that were released during the upgrade operation, see [Metal3MachineTemplate.spec.nodeReuse](https://github.com/metal3-io/metal3-docs/blob/main/design/cluster-api-provider-metal3/node_reuse.md#node-reuse) | `true` |
-| `machine_deployment_default.capm3.automatedCleaningMode` | string, value "Disabled" means don’t perform automated cleaning, while "Metadata" enables automated cleaning for BM MD nodes | `"Metadata"` |
+| `machine_deployment_default.capm3.automatedCleaningMode` | string, value "disabled" means don’t perform automated cleaning, while "metadata" enables automated cleaning for BM MD nodes | `"metadata"` |
 | `machine_deployment_default.capm3.networkData.provisioning_pool_interface` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
 | `machine_deployment_default.capm3.networkData.public_pool_interface` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
 | `machine_deployment_default.capm3.provisioning_pool_interface` |  | `"bond0"` |

@@ -351,8 +351,8 @@ $defs:
       automatedCleaningMode:  # -------------------------------
         type: string
         enum:
-          - Disabled
-          - Metadata
+          - disabled
+          - metadata
 
       networkData:  # -------------------------------
         type: object
@@ -566,6 +566,9 @@ $defs:
         properties:
           automatedCleaningMode: # -------------------------------
             type: string
+            enum:
+              - disabled
+              - metadata
           bmc: # -------------------------------
             type: object
             additionalProperties: false
