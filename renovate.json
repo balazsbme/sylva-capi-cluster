@@ -21,5 +21,12 @@
         "#\\s?renovate: registryUrl=(?<registryUrl>.*?) chart=(?<depName>.*?)\\n.*?version: (?<currentValue>.*)"
       ]
     }
+  ],
+  "packageRules": [
+    {
+      "matchPackageNames": ["renovate-bot/renovate-runner"],
+      "groupName": "renovate",
+      "schedule": ["before 4am on monday"]
+    }
   ]
 }
