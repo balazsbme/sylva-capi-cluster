@@ -1235,15 +1235,6 @@ properties:
 
 allOf:
 
-  - if:
-      properties:
-        dns_resolver:
-          const: true
-    then:
-      required:
-        - mgmt_cluster_external_ip  # -------------------------------
-        - mgmt_cluster_external_domain  # -------------------------------
-
   ########## things we can enforce when infra_provider is capo ########
 
   - if:
