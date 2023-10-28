@@ -1621,21 +1621,6 @@
     {
       "if": {
         "properties": {
-          "dns_resolver": {
-            "const": true
-          }
-        }
-      },
-      "then": {
-        "required": [
-          "mgmt_cluster_external_ip",
-          "mgmt_cluster_external_domain"
-        ]
-      }
-    },
-    {
-      "if": {
-        "properties": {
           "capi_providers": {
             "properties": {
               "infra_provider": {
