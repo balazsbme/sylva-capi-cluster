@@ -53,7 +53,8 @@ preRKE2Commands:
   {{- if .Values.enable_longhorn }}
   - mkfs.ext4 {{`"{{ds.meta_data.disk}}"`}}
   - mkdir -p /var/lib/longhorn
-  - mount -t ext4 {{`"{{ds.meta_data.disk}}"`}} /var/lib/longhorn
+  - echo "{{`{{ ds.meta_data.disk }}`}} /var/lib/longhorn ext4 defaults 0 0" >> /etc/fstab
+  - mount --target /var/lib/longhorn
   {{- end }}
 
 files: []
