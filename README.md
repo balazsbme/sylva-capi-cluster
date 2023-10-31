@@ -29,6 +29,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `mgmt_cluster_external_domain` | management cluster external domain, for defining the DNS client | `"sylva"` |
 | `metallb_helm_oci_url` | OCI registry endpoint for MetalLB chart used in RKE2 deployments; leave it unset/empty for non-OCI based deployments (with Internet access) | `"oci://replace_me"` |
 | `metallb_helm_version` |  | `"0.13.9"` |
+| 'metallb_helm_extra_ca_certs' | Additional CA certs to be trusted for pulling metallb helm artifacts (one string in PEM-format, with one or more certificates) | "" |
 | `capd.docker_host_socket` | host path extra mount for CAPD controller | `"/var/run/docker.sock"` |
 | `capd.image_name` | image used for CABPR (RKE2) CAPD CP & MD nodes | `"registry.gitlab.com/sylva-projects/sylva-elements/container-images/rke2-in-docker:v1-24-12-rke2r1"` |
 | `capo.image_name` | image used for CAPO CP & MD nodes | `"replace_me"` |
