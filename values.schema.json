@@ -1582,8 +1582,7 @@
             },
             {
               "required": [
-                "bmh_spec",
-                "credentials"
+                "bmh_spec"
               ],
               "properties": {
                 "bmh_spec": {
