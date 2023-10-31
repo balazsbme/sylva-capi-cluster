@@ -1213,7 +1213,6 @@ properties:
           # we make it required to have bmh_spec.bmc.address specified
           - required:
               - bmh_spec
-              - credentials
             properties:
               bmh_spec:  # -------------------------------
                 required:
