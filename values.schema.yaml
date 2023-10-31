@@ -970,6 +970,9 @@ properties:
   metallb_helm_version: # -------------------------------
     type: string
 
+  metallb_helm_extra_ca_certs:  # -------------------------------
+    type: string
+
   dns_resolver:  # -------------------------------
     type: boolean
 

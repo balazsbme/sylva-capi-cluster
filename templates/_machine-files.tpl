@@ -167,6 +167,9 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         repo: {{ empty .Values.metallb_helm_oci_url | ternary "https://metallb.github.io/metallb" "" }}
         version: {{ .Values.metallb_helm_version }}
         targetNamespace: metallb-system
+        {{- if .Values.metallb_helm_extra_ca_certs }}
+        repoCA: |- {{ .Values.metallb_helm_extra_ca_certs | nindent 10 }}
+        {{- end }}
         valuesContent: |-
           controller:
             nodeSelector:
