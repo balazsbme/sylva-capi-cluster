@@ -1654,7 +1654,6 @@
               },
               "capo": {
                 "required": [
-                  "server_group_id",
                   "security_group_name"
                 ]
               }

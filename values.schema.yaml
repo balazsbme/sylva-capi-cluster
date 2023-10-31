@@ -1260,7 +1260,6 @@ allOf:
               $ref: "#/$defs/capo-network-interfaces"
             capo:  # -------------------------------
               required:
-              - server_group_id
               - security_group_name
         capo:  # -------------------------------
           required:
