@@ -700,16 +700,11 @@ additionalProperties: false
 # non required values have sane default which may be overidden by user if necessary
 required:
   - name
-  - air_gapped
-  - default_cni
   - k8s_version
   - capi_providers
   - cluster_external_ip
   - cluster_services_cidrs
   - cluster_pods_cidrs
-  - dns_resolver
-  - machine_deployments
-  - machine_deployment_default
 
 properties:
   name:  # -------------------------------
@@ -1265,7 +1260,6 @@ allOf:
               $ref: "#/$defs/capo-network-interfaces"
             capo:  # -------------------------------
               required:
-              - server_group_id
               - security_group_name
         capo:  # -------------------------------
           required:

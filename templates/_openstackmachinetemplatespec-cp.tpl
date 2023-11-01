@@ -6,7 +6,7 @@ identityRef:
   name: {{ .Values.name }}-capo-cloud-config
 image: {{ pluck "image_name" .Values.capo .Values.control_plane.capo | last }}
 sshKeyName: {{ .Values.capo.ssh_key_name }}
-serverGroupID: {{ .Values.control_plane.capo.server_group_id }}
+serverGroupID: {{ .Values.control_plane.capo.server_group_id | required "you need to set a Nova server group UUID in control_plane.capo.server_group_id" }}
 securityGroups:
   - name: default
   - name: {{ .Values.control_plane.capo.security_group_name }}
