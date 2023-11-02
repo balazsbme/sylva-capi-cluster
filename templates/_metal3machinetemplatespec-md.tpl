@@ -3,8 +3,8 @@
 {{- $machine_deployment_name := index . 1 -}}
 {{- $machine_network_interfaces := index . 2 -}}
 {{- $machine_capm3_specs := index . 3 -}}
+nodeReuse: {{ pluck "nodeReuse" $envAll.Values.capm3 ($machine_capm3_specs | default dict) | last }}
 template:
-  nodeReuse: {{ pluck "nodeReuse" $envAll.Values.capm3 ($machine_capm3_specs | default dict) | last }}
   spec:
     automatedCleaningMode: {{ pluck "automatedCleaningMode" $envAll.Values.capm3 ($machine_capm3_specs | default dict) | last }}
     dataTemplate:
