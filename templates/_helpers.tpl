@@ -68,3 +68,26 @@ if ! grep -q "config_path *=.*/etc/containerd/registry.d" $c; then
   fi
 fi
 {{ end -}}
+
+{{/*
+Get Metal3MachineTemplate.spec and return it after replacing the URL host part with an empty string.
+For determining Metal3MachineTemplate.metadata.name we need to compute the hash of Metal3MachineTemplate.spec content
+without the IP/hostname part in m3mt.spec.template.spec.image.checksum & m3mt.spec.template.spec.image.url,
+to avoid useless node rolling upgrade after pivot, see https://gitlab.com/sylva-projects/sylva-core/-/issues/621
+*/}}
+{{- define "Metal3MachineTemplateSpec-remove-url-hostname" }}
+{{- $m3mt_spec := fromYaml . -}}
+{{- $m3mt_image_checksum := $m3mt_spec.template.spec.image.checksum -}}
+{{- if (hasPrefix "http" $m3mt_spec.template.spec.image.checksum) -}}
+  {{- $m3mt_image_checksum = urlParse $m3mt_spec.template.spec.image.checksum -}}
+  {{- $_ := set $m3mt_image_checksum "host" "" -}}
+  {{- $m3mt_image_checksum = urlJoin $m3mt_image_checksum -}}
+{{- end -}}
+{{- $m3mt_image_url := urlParse $m3mt_spec.template.spec.image.url -}}
+{{- $_ := set $m3mt_image_url "host" "" -}}
+{{- $m3mt_image_url = urlJoin $m3mt_image_url -}}
+{{- $m3mt_spec_replaced := mergeOverwrite $m3mt_spec (dict "template" (dict "spec" (dict "image" (dict "checksum" $m3mt_image_checksum
+                                                                                                       "url"      $m3mt_image_url))))
+-}}
+{{- $m3mt_spec_replaced | toYaml -}}
+{{- end -}}

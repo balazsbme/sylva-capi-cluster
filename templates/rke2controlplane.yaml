@@ -32,7 +32,7 @@ spec:
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
     apiVersion: {{ .Values.apiVersions.Metal3MachineTemplate }}
     kind: Metal3MachineTemplate
-    name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
+    name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | include "Metal3MachineTemplateSpec-remove-url-hostname" | sha1sum | trunc 10 }}
 {{ end }}
   agentConfig: {{ mergeOverwrite $base.agentConfig $infra.agentConfig (dict "kubelet" (dict "extraArgs" (concat $base.agentConfig.kubelet.extraArgs $infra.agentConfig.kubelet.extraArgs))) | toYaml | nindent 4 }}
   serverConfig: {{ mergeOverwrite ($base.serverConfig | default dict) ($infra.serverConfig | default dict) (dict "tlsSan" $APICertSANs) | toYaml | nindent 4 }}

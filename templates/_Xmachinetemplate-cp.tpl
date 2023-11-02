@@ -36,7 +36,7 @@ spec:
 apiVersion: {{ .Values.apiVersions.Metal3MachineTemplate }}
 kind: Metal3MachineTemplate
 metadata:
-  name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
+  name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | include "Metal3MachineTemplateSpec-remove-url-hostname" | sha1sum | trunc 10 }}
   namespace: {{ .Release.Namespace }}
   labels:
     role: control-plane
