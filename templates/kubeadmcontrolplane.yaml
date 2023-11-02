@@ -48,7 +48,7 @@ spec:
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
       apiVersion: {{ .Values.apiVersions.Metal3MachineTemplate }}
       kind: Metal3MachineTemplate
-      name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
+      name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | include "Metal3MachineTemplateSpec-remove-url-hostname" | sha1sum | trunc 10 }}
 {{ end }}
   kubeadmConfigSpec:
     initConfiguration: {{ mergeOverwrite $base.initConfiguration $infra.initConfiguration | toYaml | nindent 6 }}
