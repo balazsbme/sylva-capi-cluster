@@ -257,6 +257,9 @@ metaData:
   - key: disk
     object: baremetalhost
     annotation: disk
+  - key: sylva_longhorn_disks
+    object: baremetalhost
+    annotation: sylvaproject.org/longhorn-disks
   {{- end }}
 networkData:
   links:

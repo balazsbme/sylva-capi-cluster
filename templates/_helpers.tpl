@@ -91,3 +91,32 @@ to avoid useless node rolling upgrade after pivot, see https://gitlab.com/sylva-
 -}}
 {{- $m3mt_spec_replaced | toYaml -}}
 {{- end -}}
+
+
+{{- define "shell-longhorn-mounts" -}}
+# handle longhorn disk mounts defined via Metal3DataTemplate based on BaremetalHost annotations
+default_disk="{{`{{ds.meta_data.disk}}`}}"
+sylva_longhorn_disks="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"
+
+if [ -n "$default_disk" ] ; then
+  echo "processing Lonhorn disk mount defined by 'disk' annotation"
+  mkfs.ext4 "$default_disk"
+  mkdir -p /var/lib/longhorn
+  echo "$default_disk /var/lib/longhorn ext4 defaults 0 0" >> /etc/fstab
+  mount --target /var/lib/longhorn
+fi
+
+if [ -n "$sylva_longhorn_disks" ] ; then
+  echo "processing Longhorn disk mounts defined by sylvaproject.org/longhorn-disks annotation"
+  for disk in $(echo "$sylva_longhorn_disks" | tr ',' ' ') ; do
+    dev=/dev/$disk
+    mnt=/var/lib/longhorn-$(echo "$disk" | tr / _)
+    echo "longhorn disk $dev -> $mnt"
+
+    mkfs.ext4 $dev
+    mkdir -p $mnt
+    echo "$dev $mnt ext4 defaults 0 0" >> /etc/fstab
+    mount --target $mnt
+  done
+fi
+{{- end -}}
