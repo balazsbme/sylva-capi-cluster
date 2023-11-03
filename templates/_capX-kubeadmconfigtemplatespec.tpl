@@ -57,5 +57,8 @@ ntp: {}
 preKubeadmCommands:
   # dummy; added to cover for the case of empty list of commands
   - hostname {{`"{{ ds.meta_data.local_hostname }}"`}}
+  {{- if .Values.enable_longhorn }}
+  - | {{ include "shell-longhorn-mounts" . | nindent 4 }}
+  {{- end }}
 files: []
 {{- end }}

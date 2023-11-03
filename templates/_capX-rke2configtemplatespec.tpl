@@ -51,11 +51,7 @@ preRKE2Commands:
   - sleep 30 # fix to give OS time to become ready, per https://github.com/rancher-sandbox/cluster-api-provider-rke2/blob/main/samples/metal3/sample-cluster.yaml
   - netplan apply
   {{- if .Values.enable_longhorn }}
-  - mkfs.ext4 {{`"{{ds.meta_data.disk}}"`}}
-  - mkdir -p /var/lib/longhorn
-  - echo "{{`{{ ds.meta_data.disk }}`}} /var/lib/longhorn ext4 defaults 0 0" >> /etc/fstab
-  - mount --target /var/lib/longhorn
+  - | {{ include "shell-longhorn-mounts" . | nindent 4 }}
   {{- end }}
-
 files: []
 {{- end }}
