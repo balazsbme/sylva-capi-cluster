@@ -35,7 +35,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `capo.image_name` | image used for CAPO CP & MD nodes | `"replace_me"` |
 | `capo.flavor_name` |  | `"m1.large"` |
 | `capo.rootVolume` | Let this parameter empty if you don't intend to use root volume for CAPO CP & MD nodes | `{}` |
-| `capo.control_plane_az` | ist of OpenStack availability zones to deploy control planes nodes to, otherwise all would be candidates | `["replace_me"]` |
+| `capo.control_plane_az` | list of OpenStack availability zones to deploy control planes nodes to, otherwise all would be candidates | `["replace_me"]` |
 | `capo.ssh_key_name` | OpenStack VM SSH key | `"replace_me"` |
 | `capo.network_id` | OpenStack network used for nodes and VIP port | `"replace_me"` |
 | `capo.clouds_yaml.clouds.capo_cloud.auth.auth_url` | $OS_AUTH_URL | `"https://replace_me"` |
@@ -94,6 +94,8 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `baremetal_hosts` | set of BareMetalHosts | `{}` |
 | `kubelet_extra_args` | dict of kubelet args | `anonymous-auth: "true"` |
 | `rke2.additionalUserData` | mapped to `RKE2ControlPlane.spec.agentConfig.additionalUserData` & `RKE2ConfigTemplate.spec.template.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
+| `rke2.nodeLabels` | dict specifying labels for CP & MD nodes | `{}` |
+| `rke2.node_annotations` | dict specifying labels for MD nodes that will get the value base64 encoded, which would match a Kyverno ClusterPolicy to move labels to annotations | `{}` |
 | `kubeadm` | mapped to `KubeadmControlPlane.spec.kubeadmConfigSpec` & `KubeadmConfigTemplate.spec.template.spec` | `{}` |
 | `additional_files` | dict of files to be injected as CAPI Machine file
 | `additional_files.x.content` | string to be used as content of the CAPI Machine file to be loaded; if `encoding` is set, we pass `encoding` and content as-is, else we base-64 encode the contents | `""` |
@@ -107,6 +109,9 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `additional_files.x.permissions` | the permissions to assign to the CAPI Machine file, e.g. "0640" | `""` |
 | `control_plane.kubelet_extra_args` |  | `anonymous-auth: "true"` |
 | `control_plane.rke2.additionalUserData` | mapped to `RKE2ControlPlane.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
+| `control_plane.rke2.nodeLabels` | dict specifying labels for CP nodes | `{}` |
+| `control_plane.rke2.node_annotations` | dict specifying labels for CP nodes that will get the value base64 encoded, which would match a Kyverno ClusterPolicy to move labels to annotations | `{}` |
+| `control_plane.kubeadm` | mapped to `KubeadmControlPlane.spec.kubeadmConfigSpec` | `{}` |
 | `control_plane.additional_commands.pre_bootstrap_commands` | set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider) | `[]` |
 | `control_plane.additional_commands.post_bootstrap_commands` | set additional postKubeadmCommands (for cabpk bootstrap_provider) or postRKE2Commands (for cabpr bootstrap_provider) | `[]` |
 | `control_plane.additional_files` | dict of files to be injected as CAPI CP Machine file
@@ -134,11 +139,14 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `control_plane.capm3.provisioning_pool_interface` |  | `"bond0"` |
 | `control_plane.capm3.public_pool_interface` |  | `""` |
 | `control_plane.network_interfaces` |  | `{}` |
-| `machine_deployment_default.replicas` | default number of worker nodes for each MachineDeployment | `1` |
+| `machine_deployment_default.replicas` | default number of worker nodes for each MachineDeployment | `0` |
 | `machine_deployment_default.metadata.labels` |  | `{}` |
 | `machine_deployment_default.metadata.annotations` |  | `{}` |
 | `machine_deployment_default.kubelet_extra_args` |  | `anonymous-auth: "true"` |
-| `machine_deployment_default.rke2.additionalUserData` | mapped to `RKE2ControlPlane.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
+| `machine_deployment_default.rke2.additionalUserData` | mapped to `RKE2ConfigTemplate.spec.template.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
+| `machine_deployment_default.rke2.nodeLabels` | dict specifying labels for MD nodes | `{}` |
+| `machine_deployment_default.rke2.node_annotations` | dict specifying labels for MD nodes that will get the value base64 encoded, which would match a Kyverno ClusterPolicy to move labels to annotations | `{}` |
+| `machine_deployment_default.kubeadm` | mapped to `KubeadmConfigTemplate.spec.template.spec` | `{}` |
 | `machine_deployment_default.additional_commands.pre_bootstrap_commands` | set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider) | `[]` |
 | `machine_deployment_default.additional_commands.post_bootstrap_commands` | set additional postKubeadmCommands (for cabpk bootstrap_provider) or postRKE2Commands (for cabpr bootstrap_provider) | `[]` |
 | `machine_deployment_default.additional_files` | dict of files to be injected as CAPI MD Machine file
@@ -161,11 +169,11 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `machine_deployment_default.capo.identity_ref_secret.clouds_yaml` | (optional) OpenStack clouds.yaml content for CAPO MD nodes, defaults to `.capo.clouds_yaml` if not provided | `"replace_me"` |
 | `machine_deployment_default.capo.identity_ref_secret.clouds_yaml` | (optional) OpenStack clouds.yaml Secret name for CAPO MD nodes | `"replace_me"` |
 | `machine_deployment_default.capv.image_name` |  | `""` |
-| `machine_deployment_default.capv.diskGiB` | disk size for CP vSphereMachineTemplate | `25` |
-| `machine_deployment_default.capv.memoryMiB` | memory size for CP vSphereMachineTemplate | `8192` |
-| `machine_deployment_default.capv.numCPUs` | CPUs for CP vSphereMachineTemplate | `2` |
+| `machine_deployment_default.capv.diskGiB` | disk size for MD vSphereMachineTemplate | `25` |
+| `machine_deployment_default.capv.memoryMiB` | memory size for MD vSphereMachineTemplate | `8192` |
+| `machine_deployment_default.capv.numCPUs` | CPUs for MD vSphereMachineTemplate | `2` |
 | `machine_deployment_default.capm3.hostSelector.matchLabels.cluster-role` |  | `"worker"` |
-| `machine_deployment_default.capm3.nodeReuse` | boolean conditioning CAPM3 Machine controller to pick the same pool of CP BMHs' that were released during the upgrade operation, see [Metal3MachineTemplate.spec.nodeReuse](https://github.com/metal3-io/metal3-docs/blob/main/design/cluster-api-provider-metal3/node_reuse.md#node-reuse) | `true` |
+| `machine_deployment_default.capm3.nodeReuse` | boolean conditioning CAPM3 Machine controller to pick the same pool of MD BMHs' that were released during the upgrade operation, see [Metal3MachineTemplate.spec.nodeReuse](https://github.com/metal3-io/metal3-docs/blob/main/design/cluster-api-provider-metal3/node_reuse.md#node-reuse) | `true` |
 | `machine_deployment_default.capm3.automatedCleaningMode` | string, value "disabled" means don’t perform automated cleaning, while "metadata" enables automated cleaning for BM MD nodes | `"metadata"` |
 | `machine_deployment_default.capm3.networkData.provisioning_pool_interface` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
 | `machine_deployment_default.capm3.networkData.public_pool_interface` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |

@@ -7,7 +7,7 @@
   {{- $machine_additional_commands := $machine_deployment_def.additional_commands -}}
   {{- $machine_additional_files := $machine_deployment_def.additional_files -}}
 
-  {{/*********** Initialize the components of the RKE2ConfigTemplateSpec.spec.template.spec fields */}}
+  {{/*********** Initialize the components of the RKE2ConfigTemplate.spec.template.spec fields */}}
   {{- $base := tuple $envAll $machine_kubelet_extra_args $machine_rke2_specs $machine_additional_files | include "base-RKE2ConfigTemplateSpec" | fromYaml }}
   {{- $infra := include (printf "%s-RKE2ConfigTemplateSpec" $envAll.Values.capi_providers.infra_provider) $envAll | fromYaml }}
 
