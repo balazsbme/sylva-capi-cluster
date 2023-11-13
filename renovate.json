@@ -3,25 +3,6 @@
   "extends": [
     "config:recommended"
   ],
-  "customManagers": [
-    {
-      "customType": "regex",
-      "datasourceTemplate": "docker",
-      "fileMatch": ["values.yaml"],
-      "matchStrings": [
-        "repository:\\s(?<registryUrl>.*)\/(?<depName>.*)\\n\\s+tag:\\s(?<currentValue>.*)"
-      ],
-      "registryUrlTemplate": "https://{{{ registryUrl }}}"
-    },
-    {
-      "customType": "regex",
-      "datasourceTemplate": "helm",
-      "fileMatch": ["values.yaml"],
-      "matchStrings": [
-        "#\\s?renovate: registryUrl=(?<registryUrl>.*?) chart=(?<depName>.*?)\\n.*?version: (?<currentValue>.*)"
-      ]
-    }
-  ],
   "packageRules": [
     {
       "matchPackageNames": ["renovate-bot/renovate-runner"],
