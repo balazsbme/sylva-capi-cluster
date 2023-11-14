@@ -172,7 +172,7 @@ baremetal_hosts: {}
 #        disk: "/dev/sdb"
 
 kubelet_extra_args:
-  anonymous-auth: "true"
+  anonymous-auth: "false"
 rke2:
   additionalUserData:
     # strict: true # if true, warnings are treated as error when parsing config section
@@ -231,7 +231,7 @@ control_plane:
   # capv:
   #   image_name: replace_me # image used for CAPV CP nodes
   kubelet_extra_args:
-    anonymous-auth: "true"
+    anonymous-auth: "false"
   rke2:
     additionalUserData:
       # strict: true # if true, warnings are treated as error when parsing config section
@@ -329,7 +329,7 @@ machine_deployment_default: # set of default values for MachineDeployments
     labels: {}
     annotations: {}
   kubelet_extra_args:
-    anonymous-auth: "true"
+    anonymous-auth: "false"
   # infra_provider: capo # capd, capo, capm3 or capv
   rke2:
     additionalUserData:

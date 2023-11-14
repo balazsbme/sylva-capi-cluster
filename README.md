@@ -92,7 +92,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `baremetal_host_default.bmh_metadata.annotations` |  | `{}` |
 | `baremetal_host_default.bmh_spec` | [BMO BMH spec](https://github.com/metal3-io/baremetal-operator/blob/main/docs/api.md#baremetalhost-spec) | `{}` |
 | `baremetal_hosts` | set of BareMetalHosts | `{}` |
-| `kubelet_extra_args` | dict of kubelet args | `anonymous-auth: "true"` |
+| `kubelet_extra_args` | dict of kubelet args | `anonymous-auth: "false"` |
 | `rke2.additionalUserData` | mapped to `RKE2ControlPlane.spec.agentConfig.additionalUserData` & `RKE2ConfigTemplate.spec.template.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
 | `rke2.nodeLabels` | dict specifying labels for CP & MD nodes | `{}` |
 | `rke2.node_annotations` | dict specifying labels for MD nodes that will get the value base64 encoded, which would match a Kyverno ClusterPolicy to move labels to annotations | `{}` |
@@ -107,7 +107,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `additional_files.x.owner` | the ownership of the CAPI Machine file, e.g. "root:root" | `""` |
 | `additional_files.x.path` | (optional, defaults additional_files entry x) the full path on disk where to store the CAPI Machine file | `""` |
 | `additional_files.x.permissions` | the permissions to assign to the CAPI Machine file, e.g. "0640" | `""` |
-| `control_plane.kubelet_extra_args` |  | `anonymous-auth: "true"` |
+| `control_plane.kubelet_extra_args` |  | `anonymous-auth: "false"` |
 | `control_plane.rke2.additionalUserData` | mapped to `RKE2ControlPlane.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
 | `control_plane.rke2.nodeLabels` | dict specifying labels for CP nodes | `{}` |
 | `control_plane.rke2.node_annotations` | dict specifying labels for CP nodes that will get the value base64 encoded, which would match a Kyverno ClusterPolicy to move labels to annotations | `{}` |
@@ -142,7 +142,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `machine_deployment_default.replicas` | default number of worker nodes for each MachineDeployment | `0` |
 | `machine_deployment_default.metadata.labels` |  | `{}` |
 | `machine_deployment_default.metadata.annotations` |  | `{}` |
-| `machine_deployment_default.kubelet_extra_args` |  | `anonymous-auth: "true"` |
+| `machine_deployment_default.kubelet_extra_args` |  | `anonymous-auth: "false"` |
 | `machine_deployment_default.rke2.additionalUserData` | mapped to `RKE2ConfigTemplate.spec.template.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
 | `machine_deployment_default.rke2.nodeLabels` | dict specifying labels for MD nodes | `{}` |
 | `machine_deployment_default.rke2.node_annotations` | dict specifying labels for MD nodes that will get the value base64 encoded, which would match a Kyverno ClusterPolicy to move labels to annotations | `{}` |
