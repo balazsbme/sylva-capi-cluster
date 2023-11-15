@@ -7,6 +7,7 @@ joinConfiguration:
     name: {{`'{{ ds.meta_data.name }}'`}}
 ntp: {}
 preKubeadmCommands:
+  - set -e
   - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
   - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
   - sysctl --system
@@ -22,6 +23,7 @@ joinConfiguration:
     name: {{`'{{ ds.meta_data.name }}'`}}
 ntp: {}
 preKubeadmCommands:
+  - set -e
   - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
   - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
   - sysctl --system
@@ -38,6 +40,7 @@ joinConfiguration:
     criSocket: /var/run/containerd/containerd.sock
 ntp: {}
 preKubeadmCommands:
+  - set -e
   - hostname {{`"{{ ds.meta_data.hostname }}"`}}
   - echo "::1         ipv6-localhost ipv6-loopback" >/etc/hosts
   - echo "127.0.0.1   localhost" >>/etc/hosts
@@ -55,6 +58,7 @@ joinConfiguration:
     name: {{`'{{ ds.meta_data.name }}'`}}
 ntp: {}
 preKubeadmCommands:
+  - set -e
   # dummy; added to cover for the case of empty list of commands
   - hostname {{`"{{ ds.meta_data.local_hostname }}"`}}
   {{- if .Values.enable_longhorn }}

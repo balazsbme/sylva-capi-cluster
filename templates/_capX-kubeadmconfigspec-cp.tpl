@@ -19,6 +19,7 @@ clusterConfiguration:
       enable-hostpath-provisioner: "true"
 ntp: {}
 preKubeadmCommands:
+  - set -e
   - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
   - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
   - sysctl --system
@@ -27,6 +28,7 @@ preKubeadmCommands:
   - systemctl daemon-reload && systemctl restart containerd.service
 files: []
 postKubeadmCommands:
+  - set -e
   # dummy; added to cover for the case of empty list of commands
   - export KUBECONFIG=/etc/kubernetes/admin.conf
 {{- end }}
@@ -46,6 +48,7 @@ joinConfiguration:
 clusterConfiguration: {}
 ntp: {}
 preKubeadmCommands:
+  - set -e
   - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
   - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
   - sysctl --system
@@ -54,6 +57,7 @@ preKubeadmCommands:
   - systemctl daemon-reload && systemctl restart containerd.service
 files: []
 postKubeadmCommands:
+  - set -e
   # dummy; added to cover for the case of empty list of commands
   - export KUBECONFIG=/etc/kubernetes/admin.conf
 users: []
@@ -83,6 +87,7 @@ clusterConfiguration:
       cloud-provider: external
 ntp: {}
 preKubeadmCommands:
+  - set -e
   - hostname {{`"{{ ds.meta_data.hostname }}"`}}
   - echo "::1         ipv6-localhost ipv6-loopback" >/etc/hosts
   - echo "127.0.0.1   localhost" >>/etc/hosts
@@ -91,6 +96,7 @@ preKubeadmCommands:
   - update-ca-certificates
 files: []
 postKubeadmCommands:
+  - set -e
   # dummy; added to cover for the case of empty list of commands
   - export KUBECONFIG=/etc/kubernetes/admin.conf
 users:
@@ -120,6 +126,7 @@ clusterConfiguration:
       cloud-provider: baremetal
 ntp: {}
 preKubeadmCommands:
+  - set -e
   # dummy; added to cover for the case of empty list of commands
   - hostname {{`"{{ ds.meta_data.local_hostname }}"`}}
   {{- if .Values.enable_longhorn }}
@@ -127,6 +134,7 @@ preKubeadmCommands:
   {{- end }}
 files: []
 postKubeadmCommands:
+  - set -e
   # dummy; added to cover for the case of empty list of commands
   - export KUBECONFIG=/etc/kubernetes/admin.conf
 users: []

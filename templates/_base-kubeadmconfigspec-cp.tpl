@@ -10,6 +10,7 @@ joinConfiguration:
 clusterConfiguration: {}
 ntp: {{ .Values.ntp | toYaml | nindent 2 }}
 preKubeadmCommands:
+  - set -e
   {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.dns_resolver }}
   - systemctl restart systemd-resolved
   {{- end }}
@@ -44,5 +45,6 @@ files:
     []
 {{- end }}
 postKubeadmCommands:
+  - set -e
   - echo "Kubeadm bootstrap was successful" > /var/log/my-custom-file.log
 {{- end }}
