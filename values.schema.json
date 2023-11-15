@@ -1743,13 +1743,11 @@
         "properties": {
           "capm3": {
             "required": [
-              "public_pool_name",
               "public_pool_network",
               "public_pool_gateway",
               "public_pool_end",
               "public_pool_start",
               "public_pool_prefix",
-              "provisioning_pool_name",
               "provisioning_pool_network",
               "provisioning_pool_gateway",
               "provisioning_pool_end",
