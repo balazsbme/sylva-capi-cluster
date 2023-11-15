@@ -374,6 +374,14 @@ $defs:
               routes: # -------------------------------
                 $ref: "#/$defs/capm3-NetworkDataRoutev4"
 
+      provisioning_pool_interface:  # -------------------------------
+        type: string
+        $ref: "#/$defs/linux-ifname"
+
+      public_pool_interface:  # -------------------------------
+        type: string
+        $ref: "#/$defs/linux-ifname"
+
   capm3-machine:
     type: object
     # ideally we would use this: ...

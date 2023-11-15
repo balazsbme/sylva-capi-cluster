@@ -382,6 +382,14 @@
               }
             }
           }
+        },
+        "provisioning_pool_interface": {
+          "type": "string",
+          "$ref": "#/$defs/linux-ifname"
+        },
+        "public_pool_interface": {
+          "type": "string",
+          "$ref": "#/$defs/linux-ifname"
         }
       }
     },
@@ -1151,6 +1159,14 @@
               }
             }
           }
+        },
+        "provisioning_pool_interface": {
+          "type": "string",
+          "$ref": "#/$defs/linux-ifname"
+        },
+        "public_pool_interface": {
+          "type": "string",
+          "$ref": "#/$defs/linux-ifname"
         },
         "public_pool_name": {
           "type": "string"

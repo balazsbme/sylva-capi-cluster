@@ -124,6 +124,8 @@ capm3:
       #   services:
       #     dns:
       #     - "8.8.4.4"
+  provisioning_pool_interface: bond0
+#  public_pool_interface: bond0.13
 
 baremetal_host_default: {}
 #    credentials:
@@ -301,7 +303,7 @@ control_plane:
         #   prefix: 0
         #   gateway:
         #     string: "192.168.2.254"
-    provisioning_pool_interface: bond0
+    # provisioning_pool_interface: bond0
     # public_pool_interface: bond0.13
   network_interfaces: {}
     # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
@@ -404,7 +406,7 @@ machine_deployment_default: # set of default values for MachineDeployments
         #   prefix: 0
         #   gateway:
         #     string: "192.168.2.254"
-    provisioning_pool_interface: bond0
+    # provisioning_pool_interface: bond0
     # public_pool_interface: bond0.13
   network_interfaces: {} # set of default values for MachineDeployments network interfaces
 
