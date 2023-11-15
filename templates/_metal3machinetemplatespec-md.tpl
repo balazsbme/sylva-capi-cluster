@@ -294,13 +294,13 @@ networkData:
     {{- end }}
   networks:
     ipv4:
-    - id: {{ $machine_provisioning_pool_interface }}
+    - id: {{ $machine_provisioning_pool_interface | default $envAll.Values.capm3.provisioning_pool_interface | required "provisioning_pool_interface missing for a machine deployment; needs to be specified under capm3, machine_deployment_default.capm3 or machine_deployments.xxx.capm3" }}
       ipAddressFromIPPool: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.capm3.provisioning_pool_name }}
-      link: {{ $machine_provisioning_pool_interface }}
+      link: {{ $machine_provisioning_pool_interface | default $envAll.Values.capm3.provisioning_pool_interface | required "provisioning_pool_interface missing for a machine deployment; needs to be specified under capm3, machine_deployment_default.capm3 or machine_deployments.xxx.capm3" }}
       routes: {{ pluck "routes" ($envAll.Values.capm3.networkData.provisioning_pool_interface | default dict) ($machine_networkData.provisioning_pool_interface | default dict) | last | default list | toYaml | nindent 8 }}
-    - id: {{ $machine_public_pool_interface }}
+    - id: {{ $machine_public_pool_interface | default $envAll.Values.capm3.public_pool_interface | required "public_pool_interface missing for a machine deployment; needs to be specified under capm3, machine_deployment_default.capm3 or machine_deployments.xxx.capm3" }}
       ipAddressFromIPPool: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.capm3.public_pool_name }}
-      link: {{ $machine_public_pool_interface }}
+      link: {{ $machine_public_pool_interface | default $envAll.Values.capm3.public_pool_interface | required "public_pool_interface missing for a machine deployment; needs to be specified under capm3, machine_deployment_default.capm3 or machine_deployments.xxx.capm3" }}
       {{- if or $envAll.Values.capm3.networkData.public_pool_interface $machine_networkData.public_pool_interface }}
       routes:
 {{ pluck "routes" $envAll.Values.capm3.networkData.public_pool_interface $machine_networkData.public_pool_interface | last | toYaml | indent 8 }}

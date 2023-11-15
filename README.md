@@ -71,12 +71,14 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `capm3.public_pool_end` |  | `"172.20.36.150"` |
 | `capm3.public_pool_start` |  | `"172.20.36.140"` |
 | `capm3.public_pool_prefix` |  | `"26"` |
+| `capm3.public_pool_interface` |  | `""` |
 | `capm3.provisioning_pool_name` |  | `"provisioning-pool"` |
 | `capm3.provisioning_pool_network` |  | `"172.20.39.192"` |
 | `capm3.provisioning_pool_gateway` |  | `"172.20.39.193"` |
 | `capm3.provisioning_pool_end` |  | `"172.20.39.219"` |
 | `capm3.provisioning_pool_start` |  | `"172.20.39.213"` |
 | `capm3.provisioning_pool_prefix` |  | `"26"` |
+| `capm3.provisioning_pool_interface` |  | `"bond0"` |
 | `capm3.dns_server` |  | `"10.193.21.160"` |
 | `capm3.machine_image_url` | URL for BM CP & MD node image on a webserver | `"http://55.55.55.55/ubuntu-22.04-plain.qcow2"` |
 | `capm3.machine_image_format` | format for BM CP & MD node image | `"qcow2"` |
