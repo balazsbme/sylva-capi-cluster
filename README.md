@@ -81,7 +81,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `capm3.machine_image_url` | URL for BM CP & MD node image on a webserver | `"http://55.55.55.55/ubuntu-22.04-plain.qcow2"` |
 | `capm3.machine_image_format` | format for BM CP & MD node image | `"qcow2"` |
 | `capm3.machine_image_checksum` | checksum for BM CP & MD node image, hosted on a webserver | `"http://55.55.55.55/ubuntu-22.04-plain.qcow2.sha256sum"` |
-| `capm3.machine_image_checksum_type` | checksum type for BM CP & MD node image | `"md5"` |
+| `capm3.machine_image_checksum_type` | checksum type for BM CP & MD node image | `"sha256"` |
 | `capm3.nodeReuse` | boolean conditioning CAPM3 Machine controller to pick the same pool of BMHs' that were released during the upgrade operation, see [Metal3MachineTemplate.spec.nodeReuse](https://github.com/metal3-io/metal3-docs/blob/main/design/cluster-api-provider-metal3/node_reuse.md#node-reuse) | `true` |
 | `capm3.automatedCleaningMode` | string, value "disabled" means don’t perform [automated cleaning](https://docs.openstack.org/ironic/latest/admin/cleaning.html#automated-cleaning), while "metadata" enables automated cleaning for BM CP & MD nodes | `"metadata"` |
 | `capm3.networkData.provisioning_pool_interface` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
@@ -304,7 +304,7 @@ capm3:
   machine_image_url: http://55.55.55.55/ubuntu-22.04-plain.qcow2 # URL for BM CP & MD node image on a webserver
   machine_image_format: qcow2 # format for BM CP & MD node image
   machine_image_checksum: http://55.55.55.55/ubuntu-22.04-plain.qcow2.sha256sum # checksum for BM CP & MD node image, hosted on a webserver
-  machine_image_checksum_type: md5 # checksum type for BM CP & MD node image
+  machine_image_checksum_type: sha256 # checksum type for BM CP & MD node image
 
 control_plane: # Docker/OpenStack/vSphere image name for CP only
   capd:
@@ -317,7 +317,7 @@ control_plane: # Docker/OpenStack/vSphere image name for CP only
     machine_image_url: "replace_me" # URL for BM CP image on a webserver
     machine_image_format: qcow2 # format for BM CP node image
     machine_image_checksum: "replace_me" # checksum for BM CP node image, hosted on a webserver
-    machine_image_checksum_type: md5 # checksum type for BM CP node image
+    machine_image_checksum_type: sha256 # checksum type for BM CP node image
 
 machine_deployment_default: # OpenStack/vSphere image name for all MDs
   capo:
@@ -328,7 +328,7 @@ machine_deployment_default: # OpenStack/vSphere image name for all MDs
     machine_image_url: "replace_me" # URL for BM MD node image on a webserver
     machine_image_format: qcow2 # format for BM MD node image
     machine_image_checksum: "replace_me" # checksum for BM MD node image, hosted on a webserver
-    machine_image_checksum_type: md5 # checksum type for BM MD node image
+    machine_image_checksum_type: sha256 # checksum type for BM MD node image
 
 machine_deployments: # OpenStack/vSphere image name for specifc MD only (no MD for CAPD)
   md0:

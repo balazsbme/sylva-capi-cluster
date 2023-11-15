@@ -110,7 +110,7 @@ capm3:
   machine_image_url: http://55.55.55.55/ubuntu-22.04-plain.qcow2 # URL for BM CP & MD node image on a webserver
   machine_image_format: qcow2 # format for BM CP & MD node image
   machine_image_checksum: http://55.55.55.55/ubuntu-22.04-plain.qcow2.sha256sum # checksum for BM CP & MD node image, hosted on a webserver
-  machine_image_checksum_type: md5 # checksum type for BM CP & MD node image
+  machine_image_checksum_type: sha256 # checksum type for BM CP & MD node image
   nodeReuse: true # if true CAPM3 Machine controller will pick the same pool of BMHs' that were released during the upgrade operation
   automatedCleaningMode: "metadata" # setting it to disabled means don’t perform [automated cleaning](https://docs.openstack.org/ironic/latest/admin/cleaning.html#automated-cleaning), while metadata value enables automated cleaning; useful for [disabling disk cleaning before upgrading the cluster nodes](https://github.com/metal3-io/metal3-docs/blob/main/design/cluster-api-provider-metal3/allow_disabling_node_disk_cleaning.md#design-details)
   networkData:
@@ -282,7 +282,7 @@ control_plane:
     # machine_image_url: # URL for BM CP image on a webserver
     # machine_image_format: qcow2 # format for BM CP node image
     # machine_image_checksum: # checksum for BM CP node image, hosted on a webserver
-    # machine_image_checksum_type: md5 # checksum type for BM CP node image
+    # machine_image_checksum_type: sha256 # checksum type for BM CP node image
     # nodeReuse: true # if true CAPM3 Machine controller will pick the same pool of CP BMHs' that were released during the upgrade operation
     # automatedCleaningMode: "metadata" # setting it to disabled means don’t perform [automated cleaning](https://docs.openstack.org/ironic/latest/admin/cleaning.html#automated-cleaning) for CP Machines, while metadata value enables automated cleaning
     hostSelector:  # criteria for matching labels on BareMetalHost objects; can be used to limit the set of available BareMetalHost objects chosen for this Machine type; see `kubectl explain metal3machinetemplate.spec.template.spec.hostSelector`
@@ -385,7 +385,7 @@ machine_deployment_default: # set of default values for MachineDeployments
     # machine_image_url: # URL for BM MD node image on a webserver
     # machine_image_format: qcow2 # format for BM MD node image
     # machine_image_checksum: # checksum for BM MD node image, hosted on a webserver
-    # machine_image_checksum_type: md5 # checksum type for BM MD node image
+    # machine_image_checksum_type: sha256 # checksum type for BM MD node image
     # nodeReuse: true # if true CAPM3 Machine controller will pick the same pool of MD BMHs' that were released during the upgrade operation
     # automatedCleaningMode: "metadata" # setting it to disabled means don’t perform [automated cleaning](https://docs.openstack.org/ironic/latest/admin/cleaning.html#automated-cleaning) for MD Machines, while metadata value enables automated cleaning
     hostSelector:  # criteria for matching labels on BareMetalHost objects; can be used to limit the set of available BareMetalHost objects chosen for this Machine type; see `kubectl explain metal3machinetemplate.spec.template.spec.hostSelector`
@@ -419,7 +419,7 @@ machine_deployments: {} # set of MachineDeployments
   #     machine_image_url: # URL for BM MD node image on a webserver
   #     machine_image_format: qcow2 # format for BM MD node image
   #     machine_image_checksum: # checksum for BM MD node image, hosted on a webserver
-  #     machine_image_checksum_type: md5 # checksum type for BM MD node image
+  #     machine_image_checksum_type: sha256 # checksum type for BM MD node image
   #     hostSelector:
   #       matchLabels:
   #         cluster-role: worker-intensive
