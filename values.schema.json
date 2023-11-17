@@ -783,6 +783,9 @@
             }
           }
         },
+        "compute_class": {
+          "type": "object"
+        },
         "kubelet_extra_args": {
           "type": "object"
         },
@@ -1499,6 +1502,21 @@
         }
       }
     },
+    "compute_classes": {
+      "type": "object"
+    },
+    "compute_class": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object"
+        }
+      }
+    },
     "kubelet_extra_args": {
       "type": "object"
     },
@@ -1515,6 +1533,18 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "compute_class": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "params": {
+              "type": "object"
+            }
+          }
+        },
         "kubelet_extra_args": {
           "type": "object"
         },

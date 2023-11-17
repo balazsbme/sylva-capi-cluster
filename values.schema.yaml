@@ -647,6 +647,9 @@ $defs:
           annotations:  # -------------------------------
             type: object
 
+      compute_class:
+        type: object
+
       kubelet_extra_args:  # -------------------------------
         type: object
 
@@ -1145,6 +1148,20 @@ properties:
       kube_vip:  # -------------------------------
         $ref: "#/$defs/container-image"
 
+  compute_classes:
+    type: object
+
+  compute_class:  # -------------------------------
+    type: object
+    additionalProperties: false
+    properties:
+
+      name:  # -------------------------------
+        type: string
+
+      params:  # -------------------------------
+        type: object
+
   kubelet_extra_args:  # -------------------------------
     type: object
 
@@ -1161,6 +1178,17 @@ properties:
     type: object
     additionalProperties: false
     properties:
+
+      compute_class:  # -------------------------------
+        type: object
+        additionalProperties: false
+        properties:
+
+          name:  # -------------------------------
+            type: string
+
+          params:  # -------------------------------
+            type: object
 
       kubelet_extra_args:  # -------------------------------
         type: object

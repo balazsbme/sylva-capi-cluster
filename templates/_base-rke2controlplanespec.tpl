@@ -1,21 +1,23 @@
 {{- define "base-RKE2ControlPlaneSpec" }}
+{{- $envAll := index . 0 -}}
+{{- $compute_class := index . 1 -}}
 
 registrationMethod: address
-registrationAddress: {{ .Values.cluster_external_ip }}
+registrationAddress: {{ $envAll.Values.cluster_external_ip }}
 agentConfig:
-{{- if .Values.cis_profile }}
-  cisProfile: {{ .Values.cis_profile }}
+{{- if $envAll.Values.cis_profile }}
+  cisProfile: {{ $envAll.Values.cis_profile }}
 {{- end }}
   additionalUserData:
-    config: |{{ mergeOverwrite (dict) .Values.rke2.additionalUserData.config .Values.control_plane.rke2.additionalUserData.config | toYaml | nindent 6 }}
-    strict: {{ pluck "strict" .Values.rke2.additionalUserData .Values.control_plane.rke2.additionalUserData | last | default false | toYaml }}
+    config: |{{ mergeOverwrite (dict) $envAll.Values.rke2.additionalUserData.config $envAll.Values.control_plane.rke2.additionalUserData.config $compute_class.agentConfig.additionalUserData.config | toYaml | nindent 6 }}
+    strict: {{ pluck "strict" $envAll.Values.rke2.additionalUserData $envAll.Values.control_plane.rke2.additionalUserData | last | default false | toYaml }}
   nodeLabels:
-    {{ range $node_label_key, $node_label_value := mergeOverwrite (deepCopy .Values.rke2.nodeLabels) (.Values.control_plane.rke2.nodeLabel | default dict) }}
+    {{ range $node_label_key, $node_label_value := mergeOverwrite (deepCopy $envAll.Values.rke2.nodeLabels) ($envAll.Values.control_plane.rke2.nodeLabels | default dict) ($compute_class.agentConfig.nodeLabels | default dict) }}
     - {{ printf "%s=%s" $node_label_key $node_label_value }}
     {{ end }}
 
     {{/* creating node labels with b64enc values, which would mutate to a node annotation through Kyverno ClusterPolicy */}}
-    {{ range $node_label_key, $node_label_value := mergeOverwrite (deepCopy .Values.rke2.node_annotations) (.Values.control_plane.rke2.node_annotations | default dict) }}
+    {{ range $node_label_key, $node_label_value := mergeOverwrite (deepCopy $envAll.Values.rke2.node_annotations) ($envAll.Values.control_plane.rke2.node_annotations | default dict) }}
       {{- $node_label_value_b64e_syntax_compliant := $node_label_value | b64enc | replace "=" "-x" }}
 
       {{/*********** handle the "Valid label value must be 63 characters or less" K8s requirement
@@ -63,67 +65,69 @@ agentConfig:
     - {{ printf "%s=%s" $node_label_key $node_label_value_b64e_syntax_compliant }}
       {{- end }}
     {{ end }}
-  version: {{ .Values.k8s_version }}
-  airGapped: {{ .Values.air_gapped }}
+  version: {{ $envAll.Values.k8s_version }}
+  airGapped: {{ $envAll.Values.air_gapped }}
   nodeTaints: []
   kubelet:
     extraArgs:
-      {{ range $kubelet_flag_key, $kubelet_flag_value := mergeOverwrite (deepCopy .Values.kubelet_extra_args) (deepCopy .Values.control_plane.kubelet_extra_args) }}
+      {{- $kubelet_extra_args := mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) (deepCopy $envAll.Values.control_plane.kubelet_extra_args) }}
+      {{- tuple $kubelet_extra_args $compute_class.agentConfig.kubelet.extraArgs | include "merge-append" }}
+      {{ range $kubelet_flag_key, $kubelet_flag_value := $kubelet_extra_args }}
       - {{ printf "%s=%s" $kubelet_flag_key $kubelet_flag_value | quote }}
       {{ end }}
-  {{- if .Values.ntp }}
+  {{- if $envAll.Values.ntp }}
   ntp:
-{{ .Values.ntp | toYaml | indent 4 }} {{/* this line needs to have no leading spaces to ensure correct rendering */}}
+{{ $envAll.Values.ntp | toYaml | indent 4 }} {{/* this line needs to have no leading spaces to ensure correct rendering */}}
   {{- end }}
 serverConfig:
-  cni: {{ .Values.default_cni }}
+  cni: {{ $envAll.Values.default_cni }}
 preRKE2Commands:
   - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
   - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
   - sysctl --system
-  {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.dns_resolver }}
+  {{- if and (not (eq $envAll.Values.capi_providers.infra_provider "capd")) $envAll.Values.dns_resolver }}
   - systemctl restart systemd-resolved
   {{- end }}
-  {{- if .Values.proxies.http_proxy }}
-  - export HTTP_PROXY={{ .Values.proxies.http_proxy }}
-  - export HTTPS_PROXY={{ .Values.proxies.https_proxy }}
-  - export NO_PROXY={{ .Values.proxies.no_proxy }}
+  {{- if $envAll.Values.proxies.http_proxy }}
+  - export HTTP_PROXY={{ $envAll.Values.proxies.http_proxy }}
+  - export HTTPS_PROXY={{ $envAll.Values.proxies.https_proxy }}
+  - export NO_PROXY={{ $envAll.Values.proxies.no_proxy }}
   {{- end }}
   - echo 'alias ctr="/var/lib/rancher/rke2/bin/ctr --namespace k8s.io --address /run/k3s/containerd/containerd.sock"' >> /root/.bashrc
   - echo 'alias crictl="/var/lib/rancher/rke2/bin/crictl --runtime-endpoint /run/k3s/containerd/containerd.sock"' >> /root/.bashrc
   - echo 'alias kubectl="KUBECONFIG=/etc/rancher/rke2/rke2.yaml /var/lib/rancher/rke2/bin/kubectl"' >> /root/.bashrc
 files:
 {{ $rke2cpfiles := list }}
-{{- if .Values.cis_profile }}
-    {{- if eq .Values.cis_profile "cis-1.6" }}
-        {{ $rke2cpfiles = include "kubernetes_rke2_metallb_psp" . | append $rke2cpfiles }}
-        {{ $rke2cpfiles = include "kubernetes_rke2_tigera_psp" . | append $rke2cpfiles  }}
+{{- if $envAll.Values.cis_profile }}
+    {{- if eq $envAll.Values.cis_profile "cis-1.6" }}
+        {{ $rke2cpfiles = include "kubernetes_rke2_metallb_psp" $envAll | append $rke2cpfiles }}
+        {{ $rke2cpfiles = include "kubernetes_rke2_tigera_psp" $envAll | append $rke2cpfiles  }}
     {{- end }}
 {{- end }}
-{{- if .Values.dns_resolver }}
-    {{- $rke2cpfiles = include "resolv_conf" . | append $rke2cpfiles -}}
+{{- if $envAll.Values.dns_resolver }}
+    {{- $rke2cpfiles = include "resolv_conf" $envAll | append $rke2cpfiles -}}
 {{- end }}
-{{- if (.Values.registry_mirrors | dig "hosts_config" "") }}
-    {{- $rke2cpfiles = include "registry_mirrors" . | append $rke2cpfiles  -}}
+{{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") }}
+    {{- $rke2cpfiles = include "registry_mirrors" $envAll | append $rke2cpfiles  -}}
 {{- end }}
-{{- if .Values.proxies.http_proxy }}
-    {{- $rke2cpfiles = include "rke2_server_containerd_proxy" . | append $rke2cpfiles -}}
-    {{- $rke2cpfiles = include "rke2_agent_containerd_proxy" . | append $rke2cpfiles -}}
+{{- if $envAll.Values.proxies.http_proxy }}
+    {{- $rke2cpfiles = include "rke2_server_containerd_proxy" $envAll | append $rke2cpfiles -}}
+    {{- $rke2cpfiles = include "rke2_agent_containerd_proxy" $envAll | append $rke2cpfiles -}}
 {{- end }}
-{{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") (eq .Values.capi_providers.infra_provider "capm3") }}
-    {{- $rke2cpfiles = include "kubernetes_rke2_ingress" . | append $rke2cpfiles  -}}
-    {{- $rke2cpfiles = include "kubernetes_rke2_metallb" . | append $rke2cpfiles  -}}
-    {{- $rke2cpfiles = include "kubernetes_rke2_metallb_l3" . | append $rke2cpfiles  -}}
-    {{- $rke2cpfiles = include "kubernetes_rke2_vip" . | append $rke2cpfiles  -}}
-    {{- $rke2cpfiles = include "rke2_config_toml" . | append $rke2cpfiles  -}}
-{{- if (eq .Values.default_cni "calico") }}
-    {{- $rke2cpfiles = include "rke2_calico_helm_chart_config" . | append $rke2cpfiles -}}
+{{- if or (eq $envAll.Values.capi_providers.infra_provider "capo") (eq $envAll.Values.capi_providers.infra_provider "capv") (eq $envAll.Values.capi_providers.infra_provider "capm3") }}
+    {{- $rke2cpfiles = include "kubernetes_rke2_ingress" $envAll | append $rke2cpfiles  -}}
+    {{- $rke2cpfiles = include "kubernetes_rke2_metallb" $envAll | append $rke2cpfiles  -}}
+    {{- $rke2cpfiles = include "kubernetes_rke2_metallb_l3" $envAll | append $rke2cpfiles  -}}
+    {{- $rke2cpfiles = include "kubernetes_rke2_vip" $envAll | append $rke2cpfiles  -}}
+    {{- $rke2cpfiles = include "rke2_config_toml" $envAll | append $rke2cpfiles  -}}
+{{- if (eq $envAll.Values.default_cni "calico") }}
+    {{- $rke2cpfiles = include "rke2_calico_helm_chart_config" $envAll | append $rke2cpfiles -}}
 {{- end }}
-    {{- $rke2cpfiles = include "rke2_coredns_helm_chart_config" . | append $rke2cpfiles -}}
+    {{- $rke2cpfiles = include "rke2_coredns_helm_chart_config" $envAll | append $rke2cpfiles -}}
 {{- end }}
-{{- $additional_files := mergeOverwrite (deepCopy .Values.additional_files) (deepCopy .Values.control_plane.additional_files) }}
+{{- $additional_files := mergeOverwrite (deepCopy $envAll.Values.additional_files) (deepCopy $envAll.Values.control_plane.additional_files) }}
 {{- if $additional_files }}
-    {{- $rke2cpfiles = tuple . $additional_files | include "additional_files" | append $rke2cpfiles -}}
+    {{- $rke2cpfiles = tuple $envAll $additional_files | include "additional_files" | append $rke2cpfiles -}}
 {{- end }}
 {{- if $rke2cpfiles -}}
 {{- range $rke2cpfiles }}

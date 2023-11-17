@@ -7,8 +7,13 @@
   {{- $machine_additional_commands := $machine_deployment_def.additional_commands -}}
   {{- $machine_additional_files := $machine_deployment_def.additional_files -}}
 
+  {{/*********** Initialize the compute classes */}}
+  {{- $compute_class := mergeOverwrite (deepCopy $envAll.Values.compute_class) $machine_deployment_def.compute_class }}
+  {{- $compute_classes := mergeOverwrite (tuple . $compute_class | include "default_compute_classes" | fromYaml) $envAll.Values.compute_classes }}
+  {{- $compute_class := index $compute_classes $compute_class.name }}
+
   {{/*********** Initialize the components of the RKE2ConfigTemplate.spec.template.spec fields */}}
-  {{- $base := tuple $envAll $machine_kubelet_extra_args $machine_rke2_specs $machine_additional_files | include "base-RKE2ConfigTemplateSpec" | fromYaml }}
+  {{- $base := tuple $envAll $machine_kubelet_extra_args $machine_rke2_specs $machine_additional_files $compute_class | include "base-RKE2ConfigTemplateSpec" | fromYaml }}
   {{- $infra := include (printf "%s-RKE2ConfigTemplateSpec" $envAll.Values.capi_providers.infra_provider) $envAll | fromYaml }}
 
 agentConfig: {{ mergeOverwrite $base.agentConfig $infra.agentConfig (dict "kubelet" (dict "extraArgs" (concat $base.agentConfig.kubelet.extraArgs $infra.agentConfig.kubelet.extraArgs))) | toYaml | nindent 2 }}
@@ -24,8 +29,13 @@ preRKE2Commands:
 {{- end }}
 files: {{ concat $base.files $infra.files | toYaml | nindent 2 }}
 postRKE2Commands:
+{{- if ( or $d_additional_commands.post_bootstrap_commands $compute_class.post_bootstrap_commands ) }}
 {{- if $md_additional_commands.post_bootstrap_commands }}
   {{ $md_additional_commands.post_bootstrap_commands | toYaml | nindent 2 }}
+{{- end }}
+{{- if $compute_class.post_bootstrap_commands }}
+  {{ $compute_class.post_bootstrap_commands | toYaml | nindent 2 }}
+{{- end }}
 {{- else }}
   []
 {{- end }}

@@ -5,16 +5,17 @@
 {{- $machine_rke2_nodeLabels := (index . 2).nodeLabels -}}
 {{- $machine_rke2_node_annotations := (index . 2).node_annotations -}}
 {{- $machine_additional_files := index . 3 -}}
+{{- $compute_class := index . 4 -}}
 
 agentConfig:
 {{- if $envAll.Values.cis_profile }}
   cisProfile: {{ $envAll.Values.cis_profile }}
 {{- end }}
   additionalUserData:
-    config: |{{ mergeOverwrite (dict) $envAll.Values.rke2.additionalUserData.config $machine_rke2_additionalUserData.config | toYaml | nindent 6 }}
+    config: |{{ mergeOverwrite (dict) $envAll.Values.rke2.additionalUserData.config $machine_rke2_additionalUserData.config $compute_class.agentConfig.additionalUserData.config | toYaml | nindent 6 }}
     strict: {{ pluck "strict" $envAll.Values.rke2.additionalUserData $machine_rke2_additionalUserData | last | default false | toYaml }}
   nodeLabels:
-    {{ range $node_label_key, $node_label_value := mergeOverwrite (deepCopy $envAll.Values.rke2.nodeLabels) ($machine_rke2_nodeLabels | default dict) }}
+    {{ range $node_label_key, $node_label_value := mergeOverwrite (deepCopy $envAll.Values.rke2.nodeLabels) ($machine_rke2_nodeLabels | default dict) ($compute_class.agentConfig.nodeLabels | default dict) }}
     - {{ printf "%s=%s" $node_label_key $node_label_value }}
     {{ end }}
 
@@ -71,7 +72,9 @@ agentConfig:
   airGapped: {{ $envAll.Values.air_gapped }}
   kubelet:
     extraArgs:
-      {{ range $kubelet_flag_key, $kubelet_flag_value := mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) $machine_kubelet_extra_args }}
+      {{- $kubelet_extra_args := mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) $machine_kubelet_extra_args }}
+      {{- tuple $kubelet_extra_args $compute_class.agentConfig.kubelet.extraArgs | include "merge-append" }}
+      {{ range $kubelet_flag_key, $kubelet_flag_value := $kubelet_extra_args }}
       - {{ printf "%s=%s" $kubelet_flag_key $kubelet_flag_value | quote }}
       {{ end }}
   {{- if $envAll.Values.ntp }}

@@ -173,6 +173,21 @@ baremetal_hosts: {}
 #      annotations:
 #        disk: "/dev/sdb"
 
+compute_classes: {}
+
+compute_class:
+  name: basic
+  params: # specify the parameters for intensive, sriov or dpdk classes
+    cpu_pinning: false
+  #   hugepagesz_2M: 1024
+  #   hugepagesz_1G: 12
+  #   default_hugepagesz: 1G
+  #   topology_manager_policy: restricted
+  #   pci_devices: # specify the interfaces used for dpdk class
+  #     - 0000:48:00.2
+  #     - 0000:48:00.3
+
+
 kubelet_extra_args:
   anonymous-auth: "false"
 rke2:
@@ -236,6 +251,18 @@ control_plane:
   #   image_name: replace_me # image used for CAPO CP nodes
   # capv:
   #   image_name: replace_me # image used for CAPV CP nodes
+  compute_class: {}
+  #   name: specify compute class to be used for CP nodes
+  #   params:
+  #     hugepagesz_2M: 1024
+  #     hugepagesz_1G: 12
+  #     default_hugepagesz: 1G
+  #     topology_manager_policy: restricted
+  #     cpu_pinning: true
+  #     pci_devices:
+  #       - 0000:48:00.2
+  #       - 0000:48:00.3
+
   kubelet_extra_args:
     anonymous-auth: "false"
   rke2:
@@ -339,6 +366,18 @@ machine_deployment_default: # set of default values for MachineDeployments
   metadata:
     labels: {}
     annotations: {}
+  compute_class: {}
+  #   name: specify compute class to be used for MD nodes
+  #   params:
+  #     hugepagesz_2M: 1024
+  #     hugepagesz_1G: 12
+  #     default_hugepagesz: 1G
+  #     topology_manager_policy: restricted
+  #     cpu_pinning: true
+  #     pci_devices:
+  #       - 0000:48:00.2
+  #       - 0000:48:00.3
+
   kubelet_extra_args:
     anonymous-auth: "false"
   # infra_provider: capo # capd, capo, capm3 or capv
@@ -426,6 +465,17 @@ machine_deployments: {} # set of MachineDeployments
   #   metadata:
   #     labels:
   #       mdLabel: mdLabelValue0
+  #   compute_class:
+  #     name: specify compute class to be used for this MD nodes
+  #     params:
+  #       hugepagesz_2M: 1024
+  #       hugepagesz_1G: 12
+  #       default_hugepagesz: 1G
+  #       topology_manager_policy: restricted
+  #       cpu_pinning: true
+  #       pci_devices:
+  #         - 0000:48:00.2
+  #         - 0000:48:00.3
   #   capm3:
   #     machine_image_url: # URL for BM MD node image on a webserver
   #     machine_image_format: qcow2 # format for BM MD node image
