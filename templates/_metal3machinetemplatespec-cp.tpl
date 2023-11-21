@@ -30,11 +30,13 @@ spec:
 # TODO: try to templatize, get diff with https://github.com/metal3-io/cluster-api-provider-metal3/blob/6a9fe1d9e9fbea791094a709d5e79ad99c63b34b/examples/machinedeployment/machinedeployment.yaml#LL56C1-L136C18
 clusterName: {{ .Values.name }}
 metaData:
+  {{- if not .Values.capm3.dhcp_enable }}
   ipAddressesFromIPPool:
   - kind: IPPool
     apiGroup: ipam.metal3.io
     name: {{ printf "%s-%s" .Values.name .Values.capm3.provisioning_pool_name }}
     key: provisioningIP
+  {{- end }}
   objectNames:
   - key: name
     object: machine
@@ -42,11 +44,13 @@ metaData:
     object: machine
   - key: local_hostname
     object: machine
+  {{- if not .Values.capm3.dhcp_enable }}
   prefixesFromIPPool:
   - kind: IPPool
     apiGroup: ipam.metal3.io
     name: {{ printf "%s-%s" .Values.name .Values.capm3.provisioning_pool_name }}
     key: provisioningCIDR
+  {{- end }}
   {{- if .Values.enable_longhorn }}
   fromLabels:
   - key: longhorn
@@ -92,6 +96,13 @@ networkData:
     {{- end }}
     {{- end }}
   networks:
+    {{- if .Values.capm3.dhcp_enable }}
+    ipv4DHCP:
+    - id: {{ .Values.control_plane.capm3.provisioning_pool_interface | default .Values.capm3.provisioning_pool_interface | required "provisioning_pool_interface needs to be specified under capm3 or control_plane.capm3" }}
+      link: {{ .Values.control_plane.capm3.provisioning_pool_interface | default .Values.capm3.provisioning_pool_interface | required "provisioning_pool_interface needs to be specified under capm3 or control_plane.capm3" }}
+    - id: {{ .Values.control_plane.capm3.public_pool_interface | default .Values.capm3.public_pool_interface | required "public_pool_interface needs to be specified under capm3 or control_plane.capm3" }}
+      link: {{ .Values.control_plane.capm3.public_pool_interface | default .Values.capm3.public_pool_interface | required "public_pool_interface needs to be specified under capm3 or control_plane.capm3" }}
+    {{- else }}
     ipv4:
     - id: {{ .Values.control_plane.capm3.provisioning_pool_interface | default .Values.capm3.provisioning_pool_interface | required "provisioning_pool_interface needs to be specified under capm3 or control_plane.capm3" }}
       ipAddressFromIPPool: {{ printf "%s-%s" .Values.name .Values.capm3.provisioning_pool_name }}
@@ -109,6 +120,7 @@ networkData:
             fromIPPool: {{ printf "%s-%s" .Values.name .Values.capm3.public_pool_name }}
           network: 0.0.0.0
       {{- end }}
+    {{- end }}
   services:
     dns:
     - {{ .Values.capm3.dns_server }}

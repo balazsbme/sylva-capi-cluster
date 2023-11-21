@@ -1215,6 +1215,13 @@
         "dns_server": {
           "type": "string",
           "format": "ipv4"
+        },
+        "cluster_provision_external_ip": {
+          "type": "string",
+          "format": "ipv4"
+        },
+        "dhcp_enable": {
+          "type": "boolean"
         }
       }
     },

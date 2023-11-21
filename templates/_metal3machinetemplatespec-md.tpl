@@ -243,11 +243,13 @@ metaData:
     object: machine
   - key: local_hostname
     object: machine
+  {{- if not $envAll.Values.capm3.dhcp_enable }}
   prefixesFromIPPool:
   - kind: IPPool
     apiGroup: ipam.metal3.io
     name: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.capm3.provisioning_pool_name }}
     key: provisioningCIDR
+  {{- end }}
   {{- if $envAll.Values.enable_longhorn }}
   fromLabels:
   - key: longhorn
@@ -293,6 +295,13 @@ networkData:
     {{- end }}
     {{- end }}
   networks:
+    {{- if $envAll.Values.capm3.dhcp_enable }}
+    ipv4DHCP:
+    - id: {{ $machine_provisioning_pool_interface | default $envAll.Values.capm3.provisioning_pool_interface | required "provisioning_pool_interface missing for a machine deployment; needs to be specified under capm3, machine_deployment_default.capm3 or machine_deployments.xxx.capm3" }}
+      link: {{$machine_provisioning_pool_interface | default $envAll.Values.capm3.provisioning_pool_interface | required "provisioning_pool_interface missing for a machine deployment; needs to be specified under capm3, machine_deployment_default.capm3 or machine_deployments.xxx.capm3" }}
+    - id: {{ $machine_public_pool_interface | default $envAll.Values.capm3.public_pool_interface | required "public_pool_interface missing for a machine deployment; needs to be specified under capm3, machine_deployment_default.capm3 or machine_deployments.xxx.capm3" }}
+      link: {{ $machine_public_pool_interface | default $envAll.Values.capm3.public_pool_interface | required "public_pool_interface missing for a machine deployment; needs to be specified under capm3, machine_deployment_default.capm3 or machine_deployments.xxx.capm3" }}
+    {{- else }}
     ipv4:
     - id: {{ $machine_provisioning_pool_interface | default $envAll.Values.capm3.provisioning_pool_interface | required "provisioning_pool_interface missing for a machine deployment; needs to be specified under capm3, machine_deployment_default.capm3 or machine_deployments.xxx.capm3" }}
       ipAddressFromIPPool: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.capm3.provisioning_pool_name }}
@@ -310,6 +319,7 @@ networkData:
           fromIPPool: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.capm3.public_pool_name }}
         network: 0.0.0.0
       {{- end }}
+    {{- end }}
   services:
     dns:
     - {{ $envAll.Values.capm3.dns_server }}
