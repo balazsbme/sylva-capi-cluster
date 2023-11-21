@@ -25,6 +25,8 @@ kind: Secret
 metadata:
   name: {{ printf "%s-%s" $envAll.Values.name $bmh_name }}-secret
   namespace: {{ $envAll.Release.Namespace }}
+  annotations:
+    helm.toolkit.fluxcd.io/driftDetection: disabled
 type: Opaque
 stringData:
   username: {{ $bmh_credentials.username }}
