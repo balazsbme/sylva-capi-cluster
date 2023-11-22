@@ -3,6 +3,7 @@
 {{- $machine_kubelet_extra_args := index . 1 -}}
 {{- $machine_rke2_additionalUserData := (index . 2).additionalUserData -}}
 {{- $machine_rke2_nodeLabels := (index . 2).nodeLabels -}}
+{{- $machine_rke2_nodeAnnotations := (index . 2).nodeAnnotations -}}
 {{- $machine_rke2_node_annotations := (index . 2).node_annotations -}}
 {{- $machine_additional_files := index . 3 -}}
 
@@ -67,6 +68,7 @@ agentConfig:
     - {{ printf "%s=%s" $node_label_key $node_label_value_b64e_syntax_compliant }}
       {{- end }}
     {{ end }}
+  nodeAnnotations: {{ mergeOverwrite (deepCopy $envAll.Values.rke2.nodeAnnotations) ($machine_rke2_nodeAnnotations | default dict) | toYaml | nindent 4 }}
   version: {{ $envAll.Values.k8s_version }}
   airGapped: {{ $envAll.Values.air_gapped }}
   kubelet:

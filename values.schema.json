@@ -127,6 +127,9 @@
         "nodeLabels": {
           "type": "object"
         },
+        "nodeAnnotations": {
+          "type": "object"
+        },
         "node_annotations": {
           "type": "object"
         }

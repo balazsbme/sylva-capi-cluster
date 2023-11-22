@@ -97,6 +97,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `kubelet_extra_args` | dict of kubelet args | `anonymous-auth: "false"` |
 | `rke2.additionalUserData` | mapped to `RKE2ControlPlane.spec.agentConfig.additionalUserData` & `RKE2ConfigTemplate.spec.template.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
 | `rke2.nodeLabels` | dict specifying labels for CP & MD nodes | `{}` |
+| `rke2.nodeAnnotations` | dict specifying annotations for CP & MD nodes | `{}` |
 | `rke2.node_annotations` | dict specifying labels for MD nodes that will get the value base64 encoded, which would match a Kyverno ClusterPolicy to move labels to annotations | `{}` |
 | `kubeadm` | mapped to `KubeadmControlPlane.spec.kubeadmConfigSpec` & `KubeadmConfigTemplate.spec.template.spec` | `{}` |
 | `additional_commands.pre_bootstrap_commands` | set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider) | `[]` |
@@ -114,6 +115,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `control_plane.kubelet_extra_args` |  | `anonymous-auth: "false"` |
 | `control_plane.rke2.additionalUserData` | mapped to `RKE2ControlPlane.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
 | `control_plane.rke2.nodeLabels` | dict specifying labels for CP nodes | `{}` |
+| `control_plane.rke2.nodeAnnotations` | dict specifying annotations for CP nodes | `{}` |
 | `control_plane.rke2.node_annotations` | dict specifying labels for CP nodes that will get the value base64 encoded, which would match a Kyverno ClusterPolicy to move labels to annotations | `{}` |
 | `control_plane.kubeadm` | mapped to `KubeadmControlPlane.spec.kubeadmConfigSpec` | `{}` |
 | `control_plane.additional_commands.pre_bootstrap_commands` | set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider) | `[]` |
@@ -149,6 +151,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `machine_deployment_default.kubelet_extra_args` |  | `anonymous-auth: "false"` |
 | `machine_deployment_default.rke2.additionalUserData` | mapped to `RKE2ConfigTemplate.spec.template.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
 | `machine_deployment_default.rke2.nodeLabels` | dict specifying labels for MD nodes | `{}` |
+| `machine_deployment_default.rke2.nodeAnnotations` | dict specifying annotations for MD nodes | `{}` |
 | `machine_deployment_default.rke2.node_annotations` | dict specifying labels for MD nodes that will get the value base64 encoded, which would match a Kyverno ClusterPolicy to move labels to annotations | `{}` |
 | `machine_deployment_default.kubeadm` | mapped to `KubeadmConfigTemplate.spec.template.spec` | `{}` |
 | `machine_deployment_default.additional_commands.pre_bootstrap_commands` | set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider) | `[]` |

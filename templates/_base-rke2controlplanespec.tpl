@@ -63,6 +63,7 @@ agentConfig:
     - {{ printf "%s=%s" $node_label_key $node_label_value_b64e_syntax_compliant }}
       {{- end }}
     {{ end }}
+  nodeAnnotations: {{ mergeOverwrite (deepCopy .Values.rke2.nodeAnnotations) (.Values.control_plane.rke2.nodeAnnotations | default dict) | toYaml | nindent 4 }}
   version: {{ .Values.k8s_version }}
   airGapped: {{ .Values.air_gapped }}
   nodeTaints: []
