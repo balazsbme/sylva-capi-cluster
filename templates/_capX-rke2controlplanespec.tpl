@@ -36,6 +36,10 @@ agentConfig:
   kubelet:
     extraArgs:
       - "--cloud-provider=external"
+serverConfig:
+  disableComponents:
+    kubernetesComponents:
+      - "cloudController"
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
 files: []
