@@ -7,7 +7,13 @@ agentConfig:
   cisProfile: {{ .Values.cis_profile }}
 {{- end }}
   additionalUserData:
-    config: |{{ mergeOverwrite (dict) .Values.rke2.additionalUserData.config .Values.control_plane.rke2.additionalUserData.config | toYaml | nindent 6 }}
+    data:
+    {{- range $data_key, $data_value :=  mergeOverwrite (deepCopy .Values.rke2.additionalUserData.data) .Values.control_plane.rke2.additionalUserData.data }}
+      {{ $data_key }}: |- {{ $data_value | toYaml | nindent 8 }}
+    {{- end }}
+    {{- if .Values.control_plane.additional_commands.first_boot_commands }}
+      bootcmd: |- {{ .Values.control_plane.additional_commands.first_boot_commands | toYaml | nindent 12 }}
+    {{- end }}
     strict: {{ pluck "strict" .Values.rke2.additionalUserData .Values.control_plane.rke2.additionalUserData | last | default false | toYaml }}
   nodeLabels:
     {{ range $node_label_key, $node_label_value := mergeOverwrite (deepCopy .Values.rke2.nodeLabels) (.Values.control_plane.rke2.nodeLabel | default dict) }}

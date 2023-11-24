@@ -145,8 +145,11 @@ $defs:
           strict:  # -------------------------------
             type: boolean
 
-          config:  # -------------------------------
+          data:  # -------------------------------
             type: object
+            not:
+              required:
+                - bootcmd
 
       nodeLabels:  # -------------------------------
         type: object
@@ -173,6 +176,11 @@ $defs:
     type: object
     additionalProperties: false
     properties:
+
+      first_boot_commands: # -------------------------------
+        type: array
+        items:
+          type: string
 
       pre_bootstrap_commands: # -------------------------------
         type: array

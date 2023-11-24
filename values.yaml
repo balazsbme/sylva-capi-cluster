@@ -178,7 +178,7 @@ kubelet_extra_args:
 rke2:
   additionalUserData:
     # strict: true # if true, warnings are treated as error when parsing config section
-    config: {} # dict specifying additional cloud-init configuration
+    data: {} # dict specifying additional cloud-init configuration consistent with https://cloudinit.readthedocs.io/en/latest/reference/modules.html
     #   users:
     #     - name: ubuntu
     #       groups: users
@@ -237,7 +237,7 @@ control_plane:
   rke2:
     additionalUserData:
       # strict: true # if true, warnings are treated as error when parsing config section
-      config: {} # dict specifying additional cloud-init configuration
+      data: {} # dict specifying additional cloud-init configuration consistent with https://cloudinit.readthedocs.io/en/latest/reference/modules.html
       #   users:
       #     - name: ubuntu
       #       groups: users
@@ -266,6 +266,7 @@ control_plane:
   #             NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
   #             XPL6yIQySw=="
   additional_commands:
+    first_boot_commands: [] # set additional commands to be executed only on first boot
     pre_bootstrap_commands: [] # set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider)
     post_bootstrap_commands: [] # set additional postKubeadmCommands (for cabpk bootstrap_provider) or postRKE2Commands (for cabpr bootstrap_provider)
   additional_files: {} # set of additional file declarations for machines, where contents can be injected from an external file
@@ -336,7 +337,7 @@ machine_deployment_default: # set of default values for MachineDeployments
   rke2:
     additionalUserData:
       # strict: true # if true, warnings are treated as error when parsing config section
-      config: {} # dict specifying additional cloud-init configuration
+      data: {} # dict specifying additional cloud-init configuration consistent with https://cloudinit.readthedocs.io/en/latest/reference/modules.html
       #   users:
       #     - name: ubuntu
       #       groups: users
@@ -365,6 +366,7 @@ machine_deployment_default: # set of default values for MachineDeployments
   #            NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
   #            XPL6yIQySw=="
   additional_commands:
+    first_boot_commands: [] # set additional commands to be executed only on first boot
     pre_bootstrap_commands: [] # set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider)
     post_bootstrap_commands: [] # set additional postKubeadmCommands (for cabpk bootstrap_provider) or postRKE2Commands (for cabpr bootstrap_provider)
   additional_files: {} # set of additional file declarations for machines, where contents can be injected from an external file
@@ -494,7 +496,7 @@ machine_deployments: {} # set of MachineDeployments
   #   rke2:
   #     additionalUserData:
   #       strict: true # if true, warnings are treated as error when parsing config section
-  #       config: # dict specifying additional cloud-init configuration
+  #       data: # dict specifying additional cloud-init configuration consistent with https://cloudinit.readthedocs.io/en/latest/reference/modules.html
   #         ssh_pwauth: True
   #         chpasswd:
   #           list: |
@@ -538,6 +540,7 @@ machine_deployments: {} # set of MachineDeployments
   #              NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
   #              XPL6yIQySw=="
   #   additional_commands:
+  #     first_boot_commands:
   #     pre_bootstrap_commands:
   #     post_bootstrap_commands:
   # md1:
