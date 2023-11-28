@@ -28,7 +28,9 @@ capo:
 
 control_plane:
   capo:
-    security_group_name: my-sg-name
+    security_group_names:
+    - capo-cluster-security-group-ctrl-plane
+    - common_security_group_name
     server_group_id: 2af435f0-e4a4-4584-af7f-1034ae87b008
 
 # kubernetes version to be used
@@ -41,7 +43,9 @@ cluster_external_ip: 172.27.0.100 # use the .100 (or any other that wouldn't be 
 
 machine_deployment_default:
   capo:
-    security_group_name: capo-cluster-security-group-workers
+    security_group_names:
+    - capo-cluster-security-group-workers
+    - common_security_group_name
     server_group_id: 7fb8d72f-f25c-4ada-ab49-9a4fba4b6d91
 
 machine_deployments:
