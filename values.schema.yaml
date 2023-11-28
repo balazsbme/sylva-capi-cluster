@@ -673,8 +673,10 @@ $defs:
           server_group_id:  # -------------------------------
             $ref: "#/$defs/openstack-uuid"
 
-          security_group_name:  # -------------------------------
-            type: string
+          security_group_names:  # -------------------------------
+            type: array
+            items:
+              type: string
 
           identity_ref_secret:  # -------------------------------
             type: object
@@ -1178,8 +1180,10 @@ properties:
           server_group_id:  # -------------------------------
             $ref: "#/$defs/openstack-uuid"
 
-          security_group_name:  # -------------------------------
-            type: string
+          security_group_names:  # -------------------------------
+            type: array
+            items:
+              type: string
 
       capv:  # -------------------------------
         $ref: "#/$defs/capv-common"
@@ -1268,7 +1272,7 @@ allOf:
               $ref: "#/$defs/capo-network-interfaces"
             capo:  # -------------------------------
               required:
-              - security_group_name
+              - security_group_names
         capo:  # -------------------------------
           required:
             - image_name
