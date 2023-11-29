@@ -24,8 +24,15 @@ preRKE2Commands:
 {{- end }}
 files: {{ concat $base.files $infra.files | toYaml | nindent 2 }}
 postRKE2Commands:
-{{- if $md_additional_commands.post_bootstrap_commands }}
+{{- if or $md_additional_commands.post_bootstrap_commands $machine_rke2_specs.node_annotations }}
+  {{- if $md_additional_commands.post_bootstrap_commands }}
   {{ $md_additional_commands.post_bootstrap_commands | toYaml | nindent 2 }}
+  {{- end }}
+  {{- if $machine_rke2_specs.node_annotations -}}
+  {{ range $node_annotation_key, $node_annotation_value := $machine_rke2_specs.node_annotations }}
+  - /var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig annotate node $(hostname) {{ printf "%s=%s" $node_annotation_key $node_annotation_value }}
+  {{- end -}}
+  {{- end }}
 {{- else }}
   []
 {{- end }}

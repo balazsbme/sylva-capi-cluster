@@ -97,7 +97,9 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `kubelet_extra_args` | dict of kubelet args | `anonymous-auth: "false"` |
 | `rke2.additionalUserData` | mapped to `RKE2ControlPlane.spec.agentConfig.additionalUserData` & `RKE2ConfigTemplate.spec.template.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
 | `rke2.nodeLabels` | dict specifying labels for CP & MD nodes | `{}` |
-<!-- | `rke2.nodeAnnotations` | dict specifying annotations for CP & MD nodes (for MD it does not work; see https://gitlab.com/sylva-projects/sylva-core/-/issues/417#note_1668330146) | `{}` | -->
+{::comment}
+| `rke2.nodeAnnotations` | dict specifying annotations for CP & MD nodes (for MD it does not work; see https://gitlab.com/sylva-projects/sylva-core/-/issues/417#note_1668330146) | `{}` |
+{:/comment}
 | `kubeadm` | mapped to `KubeadmControlPlane.spec.kubeadmConfigSpec` & `KubeadmConfigTemplate.spec.template.spec` | `{}` |
 | `additional_commands.pre_bootstrap_commands` | set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider) | `[]` |
 | `additional_commands.post_bootstrap_commands` | set additional postKubeadmCommands (for cabpk bootstrap_provider) or postRKE2Commands (for cabpr bootstrap_provider) | `[]` |
@@ -149,7 +151,9 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `machine_deployment_default.kubelet_extra_args` |  | `anonymous-auth: "false"` |
 | `machine_deployment_default.rke2.additionalUserData` | mapped to `RKE2ConfigTemplate.spec.template.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
 | `machine_deployment_default.rke2.nodeLabels` | dict specifying labels for MD nodes | `{}` |
-<!-- | `machine_deployment_default.rke2.nodeAnnotations` | dict specifying annotations for MD nodes (for MD it does not work; see https://gitlab.com/sylva-projects/sylva-core/-/issues/417#note_1668330146) | `{}` | -->
+{::comment}
+| `machine_deployment_default.rke2.nodeAnnotations` | dict specifying annotations for MD nodes (for MD it does not work; see https://gitlab.com/sylva-projects/sylva-core/-/issues/417#note_1668330146) | `{}` |
+{:/comment}
 | `machine_deployment_default.rke2.node_annotations` | dict specifying annotations for MD nodes (translated in `kubectl annotate` commands in `RKE2ConfigTemplate.spec.template.spec.postRKE2Commands`) | `{}` |
 | `machine_deployment_default.kubeadm` | mapped to `KubeadmConfigTemplate.spec.template.spec` | `{}` |
 | `machine_deployment_default.additional_commands.pre_bootstrap_commands` | set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider) | `[]` |

@@ -4,7 +4,6 @@
 {{- $machine_rke2_additionalUserData := (index . 2).additionalUserData -}}
 {{- $machine_rke2_nodeLabels := (index . 2).nodeLabels -}}
 {{- $machine_rke2_nodeAnnotations := (index . 2).nodeAnnotations -}}
-{{- $machine_rke2_node_annotations := (index . 2).node_annotations -}}
 {{- $machine_additional_files := index . 3 -}}
 
 agentConfig:
@@ -18,8 +17,10 @@ agentConfig:
     {{ range $node_label_key, $node_label_value := mergeOverwrite (deepCopy $envAll.Values.rke2.nodeLabels) ($machine_rke2_nodeLabels | default dict) }}
     - {{ printf "%s=%s" $node_label_key $node_label_value }}
     {{ end }}
-  {* RKE2ConfigTemplate.spec.template.spec.agentConfig.nodeAnnotations does not work; see https://gitlab.com/sylva-projects/sylva-core/-/issues/417#note_1668330146
-  nodeAnnotations: {{ mergeOverwrite (deepCopy $envAll.Values.rke2.nodeAnnotations) ($machine_rke2_nodeAnnotations | default dict) | toYaml | nindent 4 }} *}
+  {{/*
+  CABPR v0.2.0 RKE2ConfigTemplate.spec.template.spec.agentConfig.nodeAnnotations does not work; see https://gitlab.com/sylva-projects/sylva-core/-/issues/417#note_1668330146
+  nodeAnnotations: {{ mergeOverwrite (deepCopy $envAll.Values.rke2.nodeAnnotations) ($machine_rke2_nodeAnnotations | default dict) | toYaml | nindent 4 }}
+  */}}
   version: {{ $envAll.Values.k8s_version }}
   airGapped: {{ $envAll.Values.air_gapped }}
   kubelet:
@@ -65,13 +66,5 @@ files:
     {{- end }}
 {{- else }}
         []
-{{- end }}
-postRKE2Commands:
-{{- if $machine_rke2_node_annotations }}
-  {{ range $node_annotation_key, $node_annotation_value := $machine_rke2_node_annotations }}
-  - /var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig annotate node $(hostname) {{ printf "%s=%s" $node_annotation_key $node_annotation_value }}
-  {{ end }}
-{{- else }}
-  []
 {{- end }}
 {{- end }}
