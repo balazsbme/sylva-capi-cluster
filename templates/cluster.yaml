@@ -2,6 +2,8 @@
 apiVersion: {{ .Values.apiVersions.Cluster }}
 kind: Cluster
 metadata:
+  annotations:
+    "helm.sh/hook": pre-delete
   labels:
     cluster.x-k8s.io/cluster-name: {{ .Values.name }}
   name: {{ .Values.name }}
