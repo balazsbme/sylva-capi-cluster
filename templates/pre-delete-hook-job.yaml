@@ -1,0 +1,29 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-pre-delete-hook
+  annotations:
+    "helm.sh/hook": pre-delete
+    "helm.sh/hook-weight": "-5"
+spec:
+  template:
+    metadata:
+      name: {{ .Release.Name }}-pre-delete-hook
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: pre-delete-hook
+        image: alpine:3.14
+        command: ["sh", "-c"]
+        args:
+        - kubectl delete cluster {{ .Release.Name }} -n {{ .Release.Namespace }} --wait
+      - name: check-deletion
+        image: alpine:3.14
+        command: ["sh", "-c"]
+        args:
+        - >
+          timeout 300 sh -c '
+          while kubectl get cluster {{ .Release.Name }} -n {{ .Release.Namespace }} 2>/dev/null;
+          do
+            sleep 5;
+          done'
