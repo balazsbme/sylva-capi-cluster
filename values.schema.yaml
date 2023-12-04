@@ -648,7 +648,7 @@ $defs:
             type: object
 
       compute_class:
-        type: object
+        $ref: "#/$defs/compute_class"
 
       kubelet_extra_args:  # -------------------------------
         type: object
@@ -708,6 +708,50 @@ $defs:
           - $ref: "#/$defs/capv-network-interfaces"
           - $ref: "#/$defs/capo-network-interfaces"
 
+  compute_class:
+    type: object
+    additionalProperties: false
+    properties:
+
+      name:  # -------------------------------
+        type: string
+
+      params:  # -------------------------------
+        type: object
+        additionalProperties: false
+        properties:
+
+          hugepagesz_2M:  # -------------------------------
+            type: integer
+
+          hugepagesz_1G:  # -------------------------------
+            type: integer
+
+          default_hugepagesz:  # -------------------------------
+            type: string
+
+          topology_manager_policy:  # -------------------------------
+            type: string
+            enum:
+              - "none"
+              - "best-effort"
+              - "restricted"
+              - "single-numa-node"
+
+          topology_manager_scope:  # -------------------------------
+            type: string
+            enum:
+              - "container"
+              - "pod"
+
+          kube_reserved_cpu:  # -------------------------------
+            type: integer
+
+          system_reserved_cpu:  # -------------------------------
+            type: integer
+
+          cpu_pinning:  # -------------------------------
+            type: boolean
 
 additionalProperties: false
 
@@ -1152,15 +1196,7 @@ properties:
     type: object
 
   compute_class:  # -------------------------------
-    type: object
-    additionalProperties: false
-    properties:
-
-      name:  # -------------------------------
-        type: string
-
-      params:  # -------------------------------
-        type: object
+    $ref: "#/$defs/compute_class"
 
   kubelet_extra_args:  # -------------------------------
     type: object
@@ -1180,15 +1216,7 @@ properties:
     properties:
 
       compute_class:  # -------------------------------
-        type: object
-        additionalProperties: false
-        properties:
-
-          name:  # -------------------------------
-            type: string
-
-          params:  # -------------------------------
-            type: object
+        $ref: "#/$defs/compute_class"
 
       kubelet_extra_args:  # -------------------------------
         type: object

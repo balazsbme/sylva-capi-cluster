@@ -9,7 +9,7 @@
 
   {{/*********** Initialize the compute classes */}}
   {{- $compute_class := mergeOverwrite (deepCopy $envAll.Values.compute_class) $machine_deployment_def.compute_class }}
-  {{- $compute_classes := mergeOverwrite (tuple . $compute_class | include "default_compute_classes" | fromYaml) $envAll.Values.compute_classes }}
+  {{- $compute_classes := mergeOverwrite (tuple . $compute_class | include "cabpr_default_compute_classes" | fromYaml) $envAll.Values.compute_classes }}
   {{- $compute_class := index $compute_classes $compute_class.name }}
 
   {{/*********** Initialize the components of the RKE2ConfigTemplate.spec.template.spec fields */}}
@@ -29,13 +29,8 @@ preRKE2Commands:
 {{- end }}
 files: {{ concat $base.files $infra.files | toYaml | nindent 2 }}
 postRKE2Commands:
-{{- if ( or $d_additional_commands.post_bootstrap_commands $compute_class.post_bootstrap_commands ) }}
 {{- if $md_additional_commands.post_bootstrap_commands }}
   {{ $md_additional_commands.post_bootstrap_commands | toYaml | nindent 2 }}
-{{- end }}
-{{- if $compute_class.post_bootstrap_commands }}
-  {{ $compute_class.post_bootstrap_commands | toYaml | nindent 2 }}
-{{- end }}
 {{- else }}
   []
 {{- end }}

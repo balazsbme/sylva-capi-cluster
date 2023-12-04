@@ -1,4 +1,4 @@
-{{- define "grub_hugepages" }}
+{{- define "cabpr_grub_hugepages" }}
 bootcmd:
   - if [ ! -f "/var/lib/grub-init" ]; then
   - touch "/var/lib/grub-init"
@@ -17,14 +17,7 @@ bootcmd:
   - fi
 {{- end }}
 
-{{- define "kubelet_cpu_pinning" }}
-cpu-manager-policy: static
-feature-gates: CPUManager=true
-kube-reserved: cpu=1
-system-reserved: cpu=1
-{{- end }}
-
-{{- define "default_compute_classes" }}
+{{- define "cabpr_default_compute_classes" }}
 {{- $envAll := index . 0 -}}
 {{- $compute_class := index . 1 -}}
 
@@ -41,40 +34,28 @@ intensive:
     kubelet:
       extraArgs:
     {{- if $compute_class.params.cpu_pinning }}
-        {{- include "kubelet_cpu_pinning" . | indent 8 }}
+        cpu-manager-policy: static
+        kube-reserved: cpu={{ $compute_class.params.kube_reserved_cpu | default 1 }}
+        system-reserved: cpu={{ $compute_class.params.system_reserved_cpu | default 1 }}
     nodeLabels:
       cpumanager: "true"
     {{- end }}
     additionalUserData:
-      config: {{- include "grub_hugepages" $compute_class | indent 8 }}
+      config: {{- include "cabpr_grub_hugepages" $compute_class | indent 8 }}
+
 sr-iov:
   agentConfig:
     kubelet:
       extraArgs:
     {{- if $compute_class.params.cpu_pinning }}
-        {{- include "kubelet_cpu_pinning" . | indent 8 }}
-        topology-manager-policy: {{ $compute_class.params.topology_manager_policy }}
-        topology-manager-scope: pod
+        cpu-manager-policy: static
+        kube-reserved: cpu={{ $compute_class.params.kube_reserved_cpu | default 1 }}
+        system-reserved: cpu={{ $compute_class.params.system_reserved_cpu | default 1 }}
+        topology-manager-policy: {{ $compute_class.params.topology_manager_policy | default "restricted" }}
+        topology-manager-scope: {{ $compute_class.params.topology_manager_scope | default "pod" }}
     nodeLabels:
       cpumanager: "true"
     {{- end }}
     additionalUserData:
-      config: {{- include "grub_hugepages" $compute_class | indent 8 }}
-dpdk:
-  agentConfig:
-    kubelet:
-      extraArgs:
-    {{- if $compute_class.params.cpu_pinning }}
-        {{- include "kubelet_cpu_pinning" . | indent 8 }}
-        topology-manager-policy: {{ $compute_class.params.topology_manager_policy }}
-        topology-manager-scope: pod
-    nodeLabels:
-      cpumanager: "true"
-    {{- end }}
-    additionalUserData:
-      config: {{- include "grub_hugepages" $compute_class | indent 8 }}
-  post_bootstrap_commands:
-  {{- range $compute_class.params.pci_devices }}
-    - dpdk-devbind.py --bind=vfio-pci {{ . }}
-  {{- end }}
+      config: {{- include "cabpr_grub_hugepages" $compute_class | indent 8 }}
 {{- end }}

@@ -3,7 +3,7 @@
 
   {{/*********** Initialize the compute classes */}}
   {{- $compute_class := mergeOverwrite (deepCopy .Values.compute_class) .Values.control_plane.compute_class }}
-  {{- $compute_classes := mergeOverwrite (tuple . $compute_class | include "default_compute_classes" | fromYaml) .Values.compute_classes }}
+  {{- $compute_classes := mergeOverwrite (tuple . $compute_class | include "cabpr_default_compute_classes" | fromYaml) .Values.compute_classes }}
   {{- $compute_class := index $compute_classes $compute_class.name }}
 
   {{/*********** Initialize the components of the RKE2ControlPlane.spec fields */}}
@@ -56,13 +56,8 @@ spec:
   registrationMethod: {{ $infra.registrationMethod | default $base.registrationMethod }}
   registrationAddress: {{ $infra.registrationAddress | default $base.registrationAddress }}
   postRKE2Commands:
-{{- if (or $cp_additional_commands.post_bootstrap_commands $compute_class.post_bootstrap_commands) }}
-  {{- if $cp_additional_commands.post_bootstrap_commands }}
-    {{ $cp_additional_commands.post_bootstrap_commands | toYaml | nindent 4 }}
-  {{- end }}
-  {{- if $compute_class.post_bootstrap_commands }}
-    {{ $compute_class.post_bootstrap_commands | toYaml | nindent 4 }}
-  {{- end }}
+{{- if $cp_additional_commands.post_bootstrap_commands }}
+  {{ $cp_additional_commands.post_bootstrap_commands | toYaml | nindent 4 }}
 {{- else }}
     []
 {{- end }}
