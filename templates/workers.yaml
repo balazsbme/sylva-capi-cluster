@@ -69,53 +69,10 @@ metadata:
     cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
 {{ $labels | toYaml | indent 4 }}
   annotations: {{ $machine_deployment_def | dig "metadata" "annotations" dict | toYaml | nindent 4 }}
-spec:
-  clusterName: {{ $envAll.Values.name }}
-  replicas: {{ $machine_deployment_def.replicas }}
-  selector:
-    matchLabels:
-      cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
-  template:
-    metadata:
-      labels:
-        cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
-    spec:
-      version: {{ $envAll.Values.k8s_version }}
-      clusterName: {{ $envAll.Values.name }}
-{{ if eq $machine_deployment_def.infra_provider "capo" }}
-      failureDomain: {{ $machine_deployment_def.capo.failure_domain }}
-{{ else if eq $machine_deployment_def.infra_provider "capv" }}
-# TODO: check if CAPV could use MachineDeployment.spec.template.spec.failureDomain equal to VSphereDeploymentZone.infrastructure.cluster.x-k8s.io name
-# since VSphereMachine does support it
-# per https://doc.crds.dev/github.com/kubernetes-sigs/cluster-api-provider-vsphere/infrastructure.cluster.x-k8s.io/VSphereMachine/v1beta1@v1.6.1#spec-failureDomain
-{{ else if eq $machine_deployment_def.infra_provider "capm3" }}
-# TODO: check if CAPM3 does indeed use a MachineDeployment.spec.template.spec.failureDomain
-# 23.08.23 seems to be still Open in https://github.com/metal3-io/cluster-api-provider-metal3/issues/402
-{{ end }}
-      bootstrap:
-        configRef:
-          apiVersion: {{ index $envAll.Values.apiVersions $config_template_resource_kind }}
-          kind: {{ $config_template_resource_kind }}
-          name: {{ $config_template_resource_name }}
-      infrastructureRef:
-{{ if eq $machine_deployment_def.infra_provider "capd" }}
-        # https://github.com/kubernetes-sigs/cluster-api/blob/main/test/infrastructure/docker/examples/simple-cluster.yaml
-        apiVersion: {{ $envAll.Values.apiVersions.DockerMachineTemplate }}
-        kind: DockerMachineTemplate
-        name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ include "DockerMachineTemplateSpec" $envAll | sha1sum | trunc 10 }}
-{{ else if eq $machine_deployment_def.infra_provider "capo" }}
-        apiVersion: {{ $envAll.Values.apiVersions.OpenStackMachineTemplate }}
-        kind: OpenStackMachineTemplate
-        name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.capo | include "OpenStackMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
-{{ else if eq $machine_deployment_def.infra_provider "capv" }}
-        apiVersion: {{ $envAll.Values.apiVersions.VSphereMachineTemplate }}
-        kind: VSphereMachineTemplate
-        name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.capv | include "VSphereMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
-{{ else if eq $machine_deployment_def.infra_provider "capm3" }}
-        apiVersion: {{ $envAll.Values.apiVersions.Metal3MachineTemplate }}
-        kind: Metal3MachineTemplate
-        name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.capm3 | include "Metal3MachineTemplateSpec-MD" | include "Metal3MachineTemplateSpec-remove-url-hostname" | sha1sum | trunc 10 }}
-{{ end }}
+  {{ $baseSpec :=  tuple $envAll $machine_deployment_def $config_template_resource_kind $config_template_resource_name $machine_deployment_name | include "MachineDeploymentSpec" | indent 0 | fromYaml }}
+  {{ $finalSpecs := mergeOverwrite $baseSpec ($machine_deployment_def.machine_deployment_spec | default dict) }}
+spec: {{ $finalSpecs | toYaml | nindent 2 }}
+
 
 {{/*********** Implement mixed CP & MD infra providers trick, if the two differ, by creating
 another XCluster of the $machine_deployment_def.infra_provider type (DockerCluster/OpenStackCluster/VSphereCluster/Metal3Cluster)

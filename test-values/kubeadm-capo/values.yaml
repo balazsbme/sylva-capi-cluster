@@ -51,6 +51,11 @@ machine_deployment_default:
 machine_deployments:
   md0:
     replicas: 1
+    machine_deployment_spec:
+      strategy:
+        rollingUpdate:
+          maxUnavailable: 2
+          maxSurge: 1
     metadata:
       labels:
         foo: bar

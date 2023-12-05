@@ -327,6 +327,11 @@ control_plane:
 
 machine_deployment_default: # set of default values for MachineDeployments
   replicas: 0 # default number of worker nodes for each MachineDeployment
+  machine_deployment_spec: {}
+    # strategy:
+    #   rollingUpdate:
+    #     maxUnavailable: 2
+    #     maxSurge: 1
   metadata:
     labels: {}
     annotations: {}
