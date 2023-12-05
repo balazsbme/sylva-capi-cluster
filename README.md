@@ -182,7 +182,9 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `machine_deployment_default.capm3.provisioning_pool_interface` |  | `"bond0"` |
 | `machine_deployment_default.capm3.public_pool_interface` |  | `""` |
 | `machine_deployment_default.network_interfaces` | set of default values for MachineDeployments network interfaces | `{}` |
+| `machine_deployment_default.machine_deployment_spec` | set of default fields for MachineDeployment.spec | `{}` |
 | `machine_deployments` | set of MachineDeployments | `{}` |
+| `machine_deployments.x.machine_deployment_spec` | set of fields for MachineDeployment.X.spec  | `{}` |
 | `images.kube_vip.repository` |  | `"ghcr.io/kube-vip/kube-vip"` |
 | `images.kube_vip.tag` |  | `"v0.5.12"` |
 | `ntp` | Let this parameter empty if you don't intend to configure NTP on machines | `{}` |
@@ -212,11 +214,12 @@ When writing this chart we had in mind the ability to override at multiple level
 
 Examples of these are `.name`, `.k8s_version`, `.control_plane_replicas`, all the infrastructure providers (`.capd`, `.capo`, `.capv`, `.capm3`), `.baremetal_hosts` and so on.
 
-- Global parameters that can be overriden for a MachineDeployment (under `.machine_deployment_default` or `.machine_deployments.X`) mainly for usecases as specifying an infrastructure provider for an MD which could be different than CP nodes' one (for background, please see [sylva-core/-/issues/322](https://gitlab.com/sylva-projects/sylva-core/-/issues/322)) or installing worker nodes over multiple OpenStack platforms (for background, please see [sylva-core/-/issues/276](https://gitlab.com/sylva-projects/sylva-core/-/issues/276)). Such examples would be: <br/>
+- Global parameters that can be overriden for a MachineDeployment (under `.machine_deployment_default` or `.machine_deployments.X`) mainly for usecases as specifying an infrastructure provider for an MD which could be different than CP nodes' one (for background, please see [sylva-core/-/issues/322](https://gitlab.com/sylva-projects/sylva-core/-/issues/322)) or installing worker nodes over multiple OpenStack platforms (for background, please see [sylva-core/-/issues/276](https://gitlab.com/sylva-projects/sylva-core/-/issues/276)) or modifying any fields of  MachineDeployments on machine_deployment_spec (for background, please see [https://gitlab.com/sylva-projects/sylva-elements/helm-charts/sylva-capi-cluster/-/issues/79](https://gitlab.com/sylva-projects/sylva-elements/helm-charts/sylva-capi-cluster/-/issues/79)). Such examples would be: <br/>
 
 > - `.capi_providers.infra_provider` by `.machine_deployments.X.infra_provider`, <br/>
 > - `.capo.clouds_yaml` by `.machine_deployments.X.capo.identity_ref_secret.clouds_yaml` <br/>
-> - or `.capo.network_id` by `.machine_deployments.X.capo.network_id`.
+> - `.capo.network_id` by `.machine_deployments.X.capo.network_id`. <br/>
+> - or `.strategy.rollingUpdate.maxUnavailable` by `.machine_deployments.X.machine_deployment_spec.strategy.rollingUpdate.maxUnavailable`.
 
 - Global parameters that apply to all machines (CP and MD) and which can get overriden for each role.
 

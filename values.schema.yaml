@@ -628,6 +628,9 @@ $defs:
     additionalProperties: false
     properties:
 
+      machine_deployment_spec:  # -------------------------------
+        type: "object"
+
       infra_provider:  # -------------------------------
         type: string
 
