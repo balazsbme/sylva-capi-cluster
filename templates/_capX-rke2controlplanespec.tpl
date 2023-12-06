@@ -56,7 +56,9 @@ agentConfig:
     - node.longhorn.io/create-default-disk={{`{{ds.meta_data.longhorn}}`}}
   {{- end }}
 preRKE2Commands:
-  - netplan apply
+  - which netplan && netplan apply
+  - which netconfig && sed -i 's/NETCONFIG_DNS_STATIC_SERVERS=""/NETCONFIG_DNS_STATIC_SERVERS="{{ .Values.capm3.dns_server }}"/' /etc/sysconfig/network/config
+  - which netconfig && netconfig update -f
   - sleep 30 # fix to give OS time to become ready
   {{- if .Values.enable_longhorn }}
   - | {{ include "shell-longhorn-mounts" . | nindent 4 }}
