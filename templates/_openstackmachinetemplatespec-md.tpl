@@ -17,7 +17,8 @@ usage: |
     machine_deployment_default:
       capo:
         server_group_id: foo
-        security_group_name: capo-cluster-security-group-worker
+        security_group_names: 
+          - capo-cluster-security-group-worker
     :
     machine_deployments:
       md0:
