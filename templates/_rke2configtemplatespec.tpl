@@ -12,16 +12,20 @@
   {{- $infra := include (printf "%s-RKE2ConfigTemplateSpec" $envAll.Values.capi_providers.infra_provider) $envAll | fromYaml }}
 
 agentConfig: {{ mergeOverwrite $base.agentConfig $infra.agentConfig (dict "kubelet" (dict "extraArgs" (concat $base.agentConfig.kubelet.extraArgs $infra.agentConfig.kubelet.extraArgs))) | toYaml | nindent 2 }}
+{{- $md_additional_commands := deepCopy ($envAll.Values.additional_commands | default dict) -}}
+{{- if $machine_additional_commands }}
+  {{- tuple $md_additional_commands $machine_additional_commands | include "merge-append" }}
+{{- end }}
 preRKE2Commands:
   {{ $infra.preRKE2Commands | toYaml | nindent 2 }}
   {{ $base.preRKE2Commands | toYaml | nindent 2 }}
-{{- if $machine_additional_commands.pre_bootstrap_commands }}
-  {{ $machine_additional_commands.pre_bootstrap_commands | toYaml | nindent 2 }}
+{{- if $md_additional_commands.pre_bootstrap_commands }}
+  {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 2 }}
 {{- end }}
 files: {{ concat $base.files $infra.files | toYaml | nindent 2 }}
 postRKE2Commands:
-{{- if $machine_additional_commands.post_bootstrap_commands }}
-  {{ $machine_additional_commands.post_bootstrap_commands | toYaml | nindent 2 }}
+{{- if $md_additional_commands.post_bootstrap_commands }}
+  {{ $md_additional_commands.post_bootstrap_commands | toYaml | nindent 2 }}
 {{- else }}
   []
 {{- end }}
