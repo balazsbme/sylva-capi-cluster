@@ -745,10 +745,16 @@ $defs:
               - "pod"
 
           kube_reserved_cpu:  # -------------------------------
-            type: integer
+            anyOf:
+              - type: integer
+              - type: string
+                pattern: "^[0-9]+m$"
 
           system_reserved_cpu:  # -------------------------------
-            type: integer
+            anyOf:
+              - type: integer
+              - type: string
+                pattern: "^[0-9]+m$"
 
           cpu_pinning:  # -------------------------------
             type: boolean

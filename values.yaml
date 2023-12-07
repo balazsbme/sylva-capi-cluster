@@ -177,7 +177,7 @@ compute_classes: {}
 
 compute_class:
   name: basic
-  params: {} # specify the parameters for the compute class. Default classes are basic, intensive or sriov 
+  params: {} # specify the parameters for the compute class. Default classes are basic, intensive or sriov
   #   hugepagesz_2M: 1024
   #   hugepagesz_1G: 12
   #   default_hugepagesz: 1G

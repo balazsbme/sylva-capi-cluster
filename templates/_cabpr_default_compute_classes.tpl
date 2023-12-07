@@ -35,8 +35,12 @@ intensive:
       extraArgs:
     {{- if $compute_class.params.cpu_pinning }}
         cpu-manager-policy: static
-        kube-reserved: cpu={{ $compute_class.params.kube_reserved_cpu | default 1 }}
-        system-reserved: cpu={{ $compute_class.params.system_reserved_cpu | default 1 }}
+        {{- if $compute_class.params.kube_reserved_cpu }}
+        kube-reserved: cpu={{ $compute_class.params.kube_reserved_cpu }}
+        {{- end }}
+        {{- if $compute_class.params.system_reserved_cpu }}
+        system-reserved: cpu={{ $compute_class.params.system_reserved_cpu }}
+        {{- end }}
     nodeLabels:
       cpumanager: "true"
     {{- end }}
@@ -49,8 +53,12 @@ sr-iov:
       extraArgs:
     {{- if $compute_class.params.cpu_pinning }}
         cpu-manager-policy: static
-        kube-reserved: cpu={{ $compute_class.params.kube_reserved_cpu | default 1 }}
-        system-reserved: cpu={{ $compute_class.params.system_reserved_cpu | default 1 }}
+        {{- if $compute_class.params.kube_reserved_cpu }}
+        kube-reserved: cpu={{ $compute_class.params.kube_reserved_cpu }}
+        {{- end }}
+        {{- if $compute_class.params.system_reserved_cpu }}
+        system-reserved: cpu={{ $compute_class.params.system_reserved_cpu }}
+        {{- end }}
         topology-manager-policy: {{ $compute_class.params.topology_manager_policy | default "restricted" }}
         topology-manager-scope: {{ $compute_class.params.topology_manager_scope | default "pod" }}
     nodeLabels:
