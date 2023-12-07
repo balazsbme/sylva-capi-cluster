@@ -177,16 +177,15 @@ compute_classes: {}
 
 compute_class:
   name: basic
-  params: # specify the parameters for intensive, sriov or dpdk classes
-    cpu_pinning: false
+  params: {} # specify the parameters for the compute class. Default classes are basic, intensive or sriov 
   #   hugepagesz_2M: 1024
   #   hugepagesz_1G: 12
   #   default_hugepagesz: 1G
   #   topology_manager_policy: restricted
-  #   pci_devices: # specify the interfaces used for dpdk class
-  #     - 0000:48:00.2
-  #     - 0000:48:00.3
-
+  #   topology_manager_scope: pod
+  #   kube_reserved_cpu: 1
+  #   system_reserved_cpu: 1
+  #   cpu_pinning: true
 
 kubelet_extra_args:
   anonymous-auth: "false"
@@ -252,16 +251,6 @@ control_plane:
   # capv:
   #   image_name: replace_me # image used for CAPV CP nodes
   compute_class: {}
-  #   name: specify compute class to be used for CP nodes
-  #   params:
-  #     hugepagesz_2M: 1024
-  #     hugepagesz_1G: 12
-  #     default_hugepagesz: 1G
-  #     topology_manager_policy: restricted
-  #     cpu_pinning: true
-  #     pci_devices:
-  #       - 0000:48:00.2
-  #       - 0000:48:00.3
 
   kubelet_extra_args:
     anonymous-auth: "false"
@@ -367,16 +356,6 @@ machine_deployment_default: # set of default values for MachineDeployments
     labels: {}
     annotations: {}
   compute_class: {}
-  #   name: specify compute class to be used for MD nodes
-  #   params:
-  #     hugepagesz_2M: 1024
-  #     hugepagesz_1G: 12
-  #     default_hugepagesz: 1G
-  #     topology_manager_policy: restricted
-  #     cpu_pinning: true
-  #     pci_devices:
-  #       - 0000:48:00.2
-  #       - 0000:48:00.3
 
   kubelet_extra_args:
     anonymous-auth: "false"
@@ -465,17 +444,7 @@ machine_deployments: {} # set of MachineDeployments
   #   metadata:
   #     labels:
   #       mdLabel: mdLabelValue0
-  #   compute_class:
-  #     name: specify compute class to be used for this MD nodes
-  #     params:
-  #       hugepagesz_2M: 1024
-  #       hugepagesz_1G: 12
-  #       default_hugepagesz: 1G
-  #       topology_manager_policy: restricted
-  #       cpu_pinning: true
-  #       pci_devices:
-  #         - 0000:48:00.2
-  #         - 0000:48:00.3
+  #   compute_class: {}
   #   capm3:
   #     machine_image_url: # URL for BM MD node image on a webserver
   #     machine_image_format: qcow2 # format for BM MD node image
