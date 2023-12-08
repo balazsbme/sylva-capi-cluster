@@ -18,7 +18,7 @@ agentConfig:
     - {{ printf "%s=%s" $node_label_key $node_label_value }}
     {{ end }}
   {{/*
-  CABPR v0.2.0 RKE2ConfigTemplate.spec.template.spec.agentConfig.nodeAnnotations does not work; see https://gitlab.com/sylva-projects/sylva-core/-/issues/417#note_1668330146
+  CABPR v0.2.0 RKE2ConfigTemplate.spec.template.spec.agentConfig.nodeAnnotations does not result in node annotations; see https://gitlab.com/sylva-projects/sylva-core/-/issues/417#note_1668330146
   nodeAnnotations: {{ mergeOverwrite (deepCopy $envAll.Values.rke2.nodeAnnotations) ($machine_rke2_nodeAnnotations | default dict) | toYaml | nindent 4 }}
   */}}
   version: {{ $envAll.Values.k8s_version }}

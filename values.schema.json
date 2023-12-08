@@ -129,9 +129,6 @@
         },
         "nodeAnnotations": {
           "type": "object"
-        },
-        "node_annotations": {
-          "type": "object"
         }
       }
     },
