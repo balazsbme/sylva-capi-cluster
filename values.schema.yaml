@@ -335,10 +335,8 @@ $defs:
       machine_image_checksum:  # -------------------------------
         type: string
         anyOf:
-          # (can be either a checksum or a URL)
-          - pattern: "^[0-9a-z]+$"
-          - pattern: "^https?://.*$"
-
+          # (can be either a checksum or a or string that does not start with https?://)
+          - pattern: "^[^https?://]+$|^[0-9a-z]+$"
       machine_image_checksum_type:  # -------------------------------
         enum:
           - md5

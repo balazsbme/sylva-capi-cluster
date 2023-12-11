@@ -82,7 +82,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `capm3.dns_server` |  | `"10.193.21.160"` |
 | `capm3.machine_image_url` | URL for BM CP & MD node image on a webserver | `"http://55.55.55.55/ubuntu-22.04-plain.qcow2"` |
 | `capm3.machine_image_format` | format for BM CP & MD node image | `"qcow2"` |
-| `capm3.machine_image_checksum` | checksum for BM CP & MD node image, hosted on a webserver | `"http://55.55.55.55/ubuntu-22.04-plain.qcow2.sha256sum"` |
+| `capm3.machine_image_checksum` | checksum for BM CP & MD node image, hosted on a webserver | `"e78529f1bf611aaa8a33a5f36983ab82"` |
 | `capm3.machine_image_checksum_type` | checksum type for BM CP & MD node image | `"md5"` |
 | `capm3.nodeReuse` | boolean conditioning CAPM3 Machine controller to pick the same pool of BMHs' that were released during the upgrade operation, see [Metal3MachineTemplate.spec.nodeReuse](https://github.com/metal3-io/metal3-docs/blob/main/design/cluster-api-provider-metal3/node_reuse.md#node-reuse) | `true` |
 | `capm3.automatedCleaningMode` | string, value "disabled" means don’t perform [automated cleaning](https://docs.openstack.org/ironic/latest/admin/cleaning.html#automated-cleaning), while "metadata" enables automated cleaning for BM CP & MD nodes | `"metadata"` |

@@ -333,10 +333,7 @@
           "type": "string",
           "anyOf": [
             {
-              "pattern": "^[0-9a-z]+$"
-            },
-            {
-              "pattern": "^https?://.*$"
+              "pattern": "^[^https?://]+$|^[0-9a-z]+$"
             }
           ]
         },
@@ -408,10 +405,7 @@
           "type": "string",
           "anyOf": [
             {
-              "pattern": "^[0-9a-z]+$"
-            },
-            {
-              "pattern": "^https?://.*$"
+              "pattern": "^[^https?://]+$|^[0-9a-z]+$"
             }
           ]
         },
@@ -1116,10 +1110,7 @@
           "type": "string",
           "anyOf": [
             {
-              "pattern": "^[0-9a-z]+$"
-            },
-            {
-              "pattern": "^https?://.*$"
+              "pattern": "^[^https?://]+$|^[0-9a-z]+$"
             }
           ]
         },
