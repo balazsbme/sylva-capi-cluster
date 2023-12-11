@@ -92,7 +92,39 @@ capv:
   resourcePool: replace_me # vSphere resourcepool
   template_clone_mode: "fullClone" # possible values: "fullClone", "linkedClone"
   storagePolicyName: "" # vSphere storage policy name
-
+  # failureDomains:
+  #   fd0:
+  #     region:
+  #       name:
+  #       type:
+  #       tagCategory:
+  #     zone:
+  #       name:
+  #       type:
+  #       tagCategory:
+  #     topology:
+  #       datacenter:
+  #       computeCluster:
+  #       hosts:
+  #         vmGroupName:
+  #         hostGroupName:
+  #       networks:
+  #       datastore:
+  #     deploymentZone:
+  #       server:
+  #       controlPlaneSuitable: true
+  #       placementConstraint:
+  #         resourcePool:
+  #         folder:
+  # controlPlaneFailureDomainSelector:
+  #   nil -> selecting failure domains will be disabled
+  #   {} -> selects all existing failure domains
+  #   matchLabels:
+  #     key: value
+  #   matchExpressions:
+  #     key:
+  #     operator: # In/NotIn/Exists/DoesNotExist
+  #     values: []
 capm3:
   public_pool_name: "public-pool"
   public_pool_network: 10.122.22.128
@@ -498,6 +530,7 @@ machine_deployments: {} # set of MachineDeployments
   #     numCPUs: 4
   #     memoryMiB: 8192
   #     diskGiB: 40
+  #     failureDomain: zone1
   #   rke2:
   #     additionalUserData:
   #       strict: true # if true, warnings are treated as error when parsing config section
@@ -675,6 +708,8 @@ apiVersions:
   # capv
   VSphereCluster: infrastructure.cluster.x-k8s.io/v1beta1
   VSphereMachineTemplate: infrastructure.cluster.x-k8s.io/v1beta1
+  VSphereDeploymentZone: infrastructure.cluster.x-k8s.io/v1beta1
+  VSphereFailureDomain: infrastructure.cluster.x-k8s.io/v1beta1
   # capo
   OpenStackCluster: infrastructure.cluster.x-k8s.io/v1alpha6
   OpenStackMachineTemplate: infrastructure.cluster.x-k8s.io/v1alpha6

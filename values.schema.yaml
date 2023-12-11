@@ -289,7 +289,7 @@ $defs:
 
   capv-common:
     type: object
-    additionalProperties: false  # -> cannot be used because other properties need
+    # additionalProperties: false  # -> cannot be used because other properties need
     #                                 to be allowed in places where capm3-common is used
     properties: &capv-common-properties
 
@@ -693,7 +693,12 @@ $defs:
                 $ref: "#/$defs/openstack-clouds-yaml"
 
       capv:  # -------------------------------
-        $ref: "#/$defs/capv-common"
+        type: object
+        properties:
+          <<: *capv-common-properties
+
+          failureDomain:  # -------------------------------
+            type: string
 
       capm3:  # -------------------------------
         $ref: "#/$defs/capm3-common"
@@ -891,6 +896,111 @@ properties:
         enum:
           - linkedClone
           - fullClone
+
+      regionTag:  # -------------------------------
+        type: string
+
+      zoneTag:  # -------------------------------
+        type: string
+
+      failureDomains:  # -------------------------------
+        type: object
+        additionalProperties: false
+        patternProperties:
+
+          "^[a-z0-9][a-z0-9-]*[a-z0-9]$":
+            type: object
+            additionalProperties: false
+            properties:
+
+              region:
+                type: object
+                additionalProperties: false
+                properties:
+                  name:
+                    type: string
+                  type:
+                    type: string
+                    enum:
+                      - "HostGroup"
+                      - "ComputeCluster"
+                      - "Datacenter"
+                  tagCategory:
+                    type: string
+                required:
+                  - name
+                  - type
+                  - tagCategory
+
+              zone:
+                type: object
+                additionalProperties: false
+                properties:
+                  name:
+                    type: string
+                  type:
+                    type: string
+                    enum:
+                      - "HostGroup"
+                      - "ComputeCluster"
+                      - "Datacenter"
+                  tagCategory:
+                    type: string
+                required:
+                  - name
+                  - type
+                  - tagCategory
+
+              topology:
+                type: object
+                additionalProperties: false
+                properties:
+                  datacenter:
+                    type: string
+                  computeCluster:
+                    type: string
+                  hosts:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      vmGroupName:
+                        type: string
+                      hostGroupName:
+                        type: string
+                  networks:
+                    type: array
+                    items:
+                      type: string
+                    minItems: 1
+                    uniqueItems: true
+                  datastore:
+                    type: string
+                required:
+                  - datacenter
+                  - networks
+
+              deploymentZone:
+                type: object
+                additionalProperties: false
+                properties:
+                  server:
+                    type: string
+                  controlPlaneSuitable:
+                    type: boolean
+                  placementConstraint:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      resourcePool:
+                        type: string
+                      folder:
+                        type: string
+                required:
+                  - server
+                  - controlPlaneSuitable
+
+      controlPlaneFailureDomainSelector:
+        type: object
 
   capm3:  # -------------------------------
     type: object

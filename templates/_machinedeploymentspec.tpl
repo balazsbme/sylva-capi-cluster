@@ -19,9 +19,7 @@ template:
 {{ if and (eq $machine_deployment_def.infra_provider "capo") $machine_deployment_def.capo.failure_domain }}
     failureDomain: {{ $machine_deployment_def.capo.failure_domain }}
 {{ else if eq $machine_deployment_def.infra_provider "capv" }}
-# TODO: check if CAPV could use MachineDeployment.spec.template.spec.failureDomain equal to VSphereDeploymentZone.infrastructure.cluster.x-k8s.io name
-# since VSphereMachine does support it
-# per https://doc.crds.dev/github.com/kubernetes-sigs/cluster-api-provider-vsphere/infrastructure.cluster.x-k8s.io/VSphereMachine/v1beta1@v1.6.1#spec-failureDomain
+    failureDomain: {{ $machine_deployment_def.capv.failureDomain }}
 {{ else if eq $machine_deployment_def.infra_provider "capm3" }}
 # TODO: check if CAPM3 does indeed use a MachineDeployment.spec.template.spec.failureDomain
 # 23.08.23 seems to be still Open in https://github.com/metal3-io/cluster-api-provider-metal3/issues/402

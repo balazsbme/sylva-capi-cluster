@@ -90,6 +90,9 @@ spec:
     name: {{ .Values.name }}
   server: {{ .Values.capv.server }}
   thumbprint: {{ .Values.capv.tlsThumbprint }}
+  failureDomainSelector: {{ .Values.capv.controlPlaneFailureDomainSelector | toYaml | nindent 4 }}
+---
+{{- include "VSphereFailureDomains" (list .) -}}
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
 apiVersion: {{ .Values.apiVersions.Metal3Cluster }}
 kind: Metal3Cluster
