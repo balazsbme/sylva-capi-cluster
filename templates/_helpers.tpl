@@ -222,3 +222,12 @@ Result:
     {{- end }}
     {{- $dst := $result }}
 {{- end }}
+
+{{/*
+Define rke2aliascommands as a list of commands.
+*/}}
+{{- define "rke2aliascommands" -}}
+- echo 'alias ctr="/var/lib/rancher/rke2/bin/ctr --namespace k8s.io --address /run/k3s/containerd/containerd.sock"' >> /root/.bashrc
+- echo 'alias crictl="/var/lib/rancher/rke2/bin/crictl --runtime-endpoint /run/k3s/containerd/containerd.sock"' >> /root/.bashrc
+- echo 'alias kubectl="KUBECONFIG=/var/lib/rancher/rke2/agent/kubelet.kubeconfig /var/lib/rancher/rke2/bin/kubectl"' >> /root/.bashrc
+{{- end }}
