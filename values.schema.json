@@ -1009,7 +1009,8 @@
           }
         },
         "ssh_key_name": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[0-9A-Za-z@._ -]+$"
         },
         "network_id": {
           "$ref": "#/$defs/openstack-uuid"

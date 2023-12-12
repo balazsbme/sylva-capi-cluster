@@ -802,8 +802,9 @@ properties:
         items:
           type: string
 
-      ssh_key_name:  # -------------------------------
+      ssh_key_name:  # Openstack API reference: https://docs.openstack.org/api-ref/compute/#import-or-create-keypair
         type: string
+        pattern: ^[0-9A-Za-z@._ -]+$
 
       network_id:  # -------------------------------
         $ref: "#/$defs/openstack-uuid"
