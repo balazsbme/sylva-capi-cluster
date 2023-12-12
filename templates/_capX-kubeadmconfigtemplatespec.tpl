@@ -51,7 +51,7 @@ files: []
 joinConfiguration:
   nodeRegistration:
     kubeletExtraArgs:
-      provider-id: metal3:///{{`{{ ds.meta_data.providerid }}`}}
+      provider-id: metal3://{{`{{ ds.meta_data.providerid }}`}}
     name: {{`'{{ ds.meta_data.name }}'`}}
 ntp: {}
 preKubeadmCommands:

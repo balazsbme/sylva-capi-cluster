@@ -104,20 +104,14 @@ users:
 initConfiguration:
   nodeRegistration:
     kubeletExtraArgs:
-      provider-id: metal3:///{{`{{ ds.meta_data.providerid }}`}}
+      provider-id: metal3://{{`{{ ds.meta_data.providerid }}`}}
     name: {{`'{{ ds.meta_data.local_hostname }}'`}}
 joinConfiguration:
   nodeRegistration:
     kubeletExtraArgs:
-      provider-id: metal3:///{{`{{ ds.meta_data.providerid }}`}}
+      provider-id: metal3://{{`{{ ds.meta_data.providerid }}`}}
     name: {{`'{{ ds.meta_data.local_hostname }}'`}}
-clusterConfiguration:
-  apiServer:
-    extraArgs:
-      cloud-provider: baremetal
-  controllerManager:
-    extraArgs:
-      cloud-provider: baremetal
+clusterConfiguration: {}
 ntp: {}
 preKubeadmCommands:
   # dummy; added to cover for the case of empty list of commands
