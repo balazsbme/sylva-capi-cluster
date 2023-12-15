@@ -16,14 +16,14 @@ spec:
         image: alpine:3.14
         command: ["sh", "-c"]
         args:
-        - kubectl delete hr {{ .Release.Name }} -n {{ .Release.Namespace }} --wait
+        - kubectl delete cluster {{ .Release.Name }} -n {{ .Release.Namespace }} --wait
       - name: check-deletion
         image: alpine:3.14
         command: ["sh", "-c"]
         args:
         - >
           timeout 300 sh -c '
-          while kubectl get hr {{ .Release.Name }} -n {{ .Release.Namespace }} 2>/dev/null;
+          while kubectl get cluster {{ .Release.Name }} -n {{ .Release.Namespace }} 2>/dev/null;
           do
             sleep 5;
           done'
