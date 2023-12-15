@@ -17,7 +17,7 @@ spec:
         command: ["sh", "-c"]
         args:
         - > 
-          kubectl delete --timeout=300s cluster {{ .Release.Name }} -n {{ .Release.Namespace }} --wait &&
+          kubectl delete --timeout=300s cluster.x-k8s.io {{ .Release.Name }} -n {{ .Release.Namespace }} --wait &&
           timeout 300 sh -c '
           while kubectl get cluster.x-k8s.io {{ .Release.Name }} -n {{ .Release.Namespace }} 2>/dev/null;
           do
