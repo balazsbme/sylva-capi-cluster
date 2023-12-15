@@ -7,6 +7,7 @@ metadata:
     "helm.sh/resource-policy": keep
   {{- end }}
     "helm.sh/hook": pre-delete
+    "helm.sh/hook-weight": "-5"
   labels:
     cluster.x-k8s.io/cluster-name: {{ .Values.name }}
   name: {{ .Values.name }}
