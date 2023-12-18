@@ -1,4 +1,9 @@
 {{- define "XMachineTemplate-CP" }}
+
+  {{/*********** Prepare complete labels used in generated object */}}
+  {{- $labels := dict -}}
+  {{- $_ := mergeOverwrite $labels (include "sylva-capi-cluster.labels" . | fromYaml) -}}
+  {{- $_ := set $labels "sylva.org/lastAttemptedValuesChecksum" (.Values | toString | sha1sum | trunc 40 ) -}}
 ---
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
 apiVersion: {{ .Values.apiVersions.DockerMachineTemplate }}
@@ -6,6 +11,9 @@ kind: DockerMachineTemplate
 metadata:
   name: {{ .Values.name }}-cp-{{ include "DockerMachineTemplateSpec" . | sha1sum | trunc 10 }}
   namespace: {{ .Release.Namespace }}
+  labels:
+    role: control-plane
+{{ $labels | toYaml | indent 4 }}
 spec:
   template:
     spec:
@@ -18,6 +26,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
   labels:
     role: control-plane
+{{ $labels | toYaml | indent 4 }}
 spec:
   template:
     spec:
@@ -28,6 +37,9 @@ kind: VSphereMachineTemplate
 metadata:
   name: {{ .Values.name }}-cp-{{ include "VSphereMachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
   namespace: {{ .Release.Namespace }}
+  labels:
+    role: control-plane
+{{ $labels | toYaml | indent 4 }}
 spec:
   template:
     spec:
@@ -40,6 +52,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
   labels:
     role: control-plane
+{{ $labels | toYaml | indent 4 }}
 spec:
 {{ include "Metal3MachineTemplateSpec-CP" . | indent 2 }}
 ---
@@ -52,6 +65,8 @@ kind: IPPool
 metadata:
   name: {{ printf "%s-%s" .Values.name .Values.capm3.provisioning_pool_name }}
   namespace: {{ .Release.Namespace }}
+  labels:
+{{ $labels | toYaml | indent 4 }}
 spec:
   clusterName: {{ .Values.name }}
   namePrefix: {{ .Values.name }}-prov
@@ -66,6 +81,8 @@ kind: IPPool
 metadata:
   name: {{ printf "%s-%s" .Values.name .Values.capm3.public_pool_name }}
   namespace: {{ .Release.Namespace }}
+  labels:
+{{ $labels | toYaml | indent 4 }}
 spec:
   clusterName: {{ .Values.name }}
   namePrefix: {{ .Values.name }}-bmv4
