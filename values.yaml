@@ -596,6 +596,9 @@ images:
   kube_vip:
     repository: ghcr.io/kube-vip/kube-vip
     tag: v0.6.3
+  kubectl:
+    repository: bitnami/kubectl
+    tag: 1.26
 
 ntp: {} # Let this parameter empty if you don't intend to configure NTP on machines
   # otherwise, provide following values

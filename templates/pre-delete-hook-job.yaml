@@ -13,7 +13,7 @@ spec:
       restartPolicy: Never
       containers:
       - name: pre-delete-hook
-        image: bitnami/kubectl:latest
+        image: {{ .Values.images.kubectl.repository }}:{{ .Values.images.kubectl.tag }}
         command: ["sh", "-c"]
         args:
         - > 
