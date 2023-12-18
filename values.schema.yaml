@@ -238,7 +238,7 @@ $defs:
       tag: # -------------------------------
         anyOf:
           - type: string
-          - type: integer
+          - type: number
 
   capo-common:
     type: object
