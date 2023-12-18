@@ -1142,6 +1142,9 @@ properties:
       kube_vip:  # -------------------------------
         $ref: "#/$defs/container-image"
 
+      kubectl: # -------------------------------
+        $ref: "#/$defs/container-image"
+
   kubelet_extra_args:  # -------------------------------
     type: object
 

@@ -1493,6 +1493,9 @@
       "properties": {
         "kube_vip": {
           "$ref": "#/$defs/container-image"
+        },
+        "kubectl": {
+          "$ref": "#/$defs/container-image"
         }
       }
     },
