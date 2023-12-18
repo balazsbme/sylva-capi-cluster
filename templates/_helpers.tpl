@@ -238,7 +238,7 @@ Extract the values that are sent to the sylva-units HelmRelease/cluster unit thr
 {{- define "environment_values_sha1" -}}
 {{- $envAll := . }}
 {{- $environment_values := deepCopy ($envAll.Values | default dict) -}}
-{{- $_ := unset $environment_values "cluster_external_ip" -}}
+
 {{- $_ := unset $environment_values "cluster_public_ip" -}}
 {{- $_ := unset $environment_values.control_plane.capo "server_group_id" -}}
 {{- $_ := unset $environment_values.machine_deployment_default.capo "server_group_id" -}}
