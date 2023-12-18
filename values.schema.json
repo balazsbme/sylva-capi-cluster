@@ -222,7 +222,7 @@
         "tag": {
           "anyOf": [
             { "type": "string" },
-            { "type": "integer" }
+            { "type": "number" }
           ]
         }
       }
