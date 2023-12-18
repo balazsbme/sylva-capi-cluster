@@ -220,7 +220,10 @@
           "type": "string"
         },
         "tag": {
-          "type": "string"
+          "anyOf": [
+            { "type": "string" },
+            { "type": "integer" }
+          ]
         }
       }
     },
