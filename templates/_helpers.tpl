@@ -231,3 +231,16 @@ Define rke2aliascommands as a list of commands.
 - echo 'alias crictl="/var/lib/rancher/rke2/bin/crictl --runtime-endpoint /run/k3s/containerd/containerd.sock"' >> /root/.bashrc
 - echo 'alias kubectl="KUBECONFIG=/var/lib/rancher/rke2/agent/kubelet.kubeconfig /var/lib/rancher/rke2/bin/kubectl"' >> /root/.bashrc
 {{- end }}
+
+{{/*
+Extract the values that are sent to the sylva-units HelmRelease/cluster unit through helm_secret_values
+*/}}
+{{- define "environment_values_sha1" -}}
+{{- $envAll := . }}
+{{- $environment_values := deepCopy ($envAll.Values | default dict) -}}
+{{- $_ := unset $environment_values "cluster_external_ip" -}}
+{{- $_ := unset $environment_values "cluster_public_ip" -}}
+{{- $_ := unset $environment_values.control_plane.capo "server_group_id" -}}
+{{- $_ := unset $environment_values.machine_deployment_default.capo "server_group_id" -}}
+{{- $environment_values | toYaml | sha1sum -}}
+{{- end }}

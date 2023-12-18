@@ -3,7 +3,7 @@
   {{/*********** Prepare complete labels used in generated object */}}
   {{- $labels := dict -}}
   {{- $_ := mergeOverwrite $labels (include "sylva-capi-cluster.labels" . | fromYaml) -}}
-  {{- $_ := set $labels "sylva.org/lastAttemptedValuesChecksum" (.Values | toString | sha1sum | trunc 40 ) -}}
+  {{- $_ := set $labels "sylva.org/lastAttemptedValuesChecksum" (include "environment_values_sha1" .) -}}
 ---
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
 apiVersion: {{ .Values.apiVersions.DockerMachineTemplate }}

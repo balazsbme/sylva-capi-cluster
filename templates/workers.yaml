@@ -11,7 +11,7 @@
   {{- $labels := dict -}}
   {{- $labels := deepCopy ($machine_deployment_def | dig "metadata" "labels" dict) -}}
   {{- $_ := mergeOverwrite $labels (include "sylva-capi-cluster.labels" $envAll | fromYaml) -}}
-  {{- $_ := set $labels "sylva.org/lastAttemptedValuesChecksum" ($envAll.Values | toString | sha1sum | trunc 40 ) -}}
+  {{- $_ := set $labels "sylva.org/lastAttemptedValuesChecksum" (include "environment_values_sha1" $envAll) -}}
 
   {{/*********** Set the default machine_deployments.X.infra_provider, if not specifically defined */}}
   {{ if not ($machine_deployment_def.infra_provider) }}
