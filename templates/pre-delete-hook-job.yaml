@@ -21,8 +21,7 @@ spec:
         - >
           set -e
           if kubectl get cluster.x-k8s.io {{ .Values.name }} -n {{ .Release.Namespace }} &>/dev/null; then
-          kubectl delete --timeout=300s cluster.x-k8s.io {{ .Values.name }} -n {{ .Release.Namespace }} --wait 
-          kubectl delete --timeout=300s cluster.x-k8s.io {{ .Release.Name }} -n {{ .Release.Namespace }} --wait 
+          kubectl delete --timeout=300s cluster.x-k8s.io {{ .Values.name }} -n {{ .Release.Namespace }} --wait  
           fi
 
 ---
