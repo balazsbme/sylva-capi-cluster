@@ -732,3 +732,6 @@ apiVersions:
   # metal3
   BareMetalHost: metal3.io/v1alpha1
   IPPool: ipam.metal3.io/v1alpha1
+
+timeouts:
+  job_timeout: 300
