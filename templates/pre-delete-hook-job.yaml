@@ -18,13 +18,11 @@ spec:
         image: {{ .Values.images.kubectl.repository }}:{{ .Values.images.kubectl.tag }}
         command: ["sh", "-c"]
         args:
-        - > 
-          kubectl delete --timeout=300s cluster.x-k8s.io {{ .Release.Name }} -n {{ .Release.Namespace }} --wait &&
-          timeout 300 sh -c '
-          while kubectl get cluster.x-k8s.io {{ .Release.Name }} -n {{ .Release.Namespace }} 2>/dev/null;
-          do
-            sleep 5;
-          done'
+        - >
+          set -e
+          if kubectl get cluster.x-k8s.io {{ .Release.Name }} -n {{ .Release.Namespace }} &>/dev/null; then
+          kubectl delete --timeout=300s cluster.x-k8s.io {{ .Release.Name }} -n {{ .Release.Namespace }} --wait 
+          fi
 
 ---
 apiVersion: v1
