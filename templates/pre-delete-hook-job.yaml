@@ -12,7 +12,7 @@ spec:
       name: {{ .Values.name }}-pre-delete-hook
     spec:
       serviceAccountName: {{ .Values.name }}-pre-delete-hook-sa
-      restartPolicy: Never
+      restartPolicy: OnFailure
       containers:
       - name: pre-delete-hook
         image: {{ .Values.images.kubectl.repository }}:{{ .Values.images.kubectl.tag }}
