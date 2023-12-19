@@ -1,15 +1,17 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: {{ .Release.Name }}-pre-delete-hook
+  name: {{ .Values.name }}-pre-delete-hook
+  namespace: {{ .Release.Namespace }}
   annotations:
     "helm.sh/hook": pre-delete
     "helm.sh/hook-weight": "-5"
 spec:
   template:
     metadata:
-      name: {{ .Release.Name }}-pre-delete-hook
+      name: {{ .Values.name }}-pre-delete-hook
     spec:
+      serviceAccountName: {{ .Values.name }}-pre-delete-hook-sa
       restartPolicy: Never
       containers:
       - name: pre-delete-hook
@@ -23,3 +25,35 @@ spec:
           do
             sleep 5;
           done'
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ .Values.name }}-pre-delete-hook-sa
+  namespace: {{ .Release.Namespace }}
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ .Values.name }}-pre-delete-hook-cr
+  namespace: {{ .Release.Namespace }}
+rules:
+- apiGroups: ["cluster.x-k8s.io"]
+  resources: ["cluster"]
+  verbs: ["get", "delete"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ .Values.name }}-pre-delete-hook-crb
+subjects:
+- kind: ServiceAccount
+  name: {{ .Values.name }}-pre-delete-hook-sa
+  namespace: {{ .Release.Namespace }}
+roleRef:
+  kind: ClusterRole
+  name: {{ .Release.Name }}-pre-delete-hook-cr
+  apiGroup: rbac.authorization.k8s.io
