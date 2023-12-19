@@ -1642,6 +1642,15 @@
         }
       }
     },
+    "timeouts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "job_timeout": {
+          "type": "integer"
+        }
+      }
+    },
     "additional_files": {
       "$ref": "#/$defs/bootstrap-additional-files"
     }
