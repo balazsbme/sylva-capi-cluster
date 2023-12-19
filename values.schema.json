@@ -1968,6 +1968,12 @@
               }
             }
           }
+    "timeouts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "job_timeout": {
+          "type": "integer"
         }
       }
     },
