@@ -6,6 +6,8 @@ kind: DockerMachineTemplate
 metadata:
   name: {{ .Values.name }}-cp-{{ include "DockerMachineTemplateSpec" . | sha1sum | trunc 10 }}
   namespace: {{ .Release.Namespace }}
+  annotations:
+    "helm.sh/resource-policy": keep
 spec:
   template:
     spec:
@@ -18,6 +20,8 @@ metadata:
   namespace: {{ .Release.Namespace }}
   labels:
     role: control-plane
+  annotations:
+    "helm.sh/resource-policy": keep
 spec:
   template:
     spec:
@@ -28,6 +32,8 @@ kind: VSphereMachineTemplate
 metadata:
   name: {{ .Values.name }}-cp-{{ include "VSphereMachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
   namespace: {{ .Release.Namespace }}
+  annotations:
+    "helm.sh/resource-policy": keep
 spec:
   template:
     spec:
@@ -40,6 +46,8 @@ metadata:
   namespace: {{ .Release.Namespace }}
   labels:
     role: control-plane
+  annotations:
+    "helm.sh/resource-policy": keep
 spec:
 {{ include "Metal3MachineTemplateSpec-CP" . | indent 2 }}
 ---

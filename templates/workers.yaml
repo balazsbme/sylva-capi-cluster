@@ -150,6 +150,8 @@ metadata:
   name: {{ $config_template_resource_name }}
   namespace: {{ $envAll.Release.Namespace }}
   labels: {{ $labels | toYaml | nindent 4 }}
+  annotations:
+    "helm.sh/resource-policy": keep
 spec:
   template:
     spec: {{- $config_template_resource_template_spec | nindent 6 }}

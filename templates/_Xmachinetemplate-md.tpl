@@ -13,6 +13,8 @@ metadata:
   labels:
     role: worker
 {{ $labels | toYaml | indent 4 }}
+  annotations:
+    "helm.sh/resource-policy": keep
 spec:
   template:
     spec:
@@ -26,6 +28,8 @@ metadata:
   labels:
     role: worker
 {{ $labels | toYaml | indent 4 }}
+  annotations:
+    "helm.sh/resource-policy": keep
 spec:
   template:
     spec:
@@ -39,6 +43,8 @@ metadata:
   labels:
     role: worker
 {{ $labels | toYaml | indent 4 }}
+  annotations:
+    "helm.sh/resource-policy": keep
 spec:
   template:
     spec:
@@ -52,6 +58,8 @@ metadata:
   labels:
     role: worker
 {{ $labels | toYaml | indent 4 }}
+  annotations:
+    "helm.sh/resource-policy": keep
 spec:
 {{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.capm3 | include "Metal3MachineTemplateSpec-MD" | indent 2 }}
 ---
