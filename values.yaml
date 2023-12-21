@@ -200,7 +200,7 @@ rke2:
     #            NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
     #            XPL6yIQySw=="
   nodeLabels:
-    sylva.org/annotate-node-from-label: "true"
+    sylva.org/label-scope: "test"
   nodeAnnotations: {}
 kubeadm: {}
   # users:
