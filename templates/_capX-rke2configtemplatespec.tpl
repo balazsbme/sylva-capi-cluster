@@ -16,7 +16,7 @@ agentConfig:
   # nodeName: {}
   {{- if .Values.enable_longhorn }}
   nodeLabels:
-    - node.longhorn.io/create-default-disk=true
+    - node.longhorn.io/create-default-disk=config
   {{- end }}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
@@ -49,7 +49,7 @@ agentConfig:
   nodeName: {{`"{{ ds.meta_data.local_hostname }}"`}}
   {{- if .Values.enable_longhorn }}
   nodeLabels:
-    - node.longhorn.io/create-default-disk={{`{{ds.meta_data.longhorn}}`}}
+    - node.longhorn.io/create-default-disk=config
   {{- end }}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
