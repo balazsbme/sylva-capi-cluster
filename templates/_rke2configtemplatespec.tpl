@@ -11,7 +11,7 @@
   {{- $base := tuple $envAll $machine_kubelet_extra_args $machine_rke2_specs $machine_additional_files | include "base-RKE2ConfigTemplateSpec" | fromYaml }}
   {{- $infra := include (printf "%s-RKE2ConfigTemplateSpec" $envAll.Values.capi_providers.infra_provider) $envAll | fromYaml }}
 
-agentConfig: {{ mergeOverwrite $base.agentConfig $infra.agentConfig (dict "kubelet" (dict "extraArgs" (concat $base.agentConfig.kubelet.extraArgs $infra.agentConfig.kubelet.extraArgs))) | toYaml | nindent 2 }}
+agentConfig: {{ mergeOverwrite $base.agentConfig $infra.agentConfig (dict "nodeLabels" (concat $base.agentConfig.nodeLabels ($infra.agentConfig.nodeLabels | default list))) (dict "kubelet" (dict "extraArgs" (concat $base.agentConfig.kubelet.extraArgs $infra.agentConfig.kubelet.extraArgs))) | toYaml | nindent 2 }}
 {{- $md_additional_commands := deepCopy ($envAll.Values.additional_commands | default dict) -}}
 {{- if $machine_additional_commands }}
   {{- tuple $md_additional_commands $machine_additional_commands | include "merge-append" }}
