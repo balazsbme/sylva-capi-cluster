@@ -683,4 +683,4 @@ apiVersions:
   IPPool: ipam.metal3.io/v1alpha1
 
 timeouts:
-  job_timeout: 300
+  cluster_delete_hook_job_timeout: 300

@@ -1248,7 +1248,7 @@ properties:
     type: object
     additionalProperties: false
     properties:
-      job_timeout:  # -------------------------------
+      cluster_delete_hook_job_timeout:  # -------------------------------
         type: integer
 
   additional_files: # -------------------------------
