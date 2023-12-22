@@ -23,9 +23,18 @@ preRKE2Commands:
   {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 2 }}
 {{- end }}
 files: {{ concat $base.files $infra.files | toYaml | nindent 2 }}
+{{ $md_rke2_nodeAnnotations := mergeOverwrite (deepCopy $envAll.Values.rke2.nodeAnnotations) ($machine_rke2_specs.nodeAnnotations | default dict) }}
 postRKE2Commands:
-{{- if $md_additional_commands.post_bootstrap_commands }}
+{{- if or $md_additional_commands.post_bootstrap_commands $md_rke2_nodeAnnotations }}
+  {{- if $md_additional_commands.post_bootstrap_commands }}
   {{ $md_additional_commands.post_bootstrap_commands | toYaml | nindent 2 }}
+  {{- end }}
+  {{/* workaround for the fact that CABPR v0.2.0 RKE2ConfigTemplate.spec.template.spec.agentConfig.nodeAnnotations does not result in node annotations; see https://gitlab.com/sylva-projects/sylva-core/-/issues/417#note_1668330146 */}}
+  {{- if $md_rke2_nodeAnnotations -}}
+  {{ range $node_annotation_key, $node_annotation_value := $md_rke2_nodeAnnotations }}
+  - /var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig annotate node $(hostname) {{ printf "%s=%s" $node_annotation_key $node_annotation_value }}
+  {{- end -}}
+  {{- end }}
 {{- else }}
   []
 {{- end }}

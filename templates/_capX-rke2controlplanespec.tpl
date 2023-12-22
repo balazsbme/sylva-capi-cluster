@@ -28,6 +28,11 @@ agentConfig:
   {{- end }}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
+  {{- if .Values.dns_resolver }}
+  - | {{ tuple "false" .Values.mgmt_cluster_external_ip | include "shell-opensuse-dns" | nindent 4 }}
+  {{- else }}
+  - | {{ tuple "true" "_unused_" | include "shell-opensuse-dns" | nindent 4 }}
+  {{- end }}
 files: []
 {{- end }}
 
@@ -60,6 +65,11 @@ preRKE2Commands:
   - which netconfig && sed -i 's/NETCONFIG_DNS_STATIC_SERVERS=""/NETCONFIG_DNS_STATIC_SERVERS="{{ .Values.capm3.dns_server }}"/' /etc/sysconfig/network/config
   - which netconfig && netconfig update -f
   - sleep 30 # fix to give OS time to become ready
+  {{- if .Values.dns_resolver }}
+  - | {{ tuple "false" .Values.mgmt_cluster_external_ip | include "shell-opensuse-dns" | nindent 4 }}
+  {{- else }}
+  - | {{ tuple "false" .Values.capm3.dns_server | include "shell-opensuse-dns" | nindent 4 }}
+  {{- end }}
   {{- if .Values.enable_longhorn }}
   - | {{ include "shell-longhorn-mounts" . | nindent 4 }}
   {{- end }}

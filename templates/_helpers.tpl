@@ -222,3 +222,40 @@ Result:
     {{- end }}
     {{- $dst := $result }}
 {{- end }}
+
+{{/*
+Define rke2aliascommands as a list of commands.
+*/}}
+{{- define "rke2aliascommands" -}}
+- echo 'alias ctr="/var/lib/rancher/rke2/bin/ctr --namespace k8s.io --address /run/k3s/containerd/containerd.sock"' >> /root/.bashrc
+- echo 'alias crictl="/var/lib/rancher/rke2/bin/crictl --runtime-endpoint /run/k3s/containerd/containerd.sock"' >> /root/.bashrc
+- echo 'alias kubectl="KUBECONFIG=/var/lib/rancher/rke2/agent/kubelet.kubeconfig /var/lib/rancher/rke2/bin/kubectl"' >> /root/.bashrc
+{{- end }}
+
+{{/*
+Check the Linux distributor is openSUSE and configure DNS in /etc/sysconfig/network/config_path.
+
+Usage:
+
+    tuple $assign_dns_from_dhcp $dns_server | include "shell-opensuse-dns"
+
+- whenever $assign_dns_from_dhcp is equal to string "true", then only "netconfig update -f" is used, while NETCONFIG_DNS_POLICY is set to the (default) value "auto"; see https://gitlab.com/sylva-projects/sylva-elements/helm-charts/sylva-capi-cluster/-/merge_requests/199#note_1677434793,
+- whenever $assign_dns_from_dhcp is not equal to string "true", then NETCONFIG_DNS_STATIC_SERVERS and NETCONFIG_DNS_POLICY are set to the values of $dns_server and "STATIC", respectively.
+*/}}
+{{- define "shell-opensuse-dns" -}}
+{{- $assign_dns_from_dhcp := index . 0 -}}
+{{- $dns_server:= index . 1 -}}
+
+OS_DISTRIBUTOR=$(lsb_release -i | awk -F ' ' '{print $3}')
+if [[ "${OS_DISTRIBUTOR}" == "openSUSE" ]]; then
+  ASSIGN_DNS_FROM_DHCP={{ $assign_dns_from_dhcp }}
+  DNS_STATIC_SERVERS={{ $dns_server }}
+  DNS_POLICY="auto"
+  if [[ ! "${ASSIGN_DNS_FROM_DHCP}" == "true" ]]; then
+    DNS_POLICY="STATIC"
+    sed -i "s/NETCONFIG_DNS_STATIC_SERVERS=.*/NETCONFIG_DNS_STATIC_SERVERS=${DNS_STATIC_SERVERS}/" /etc/sysconfig/network/config
+  fi
+    sed -i "s/NETCONFIG_DNS_POLICY=.*/NETCONFIG_DNS_POLICY=${DNS_POLICY}/" /etc/sysconfig/network/config
+    netconfig update -f
+fi
+{{- end -}}
