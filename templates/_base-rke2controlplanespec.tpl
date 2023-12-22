@@ -77,4 +77,6 @@ files:
 {{- else }}
     []
 {{- end }}
+postRKE2Commands:
+  - set -e
 {{- end }}
