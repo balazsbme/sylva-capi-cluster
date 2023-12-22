@@ -95,13 +95,15 @@ to avoid useless node rolling upgrade after pivot, see https://gitlab.com/sylva-
 
 {{- define "shell-longhorn-mounts" -}}
 # handle longhorn disk mounts defined via Metal3DataTemplate based on BareMetalHost annotations
-sylva_longhorn_disks="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"
+sylva_longhorn_disks_base64e="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"
+sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
 
 if [ -n "$sylva_longhorn_disks" ] ; then
-  echo "processing Longhorn disk mounts defined by sylvaproject.org/longhorn-disks annotation"
-  for disk in $(echo "$sylva_longhorn_disks" | tr ',' ' ') ; do
+  echo "processing Longhorn disk mounts defined by sylvaproject.org/default-longhorn-disks-config annotation"
+  disk_mount_paths=$(echo "$sylva_longhorn_disks" | grep -oP '"path":\s*"\K[^"]+' | awk '{print $1}')
+  for mnt in $disk_mount_paths; do
+    disk=$(echo $mnt | awk -F"/var/longhorn/disks/" '{print $2}' | tr _ /)
     dev=/dev/$disk
-    mnt=/var/lib/longhorn-$(echo "$disk" | tr / _)
     echo "longhorn disk $dev -> $mnt"
 
     # partition disk if not already partitioned
