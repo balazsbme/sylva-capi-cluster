@@ -53,11 +53,12 @@ spec:
   files: {{ concat $base.files $infra.files | default list | toYaml | nindent 4 }}
   registrationMethod: {{ $infra.registrationMethod | default $base.registrationMethod }}
   registrationAddress: {{ $infra.registrationAddress | default $base.registrationAddress }}
+    {{- $base_merged_infra := dict }}
+    {{- tuple $base_merged_infra $base $infra | include "merge-append" }}
   postRKE2Commands:
+    {{ $base_merged_infra.postRKE2Commands | toYaml | nindent 4 }}
 {{- if $cp_additional_commands.post_bootstrap_commands }}
     {{ $cp_additional_commands.post_bootstrap_commands | toYaml | nindent 4 }}
-{{- else }}
-    []
 {{- end }}
 {{ include "control-plane-rollout-strategy" . | indent 2 }}
 {{- end }}
