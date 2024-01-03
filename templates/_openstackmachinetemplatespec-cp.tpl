@@ -15,6 +15,16 @@ ports:
   - network:
       id: {{ .Values.capo.network_id }}
     allowedAddressPairs:
+    {{- if .Values.capo.extra }}
+      {{- if .Values.capo.extra.allowed_address_pairs }}
+        {{- range .Values.capo.extra.allowed_address_pairs }}
+      - ipAddress: {{ .ip | quote }}
+        {{- if .mac }}
+        macAddress: {{ .mac | lower | quote }}
+        {{- end -}}
+        {{- end -}}
+      {{- end }}
+    {{- end }}
       - ipAddress: {{ .Values.cluster_external_ip }}
     {{- if .Values.bgp_lbs.metallb }}
       {{- range .Values.bgp_lbs.metallb.address_pools }}

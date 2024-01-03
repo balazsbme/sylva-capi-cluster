@@ -68,6 +68,13 @@ capo:
   #       verify: false # boolean for server cert check
   # #cacert: # cert used to validate CA of OpenStack APIs
   # resources_tag: sylva-tag # tag set for OpenStack resources
+  # extra:
+  #   allowed_address_pairs: # list of pairs objects, with 2 attributes: ip (mandatory) and mac (optional)
+  #     - ip: "192.168.128.149"  # example with a single IP/MAC pair
+  #       mac: EF:EF:EA:34:A3:33 # example with MAC address (will be converted to lower case in helm template)
+  #     - ip: "192.168.128.131"  # example with only a single IP
+  #     - ip: "42.42.42.0/24"    # example with a CIDR/MAC pair
+  #       mac: ab:cd:ef:01:02:03
 
 capv:
   username: replace_me # vSphere username
