@@ -48,6 +48,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `capo.clouds_yaml.clouds.capo_cloud.verify` | boolean for server cert check | `false` |
 | `capo.cacert` | cert used to validate CA of OpenStack APIs | `"sylva-tag"` |
 | `capo.resources_tag` | tag set for OpenStack resources | `"sylva-tag"` |
+| `capo.extra.allowed_address_pairs` | list of allowed address pairs config configured on control plane node interface | `[]` |
 | `capv.username` | vSphere username | `"replace_me"` |
 | `capv.password` | vSphere password | `"replace_me"` |
 | `capv.dataCenter` | Datacenter to use | `"*"` |
