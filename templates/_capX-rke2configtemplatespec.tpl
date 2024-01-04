@@ -14,10 +14,6 @@ agentConfig:
       - "provider-id=openstack:///{{`{{ ds.meta_data.uuid }}`}}"
   # TODO: confirm agentConfig.nodeName for CAPO
   # nodeName: {}
-  {{- if .Values.enable_longhorn }}
-  nodeLabels:
-    - node.longhorn.io/create-default-disk=config
-  {{- end }}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
   - 'echo "node-ip: {{`"{{ ds.ec2_metadata.local_ipv4  }}"`}}" >> /etc/rancher/rke2/config.yaml'

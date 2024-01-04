@@ -22,10 +22,6 @@ agentConfig:
   kubelet:
     extraArgs:
       - "provider-id=openstack:///{{`{{ ds.meta_data.uuid }}`}}"
-  {{- if .Values.enable_longhorn }}
-  nodeLabels:
-    - node.longhorn.io/create-default-disk=config
-  {{- end }}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
   {{- if .Values.dns_resolver }}
