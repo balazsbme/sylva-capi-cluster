@@ -27,10 +27,6 @@ preKubeadmCommands:
   - systemctl restart containerd.service
   - systemctl daemon-reload && systemctl restart containerd.service
 files: []
-postKubeadmCommands:
-  - set -e
-  # dummy; added to cover for the case of empty list of commands
-  - export KUBECONFIG=/etc/kubernetes/admin.conf
 {{- end }}
 
 {{- define "capo-kubeadmConfigSpec-CP" }}
@@ -56,10 +52,6 @@ preKubeadmCommands:
   - systemctl restart containerd.service
   - systemctl daemon-reload && systemctl restart containerd.service
 files: []
-postKubeadmCommands:
-  - set -e
-  # dummy; added to cover for the case of empty list of commands
-  - export KUBECONFIG=/etc/kubernetes/admin.conf
 users: []
 {{- end }}
 
@@ -95,10 +87,6 @@ preKubeadmCommands:
   - echo {{`"{{ ds.meta_data.hostname }}"`}} >/etc/hostname
   - update-ca-certificates
 files: []
-postKubeadmCommands:
-  - set -e
-  # dummy; added to cover for the case of empty list of commands
-  - export KUBECONFIG=/etc/kubernetes/admin.conf
 users:
   - name: capv
     sshAuthorizedKeys:
@@ -128,8 +116,13 @@ preKubeadmCommands:
   {{- end }}
 files: []
 postKubeadmCommands:
-  - set -e
-  # dummy; added to cover for the case of empty list of commands
-  - export KUBECONFIG=/etc/kubernetes/admin.conf
+  {{- if .Values.enable_longhorn }}
+  - |
+    sylva_longhorn_disks_base64e="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"
+    sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
+    kubectl --kubeconfig /etc/kubernetes/admin.conf annotate node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"
+  {{- else }}
+  []
+  {{- end }}
 users: []
 {{- end }}
