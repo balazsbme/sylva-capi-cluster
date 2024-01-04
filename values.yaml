@@ -19,9 +19,9 @@ k8s_version: v1.24.12 # kubernetes version to be used; add "+rke2r1" for cabpr (
 control_plane_replicas: 3 # nodes number for control plane
 
 cluster_services_cidrs: # network ranges (in CIDR notation) from which Services networks are allocated
-  - 10.43.0.0/16
+  - 100.73.0.0/16
 cluster_pods_cidrs: # network ranges (in CIDR notation) from which Pod networks are allocated
-  - 10.42.0.0/16
+  - 100.72.0.0/16
 
 dns_resolver: false # boolean conditioning DNS client configuration
 
