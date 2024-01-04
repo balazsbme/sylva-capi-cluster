@@ -27,10 +27,11 @@ preKubeadmCommands:
 {{- end }}
 files: {{ concat $base.files $infra.files | default list | toYaml | nindent 2 }}
 users: {{ mergeOverwrite (deepCopy ($envAll.Values.kubeadm | default dict)) $machine_kubeadm | dig "users" list | toYaml | nindent 2 }}
+  {{- $base_merged_infra := dict }}
+  {{- tuple $base_merged_infra $base $infra | include "merge-append" }}
 postKubeadmCommands:
+  {{ $base_merged_infra.postKubeadmCommands | toYaml | nindent 2 }}
 {{- if $md_additional_commands.post_bootstrap_commands }}
   {{ $md_additional_commands.post_bootstrap_commands | toYaml | nindent 2 }}
-{{- else }}
-  []
 {{- end }}
 {{- end }}

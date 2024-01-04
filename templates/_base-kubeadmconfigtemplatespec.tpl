@@ -39,4 +39,6 @@ files:
 {{- else }}
         []
 {{- end }}
+postKubeadmCommands:
+  - set -e
 {{- end }}

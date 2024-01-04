@@ -56,5 +56,4 @@ files:
 {{- end }}
 postKubeadmCommands:
   - set -e
-  - echo "Kubeadm bootstrap was successful" > /var/log/my-custom-file.log
 {{- end }}
