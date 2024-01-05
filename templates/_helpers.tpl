@@ -224,12 +224,17 @@ Result:
 {{- end }}
 
 {{/*
-Define rke2aliascommands as a list of commands.
+Define rke2aliascommands for node as a list of commands.
 */}}
 {{- define "rke2aliascommands" -}}
+{{- $node_type := index . 0 -}}
 - echo 'alias ctr="/var/lib/rancher/rke2/bin/ctr --namespace k8s.io --address /run/k3s/containerd/containerd.sock"' >> /root/.bashrc
 - echo 'alias crictl="/var/lib/rancher/rke2/bin/crictl --runtime-endpoint /run/k3s/containerd/containerd.sock"' >> /root/.bashrc
+{{- if (eq $node_type "md") }}
 - echo 'alias kubectl="KUBECONFIG=/var/lib/rancher/rke2/agent/kubelet.kubeconfig /var/lib/rancher/rke2/bin/kubectl"' >> /root/.bashrc
+{{- else if (eq $node_type "cp") }}
+- echo 'alias kubectl="KUBECONFIG=/etc/rancher/rke2/rke2.yaml /var/lib/rancher/rke2/bin/kubectl"' >> /root/.bashrc
+{{- end }}
 {{- end }}
 
 {{/*
