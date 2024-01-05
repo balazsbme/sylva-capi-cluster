@@ -40,7 +40,7 @@ preRKE2Commands:
   - export HTTPS_PROXY={{ .Values.proxies.https_proxy }}
   - export NO_PROXY={{ .Values.proxies.no_proxy }}
   {{- end }}
-  {{- include "rke2aliascommands" . | nindent 2 }}
+  {{- include "rke2aliascommands" (tuple "cp") | nindent 2 }}
 files:
 {{ $rke2cpfiles := list }}
 {{- if .Values.cis_profile }}
