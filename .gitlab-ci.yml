@@ -101,6 +101,10 @@ helm-schema-validation:
     - .gitlab/scripts/helm-schema-validation.sh
   variables:
     HELM_NAME: sylva-capi-cluster
+    DIR_CHARTS: ""
+    PATH_YAML_SCRIPT: /.gitlab/configuration/yamllint.yaml
+    PATH_PYTHON_SCRIPT: /.gitlab/scripts/yaml2json.py
+
 
 # Cross repo pipeline is manual as only maintainers of Sylva-core can run it
 sylva-core-cross-project:

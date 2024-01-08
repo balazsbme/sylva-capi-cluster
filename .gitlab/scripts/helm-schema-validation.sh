@@ -21,18 +21,18 @@ function helm() { $(which helm) $@ 2> >(grep -v 'found symbolic link' >&2); }
 
 export BASE_DIR=$( cd "$(dirname "${BASH_SOURCE[0]}")/../.." ; pwd -P )
 
-chart_dir=${BASE_DIR}
+chart_dir=${BASE_DIR}${DIR_CHARTS}
 
 RED='\033[0;31m'
 NC='\033[0m'
 echo -e "\e[0Ksection_start:`date +%s`:lint_schema\r\e[0K--------------- Lint Schema YAML file"
 echo "Lint $chart_dir/values.schema.yaml ..."
-yamllint --no-warnings -c ${BASE_DIR}/.gitlab/configuration/yamllint.yaml $chart_dir/values.schema.yaml
+yamllint --no-warnings -c ${BASE_DIR}${PATH_YAML_SCRIPT} $chart_dir/values.schema.yaml
 echo "   DONE"
 echo -e "\e[0Ksection_end:`date +%s`:lint_schema\r\e[0K"
 
 echo -e "\e[0Ksection_start:`date +%s`:check_generation\r\e[0K--------------- Check that ${HELM_NAME}/values.schema.json was regenerated from values.schema.yaml ..."
-${BASE_DIR}/.gitlab/scripts/yaml2json.py < $chart_dir/values.schema.yaml > /tmp/values.schema.json
+${BASE_DIR}${PATH_PYTHON_SCRIPT} < $chart_dir/values.schema.yaml > /tmp/values.schema.json
 if ! cmp -s /tmp/values.schema.json $chart_dir/values.schema.json ; then
   echo "${RED}$chart_dir/values.schema.json wasn't generated with $chart_dir/values.schema.yaml${NC}"
   exit 1
