@@ -43,12 +43,6 @@ preRKE2Commands:
   {{- include "rke2aliascommands" (tuple "cp") | nindent 2 }}
 files:
 {{ $rke2cpfiles := list }}
-{{- if .Values.cis_profile }}
-    {{- if eq .Values.cis_profile "cis-1.6" }}
-        {{ $rke2cpfiles = include "kubernetes_rke2_metallb_psp" . | append $rke2cpfiles }}
-        {{ $rke2cpfiles = include "kubernetes_rke2_tigera_psp" . | append $rke2cpfiles  }}
-    {{- end }}
-{{- end }}
 {{- if .Values.dns_resolver }}
     {{- $rke2cpfiles = include "resolv_conf" . | append $rke2cpfiles -}}
 {{- end }}
