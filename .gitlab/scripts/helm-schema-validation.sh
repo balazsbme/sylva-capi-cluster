@@ -35,6 +35,7 @@ echo -e "\e[0Ksection_start:`date +%s`:check_generation\r\e[0K--------------- Ch
 ${BASE_DIR}/.gitlab/scripts/yaml2json.py < $chart_dir/values.schema.yaml > /tmp/values.schema.json
 if ! cmp -s /tmp/values.schema.json $chart_dir/values.schema.json ; then
   echo "${RED}$chart_dir/values.schema.json wasn't generated with $chart_dir/values.schema.yaml${NC}"
+  echo "${RED}you need to run this: utils/_yaml2json.py < values.schema.yaml > values.schema.json${NC}"
   exit 1
 fi
 echo "   DONE"
