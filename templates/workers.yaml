@@ -35,10 +35,12 @@
   {{- $_ := set $machine_deployment_def "kubelet_extra_args" (dict) -}}
   {{ end }}
 
-  {{/*********** Set the default machine_deployments.X.additional_commands to empty dict, if not specifically defined */}}
-  {{ if not ($machine_deployment_def.additional_commands) }}
-  {{- $_ := set $machine_deployment_def "additional_commands" (dict) -}}
-  {{ end }}
+  {{/*********** Merge append the machine_deployments.X.additional_commands with machine_deployment_default.additional_commands */}}
+  {{- $machine_deployment_additional_commands := deepCopy ($envAll.Values.machine_deployment_default.additional_commands | default dict) -}}
+  {{- if $machine_deployment_def.additional_commands }}
+    {{- tuple $machine_deployment_additional_commands $machine_deployment_def.additional_commands | include "merge-append" }}
+  {{- end }}
+  {{- $_ := set $machine_deployment_def "additional_commands" $machine_deployment_additional_commands -}}
 
   {{/*********** Set the default machine_deployments.X.kubeadm to empty dict, if not specifically defined */}}
   {{ if not ($machine_deployment_def.kubeadm) }}
