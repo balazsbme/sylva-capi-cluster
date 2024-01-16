@@ -264,3 +264,27 @@ if [[ "${OS_DISTRIBUTOR}" == "openSUSE" ]]; then
     netconfig update -f
 fi
 {{- end -}}
+
+
+{{/*
+
+"control-plane-rollout-strategy" Named template
+
+Produces (kubeadmcontrolplane|rke2controlplane).spec.rolloutStrategy
+
+*/}}
+{{- define "control-plane-rollout-strategy" -}}
+{{- $rolloutStrategy := .Values.control_plane.rolloutStrategy | default dict -}}
+{{- if $rolloutStrategy.type | default "rollingUpdate" | eq "rollingUpdate" -}}
+  {{/* for baremetal, we default maxSurge to 0, to have out-of-the-box support for rolling update without spare hardware */}}
+  {{/* (we don't do this if control_plane_replicas is 1, it would not make sense) */}}
+  {{- if (and (not (hasKey ($rolloutStrategy.rollingUpdate | default dict) "maxSurge")) (not (.Values.control_plane_replicas | int | eq 1))) -}}
+    {{- if .Values.capi_providers.infra_provider | eq "capm3" -}}
+      {{- $_ := mergeOverwrite $rolloutStrategy (dict "rollingUpdate" (dict "maxSurge" 0)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if $rolloutStrategy }}
+rolloutStrategy: {{ $rolloutStrategy | toYaml | nindent 2 -}}
+{{- end -}}
+{{- end -}}
