@@ -449,3 +449,23 @@ Create the machine files defined from external files through chart values .addit
   {{- end }}
 {{- end }}
 {{ end }}
+
+
+{{/*
+Create the kubernetes audit policy file defined from  policy rules defines in user values
+*/}}
+{{- define "audit_policy_config_file" -}}
+{{ if .Values.audit_policies }}
+- path: /etc/rancher/rke2/audit-policy.yaml
+  owner: root:root
+  permissions: "0400"
+  content: |
+    apiVersion: audit.k8s.io/v1
+    kind: Policy
+    {{ if .Values.audit_policies.omitStages }}
+    omitStages: {{ .Values.audit_policies.omitStages | toYaml | nindent 2 }}
+    {{- end }}
+    rules:
+    {{ .Values.audit_policies.rules | toYaml | trim | nindent 4 }}
+{{- end }}
+{{- end }}

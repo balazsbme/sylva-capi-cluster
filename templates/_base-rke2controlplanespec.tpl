@@ -68,6 +68,9 @@ files:
 {{- if $additional_files }}
     {{- $rke2cpfiles = tuple . $additional_files | include "additional_files" | append $rke2cpfiles -}}
 {{- end }}
+{{- if .Values.audit_policies }}
+    {{- $rke2cpfiles = include "audit_policy_config_file" . | append $rke2cpfiles -}}
+{{- end }}
 {{- if $rke2cpfiles -}}
 {{- range $rke2cpfiles }}
 {{ . | indent 2 }} {{/* this line needs to have no leading spaces to ensure correct rendering */}}
