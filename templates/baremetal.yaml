@@ -16,6 +16,9 @@
   {{/*********** Prepare complete annotations used in generated object */}}
   {{- $annotations := dict -}}
   {{- $annotations := deepCopy ($bmh_def | dig "bmh_metadata" "annotations" dict) -}}
+  {{- if (hasKey $annotations "disk") -}}
+    {{- fail (printf "baremetal_hosts.%s.bmh_metadata.annotations.disk is not accepted, as the Longhorn defaultDataPath configuration is now obsolete. Please use annotation sylvaproject.org/default-longhorn-disks-config" $bmh_name) -}}
+  {{- end -}}
 
   {{/*********** Base64 encode the BMH annotation key "sylvaproject.org/default-longhorn-disks-config" value */}}
   {{- $sylva_longhorn_annotation := get $annotations "sylvaproject.org/default-longhorn-disks-config" -}}
