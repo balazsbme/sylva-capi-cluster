@@ -114,6 +114,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `additional_files.x.path` | (optional, defaults additional_files entry x) the full path on disk where to store the CAPI Machine file | `""` |
 | `additional_files.x.permissions` | the permissions to assign to the CAPI Machine file, e.g. "0640" | `""` |
 | `control_plane.kubelet_extra_args` |  | `anonymous-auth: "false"` |
+| `control_plane.rolloutStrategy` | dict mapped to (kubeadmcontrolplane|rke2controlplane).spec.rolloutStrategy | defaults to rollingUpdate with maxSurge 1 (maxSurge 0 for capm3/baremetal) |
 | `control_plane.rke2.additionalUserData` | mapped to `RKE2ControlPlane.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
 | `control_plane.rke2.nodeLabels` | dict specifying labels for CP nodes | `{}` |
 | `control_plane.rke2.nodeAnnotations` | dict specifying annotations for CP nodes | `{}` |

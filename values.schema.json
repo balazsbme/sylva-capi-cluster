@@ -1554,6 +1554,25 @@
         "kubelet_extra_args": {
           "type": "object"
         },
+        "rolloutStrategy": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "rollingUpdate": {
+              "type": "object",
+              "properties": {
+                "maxSurge": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          }
+        },
         "rke2": {
           "$ref": "#/$defs/rke2"
         },

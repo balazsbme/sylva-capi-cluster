@@ -77,4 +77,5 @@ spec:
       {{- $cp_additional_commands.post_bootstrap_commands | toYaml | nindent 6 }}
     {{- end }}
     users: {{ mergeOverwrite (deepCopy .Values.kubeadm) (deepCopy .Values.control_plane.kubeadm) | dig "users" list | toYaml | nindent 6 }}
+{{ include "control-plane-rollout-strategy" . | indent 2 }}
 {{- end }}
