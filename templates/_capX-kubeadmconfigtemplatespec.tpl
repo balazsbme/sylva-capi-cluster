@@ -71,6 +71,7 @@ postKubeadmCommands:
     sylva_longhorn_disks_base64e="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"
     sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
     kubectl --kubeconfig /etc/kubernetes/kubelet.conf annotate node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"
+    kubectl --kubeconfig /etc/kubernetes/kubelet.conf label node $(hostname) node.longhorn.io/create-default-disk=config
   {{- else }}
   []
   {{- end }}
