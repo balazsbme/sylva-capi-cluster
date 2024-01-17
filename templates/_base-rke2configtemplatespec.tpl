@@ -5,13 +5,20 @@
 {{- $machine_rke2_nodeLabels := (index . 2).nodeLabels -}}
 {{- $machine_rke2_nodeAnnotations := (index . 2).nodeAnnotations -}}
 {{- $machine_additional_files := index . 3 -}}
+{{- $machine_additional_commands := index . 4 -}}
 
 agentConfig:
 {{- if $envAll.Values.cis_profile }}
   cisProfile: {{ $envAll.Values.cis_profile }}
 {{- end }}
   additionalUserData:
-    config: |{{ mergeOverwrite (dict) $envAll.Values.rke2.additionalUserData.config $machine_rke2_additionalUserData.config | toYaml | nindent 6 }}
+    data:
+    {{- range $data_key, $data_value := mergeOverwrite dict (deepCopy $envAll.Values.rke2.additionalUserData.data) $machine_rke2_additionalUserData.data }}
+      {{ $data_key }}: |- {{ $data_value | toYaml | nindent 8 }}
+    {{- end }}
+    {{- if $machine_additional_commands.first_boot_commands }}
+      bootcmd: |- {{ $machine_additional_commands.first_boot_commands | toYaml | nindent 12 }}
+    {{- end }}
     strict: {{ pluck "strict" $envAll.Values.rke2.additionalUserData $machine_rke2_additionalUserData | last | default false | toYaml }}
   nodeLabels:
     {{ range $node_label_key, $node_label_value := mergeOverwrite (deepCopy $envAll.Values.rke2.nodeLabels) ($machine_rke2_nodeLabels | default dict) }}
