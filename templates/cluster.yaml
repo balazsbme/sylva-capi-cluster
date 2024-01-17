@@ -2,6 +2,10 @@
 apiVersion: {{ .Values.apiVersions.Cluster }}
 kind: Cluster
 metadata:
+  {{- if .Values.prevent_deletion }}
+  annotations:
+    "helm.sh/resource-policy": keep
+  {{- end }}
   labels:
     cluster.x-k8s.io/cluster-name: {{ .Values.name }}
   name: {{ .Values.name }}

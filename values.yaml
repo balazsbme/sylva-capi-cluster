@@ -27,6 +27,7 @@ dns_resolver: false # boolean conditioning DNS client configuration
 
 enable_longhorn: false
 
+prevent_deletion: false
 #cluster_external_ip: 10.122.22.151 # address for kube-api (and other services) exposure
 cluster_public_ip: ""  # (optional) when set, the cluster apiServerFixedIP will be set to this address and CAPI will connect to the cluster via this address (typically used with CAPO when a Floating IP is bound to `cluster_external_ip`)
 cluster_external_ip_interfaces: [] ## list, will default to [control_plane.capm3.public_pool_interface]
