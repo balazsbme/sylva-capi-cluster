@@ -1284,6 +1284,9 @@ properties:
   additional_files: # -------------------------------
     $ref: "#/$defs/bootstrap-additional-files"
 
+  prevent_deletion:
+    type: boolean
+
 allOf:
 
   - if:

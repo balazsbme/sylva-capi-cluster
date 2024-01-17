@@ -21,6 +21,10 @@
 apiVersion: {{ .Values.apiVersions.KubeadmControlPlane }}
 kind: KubeadmControlPlane
 metadata:
+  {{- if .Values.prevent_deletion }}
+  annotations:
+    "helm.sh/resource-policy": keep
+  {{- end }}
   name: {{ .Values.name }}-control-plane
   namespace: {{ .Release.Namespace }}
 spec:
