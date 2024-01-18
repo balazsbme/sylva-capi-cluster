@@ -28,6 +28,9 @@ agentConfig:
   {{- end }}
 serverConfig:
   cni: {{ .Values.default_cni }}
+  disableComponents:
+    pluginComponents:
+      - rke2-ingress-nginx
 preRKE2Commands:
   - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
   - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
@@ -54,7 +57,6 @@ files:
     {{- $rke2cpfiles = include "rke2_agent_containerd_proxy" . | append $rke2cpfiles -}}
 {{- end }}
 {{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") (eq .Values.capi_providers.infra_provider "capm3") }}
-    {{- $rke2cpfiles = include "kubernetes_rke2_ingress" . | append $rke2cpfiles  -}}
     {{- $rke2cpfiles = include "kubernetes_rke2_metallb" . | append $rke2cpfiles  -}}
     {{- $rke2cpfiles = include "kubernetes_rke2_metallb_l3" . | append $rke2cpfiles  -}}
     {{- $rke2cpfiles = include "kubernetes_rke2_vip" . | append $rke2cpfiles  -}}
