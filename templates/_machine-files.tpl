@@ -112,33 +112,6 @@ Create the Kubernetes manifest for kubeadm VIP .yaml file
 {{- end }}
 
 {{/*
-Create the Kubernetes manifest for RKE2 ingress .yaml file
-*/}}
-{{- define "kubernetes_rke2_ingress" -}}
-- path: /var/lib/rancher/rke2/server/manifests/ingress.yaml
-  owner: "root:root"
-  permissions: "0644"
-  content: |
-      ---
-      apiVersion: helm.cattle.io/v1
-      kind: HelmChartConfig
-      metadata:
-        name: rke2-ingress-nginx
-        namespace: kube-system
-      spec:
-        valuesContent: |-
-          controller:
-            publishService:
-              enabled: true
-            hostNetwork: false
-            service:
-              enabled: true
-              loadBalancerIP: "{{ .Values.cluster_external_ip }}"
-              annotations:
-                metallb.universe.tf/allow-shared-ip: cluster-external-ip
-{{- end }}
-
-{{/*
 Create the Kubernetes manifest for RKE2 MetalLB .yaml file
 */}}
 {{- define "kubernetes_rke2_metallb" -}}
