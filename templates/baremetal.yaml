@@ -24,6 +24,10 @@
   {{- $sylva_longhorn_annotation := get $annotations "sylvaproject.org/default-longhorn-disks-config" -}}
   {{- if $sylva_longhorn_annotation -}}
     {{- $_ := set $annotations "sylvaproject.org/default-longhorn-disks-config" ($sylva_longhorn_annotation | b64enc) -}}
+  {{- else }}
+    {{- if $envAll.Values.enable_longhorn }}
+      {{- fail (printf "'enable_longhorn: true' is used, but baremetal_hosts.%s.bmh_metadata.annotations is missing sylvaproject.org/default-longhorn-disks-config for specifying Longhorn disks config. Please refer to Longhorn docs in sylva-core" $bmh_name) -}}
+    {{- end }}
   {{- end -}}
 
   {{/*********** Check presence of baremetal_hosts credentials */}}
