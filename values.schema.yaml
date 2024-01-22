@@ -761,6 +761,8 @@ properties:
   control_plane_replicas:  # -------------------------------
     type: integer
     minimum: 1
+    not:
+      multipleOf: 2
 
   cluster_services_cidrs:  # -------------------------------
     type: array
