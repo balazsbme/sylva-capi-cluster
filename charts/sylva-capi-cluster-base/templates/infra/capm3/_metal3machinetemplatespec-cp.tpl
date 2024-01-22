@@ -25,6 +25,9 @@ metadata:
   labels: {{- include "sylva-capi-cluster.labels" $envAll | nindent 4 }}
   annotations:
     helm.sh/resource-policy: keep
+    {{- if $envAll.Values.secrets.hash }}
+    sylvaproject.org/cluster-secrets-hash: {{ $envAll.Values.secrets.hash }}
+    {{- end }}
 spec:
 # NOTE: the Metal3DataTemplate.spec fields .metaData & .networkData are immutable
 # per https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/docs/api.md#updating-metadata-and-networkdata

@@ -2132,6 +2132,35 @@ properties:
   generateUnitTestData:  # -------------------------------
     type: boolean
 
+  secrets:  # -------------------------------
+    type: object
+    additionalProperties: false
+    patternProperties:
+      hash: #--------------------------------
+        type: string
+        pattern: "[a-f0-9]*"
+      data:  # -------------------------------
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required:
+            - type
+            - username
+            - encrypted_password
+            - sha256sum
+          properties:
+            type:  # -------------------------------
+              type: string
+              enum:
+                - user
+                - grub
+            username:  # -------------------------------
+              type: string
+            encrypted_password:  # -------------------------------
+              type: string
+            sha256sum:  # -------------------------------
+              type: string
 
 allOf:
 

@@ -23,6 +23,10 @@ spec:
       labels:
         cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
         cluster.x-k8s.io/deployment-name: {{ $envAll.Values.name }}-{{ $machinedeployment_def.machinedeployment_name }}
+      {{- if $envAll.Values.secrets.hash }}
+      annotations:
+        sylvaproject.org/cluster-secrets-hash: {{ $envAll.Values.secrets.hash }}
+      {{- end }}
     spec:
       nodeDeletionTimeout: {{ $envAll.Values.nodeDeletionTimeout }}
       version: >-
@@ -55,6 +59,9 @@ metadata:
 {{ $machinedeployment_def.labels | toYaml | indent 4 }}
   annotations:
     "helm.sh/resource-policy": keep
+    {{- if $envAll.Values.secrets.hash }}
+    "sylvaproject.org/cluster-secrets-hash": {{ $envAll.Values.secrets.hash }}
+    {{- end }}
 {{- end -}}
 
 
@@ -73,6 +80,9 @@ metadata:
 {{ $machinedeployment_def.labels | toYaml | indent 4 }}
   annotations:
     "helm.sh/resource-policy": keep
+    {{- if $envAll.Values.secrets.hash }}
+    "sylvaproject.org/cluster-secrets-hash": {{ $envAll.Values.secrets.hash }}
+    {{- end }}
 spec:
   template:
     spec: {}

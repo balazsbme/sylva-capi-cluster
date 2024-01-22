@@ -898,3 +898,6 @@ freeze_first_node_files: false
 # it generates additionnal data from templates
 # and should not be used otherwise as it generates invalid objects
 generateUnitTestData: false
+
+secrets:
+  data: []
