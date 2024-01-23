@@ -688,8 +688,8 @@ apiVersions:
   VSphereCluster: infrastructure.cluster.x-k8s.io/v1beta1
   VSphereMachineTemplate: infrastructure.cluster.x-k8s.io/v1beta1
   # capo
-  OpenStackCluster: infrastructure.cluster.x-k8s.io/v1alpha6
-  OpenStackMachineTemplate: infrastructure.cluster.x-k8s.io/v1alpha6
+  OpenStackCluster: infrastructure.cluster.x-k8s.io/v1alpha7
+  OpenStackMachineTemplate: infrastructure.cluster.x-k8s.io/v1alpha7
   # capm3
   Metal3Cluster: infrastructure.cluster.x-k8s.io/v1beta1
   Metal3MachineTemplate: infrastructure.cluster.x-k8s.io/v1beta1
