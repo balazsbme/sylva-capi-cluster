@@ -72,6 +72,6 @@ files:
 postRKE2Commands:
   - set -e
   {{- if $envAll.Values.enable_longhorn }}
-  - | {{ tuple $machine_infra_provider $envAll.Values.capi_providers.bootstrap_provider | include "shell-longhorn-node-metadata" | nindent 4 }}
+  - | {{ tuple $machine_infra_provider "cabpr" "md" | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}
 {{- end }}
