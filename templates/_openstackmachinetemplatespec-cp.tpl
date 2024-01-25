@@ -4,7 +4,7 @@ flavor: {{ pluck "flavor_name" .Values.capo (.Values.control_plane.capo | defaul
 identityRef:
   kind: Secret
   name: {{ .Values.name }}-capo-cloud-config
-image: {{ pluck "image_name" .Values.capo .Values.control_plane.capo | last }}
+{{ include "capo-image" (tuple . ".capo/.control_plane.capo" (mergeOverwrite (deepCopy .Values.capo) (deepCopy .Values.control_plane.capo))) }}
 sshKeyName: {{ .Values.capo.ssh_key_name }}
 serverGroupID: {{ .Values.control_plane.capo.server_group_id | required "you need to set a Nova server group UUID in control_plane.capo.server_group_id" }}
 securityGroups:

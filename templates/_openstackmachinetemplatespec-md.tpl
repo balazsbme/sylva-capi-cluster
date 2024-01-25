@@ -32,11 +32,12 @@ usage: |
     apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
     kind: OpenStackMachineTemplate
     metadata:
-      name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.capo | include "OpenStackMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
+      name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def | include "OpenStackMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
     spec:
       template:
         spec:
-    {{ tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.capo | include "OpenStackMachineTemplateSpec-MD" | indent 6 }}
+    {{ tuple $envAll $machine_deployment_name $machine_deployment_def | include "OpenStackMachineTemplateSpec-MD" | indent 6 }}
+
 
 return: |
   Renders the machine_deployments.X.network_interfaces for what's needed in CAPO only:
@@ -71,14 +72,16 @@ return: |
 */}}
 {{- define "OpenStackMachineTemplateSpec-MD" -}}
 {{- $envAll := index . 0 -}}
-{{- $machine_network_interfaces := index . 1 -}}
-{{- $machine_capo_specs := index . 2 -}}
+{{- $machine_deployment_name := index . 1 -}}
+{{- $machine_deployment_def := index . 2 -}}
+{{- $machine_network_interfaces := $machine_deployment_def.network_interfaces -}}
+{{- $machine_capo_specs := $machine_deployment_def.capo -}}
 cloudName: capo_cloud
-flavor: {{ pluck "flavor_name" $envAll.Values.capo ($machine_capo_specs | default dict) | last }}
+flavor: {{ pluck "flavor_name" $envAll.Values.capo $machine_capo_specs | last }}
 identityRef:
   kind: Secret
   name: {{ $machine_capo_specs.identity_ref_secret.name }}
-image: {{ pluck "image_name" $envAll.Values.capo ($machine_capo_specs | default dict) | last }}
+{{ include "capo-image" (tuple $envAll (printf ".capo/.machine_deployment_default.capo/.machine_deployments.%s.capo" $machine_deployment_name) (mergeOverwrite (deepCopy $envAll.Values.capo) (deepCopy $machine_capo_specs))) }}
 sshKeyName: {{ $envAll.Values.capo.ssh_key_name }}
 serverGroupID: {{ $machine_capo_specs.server_group_id | required "you need to set a Nova server group UUID in machine_deployment_defaults.capo.server_group_id or machine_deployment.xxxx.capo.server_group_id" }}
 securityGroups:

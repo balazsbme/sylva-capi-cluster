@@ -9,7 +9,7 @@ capi_providers:
   bootstrap_provider: cabpk
 
 capo:
-  image_name: "foo image"
+  image_key: foo-image
   ssh_key_name: my-ssh-key
   network_id: 8c174480-57ec-4162-81fe-5487db9002f7
   clouds_yaml:
@@ -50,6 +50,9 @@ machine_deployment_default:
 
 machine_deployments:
   md0:
+    capo:
+      image_key: ''
+      image_name: foo image
     replicas: 1
     machine_deployment_spec:
       strategy:
@@ -59,3 +62,14 @@ machine_deployments:
     metadata:
       labels:
         foo: bar
+  md1:
+    replicas: 1
+    capo:
+      image_key: bar-image
+
+os_images:
+  foo-image:
+    openstack_glance_uuid: abcdaabb-4567-7001-f2a9-b2d1d123457c
+  bar-image:
+    openstack_glance_uuid: be83aabb-358c-4127-a9f2-add1b84b2d1d
+

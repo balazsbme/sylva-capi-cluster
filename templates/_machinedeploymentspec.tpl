@@ -40,7 +40,7 @@ template:
 {{ else if eq $machine_deployment_def.infra_provider "capo" }}
       apiVersion: {{ $envAll.Values.apiVersions.OpenStackMachineTemplate }}
       kind: OpenStackMachineTemplate
-      name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.capo | include "OpenStackMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
+      name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def | include "OpenStackMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
 {{ else if eq $machine_deployment_def.infra_provider "capv" }}
       apiVersion: {{ $envAll.Values.apiVersions.VSphereMachineTemplate }}
       kind: VSphereMachineTemplate
