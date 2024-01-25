@@ -51,7 +51,7 @@ preRKE2Commands:
   - export HTTPS_PROXY={{ .Values.proxies.https_proxy }}
   - export NO_PROXY={{ .Values.proxies.no_proxy }}
   {{- end }}
-  {{- include "rke2aliascommands" (tuple "cp") | nindent 2 }}
+  {{- include "rke2-alias-commands" (tuple "cp") | nindent 2 }}
 files:
 {{ $rke2cpfiles := list }}
 {{- if .Values.dns_resolver }}
@@ -87,4 +87,7 @@ files:
 {{- end }}
 postRKE2Commands:
   - set -e
+  {{- if .Values.enable_longhorn }}
+  - | {{ tuple .Values.capi_providers.infra_provider .Values.capi_providers.bootstrap_provider | include "shell-longhorn-node-metadata" | nindent 4 }}
+  {{- end }}
 {{- end }}

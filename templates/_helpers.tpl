@@ -101,7 +101,7 @@ sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
 if [ -n "$sylva_longhorn_disks" ] ; then
   echo "processing Longhorn disk mounts defined by sylvaproject.org/default-longhorn-disks-config annotation"
   disk_mount_paths=$(echo "$sylva_longhorn_disks" | jq -r '.[].path')
-  for mnt in $disk_mount_paths; do
+  for mnt in "$disk_mount_paths"; do
     disk=$(echo "$mnt" | awk -F"/var/longhorn/disks/" '{print $2}' | tr _ /)
     dev=/dev/$disk
     echo "longhorn disk $dev -> $mnt"
@@ -208,19 +208,42 @@ Result:
     {{- $dst := $result }}
 {{- end }}
 
+
 {{/*
-Define rke2aliascommands for node as a list of commands.
+Define RKE2 debug aliases for node as a list of commands.
+
+Usage:
+
+    tuple "cp" | include "rke2-alias-commands"
 */}}
-{{- define "rke2aliascommands" -}}
+{{- define "rke2-alias-commands" -}}
 {{- $node_type := index . 0 -}}
 - echo 'alias ctr="/var/lib/rancher/rke2/bin/ctr --namespace k8s.io --address /run/k3s/containerd/containerd.sock"' >> /root/.bashrc
 - echo 'alias crictl="/var/lib/rancher/rke2/bin/crictl --runtime-endpoint /run/k3s/containerd/containerd.sock"' >> /root/.bashrc
-{{- if (eq $node_type "md") }}
+{{- if (eq $node_type "md") }} {{/* NOTE: MD node kubeconfig has restricted RBAC */}}
 - echo 'alias kubectl="KUBECONFIG=/var/lib/rancher/rke2/agent/kubelet.kubeconfig /var/lib/rancher/rke2/bin/kubectl"' >> /root/.bashrc
 {{- else if (eq $node_type "cp") }}
 - echo 'alias kubectl="KUBECONFIG=/etc/rancher/rke2/rke2.yaml /var/lib/rancher/rke2/bin/kubectl"' >> /root/.bashrc
 {{- end }}
 {{- end }}
+
+
+{{/*
+Define Kubeadm debug aliases for node as a list of commands.
+
+Usage:
+
+    tuple "md" | include "kubeadm-alias-commands"
+*/}}
+{{- define "kubeadm-alias-commands" -}}
+{{- $node_type := index . 0 -}}
+{{- if (eq $node_type "md") }} {{/* NOTE: MD node kubeconfig has restricted RBAC */}}
+- echo 'alias kubectl="KUBECONFIG=/etc/kubernetes/kubelet.conf kubectl"' >> /root/.bashrc
+{{- else if (eq $node_type "cp") }}
+- echo 'alias kubectl="KUBECONFIG=/etc/kubernetes/admin.conf kubectl"' >> /root/.bashrc
+{{- end }}
+{{- end }}
+
 
 {{/*
 Check the Linux distributor is openSUSE and configure DNS in /etc/sysconfig/network/config_path.
@@ -320,4 +343,79 @@ or:
   {{- else -}}
     image: {{ $def | dig "image_name" "" | required "%s: neither image_key or image_name was specified" -}}
   {{- end -}}
+{{- end -}}
+
+
+{{/*  
+Annotate node with `node.longhorn.io/default-disks-config: <customized default disks JSON>`
+depending on infrastructure provider and label it with `node.longhorn.io/create-default-disk: config`,
+only for Kubeadm, due to the fact that in RKE2 templates we've got
+
+  cluster:
+    rke2:
+      nodeLabels: {}
+
+    control_plane:
+      rke2:
+        nodeLabels: {}
+
+    machine_deployment_default:
+      rke2:
+        nodeLabels: {}
+
+    machine_deployments:
+      md0:
+        rke2:
+          nodeLabels: {}
+
+available as chart values that could provide different values, so RKE2ControlPlane.spec.agentConfig.nodeAnnotations
+native way of setting node annotations could collide with these cloud-init `kubectl label node $(hostname)` commands
+
+Usage:
+
+    tuple .Values.capi_providers.infra_provider .Values.capi_providers.bootstrap_provider | include "shell-longhorn-node-metadata"
+
+Result:
+
+    sylva_longhorn_disks_base64e="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"
+    sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
+    kubectl annotate node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"
+
+Notes:
+- the $sylva_longhorn_disks contents varies depending on the infra_provider, at this time it's only implemented for CAPM3
+
+- for CABPR CP nodes it is equivalent to:
+    /var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml annotate node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"
+  and for CABPR MD nodes:
+    /var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig annotate node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"
+  through the call of "rke2-alias-commands" in base template preRKE2Commands
+
+- for CABPK CP nodes it is equivalent to:
+    kubectl --kubeconfig /etc/kubernetes/admin.conf annotate node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"
+    kubectl --kubeconfig /etc/kubernetes/admin.conf label node $(hostname) node.longhorn.io/create-default-disk=config
+  and for CABPK MD nodes:
+    kubectl --kubeconfig /etc/kubernetes/kubelet.conf annotate node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"
+    kubectl --kubeconfig /etc/kubernetes/kubelet.conf label node $(hostname) node.longhorn.io/create-default-disk=config
+  through the call of "kubeadm-alias-commands" in base template preKubeadmCommands
+
+*/}}
+{{- define "shell-longhorn-node-metadata" -}}
+{{- $infra_provider := index . 0 -}}
+{{- $bootstrap_provider := index . 1 -}}
+
+  {{- if (eq $infra_provider "capm3") }}
+sylva_longhorn_disks_base64e="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"
+sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
+  {{- else if (not (eq $infra_provider "capd")) }}
+sylva_longhorn_disks="{{ printf "Not implemented for %s, please add storage devices, mount them and annotate node manually" (upper $infra_provider) }}"
+  {{- else if (eq $infra_provider "capd") }}
+sylva_longhorn_disks="No disks can be added to CAPD node"
+  {{- end }}
+
+  {{- if (eq $bootstrap_provider "cabpr") }}
+kubectl annotate node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"
+  {{- else if (eq $bootstrap_provider "cabpk") }}
+kubectl annotate node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"
+kubectl label node $(hostname) node.longhorn.io/create-default-disk=config
+  {{- end }}
 {{- end -}}

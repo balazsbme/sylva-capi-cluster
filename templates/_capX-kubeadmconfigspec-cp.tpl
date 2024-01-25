@@ -115,15 +115,6 @@ preKubeadmCommands:
   - | {{ include "shell-longhorn-mounts" . | nindent 4 }}
   {{- end }}
 files: []
-postKubeadmCommands:
-  {{- if .Values.enable_longhorn }}
-  - |
-    sylva_longhorn_disks_base64e="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"
-    sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
-    kubectl --kubeconfig /etc/kubernetes/admin.conf annotate node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"
-    kubectl --kubeconfig /etc/kubernetes/admin.conf label node $(hostname) node.longhorn.io/create-default-disk=config
-  {{- else }}
-  []
-  {{- end }}
+postKubeadmCommands: []
 users: []
 {{- end }}

@@ -21,14 +21,17 @@
   {{- end -}}
 
   {{/*********** Base64 encode the BMH annotation key "sylvaproject.org/default-longhorn-disks-config" value */}}
-  {{- $sylva_longhorn_annotation := get $annotations "sylvaproject.org/default-longhorn-disks-config" -}}
-  {{- if $sylva_longhorn_annotation -}}
-    {{- $_ := set $annotations "sylvaproject.org/default-longhorn-disks-config" ($sylva_longhorn_annotation | b64enc) -}}
-  {{- else }}
-    {{- if $envAll.Values.enable_longhorn }}
-      {{- fail (printf "'enable_longhorn: true' is used, but baremetal_hosts.%s.bmh_metadata.annotations is missing sylvaproject.org/default-longhorn-disks-config for specifying Longhorn disks config. Please refer to Longhorn docs in sylva-core" $bmh_name) -}}
-    {{- end }}
-  {{- end -}}
+  {{- if $envAll.Values.enable_longhorn }}
+    {{- $sylva_longhorn_annotation := get $annotations "sylvaproject.org/default-longhorn-disks-config" -}}
+    {{- if $sylva_longhorn_annotation -}}
+      {{- $_ := set $annotations "sylvaproject.org/default-longhorn-disks-config" ($sylva_longhorn_annotation | b64enc) -}}
+    {{- else }}
+      {{/* we add empty longhorn annotation value for the BMH missing it, so that:
+         - the Metal3DataTemplate.spec.metaData.fromAnnotations that looks up this annotation key is able to find it
+         - the shell-longhorn-mounts named template (in templates/_helpers.tpl) does not do anything */}}
+      {{- $_ := set $annotations "sylvaproject.org/default-longhorn-disks-config" ("" | b64enc) -}}
+    {{- end -}}
+  {{- end }}
 
   {{/*********** Check presence of baremetal_hosts credentials */}}
   {{- $bmh_credentials := $bmh_def.credentials | required (printf ".credentials needs to be specified at baremetal_hosts.%s.credentials" $bmh_name) }}
