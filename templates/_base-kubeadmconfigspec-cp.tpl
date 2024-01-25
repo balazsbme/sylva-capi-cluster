@@ -18,6 +18,7 @@ preKubeadmCommands:
   - systemctl daemon-reload
   - systemctl restart containerd.service
   {{- end }}
+  - | {{- include "kubeadm-alias-commands" (tuple "cp") | nindent 2 }}
   - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
 files:
 {{ $kubeadmcpfiles := list }}
@@ -46,4 +47,7 @@ files:
 {{- end }}
 postKubeadmCommands:
   - set -e
+  {{- if .Values.enable_longhorn }}
+  - | {{ tuple .Values.capi_providers.infra_provider .Values.capi_providers.bootstrap_provider | include "shell-longhorn-node-metadata" | nindent 4 }}
+  {{- end }}
 {{- end }}

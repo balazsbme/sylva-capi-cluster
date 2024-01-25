@@ -35,7 +35,7 @@ files: []
   {{- if $cp_rke2_nodeAnnotations }}
 postRKE2Commands:
     {{ range $node_annotation_key, $node_annotation_value := $cp_rke2_nodeAnnotations }}
-  - /var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml annotate node $(hostname) {{ printf "%s=%s" $node_annotation_key $node_annotation_value }}
+  - /var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml annotate node $(hostname) {{ printf "%s=\"%s\"" $node_annotation_key $node_annotation_value }}
     {{- end -}}
   {{- end }}
 {{- end }}
@@ -76,13 +76,5 @@ preRKE2Commands:
   - | {{ include "shell-longhorn-mounts" . | nindent 4 }}
   {{- end }}
 files: []
-postRKE2Commands:
-  {{- if .Values.enable_longhorn }}
-  - |
-    sylva_longhorn_disks_base64e="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"
-    sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
-    /var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml annotate node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"
-  {{- else }}
-  []
-  {{- end }}
+postRKE2Commands: []
 {{- end }}

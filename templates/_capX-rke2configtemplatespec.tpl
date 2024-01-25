@@ -60,13 +60,5 @@ preRKE2Commands:
   - | {{ include "shell-longhorn-mounts" . | nindent 4 }}
   {{- end }}
 files: []
-postRKE2Commands:
-  {{- if .Values.enable_longhorn }}
-  - |
-    sylva_longhorn_disks_base64e="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"
-    sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
-    /var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig annotate node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"
-  {{- else }}
-  []
-  {{- end }}
+postRKE2Commands: []
 {{- end }}

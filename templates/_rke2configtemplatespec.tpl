@@ -6,9 +6,10 @@
   {{- $machine_rke2_specs := $machine_deployment_def.rke2 -}}
   {{- $machine_additional_commands := $machine_deployment_def.additional_commands -}}
   {{- $machine_additional_files := $machine_deployment_def.additional_files -}}
+  {{- $machine_infra_provider := $machine_deployment_def.infra_provider -}}
 
   {{/*********** Initialize the components of the RKE2ConfigTemplate.spec.template.spec fields */}}
-  {{- $base := tuple $envAll $machine_kubelet_extra_args $machine_rke2_specs $machine_additional_files | include "base-RKE2ConfigTemplateSpec" | fromYaml }}
+  {{- $base := tuple $envAll $machine_kubelet_extra_args $machine_rke2_specs $machine_additional_files $machine_infra_provider | include "base-RKE2ConfigTemplateSpec" | fromYaml }}
   {{- $infra := include (printf "%s-RKE2ConfigTemplateSpec" $envAll.Values.capi_providers.infra_provider) $envAll | fromYaml }}
 
 agentConfig: {{ mergeOverwrite $base.agentConfig $infra.agentConfig (dict "nodeLabels" (concat $base.agentConfig.nodeLabels ($infra.agentConfig.nodeLabels | default list))) (dict "kubelet" (dict "extraArgs" (concat $base.agentConfig.kubelet.extraArgs $infra.agentConfig.kubelet.extraArgs))) | toYaml | nindent 2 }}
@@ -34,7 +35,7 @@ postRKE2Commands:
 {{/* workaround for the fact that CABPR v0.2.0 RKE2ConfigTemplate.spec.template.spec.agentConfig.nodeAnnotations does not result in node annotations; see https://gitlab.com/sylva-projects/sylva-core/-/issues/417#note_1668330146 */}}
 {{- if $md_rke2_nodeAnnotations -}}
   {{ range $node_annotation_key, $node_annotation_value := $md_rke2_nodeAnnotations }}
-  - /var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig annotate node $(hostname) {{ printf "%s=%s" $node_annotation_key $node_annotation_value }}
+  - /var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig annotate node $(hostname) {{ printf "%s=\"%s\"" $node_annotation_key $node_annotation_value }}
   {{- end -}}
 {{- end }}
 {{- end }}
