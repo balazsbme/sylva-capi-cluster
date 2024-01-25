@@ -45,8 +45,11 @@ capd:
   docker_host_socket: /var/run/docker.sock # host path extra mount for CAPD controller
   image_name: registry.gitlab.com/sylva-projects/sylva-elements/container-images/rke2-in-docker:v1-24-12-rke2r1 # image used for CABPR (RKE2) CAPD CP & MD nodes
 
+os_images: {}
+
 capo:
   # image_name: replace_me # image used for CAPO CP & MD nodes
+  # image_key: replace_me # image used for CAPO CP & MD nodes (key of .Values.os_images)
   flavor_name: m1.large
   # rootVolume: {} # Let this parameter empty if you don't intend to use root volume for CAPO CP & MD nodes
   # otherwise, provide following values
@@ -240,6 +243,7 @@ control_plane:
   #   image_name: replace_me # image used for CAPD CP nodes
   # capo:
   #   image_name: replace_me # image used for CAPO CP nodes
+  #   image_key: replace_me # image used for CAPO CP & MD nodes (key of .Values.os_images)
   # capv:
   #   image_name: replace_me # image used for CAPV CP nodes
   kubelet_extra_args:
@@ -395,6 +399,7 @@ machine_deployment_default: # set of default values for MachineDeployments
     #   diskSize: 20 # Size of the VMs root disk
     #   volumeType: '__DEFAULT__' # Type of volume to be created
     # image_name: "" # image for all CAPO MD nodes
+    # image_key: replace_me # image used for CAPO CP & MD nodes (key of .Values.os_images)
     # server_group_id: 7fb8d72f-f25c-4ada-ab49-9a4fba4b6d91 # the OpenStack server group ID where nodes belong to
     # security_group_name: 1876a1b1-488c-44ea-835c-055a7a17c0e7 # the OpenStack security group name assigned to nodes
   capv: {} # hardware profile for CAPV MD nodes
@@ -608,6 +613,7 @@ machine_deployments: {} # set of MachineDeployments
   #             verify: false # boolean for server cert check
   #     network_id: 6bc87ec1-821b-4ee5-bd88-01151a45f3b3
   #     image_name: "" # image for this specific nodes
+  #     image_key: replace_me # image used for CAPO CP & MD nodes (key of .Values.os_images)
   #     server_group_id: 9f445ee4-1658-49d5-af99-a8b41906d252 # the OpenStack server group ID where these nodes belong to
   #     security_group_name: cef7168b-d62c-4ad6-a706-a477369155fc # the OpenStack security group name assigned to these nodes
 

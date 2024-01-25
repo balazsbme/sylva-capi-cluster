@@ -246,6 +246,9 @@ $defs:
       image_name:  # -------------------------------
         type: string
 
+      image_key:  # -------------------------------
+        type: string  # TBC //////
+
       flavor_name:  # -------------------------------
         type: string
 
@@ -1289,6 +1292,17 @@ properties:
   prevent_deletion:
     type: boolean
 
+  os_images:  # -------------------------------
+    type: object
+    additionalProperties: false
+    patternProperties:
+      ".*":   ## FIXME, need stricter
+        type: object
+        additionalProperties: false
+        properties:
+          openstack_glance_uuid:  # -------------------------------
+            $ref: "#/$defs/openstack-uuid"
+
 allOf:
 
   - if:
@@ -1322,11 +1336,15 @@ allOf:
               - security_group_names
         capo:  # -------------------------------
           required:
-            - image_name
             - ssh_key_name
             - network_id
             - clouds_yaml
             - resources_tag
+          oneOf:
+            - required:
+              - image_name
+            - required:
+              - image_key
 
   ########## things we can enforce when infra_provider is capv ########
 

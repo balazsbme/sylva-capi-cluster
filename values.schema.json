@@ -230,6 +230,9 @@
         "image_name": {
           "type": "string"
         },
+        "image_key": {
+          "type": "string"
+        },
         "flavor_name": {
           "type": "string"
         },
@@ -804,6 +807,9 @@
             "image_name": {
               "type": "string"
             },
+            "image_key": {
+              "type": "string"
+            },
             "flavor_name": {
               "type": "string"
             },
@@ -987,6 +993,9 @@
       "type": "object",
       "properties": {
         "image_name": {
+          "type": "string"
+        },
+        "image_key": {
           "type": "string"
         },
         "flavor_name": {
@@ -1595,6 +1604,9 @@
             "image_name": {
               "type": "string"
             },
+            "image_key": {
+              "type": "string"
+            },
             "flavor_name": {
               "type": "string"
             },
@@ -1701,6 +1713,21 @@
     },
     "prevent_deletion": {
       "type": "boolean"
+    },
+    "os_images": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        ".*": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "openstack_glance_uuid": {
+              "$ref": "#/$defs/openstack-uuid"
+            }
+          }
+        }
+      }
     }
   },
   "allOf": [
@@ -1750,11 +1777,22 @@
           },
           "capo": {
             "required": [
-              "image_name",
               "ssh_key_name",
               "network_id",
               "clouds_yaml",
               "resources_tag"
+            ],
+            "oneOf": [
+              {
+                "required": [
+                  "image_name"
+                ]
+              },
+              {
+                "required": [
+                  "image_key"
+                ]
+              }
             ]
           }
         }

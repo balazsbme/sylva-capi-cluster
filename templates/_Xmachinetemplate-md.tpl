@@ -23,7 +23,7 @@ spec:
 apiVersion: {{ $envAll.Values.apiVersions.OpenStackMachineTemplate }}
 kind: OpenStackMachineTemplate
 metadata:
-  name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.capo | include "OpenStackMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
+  name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def | include "OpenStackMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
   namespace: {{ $envAll.Release.Namespace }}
   labels:
     role: worker
@@ -33,7 +33,7 @@ metadata:
 spec:
   template:
     spec:
-{{ tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.capo | include "OpenStackMachineTemplateSpec-MD" | indent 6 }}
+{{ tuple $envAll $machine_deployment_name $machine_deployment_def | include "OpenStackMachineTemplateSpec-MD" | indent 6 }}
 {{ else if eq $machine_deployment_def.infra_provider "capv" }}
 apiVersion: {{ $envAll.Values.apiVersions.VSphereMachineTemplate }}
 kind: VSphereMachineTemplate
