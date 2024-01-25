@@ -80,6 +80,6 @@ files:
 postRKE2Commands:
   - set -e
   {{- if .Values.enable_longhorn }}
-  - | {{ tuple .Values.capi_providers.infra_provider .Values.capi_providers.bootstrap_provider | include "shell-longhorn-node-metadata" | nindent 4 }}
+  - | {{ tuple .Values.capi_providers.infra_provider "cabpr" "cp" | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}
 {{- end }}
