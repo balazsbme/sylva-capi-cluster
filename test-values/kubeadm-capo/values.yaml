@@ -34,7 +34,7 @@ control_plane:
     server_group_id: 2af435f0-e4a4-4584-af7f-1034ae87b008
 
 # kubernetes version to be used
-k8s_version: v1.24.12 # add "+rke2r1" for cabpr (RKE2) clusters
+k8s_version: v1.26.9 # add "+rke2r1" for cabpr (RKE2) clusters
 
 # Nodes number for controlplane and workers
 control_plane_replicas: 1
@@ -73,3 +73,8 @@ os_images:
   bar-image:
     openstack_glance_uuid: be83aabb-358c-4127-a9f2-add1b84b2d1d
 
+bgp_lbs:
+  kube_vip:
+    bgp_routerid: 192.168.0.2
+    bgp_as: 65000
+    bgp_peers: 192.168.0.10:65000::false,192.168.0.11:65000::false
