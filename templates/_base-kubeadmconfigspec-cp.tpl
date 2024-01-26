@@ -7,7 +7,17 @@ joinConfiguration:
   nodeRegistration:
     taints: []
     kubeletExtraArgs: {{ mergeOverwrite (deepCopy .Values.kubelet_extra_args) (deepCopy .Values.control_plane.kubelet_extra_args) | toYaml | nindent 6 }}
+  {{- if .Values.etcd }}
+clusterConfiguration:
+  etcd:
+    local:
+      extraArgs:
+      {{- range $key, $value := .Values.etcd }}
+        {{ $key }}: {{ $value | quote }}
+      {{ end -}}
+  {{- else }}
 clusterConfiguration: {}
+  {{- end }}
 ntp: {{ .Values.ntp | toYaml | nindent 2 }}
 preKubeadmCommands:
   - set -e

@@ -31,6 +31,14 @@ serverConfig:
   disableComponents:
     pluginComponents:
       - rke2-ingress-nginx
+  {{- if .Values.etcd }}
+  etcd:
+    customConfig:
+      extraArgs:
+      {{- range $key, $value := .Values.etcd }}
+        - {{ $key }}={{ $value | quote }}
+      {{ end -}}
+  {{- end }}
 preRKE2Commands:
   - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
   - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
