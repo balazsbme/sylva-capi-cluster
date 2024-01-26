@@ -944,6 +944,32 @@
     "k8s_version": {
       "type": "string"
     },
+    "etcd": {
+      "anyOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "quota-backend-bytes": {
+          "type": "string"
+        },
+        "auto-compaction-retention": {
+          "type": "string"
+        },
+        "auto-compaction-mode": {
+          "type": "string",
+          "enum": [
+            "periodic",
+            "revision"
+          ]
+        }
+      }
+    },
     "control_plane_replicas": {
       "type": "integer",
       "minimum": 1,
