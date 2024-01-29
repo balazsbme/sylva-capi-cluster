@@ -733,7 +733,6 @@ $defs:
           - $ref: "#/$defs/capv-network-interfaces"
           - $ref: "#/$defs/capo-network-interfaces"
 
-
 additionalProperties: false
 
 # According to this thread https://gitlab.com/sylva-projects/sylva-elements/helm-charts/sylva-capi-cluster/-/issues/31#note_1543882342
@@ -1329,6 +1328,95 @@ properties:
     patternProperties:
       ^[A-Za-z0-9]+$:
         type: string
+
+  audit_policies: # -------------------------------
+    type: object
+    additionalProperties: false
+    required:
+      - rules
+    properties:
+      omitStages:
+        type: array
+        items:
+          type: string
+      rules:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required:
+            - level
+          properties:
+            level:  # -------------------------------
+              type: string
+
+            users:  # -------------------------------
+              type: array
+              items:
+                anyOf:
+                  - type: string
+
+            userGroups:  # -------------------------------
+              type: array
+              items:
+                anyOf:
+                  - type: string
+
+            namespaces:  # -------------------------------
+              type: array
+              items:
+                anyOf:
+                  - type: string
+
+            omitStages:  # -------------------------------
+              type: array
+              items:
+                anyOf:
+                  - type: string
+
+            nonResourceURLs:  # -------------------------------
+              type: array
+              items:
+                anyOf:
+                  - type: string
+
+            verbs:  # -------------------------------
+              type: array
+              items:
+                anyOf:
+                  - type: string
+                    enum:
+                    - get
+                    - list
+                    - delete
+                    - watch
+                    - create
+                    - patch
+                    - update
+
+            omitManagedFields:
+              type: boolean
+
+            resources:  # -------------------------------
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                properties:
+                  group:  # -------------------------------
+                    type: string
+
+                  resources:  # -------------------------------
+                    type: array
+                    items:
+                      anyOf:
+                        - type: string
+
+                  resources_name:  # -------------------------------
+                    type: array
+                    items:
+                      anyOf:
+                        - type: string
 
   additional_files: # -------------------------------
     $ref: "#/$defs/bootstrap-additional-files"
