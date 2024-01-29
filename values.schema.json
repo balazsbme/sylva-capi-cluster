@@ -759,6 +759,19 @@
               }
             }
           }
+        },
+        "ip_preallocations": {
+          "type": "object",
+          "properties": {
+            "public": {
+              "type": "string",
+              "format": "ipv4"
+            },
+            "provisioning": {
+              "type": "string",
+              "format": "ipv4"
+            }
+          }
         }
       }
     },
