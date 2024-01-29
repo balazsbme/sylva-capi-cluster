@@ -112,11 +112,8 @@ baremetal_host_default: null
 baremetal_hosts:
   server1:
     bmh_metadata:
-      annotations:
-        disk: /dev/sdb
       labels:
         cluster-role: control-plane
-        longhorn: "true"
     bmh_spec:
       automatedCleaningMode: metadata
       bmc:
@@ -136,6 +133,8 @@ baremetal_hosts:
     bmh_metadata:
       labels:
         cluster-role: worker
+      annotations:
+        sylvaproject.org/default-longhorn-disks-config: '[ { "path":"/var/longhorn/disks/disk_by-path_pci-0000:18:00.0-scsi-0:3:111:0", "storageReserved":0, "allowScheduling":true, "tags":[ "ssd", "fast" ] }, { "path":"/var/longhorn/disks/sde", "storageReserved":0, "allowScheduling":true, "tags":[ "hdd", "slow" ] } ]'
     bmh_spec:
       automatedCleaningMode: metadata
       bmc:

@@ -155,8 +155,7 @@ baremetal_host_default: {}
 #      labels:
 #        cluster-role: control-plane
 #      annotations:
-#        disk: /dev/vdb   # old-style annotation, mounted at /var/lib/longhorn
-#        sylvaproject.org/longhorn-disks: 'sde,disk/by-path/pci-0000:18:00.0-scsi-0:3:111:0'  # additional longhorn disks, will result in mounting each /dev/xxx disk at /var/lib/longhorn-xxx (e.g /var/lib/longhorn-sde, /var/lib/longhorn-disk_by-path_pci-0000:18:00.0-scsi-0:3:111:0)
+#        sylvaproject.org/default-longhorn-disks-config: '[ { "path":"/var/longhorn/disks/disk_by-path_pci-0000:18:00.0-scsi-0:3:111:0", "storageReserved":0, "allowScheduling":true, "tags":[ "ssd", "fast" ] }, { "path":"/var/longhorn/disks/sde", "storageReserved":0, "allowScheduling":true, "tags":[ "hdd", "slow" ] } ]'  # additional longhorn disks, will result in mounting each /dev/xxx disk at /var/longhorn/disks/xxx (e.g /var/longhorn/disks/sde, /var/longhorn/disks/disk_by-path_pci-0000:18:00.0-scsi-0:3:111:0)
 #    bmh_spec:
 #      online: true
 #      externallyProvisioned: false
@@ -194,10 +193,6 @@ baremetal_hosts: {}
 #    ip_preallocations:
 #      public: 10.122.22.141
 #      provisioning: 10.91.91.214
-# in case you set `enable_longhorn:true`  you have to set following metadata on BMH:
-#        longhorn: "true"
-#      annotations:
-#        disk: "/dev/sdb"
 
 kubelet_extra_args:
   anonymous-auth: "false"
@@ -218,7 +213,7 @@ rke2:
     #            NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
     #            XPL6yIQySw=="
   nodeLabels:
-    sylva.org/annotate-node-from-label: "true"
+    sylva.org/label-scope: "test"
   nodeAnnotations: {}
 kubeadm: {}
   # users:

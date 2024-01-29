@@ -22,10 +22,6 @@ agentConfig:
   kubelet:
     extraArgs:
       - "provider-id=openstack:///{{`{{ ds.meta_data.uuid }}`}}"
-  {{- if .Values.enable_longhorn }}
-  nodeLabels:
-    - node.longhorn.io/create-default-disk=true
-  {{- end }}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
   {{- if .Values.dns_resolver }}
@@ -34,6 +30,14 @@ preRKE2Commands:
   - | {{ tuple "true" "_unused_" | include "shell-opensuse-dns" | nindent 4 }}
   {{- end }}
 files: []
+  {{/* workaround for the fact that CABPR v0.2.0 RKE2ControlPlane.spec.agentConfig.nodeAnnotations does not result in node annotations for CAPO infra; see https://gitlab.com/sylva-projects/sylva-core/-/issues/417#note_1696524256 */}}
+  {{- $cp_rke2_nodeAnnotations := mergeOverwrite (deepCopy .Values.rke2.nodeAnnotations) (.Values.control_plane.rke2.nodeAnnotations | default dict) -}}
+  {{- if $cp_rke2_nodeAnnotations }}
+postRKE2Commands:
+    {{ range $node_annotation_key, $node_annotation_value := $cp_rke2_nodeAnnotations }}
+  - /var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml annotate node $(hostname) {{ printf "%s=\"%s\"" $node_annotation_key $node_annotation_value }}
+    {{- end -}}
+  {{- end }}
 {{- end }}
 
 {{- define "capv-RKE2ControlPlaneSpec" }}
@@ -58,7 +62,7 @@ agentConfig:
   nodeName: {{`'{{ ds.meta_data.local_hostname }}'`}}
   {{- if .Values.enable_longhorn }}
   nodeLabels:
-    - node.longhorn.io/create-default-disk={{`{{ds.meta_data.longhorn}}`}}
+    - node.longhorn.io/create-default-disk=config
   {{- end }}
 preRKE2Commands:
   - netplan apply
@@ -72,4 +76,5 @@ preRKE2Commands:
   - | {{ include "shell-longhorn-mounts" . | nindent 4 }}
   {{- end }}
 files: []
+postRKE2Commands: []
 {{- end }}

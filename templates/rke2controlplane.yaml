@@ -38,7 +38,7 @@ spec:
     kind: Metal3MachineTemplate
     name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | include "Metal3MachineTemplateSpec-remove-url-hostname" | sha1sum | trunc 10 }}
 {{ end }}
-  agentConfig: {{ mergeOverwrite $base.agentConfig $infra.agentConfig (dict "kubelet" (dict "extraArgs" (concat $base.agentConfig.kubelet.extraArgs $infra.agentConfig.kubelet.extraArgs))) | toYaml | nindent 4 }}
+  agentConfig: {{ mergeOverwrite $base.agentConfig $infra.agentConfig (dict "nodeLabels" (concat $base.agentConfig.nodeLabels ($infra.agentConfig.nodeLabels | default list))) (dict "kubelet" (dict "extraArgs" (concat $base.agentConfig.kubelet.extraArgs $infra.agentConfig.kubelet.extraArgs))) | toYaml | nindent 4 }}
   serverConfig: {{ mergeOverwrite ($base.serverConfig | default dict) ($infra.serverConfig | default dict) (dict "tlsSan" $APICertSANs) | toYaml | nindent 4 }}
 {{- $cp_additional_commands := deepCopy (.Values.additional_commands | default dict) -}}
 {{- if .Values.control_plane.additional_commands }}
@@ -53,11 +53,12 @@ spec:
   files: {{ concat $base.files $infra.files | default list | toYaml | nindent 4 }}
   registrationMethod: {{ $infra.registrationMethod | default $base.registrationMethod }}
   registrationAddress: {{ $infra.registrationAddress | default $base.registrationAddress }}
+    {{- $base_merged_infra := dict }}
+    {{- tuple $base_merged_infra $base $infra | include "merge-append" }}
   postRKE2Commands:
+    {{ $base_merged_infra.postRKE2Commands | toYaml | nindent 4 }}
 {{- if $cp_additional_commands.post_bootstrap_commands }}
     {{ $cp_additional_commands.post_bootstrap_commands | toYaml | nindent 4 }}
-{{- else }}
-    []
 {{- end }}
 {{ include "control-plane-rollout-strategy" . | indent 2 }}
 {{- end }}
