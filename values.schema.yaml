@@ -626,6 +626,18 @@ $defs:
               rotational:
                 type: boolean # indicating whether the device should be a rotating disk (true) or not (false).
 
+      ip_preallocations:  # -------------------------------
+        type: object
+        properties:
+
+          public:  # -------------------------------
+            type: string
+            format: ipv4
+
+          provisioning:  # -------------------------------
+            type: string
+            format: ipv4
+
   machine-deployment:
     type: object
     additionalProperties: false

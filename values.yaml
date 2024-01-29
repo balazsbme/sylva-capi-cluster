@@ -178,6 +178,9 @@ baremetal_hosts: {}
 #      bootMACAddress: 48:df:37:e7:7a:30
 #      rootDeviceHints:
 #        hctl: 2:1:0:0
+#    ip_preallocations:
+#      public: 10.122.22.140
+#      provisioning: 10.91.91.213
 #  bmh2:
 #    credentials:
 #      username: admin2
@@ -185,6 +188,9 @@ baremetal_hosts: {}
 #    bmh_metadata:
 #      labels:
 #        cluster-role: worker
+#    ip_preallocations:
+#      public: 10.122.22.141
+#      provisioning: 10.91.91.214
 # in case you set `enable_longhorn:true`  you have to set following metadata on BMH:
 #        longhorn: "true"
 #      annotations:
