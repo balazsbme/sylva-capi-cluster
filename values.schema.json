@@ -1004,6 +1004,9 @@
         "$ref": "#/$defs/ipv4-cidr"
       }
     },
+    "calico_wireguard_enabled": {
+      "type": "boolean"
+    },
     "capd": {
       "type": "object",
       "additionalProperties": false,

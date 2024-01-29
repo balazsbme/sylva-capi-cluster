@@ -23,6 +23,8 @@ cluster_services_cidrs: # network ranges (in CIDR notation) from which Services 
 cluster_pods_cidrs: # network ranges (in CIDR notation) from which Pod networks are allocated
   - 100.72.0.0/16
 
+calico_wireguard_enabled: true # enable Calico encryption
+
 dns_resolver: false # boolean conditioning DNS client configuration
 
 enable_longhorn: false
