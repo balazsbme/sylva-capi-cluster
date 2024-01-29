@@ -1,0 +1,91 @@
+# Just add required values
+---
+capi_providers:
+  infra_provider: capd
+  bootstrap_provider: cabpr
+
+cluster_external_ip: 1.2.3.4
+
+audit_policies:
+  rules:
+  - level: Metadata
+    users: ["system:kube-proxy"]
+    userGroups: ["system:authenticated"]
+    namespaces: []
+    omitStages:
+    - "RequestReceived"
+    nonResourceURLs:
+    - "/api*"
+    - "/version"
+    verbs: ["create","get","delete"]
+    omitManagedFields: false
+    resources:
+    - group: ""
+      resources: ["secrets", "configmaps"]
+      resources_name: ["secrets", "configmaps"]
+  - level: None
+    namespaces: []
+    verbs: ["get", "watch", "list"]
+  - level: None
+    resources:
+    - group: "" # core
+      resources: ["events"]
+  - level: None
+    users:
+    - "system:kube-scheduler"
+    - "system:kube-proxy"
+    - "system:apiserver"
+    - "system:kube-controller-manager"
+    - "system:serviceaccount:gatekeeper-system:gatekeeper-admin"
+  - level: None
+    userGroups: ["system:nodes"]
+  - level: RequestResponse
+  - level: None
+    userGroups: ["system:serviceaccounts:kube-system"]
+  - level: None
+    # Ingress controller reads `configmaps/ingress-uid` through the unsecured port.
+    users: ["system:unsecured"]
+    namespaces: ["kube-system"]
+    verbs: ["get"]
+    resources:
+      - group: "" # core
+        resources: ["configmaps"]
+  - level: None
+    users: ["kubelet"] # legacy kubelet identity
+    verbs: ["get"]
+    resources:
+      - group: "" # core
+        resources: ["nodes"]
+  - level: None
+    userGroups: ["system:nodes"]
+    verbs: ["get", "patch"]
+    resources:
+      - group: "" # core
+        resources: ["nodes"]
+  - level: None
+    userGroups: ["system:nodes"]
+    verbs: ["get"]
+    resources:
+      - group: "" # core
+        resources: ["secrets"]
+  - level: None
+    users:
+      - system:kube-controller-manager
+      - system:kube-scheduler
+      - system:serviceaccount:kube-system:endpoint-controller
+    verbs: ["get", "update"]
+    namespaces: ["kube-system"]
+    resources:
+      - group: "" # core
+        resources: ["endpoints"]
+  - level: None
+    users: ["system:apiserver"]
+    verbs: ["get"]
+    resources:
+      - group: "" # core
+        resources: ["namespaces"]
+  # Don't log these read-only URLs.
+  - level: None
+    nonResourceURLs:
+      - /healthz*
+      - /version
