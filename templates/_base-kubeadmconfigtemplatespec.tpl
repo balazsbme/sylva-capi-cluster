@@ -2,6 +2,7 @@
 {{- $envAll := index . 0 -}}
 {{- $machine_kubelet_extra_args := index . 1 -}}
 {{- $machine_additional_files := index . 2 -}}
+{{- $machine_infra_provider := index . 3 -}}
 
 joinConfiguration:
   nodeRegistration:
@@ -16,6 +17,7 @@ preKubeadmCommands:
   - systemctl daemon-reload
   - systemctl restart containerd.service
   {{- end }}
+  - | {{- include "kubeadm-alias-commands" (tuple "md") | nindent 2 }}
   - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
 files:
 {{- $kubeadmctfiles := list -}}
@@ -39,4 +41,9 @@ files:
 {{- else }}
         []
 {{- end }}
+postKubeadmCommands:
+  - set -e
+  {{- if $envAll.Values.enable_longhorn }}
+  - | {{ tuple $machine_infra_provider "cabpk" "md" | include "shell-longhorn-node-metadata" | nindent 4 }}
+  {{- end }}
 {{- end }}

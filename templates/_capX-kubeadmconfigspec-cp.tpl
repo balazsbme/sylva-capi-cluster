@@ -27,10 +27,6 @@ preKubeadmCommands:
   - systemctl restart containerd.service
   - systemctl daemon-reload && systemctl restart containerd.service
 files: []
-postKubeadmCommands:
-  - set -e
-  # dummy; added to cover for the case of empty list of commands
-  - export KUBECONFIG=/etc/kubernetes/admin.conf
 {{- end }}
 
 {{- define "capo-kubeadmConfigSpec-CP" }}
@@ -56,10 +52,6 @@ preKubeadmCommands:
   - systemctl restart containerd.service
   - systemctl daemon-reload && systemctl restart containerd.service
 files: []
-postKubeadmCommands:
-  - set -e
-  # dummy; added to cover for the case of empty list of commands
-  - export KUBECONFIG=/etc/kubernetes/admin.conf
 users: []
 {{- end }}
 
@@ -95,10 +87,6 @@ preKubeadmCommands:
   - echo {{`"{{ ds.meta_data.hostname }}"`}} >/etc/hostname
   - update-ca-certificates
 files: []
-postKubeadmCommands:
-  - set -e
-  # dummy; added to cover for the case of empty list of commands
-  - export KUBECONFIG=/etc/kubernetes/admin.conf
 users:
   - name: capv
     sshAuthorizedKeys:
@@ -127,9 +115,6 @@ preKubeadmCommands:
   - | {{ include "shell-longhorn-mounts" . | nindent 4 }}
   {{- end }}
 files: []
-postKubeadmCommands:
-  - set -e
-  # dummy; added to cover for the case of empty list of commands
-  - export KUBECONFIG=/etc/kubernetes/admin.conf
+postKubeadmCommands: []
 users: []
 {{- end }}

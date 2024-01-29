@@ -65,4 +65,5 @@ preKubeadmCommands:
   - | {{ include "shell-longhorn-mounts" . | nindent 4 }}
   {{- end }}
 files: []
+postKubeadmCommands: []
 {{- end }}

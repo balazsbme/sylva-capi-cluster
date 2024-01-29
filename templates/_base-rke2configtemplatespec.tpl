@@ -5,6 +5,7 @@
 {{- $machine_rke2_nodeLabels := (index . 2).nodeLabels -}}
 {{- $machine_rke2_nodeAnnotations := (index . 2).nodeAnnotations -}}
 {{- $machine_additional_files := index . 3 -}}
+{{- $machine_infra_provider := index . 4 -}}
 
 agentConfig:
 {{- if $envAll.Values.cis_profile }}
@@ -44,7 +45,7 @@ preRKE2Commands:
   - export HTTPS_PROXY={{ $envAll.Values.proxies.https_proxy }}
   - export NO_PROXY={{ $envAll.Values.proxies.no_proxy }}
   {{- end }}
-  {{- include "rke2aliascommands" (tuple "md") | nindent 2 }}
+  {{- include "rke2-alias-commands" (tuple "md") | nindent 2 }}
 files:
 {{ $rke2ctfiles := list }}
 {{ $rke2ctfiles = include "rke2_config_toml" $envAll | append $rke2ctfiles -}}
@@ -68,4 +69,9 @@ files:
 {{- else }}
         []
 {{- end }}
+postRKE2Commands:
+  - set -e
+  {{- if $envAll.Values.enable_longhorn }}
+  - | {{ tuple $machine_infra_provider "cabpr" "md" | include "shell-longhorn-node-metadata" | nindent 4 }}
+  {{- end }}
 {{- end }}

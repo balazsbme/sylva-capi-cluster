@@ -94,31 +94,16 @@ to avoid useless node rolling upgrade after pivot, see https://gitlab.com/sylva-
 
 
 {{- define "shell-longhorn-mounts" -}}
-# handle longhorn disk mounts defined via Metal3DataTemplate based on BaremetalHost annotations
-default_disk="{{`{{ds.meta_data.disk}}`}}"
-sylva_longhorn_disks="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"
-
-if [ -n "$default_disk" ] ; then
-  echo "processing Lonhorn disk mount defined by 'disk' annotation"
-
-  # partition disk if not already partitioned
-  if [ -z "$(lsblk "$default_disk" -o FSTYPE -n)" ]; then
-    mkfs.ext4 "$default_disk"
-  else
-    echo "$default_disk is not empty:"
-    lsblk "$default_disk"
-  fi
-
-  mkdir -p /var/lib/longhorn
-  echo "$default_disk /var/lib/longhorn ext4 defaults 0 0" >> /etc/fstab
-  mount --target /var/lib/longhorn
-fi
+# handle longhorn disk mounts defined via Metal3DataTemplate based on BareMetalHost annotations
+sylva_longhorn_disks_base64e="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"
+sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
 
 if [ -n "$sylva_longhorn_disks" ] ; then
-  echo "processing Longhorn disk mounts defined by sylvaproject.org/longhorn-disks annotation"
-  for disk in $(echo "$sylva_longhorn_disks" | tr ',' ' ') ; do
+  echo "processing Longhorn disk mounts defined by sylvaproject.org/default-longhorn-disks-config BMH annotation"
+  disk_mount_paths=$(echo "$sylva_longhorn_disks" | jq -r '.[].path')
+  for mnt in "$disk_mount_paths"; do
+    disk=$(echo "$mnt" | awk -F"/var/longhorn/disks/" '{print $2}' | tr _ /)
     dev=/dev/$disk
-    mnt=/var/lib/longhorn-$(echo "$disk" | tr / _)
     echo "longhorn disk $dev -> $mnt"
 
     # partition disk if not already partitioned
@@ -223,19 +208,42 @@ Result:
     {{- $dst := $result }}
 {{- end }}
 
+
 {{/*
-Define rke2aliascommands for node as a list of commands.
+Define RKE2 debug aliases for node as a list of commands.
+
+Usage:
+
+    tuple "cp" | include "rke2-alias-commands"
 */}}
-{{- define "rke2aliascommands" -}}
+{{- define "rke2-alias-commands" -}}
 {{- $node_type := index . 0 -}}
 - echo 'alias ctr="/var/lib/rancher/rke2/bin/ctr --namespace k8s.io --address /run/k3s/containerd/containerd.sock"' >> /root/.bashrc
 - echo 'alias crictl="/var/lib/rancher/rke2/bin/crictl --runtime-endpoint /run/k3s/containerd/containerd.sock"' >> /root/.bashrc
-{{- if (eq $node_type "md") }}
+{{- if (eq $node_type "md") }} {{/* NOTE: MD node kubeconfig has restricted RBAC */}}
 - echo 'alias kubectl="KUBECONFIG=/var/lib/rancher/rke2/agent/kubelet.kubeconfig /var/lib/rancher/rke2/bin/kubectl"' >> /root/.bashrc
 {{- else if (eq $node_type "cp") }}
 - echo 'alias kubectl="KUBECONFIG=/etc/rancher/rke2/rke2.yaml /var/lib/rancher/rke2/bin/kubectl"' >> /root/.bashrc
 {{- end }}
 {{- end }}
+
+
+{{/*
+Define Kubeadm debug aliases for node as a list of commands.
+
+Usage:
+
+    tuple "md" | include "kubeadm-alias-commands"
+*/}}
+{{- define "kubeadm-alias-commands" -}}
+{{- $node_type := index . 0 -}}
+{{- if (eq $node_type "md") }} {{/* NOTE: MD node kubeconfig has restricted RBAC */}}
+- echo 'alias kubectl="KUBECONFIG=/etc/kubernetes/kubelet.conf kubectl"' >> /root/.bashrc
+{{- else if (eq $node_type "cp") }}
+- echo 'alias kubectl="KUBECONFIG=/etc/kubernetes/admin.conf kubectl"' >> /root/.bashrc
+{{- end }}
+{{- end }}
+
 
 {{/*
 Check the Linux distributor is openSUSE and configure DNS in /etc/sysconfig/network/config_path.
@@ -337,6 +345,7 @@ or:
   {{- end -}}
 {{- end -}}
 
+
 {{/*
 
 capm3 image details
@@ -364,4 +373,90 @@ checksumType: {{ $def.machine_image_checksum_type }}
 format: {{ $def.machine_image_format }}
 url: {{ $def.machine_image_url }}
   {{- end -}}
+{{- end -}}
+
+{{/*
+Define the source for the <customized default disks JSON> Longhorn configuration depending on infrastructure provider
+and annotate node with `node.longhorn.io/default-disks-config: <customized default disks JSON>`
+depending on bootstrap provider and role, and label node with `node.longhorn.io/create-default-disk: config`,
+only for Kubeadm bootstrap provider, due to the fact that in RKE2 templates we've got
+
+  cluster:
+    rke2:
+      nodeLabels: {}
+
+    control_plane:
+      rke2:
+        nodeLabels: {}
+
+    machine_deployment_default:
+      rke2:
+        nodeLabels: {}
+
+    machine_deployments:
+      md0:
+        rke2:
+          nodeLabels: {}
+
+available as chart values that could provide different values, so RKE2ControlPlane.spec.agentConfig.nodeAnnotations
+native way of setting node annotations could collide with these cloud-init `kubectl label node $(hostname)` commands
+
+Usage:
+
+    tuple .Values.capi_providers.infra_provider .Values.capi_providers.bootstrap_provider "cp" | include "shell-longhorn-node-metadata"
+
+Result:
+
+    sylva_longhorn_disks_base64e="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"  # only for capm3
+    sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)    # only for capm3
+    kubectl annotate node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"
+    kubectl label node $(hostname) node.longhorn.io/create-default-disk=config  # only for cabpk
+
+Notes:
+- the $sylva_longhorn_disks contents varies depending on the infra_provider, at this time it's only implemented for CAPM3
+
+- for CABPR CP nodes to run `kubectl` during cloud-init (/var/lib/cloud/instance/scripts/runcmd) we use:
+    /var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml annotate node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"
+  and for CABPR MD nodes:
+    /var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig annotate node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"
+
+- for CABPK CP nodes:
+    kubectl --kubeconfig /etc/kubernetes/admin.conf annotate node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"
+    kubectl --kubeconfig /etc/kubernetes/admin.conf label node $(hostname) node.longhorn.io/create-default-disk=config
+  and for CABPK MD nodes:
+    kubectl --kubeconfig /etc/kubernetes/kubelet.conf annotate node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"
+    kubectl --kubeconfig /etc/kubernetes/kubelet.conf label node $(hostname) node.longhorn.io/create-default-disk=config
+
+*/}}
+{{- define "shell-longhorn-node-metadata" -}}
+{{- $infra_provider := index . 0 -}}
+{{- $bootstrap_provider := index . 1 -}}
+{{- $node_type := index . 2 -}}
+
+  {{- if (eq $infra_provider "capm3") }}
+sylva_longhorn_disks_base64e="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"
+sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
+  {{- else if (not (eq $infra_provider "capd")) }}
+sylva_longhorn_disks="{{ printf "Not implemented for %s, please add storage devices, mount them and annotate node manually" (upper $infra_provider) }}"
+  {{- else if (eq $infra_provider "capd") }}
+sylva_longhorn_disks="No disks can be added to CAPD node"
+  {{- end }}
+
+  {{- $kubectl_command := "" }}
+  {{- if (eq $bootstrap_provider "cabpr") }}
+    {{- if (eq $node_type "cp") }}
+      {{- $kubectl_command = "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml" -}}
+    {{- else if (eq $node_type "md") }}
+      {{- $kubectl_command = "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig" -}}
+    {{- end }}
+{{ printf "%s annotate node $(hostname) node.longhorn.io/default-disks-config=\"$sylva_longhorn_disks\"" $kubectl_command }}
+  {{- else if (eq $bootstrap_provider "cabpk") }}
+    {{- if (eq $node_type "cp") }}
+      {{- $kubectl_command = "kubectl --kubeconfig /etc/kubernetes/admin.conf" -}}
+    {{- else if (eq $node_type "md") }}
+      {{- $kubectl_command = "kubectl --kubeconfig /etc/kubernetes/kubelet.conf" -}}
+    {{- end }}
+{{ printf "%s annotate node $(hostname) node.longhorn.io/default-disks-config=\"$sylva_longhorn_disks\"" $kubectl_command }}
+{{ printf "%s label node $(hostname) node.longhorn.io/create-default-disk=config" $kubectl_command }}
+  {{- end }}
 {{- end -}}
