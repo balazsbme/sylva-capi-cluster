@@ -124,10 +124,13 @@ capm3:
   provisioning_pool_start: 10.91.91.213
   provisioning_pool_prefix: 26
   dns_server: 1.1.1.1
-  machine_image_url: http://55.55.55.55/ubuntu-22.04-plain.qcow2 # URL for BM CP & MD node image on a webserver
-  machine_image_format: qcow2 # format for BM CP & MD node image
-  machine_image_checksum: http://55.55.55.55/ubuntu-22.04-plain.qcow2.sha256sum # checksum for BM CP & MD node image, hosted on a webserver
-  machine_image_checksum_type: md5 # checksum type for BM CP & MD node image
+  use_os_image_server_service_urls: false # Set to true in the case of libvirt-metal
+  # image_provisioning_host: .Values.mgmt_cluster_external_ip # The hostname/IP on which os-image-server is serving images for this cluster's hosts
+  # image_key: replace_me # image used for CAPM3 CP & MD nodes (key of .Values.capm3.os_images)
+  # machine_image_url: http://55.55.55.55/ubuntu-22.04-plain.qcow2 # URL for BM CP & MD node image on a webserver
+  # machine_image_format: qcow2 # format for BM CP & MD node image
+  # machine_image_checksum: http://55.55.55.55/ubuntu-22.04-plain.qcow2.sha256sum # checksum for BM CP & MD node image, hosted on a webserver
+  # machine_image_checksum_type: md5 # checksum type for BM CP & MD node image
   nodeReuse: true # if true CAPM3 Machine controller will pick the same pool of BMHs' that were released during the upgrade operation
   automatedCleaningMode: "metadata" # setting it to disabled means don’t perform [automated cleaning](https://docs.openstack.org/ironic/latest/admin/cleaning.html#automated-cleaning), while metadata value enables automated cleaning; useful for [disabling disk cleaning before upgrading the cluster nodes](https://github.com/metal3-io/metal3-docs/blob/main/design/cluster-api-provider-metal3/allow_disabling_node_disk_cleaning.md#design-details)
   networkData:
@@ -311,6 +314,7 @@ control_plane:
     # memoryMiB: 8192  # memory size for vSphereMachineTemplate
     # numCPUs: 2 # CPUs for vSphereMachineTemplate
   capm3:
+    # image_key: replace_me # image used for CAPM3 CP nodes (key of .Values.os_images)
     # machine_image_url: # URL for BM CP image on a webserver
     # machine_image_format: qcow2 # format for BM CP node image
     # machine_image_checksum: # checksum for BM CP node image, hosted on a webserver
@@ -420,6 +424,7 @@ machine_deployment_default: # set of default values for MachineDeployments
     # numCPUs: 2 # CPUs for vSphereMachineTemplate
     # image_name: "" # image for all CAPV MD nodes
   capm3:
+    # image_key: replace_me # image used for CAPM3 MD nodes (key of .Values.os_images)
     # machine_image_url: # URL for BM MD node image on a webserver
     # machine_image_format: qcow2 # format for BM MD node image
     # machine_image_checksum: # checksum for BM MD node image, hosted on a webserver
@@ -454,6 +459,7 @@ machine_deployments: {} # set of MachineDeployments
   #     labels:
   #       mdLabel: mdLabelValue0
   #   capm3:
+  #     image_key: replace_me # image used for this CAPM3 MD nodes (key of .Values.os_images)
   #     machine_image_url: # URL for BM MD node image on a webserver
   #     machine_image_format: qcow2 # format for BM MD node image
   #     machine_image_checksum: # checksum for BM MD node image, hosted on a webserver

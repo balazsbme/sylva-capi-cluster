@@ -69,6 +69,9 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `capv.resourcePool` | vSphere resourcepool | `"replace_me"` |
 | `capv.storagePolicyName` | vSphere storage policy name | `"replace_me"` |
 | `capv.template_clone_mode` | possible values: "fullClone", "linkedClone" | `"fullClone"` |
+| `capm3.use_os_image_server_service_urls` | boolean conditioning the machine_image_url to http://os-image-server-<image_key>.os-images.svc.cluster.local:8080/<filename>, to be used in [libvirt-metal](https://gitlab.com/sylva-projects/sylva-elements/container-images/libvirt-metal/-/tree/main) management cluster | `false` |
+| `capm3.image_provisioning_host` | hostname/IP on which os-image-server is serving images, defaults to mgmt_cluster_external_ip value | `"11.11.11.11"` |
+| `capm3.image_key` | image used for CP & MD nodes. Key of `os_images` dictionary (typically populated by sylva-core from  the `os-images-info` ConfigMap). If this is set, all `capm3.machine_image_*` must not be set. | `"replace_me"` |
 | `capm3.public_pool_name` |  | `"public-pool"` |
 | `capm3.public_pool_network` |  | `"172.20.36.128"` |
 | `capm3.public_pool_gateway` |  | `"172.20.36.129"` |
@@ -144,6 +147,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `control_plane.capv.diskGiB` | disk size for CP vSphereMachineTemplate | `25` |
 | `control_plane.capv.memoryMiB` | memory size for CP vSphereMachineTemplate | `8192` |
 | `control_plane.capv.numCPUs` | CPUs for CP vSphereMachineTemplate | `2` |
+| `control_plane.capm3.image_key` | image used for CP nodes. Key of `os_images` dictionary (typically populated by sylva-core from  the `os-images-info` ConfigMap) | `"replace_me"` |
 | `control_plane.capm3.hostSelector.matchLabels.cluster-role` |  | `"control-plane"` |
 | `control_plane.capm3.nodeReuse` | boolean conditioning CAPM3 Machine controller to pick the same pool of CP BMHs' that were released during the upgrade operation, see [Metal3MachineTemplate.spec.nodeReuse](https://github.com/metal3-io/metal3-docs/blob/main/design/cluster-api-provider-metal3/node_reuse.md#node-reuse) | `true` |
 | `control_plane.capm3.automatedCleaningMode` | string, value "disabled" means don’t perform automated cleaning, while "metadata" enables automated cleaning for BM CP nodes | `"metadata"` |
@@ -185,6 +189,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `machine_deployment_default.capv.diskGiB` | disk size for MD vSphereMachineTemplate | `25` |
 | `machine_deployment_default.capv.memoryMiB` | memory size for MD vSphereMachineTemplate | `8192` |
 | `machine_deployment_default.capv.numCPUs` | CPUs for MD vSphereMachineTemplate | `2` |
+| `machine_deployment_default.capm3.image_key` | image used for MD nodes. Key of `os_images` dictionary (typically populated by sylva-core from  the `os-images-info` ConfigMap) | `"replace_me"` |
 | `machine_deployment_default.capm3.hostSelector.matchLabels.cluster-role` |  | `"worker"` |
 | `machine_deployment_default.capm3.nodeReuse` | boolean conditioning CAPM3 Machine controller to pick the same pool of MD BMHs' that were released during the upgrade operation, see [Metal3MachineTemplate.spec.nodeReuse](https://github.com/metal3-io/metal3-docs/blob/main/design/cluster-api-provider-metal3/node_reuse.md#node-reuse) | `true` |
 | `machine_deployment_default.capm3.automatedCleaningMode` | string, value "disabled" means don’t perform automated cleaning, while "metadata" enables automated cleaning for BM MD nodes | `"metadata"` |

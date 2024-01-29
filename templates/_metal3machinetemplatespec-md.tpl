@@ -10,11 +10,7 @@ template:
     dataTemplate:
       name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces $machine_capm3_specs.provisioning_pool_interface $machine_capm3_specs.public_pool_interface $machine_capm3_specs.networkData | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}
     hostSelector: {{ $machine_capm3_specs.hostSelector | required "'hostSelector' needs to be defined under capm3, machine_deployment_defaults.capm3, or machine_deployments.xxxx.capmp3" | toYaml | nindent 6 }}
-    image:
-      checksum: {{ pluck "machine_image_checksum" $envAll.Values.capm3 ($machine_capm3_specs | default dict) | last | required "'machine_image_checksum' needs to be defined under capm3, machine_deployment_defaults.capm3, or machine_deployments.xxxx.capmp3" }}
-      checksumType: {{ pluck "machine_image_checksum_type" $envAll.Values.capm3 ($machine_capm3_specs | default dict) | last | required "'machine_image_checksum_type' needs to be defined under capm3, machine_deployment_defaults.capm3, or machine_deployments.xxxx.capmp3" }}
-      format: {{ pluck "machine_image_format" $envAll.Values.capm3 ($machine_capm3_specs | default dict) | last | required "'machine_image_format' needs to be defined under capm3, machine_deployment_defaults.capm3, or machine_deployments.xxxx.capmp3" }}
-      url: {{ pluck "machine_image_url" $envAll.Values.capm3 ($machine_capm3_specs | default dict) | last | required "'machine_image_url' needs to be defined under capm3, machine_deployment_defaults.capm3, or machine_deployments.xxxx.capmp3" }}
+    image: {{ include "capm3-image" (tuple $envAll (printf ".capm3/.machine_deployment_default.capm3/.machine_deployments.%s.capm3" $machine_deployment_name) (mergeOverwrite (deepCopy $envAll.Values.capm3) $machine_capm3_specs)) | nindent 6 }}
 {{ end }}
 
 
