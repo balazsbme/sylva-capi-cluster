@@ -325,9 +325,27 @@
     "capm3-common": {
       "type": "object",
       "properties": {
+        "use_os_image_server_service_urls": {
+          "type": "boolean"
+        },
+        "image_provisioning_host": {
+          "type": "string",
+          "format": "ipv4"
+        },
+        "image_key": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
+        },
         "machine_image_url": {
           "type": "string",
-          "pattern": "^https?://.*$"
+          "anyOf": [
+            {
+              "pattern": "^https?://.*$"
+            },
+            {
+              "pattern": ""
+            }
+          ]
         },
         "machine_image_format": {
           "type": "string"
@@ -400,9 +418,27 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "use_os_image_server_service_urls": {
+          "type": "boolean"
+        },
+        "image_provisioning_host": {
+          "type": "string",
+          "format": "ipv4"
+        },
+        "image_key": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
+        },
         "machine_image_url": {
           "type": "string",
-          "pattern": "^https?://.*$"
+          "anyOf": [
+            {
+              "pattern": "^https?://.*$"
+            },
+            {
+              "pattern": ""
+            }
+          ]
         },
         "machine_image_format": {
           "type": "string"
@@ -1192,9 +1228,27 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "use_os_image_server_service_urls": {
+          "type": "boolean"
+        },
+        "image_provisioning_host": {
+          "type": "string",
+          "format": "ipv4"
+        },
+        "image_key": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
+        },
         "machine_image_url": {
           "type": "string",
-          "pattern": "^https?://.*$"
+          "anyOf": [
+            {
+              "pattern": "^https?://.*$"
+            },
+            {
+              "pattern": ""
+            }
+          ]
         },
         "machine_image_format": {
           "type": "string"
@@ -1757,12 +1811,62 @@
       "type": "object",
       "additionalProperties": false,
       "patternProperties": {
-        ".*": {
+        "^[a-z0-9][a-z0-9.-]*[a-z0-9]$": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
             "openstack_glance_uuid": {
               "$ref": "#/$defs/openstack-uuid"
+            },
+            "archive-size": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]+$"
+            },
+            "compression": {
+              "type": "string",
+              "pattern": "gz"
+            },
+            "filename": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
+            },
+            "flavor": {
+              "type": "string",
+              "pattern": "[plain|hardened]"
+            },
+            "image-format": {
+              "type": "string",
+              "pattern": "[raw|qcow2]"
+            },
+            "k8s-flavor": {
+              "type": "string",
+              "pattern": "[rke2|kubeadm]"
+            },
+            "k8s-version": {
+              "type": "string"
+            },
+            "md5": {
+              "type": "string",
+              "pattern": "[a-f0-9]*"
+            },
+            "os": {
+              "type": "string",
+              "pattern": "[ubuntu|opensuse]"
+            },
+            "os-release": {
+              "type": "string",
+              "pattern": "[jammy|15.5]"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "[a-f0-9]*"
+            },
+            "size": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]+$"
+            },
+            "uri": {
+              "type": "string"
             }
           }
         }
@@ -1904,6 +2008,19 @@
               "provisioning_pool_start",
               "provisioning_pool_prefix",
               "dns_server"
+            ],
+            "oneOf": [
+              {
+                "required": [
+                  "image_provisioning_host",
+                  "image_key"
+                ]
+              },
+              {
+                "required": [
+                  "machine_image_url"
+                ]
+              }
             ]
           },
           "baremetal_hosts": {
