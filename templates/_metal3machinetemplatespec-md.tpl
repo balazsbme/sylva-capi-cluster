@@ -278,6 +278,9 @@ networkData:
         - {{ $bond_interfaces }}
         {{- end }}
       bondMode: {{ $machine_network_interface_def.bond_mode }}
+        {{- if hasKey $machine_network_interface_def "bondXmitHashPolicy" }}
+      bondXmitHashPolicy: {{ $machine_network_interface_def.bondXmitHashPolicy }}
+        {{- end }}
       macAddress: {}
     {{- end }}
     {{- end }}
