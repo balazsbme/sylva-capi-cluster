@@ -331,10 +331,10 @@ Create the RKE2-agent containerd proxy settings file
 {{- end }}
 
 {{/*
-Configure rke2-calico HelmChart to tolerate node.cloudprovider.kubernetes.io/uninitialized
+Configure rke2-calico HelmChart to tolerate node.cloudprovider.kubernetes.io/uninitialized and enable wireguard
 */}}
 {{- define "rke2_calico_helm_chart_config" }}
-- path: /var/lib/rancher/rke2/server/manifests/rke2-calico-toleration.yaml
+- path: /var/lib/rancher/rke2/server/manifests/rke2-calico-config.yaml
   owner: root:root
   permissions: "0644"
   content: |
@@ -345,6 +345,10 @@ Configure rke2-calico HelmChart to tolerate node.cloudprovider.kubernetes.io/uni
       namespace: kube-system
     spec:
       valuesContent: |-
+        {{- if .Values.calico_wireguard_enabled }}
+        felixConfiguration:
+          wireguardEnabled: true
+        {{- end }}
         installation:
           controlPlaneTolerations:
             - key: "node.cloudprovider.kubernetes.io/uninitialized"
