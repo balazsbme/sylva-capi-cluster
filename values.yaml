@@ -340,8 +340,11 @@ control_plane:
     # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
     # bond0:
     #   # bond_mode can be one of balance-rr, active-backup, balance-xor, broadcast, balance-tlb, balance-alb, 802.3ad
-    #   # https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/api/v1alpha5/metal3datatemplate_types.go#L201-L202
+    #   # https://github.com/metal3-io/cluster-api-provider-metal3/blob/v1.6.0/api/v1beta1/metal3datatemplate_types.go#L245-L246
     #   bond_mode: 802.3ad
+    #   # bondXmitHashPolicy can be one of layer2, layer2+3, layer3+4 when bond_mode is balance-xor or 802.3ad
+    #   # https://github.com/metal3-io/cluster-api-provider-metal3/blob/v1.6.0/api/v1beta1/metal3datatemplate_types.go#L249-L250
+    #   bondXmitHashPolicy: layer2+3
     #   interfaces:
     #     - ens1f0
     #     - ens1f1
@@ -481,8 +484,8 @@ machine_deployments: {} # set of MachineDeployments
   #    # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
   #     bond0:
   #       # bond_mode can be one of balance-rr, active-backup, balance-xor, broadcast, balance-tlb, balance-alb, 802.3ad
-  #       # https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/api/v1alpha5/metal3datatemplate_types.go#L201-L202
-  #       bond_mode: 802.3ad
+  #       # https://github.com/metal3-io/cluster-api-provider-metal3/blob/v1.6.0/api/v1beta1/metal3datatemplate_types.go#L245-L246
+  #       bond_mode: balance-tlb   # no bondXmitHashPolicy would apply
   #       interfaces:
   #         - ens1f0
   #         - ens1f1
@@ -593,7 +596,11 @@ machine_deployments: {} # set of MachineDeployments
   #     # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
   #     bond0:
   #       # bond_mode can be one of balance-rr, active-backup, balance-xor, broadcast, balance-tlb, balance-alb, 802.3ad
-  #       # https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/api/v1alpha5/metal3datatemplate_types.go#L201-L202
+  #       # https://github.com/metal3-io/cluster-api-provider-metal3/blob/v1.6.0/api/v1beta1/metal3datatemplate_types.go#L245-L246
+  #       bond_mode: balance-xor
+  #       # bondXmitHashPolicy can be one of layer2, layer2+3, layer3+4 when bond_mode is balance-xor or 802.3ad
+  #       # https://github.com/metal3-io/cluster-api-provider-metal3/blob/v1.6.0/api/v1beta1/metal3datatemplate_types.go#L249-L250
+  #       bondXmitHashPolicy: layer3+4
   #       interfaces:
   #         - ens1f0
   #         - ens1f1

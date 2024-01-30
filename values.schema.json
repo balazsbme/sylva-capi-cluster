@@ -601,6 +601,7 @@
                 "not": {
                   "required": [
                     "bond_mode",
+                    "bondXmitHashPolicy",
                     "interfaces",
                     "type"
                   ]
@@ -624,9 +625,30 @@
                 "not": {
                   "required": [
                     "bond_mode",
+                    "bondXmitHashPolicy",
                     "interfaces"
                   ]
                 }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "bond_mode"
+                ],
+                "properties": {
+                  "bond_mode": {
+                    "enum": [
+                      "balance-xor",
+                      "802.3ad"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "bondXmitHashPolicy"
+                ]
               }
             }
           ],
@@ -647,6 +669,13 @@
                 "balance-tlb",
                 "balance-alb",
                 "802.3ad"
+              ]
+            },
+            "bondXmitHashPolicy": {
+              "enum": [
+                "layer2",
+                "layer2+3",
+                "layer3+4"
               ]
             },
             "vlans": {
