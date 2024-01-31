@@ -1055,7 +1055,7 @@ properties:
     items:
       type: string
 
-  cluster_external_ip_interfaces:  # -------------------------------
+  cluster_public_interfaces:  # -------------------------------
     type: array
     items:
       type: string
