@@ -280,12 +280,12 @@ Create the resolv.conf file
   owner: root
   permissions: "0644"
   content: |
-    nameserver {{ .Values.mgmt_cluster_external_ip }}
+    nameserver {{ .Values.mgmt_cluster_ip }}
 {{- else }}
 - path: /etc/systemd/resolved.conf
   content: |
     [Resolve]
-    DNS={{ .Values.mgmt_cluster_external_ip }}
+    DNS={{ .Values.mgmt_cluster_ip }}
     Domains=~{{ .Values.mgmt_cluster_external_domain }}
 {{- end }}
 {{- end }}

@@ -25,7 +25,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `cluster_public_ip` | (optional) when set, the cluster apiServerFixedIP will be set to this address and CAPI will connect to the cluster via this address (typically used with CAPO when a Floating IP is bound to `cluster_virtual_ip`) | `""` |
 | `cluster_public_interfaces` | list, (only for capm3) will default to [control_plane.capm3.public_pool_interface] | `[]` |
 | `cluster_api_cert_extra_SANs` | (optional) list of extra subjectAltNames to be added to cluster api endpoint certificate, useful if you want to access the api through a NAT or reverse-proxy | `[]` |
-| `mgmt_cluster_external_ip` | management cluster external IP used as DNS resolver for Rancher (hosted in a CAPI management cluster in Sylva) FQDN in case `dns_resolver` is set to true | `"11.11.11.11"` |
+| `mgmt_cluster_ip` | management cluster external IP used as DNS resolver for Rancher (hosted in a CAPI management cluster in Sylva) FQDN in case `dns_resolver` is set to true | `"11.11.11.11"` |
 | `mgmt_cluster_external_domain` | management cluster external domain, for defining the DNS client | `"sylva"` |
 | `metallb_helm_oci_url` | OCI registry endpoint for MetalLB chart used in RKE2 deployments; leave it unset/empty for non-OCI based deployments (with Internet access) | `"oci://replace_me"` |
 | `metallb_helm_version` |  | `"0.13.9"` |
@@ -70,7 +70,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `capv.storagePolicyName` | vSphere storage policy name | `"replace_me"` |
 | `capv.template_clone_mode` | possible values: "fullClone", "linkedClone" | `"fullClone"` |
 | `capm3.use_os_image_server_service_urls` | boolean conditioning the machine_image_url to http://os-image-server-<image_key>.os-images.svc.cluster.local:8080/<filename>, to be used in [libvirt-metal](https://gitlab.com/sylva-projects/sylva-elements/container-images/libvirt-metal/-/tree/main) management cluster | `false` |
-| `capm3.image_provisioning_host` | hostname/IP on which os-image-server is serving images, defaults to mgmt_cluster_external_ip value | `"11.11.11.11"` |
+| `capm3.image_provisioning_host` | hostname/IP on which os-image-server is serving images, defaults to mgmt_cluster_ip value | `"11.11.11.11"` |
 | `capm3.image_key` | image used for CP & MD nodes. Key of `os_images` dictionary (typically populated by sylva-core from  the `os-images-info` ConfigMap). If this is set, all `capm3.machine_image_*` must not be set. | `"replace_me"` |
 | `capm3.public_pool_name` |  | `"public-pool"` |
 | `capm3.public_pool_network` |  | `"172.20.36.128"` |

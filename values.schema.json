@@ -1443,7 +1443,7 @@
     "enable_longhorn": {
       "type": "boolean"
     },
-    "mgmt_cluster_external_ip": {
+    "mgmt_cluster_ip": {
       "type": "string",
       "format": "ipv4"
     },
@@ -2044,7 +2044,7 @@
       },
       "then": {
         "required": [
-          "mgmt_cluster_external_ip",
+          "mgmt_cluster_ip",
           "mgmt_cluster_external_domain"
         ]
       }
