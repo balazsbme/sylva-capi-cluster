@@ -484,6 +484,7 @@ $defs:
             not:  # ... then those fields cannot be
               required:
               - bond_mode
+              - bondXmitHashPolicy
               - interfaces
               - type
         - if:
@@ -497,6 +498,7 @@ $defs:
             not:  # ... then those fields cannot be
               required:
               - bond_mode
+              - bondXmitHashPolicy
               - interfaces
 
         properties:
@@ -516,6 +518,12 @@ $defs:
               - balance-tlb
               - balance-alb
               - 802.3ad
+          bondXmitHashPolicy:  # -------------------------------
+            # kubectl explain metal3datatemplate.spec.networkData.links.bonds.bondXmitHashPolicy
+            enum:
+              - layer2
+              - layer2+3
+              - layer3+4
           # if vlans ...
           vlans:  # -------------------------------
             type: array
@@ -1019,6 +1027,17 @@ properties:
       dns_server:  # -------------------------------
         type: string
         format: ipv4
+
+      network_interfaces:  # -------------------------------
+        type: object
+        additionalProperties: false
+        properties:
+          bondXmitHashPolicy:  # -------------------------------
+            type: string
+            enum:
+              - layer2
+              - layer2+3
+              - layer3+4
 
   cluster_external_ip:  # -------------------------------
     type: string
