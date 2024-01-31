@@ -80,7 +80,8 @@ networkData:
         {{- if hasKey $interface_def "bondXmitHashPolicy" }}
       bondXmitHashPolicy: {{ $interface_def.bondXmitHashPolicy }}
         {{- end }}
-      macAddress: {}
+      macAddress:
+        fromHostInterface: {{ first $interface_def.interfaces }}
     {{- end }}
     {{- end }}
     vlans:
