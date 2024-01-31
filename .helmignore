@@ -21,3 +21,9 @@
 .idea/
 *.tmproj
 .vscode/
+# our files
+.gitlab
+.gitlab-ci.yaml
+test-values
+doc
+utils
