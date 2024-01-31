@@ -26,7 +26,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `cluster_public_interfaces` | list, (only for capm3) will default to [control_plane.capm3.public_pool_interface] | `[]` |
 | `cluster_api_cert_extra_SANs` | (optional) list of extra subjectAltNames to be added to cluster api endpoint certificate, useful if you want to access the api through a NAT or reverse-proxy | `[]` |
 | `mgmt_cluster_ip` | management cluster external IP used as DNS resolver for Rancher (hosted in a CAPI management cluster in Sylva) FQDN in case `dns_resolver` is set to true | `"11.11.11.11"` |
-| `mgmt_cluster_external_domain` | management cluster external domain, for defining the DNS client | `"sylva"` |
+| `mgmt_cluster_domain` | management cluster external domain, for defining the DNS client | `"sylva"` |
 | `metallb_helm_oci_url` | OCI registry endpoint for MetalLB chart used in RKE2 deployments; leave it unset/empty for non-OCI based deployments (with Internet access) | `"oci://replace_me"` |
 | `metallb_helm_version` |  | `"0.13.9"` |
 | 'metallb_helm_extra_ca_certs' | Additional CA certs to be trusted for pulling metallb helm artifacts (one string in PEM-format, with one or more certificates) | "" |

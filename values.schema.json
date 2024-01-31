@@ -1447,7 +1447,7 @@
       "type": "string",
       "format": "ipv4"
     },
-    "mgmt_cluster_external_domain": {
+    "mgmt_cluster_domain": {
       "type": "string",
       "format": "hostname"
     },
@@ -2045,7 +2045,7 @@
       "then": {
         "required": [
           "mgmt_cluster_ip",
-          "mgmt_cluster_external_domain"
+          "mgmt_cluster_domain"
         ]
       }
     },

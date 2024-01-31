@@ -286,7 +286,7 @@ Create the resolv.conf file
   content: |
     [Resolve]
     DNS={{ .Values.mgmt_cluster_ip }}
-    Domains=~{{ .Values.mgmt_cluster_external_domain }}
+    Domains=~{{ .Values.mgmt_cluster_domain }}
 {{- end }}
 {{- end }}
 
