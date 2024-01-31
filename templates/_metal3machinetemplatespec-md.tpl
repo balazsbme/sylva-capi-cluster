@@ -281,7 +281,8 @@ networkData:
         {{- if hasKey $machine_network_interface_def "bondXmitHashPolicy" }}
       bondXmitHashPolicy: {{ $machine_network_interface_def.bondXmitHashPolicy }}
         {{- end }}
-      macAddress: {}
+      macAddress:
+       fromHostInterface: {{ first $interface_def.interfaces }}
     {{- end }}
     {{- end }}
     vlans:
