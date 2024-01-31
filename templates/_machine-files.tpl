@@ -75,7 +75,7 @@ Create the Kubernetes manifest for kubeadm VIP .yaml file
         - name: vip_retryperiod
           value: "1"
         - name: address
-          value: {{ .Values.cluster_external_ip }}
+          value: {{ .Values.cluster_virtual_ip }}
         {{- if .Values.bgp_lbs.kube_vip }}
         - name: bgp_enable
           value: "true"
@@ -180,7 +180,7 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         namespace: metallb-system
       spec:
         addresses:
-          - {{ .Values.cluster_external_ip }}/32
+          - {{ .Values.cluster_virtual_ip }}/32
       ---
       apiVersion: metallb.io/v1beta1
       kind: L2Advertisement
@@ -257,7 +257,7 @@ Create the Kubernetes manifest for RKE2 VIP .yaml file
           metallb.universe.tf/allow-shared-ip: cluster-external-ip
       spec:
         type: LoadBalancer
-        loadBalancerIP: {{ .Values.cluster_external_ip }}
+        loadBalancerIP: {{ .Values.cluster_virtual_ip }}
         ports:
         - name: https
           port: 6443

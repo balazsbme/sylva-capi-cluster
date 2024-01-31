@@ -4,4 +4,4 @@ capi_providers:
   infra_provider: capd
   bootstrap_provider: cabpk
 
-cluster_external_ip: 1.2.3.4
+cluster_virtual_ip: 1.2.3.4

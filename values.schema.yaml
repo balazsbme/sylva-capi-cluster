@@ -750,7 +750,7 @@ required:
   - name
   - k8s_version
   - capi_providers
-  - cluster_external_ip
+  - cluster_virtual_ip
   - cluster_services_cidrs
   - cluster_pods_cidrs
 
@@ -1039,7 +1039,7 @@ properties:
               - layer2+3
               - layer3+4
 
-  cluster_external_ip:  # -------------------------------
+  cluster_virtual_ip:  # -------------------------------
     type: string
     format: ipv4
 
@@ -1617,4 +1617,3 @@ allOf:
     then:
       required:
         - cis_profile
-

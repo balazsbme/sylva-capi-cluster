@@ -941,7 +941,7 @@
     "name",
     "k8s_version",
     "capi_providers",
-    "cluster_external_ip",
+    "cluster_virtual_ip",
     "cluster_services_cidrs",
     "cluster_pods_cidrs"
   ],
@@ -1391,7 +1391,7 @@
         }
       }
     },
-    "cluster_external_ip": {
+    "cluster_virtual_ip": {
       "type": "string",
       "format": "ipv4"
     },

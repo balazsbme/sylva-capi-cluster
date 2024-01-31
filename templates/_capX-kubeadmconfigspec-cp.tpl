@@ -71,7 +71,7 @@ joinConfiguration:
 clusterConfiguration:
   apiServer:
     certSANs:
-      - {{ .Values.cluster_external_ip }}
+      - {{ .Values.cluster_virtual_ip }}
     extraArgs:
       cloud-provider: external
   controllerManager:

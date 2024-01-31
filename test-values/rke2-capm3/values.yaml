@@ -1,6 +1,6 @@
 name: management-cluster
 
-cluster_external_ip: 192.168.130.30
+cluster_virtual_ip: 192.168.130.30
 
 cluster_pods_cidrs:
 - 100.72.0.0/16
