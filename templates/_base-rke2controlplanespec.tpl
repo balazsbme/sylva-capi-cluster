@@ -36,7 +36,7 @@ serverConfig:
     customConfig:
       extraArgs:
       {{- range $key, $value := .Values.etcd }}
-        - {{ $key }}={{ $value | quote }}
+        - {{ $key }}={{ $value }}
       {{ end -}}
   {{- end }}
 preRKE2Commands:
