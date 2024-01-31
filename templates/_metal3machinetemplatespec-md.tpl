@@ -274,6 +274,7 @@ networkData:
         - {{ $bond_interfaces }}
         {{- end }}
       bondMode: {{ $machine_network_interface_def.bond_mode }}
+      bondXmitHashPolicy: {{ $machine_network_interface_def.bondXmitHashPolicy | default $envAll.Values.capm3.network_interfaces.bondXmitHashPolicy }}
       macAddress: {}
     {{- end }}
     {{- end }}
