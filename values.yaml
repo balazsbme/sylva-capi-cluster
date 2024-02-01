@@ -344,6 +344,8 @@ control_plane:
     #   # bond_mode can be one of balance-rr, active-backup, balance-xor, broadcast, balance-tlb, balance-alb, 802.3ad
     #   # https://github.com/metal3-io/cluster-api-provider-metal3/blob/v1.6.0/api/v1beta1/metal3datatemplate_types.go#L245-L246
     #   bond_mode: 802.3ad
+    #   # bond_mac to set mac of bond as it is mandatory to pass in latest release
+    #   bond_mac: "XX:XX:XX:XX:XX:XX"
     #   # bondXmitHashPolicy can be one of layer2, layer2+3, layer3+4 when bond_mode is balance-xor or 802.3ad
     #   # https://github.com/metal3-io/cluster-api-provider-metal3/blob/v1.6.0/api/v1beta1/metal3datatemplate_types.go#L249-L250
     #   # if missed, it defaults to .capm3.network_interfaces.bondXmitHashPolicy
