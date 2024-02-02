@@ -460,3 +460,12 @@ sylva_longhorn_disks="No disks can be added to CAPD node"
 {{ printf "%s label node $(hostname) node.longhorn.io/create-default-disk=config" $kubectl_command }}
   {{- end }}
 {{- end -}}
+
+{{/* Define "rancher_dns_resolver" to managment cluster IP if not already set. */}}
+{{- define "rancher_dns_resolver" -}}
+  {{- if .Values.rancher_dns_resolver -}}
+    {{- .Values.rancher_dns_resolver -}}
+  {{- else -}}
+    {{- .Values.mgmt_cluster_ip -}}
+  {{- end -}}
+{{- end -}}

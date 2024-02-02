@@ -37,7 +37,7 @@ preRKE2Commands:
   - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
   - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
   - sysctl --system
-  {{- if and (not (eq $envAll.Values.capi_providers.infra_provider "capd")) $envAll.Values.dns_resolver }}
+  {{- if and (not (eq $envAll.Values.capi_providers.infra_provider "capd")) $envAll.Values.use_custom_rancher_dns_resolver }}
   - systemctl restart systemd-resolved
   {{- end }}
   {{- if $envAll.Values.proxies.http_proxy }}
@@ -49,7 +49,7 @@ preRKE2Commands:
 files:
 {{ $rke2ctfiles := list }}
 {{ $rke2ctfiles = include "rke2_config_toml" $envAll | append $rke2ctfiles -}}
-{{- if $envAll.Values.dns_resolver }}
+{{- if $envAll.Values.use_custom_rancher_dns_resolver }}
     {{- $rke2ctfiles = include "resolv_conf" $envAll | append $rke2ctfiles -}}
 {{- end }}
 {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") }}

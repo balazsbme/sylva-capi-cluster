@@ -19,14 +19,15 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `control_plane_replicas` | nodes number for control plane | `3` |
 | `cluster_services_cidrs` | network ranges (in CIDR notation) from which Services networks are allocated | `["10.43.0.0/16"]` |
 | `cluster_pods_cidrs` | network ranges (in CIDR notation) from which Pod networks are allocated | `["10.42.0.0/16"]` |
-| `dns_resolver` | boolean conditioning DNS client configuration | `false` |
 | `enable_longhorn` |  | `false` |
 | `cluster_virtual_ip` | address for kube-api (and other services) exposure | `"10.122.22.151"` |
 | `cluster_public_ip` | (optional) when set, the cluster apiServerFixedIP will be set to this address and CAPI will connect to the cluster via this address (typically used with CAPO when a Floating IP is bound to `cluster_virtual_ip`) | `""` |
 | `cluster_public_interfaces` | list, (only for capm3) will default to [control_plane.capm3.public_pool_interface] | `[]` |
 | `cluster_api_cert_extra_SANs` | (optional) list of extra subjectAltNames to be added to cluster api endpoint certificate, useful if you want to access the api through a NAT or reverse-proxy | `[]` |
-| `mgmt_cluster_ip` | management cluster external IP used as DNS resolver for Rancher (hosted in a CAPI management cluster in Sylva) FQDN in case `dns_resolver` is set to true | `"11.11.11.11"` |
-| `mgmt_cluster_domain` | management cluster external domain, for defining the DNS client | `"sylva"` |
+| `mgmt_cluster_ip` | management cluster external IP | `"11.11.11.11"` |
+| `use_custom_rancher_dns_resolver` | boolean - if true use csutom DNS config for Rancher domain (see `rancher_dns_resolver` and `rancher_domain`) | `false` |
+| `rancher_dns_resolver` | DNS resolver which should be used to resolve Rancher FQDN if `use_custom_rancher_dns_resolver`. Default to `mgmt_cluster_ip` | `""` |
+| `rancher_domain` | management cluster external domain, for defining the DNS client | `"sylva"` |
 | `metallb_helm_oci_url` | OCI registry endpoint for MetalLB chart used in RKE2 deployments; leave it unset/empty for non-OCI based deployments (with Internet access) | `"oci://replace_me"` |
 | `metallb_helm_version` |  | `"0.13.9"` |
 | 'metallb_helm_extra_ca_certs' | Additional CA certs to be trusted for pulling metallb helm artifacts (one string in PEM-format, with one or more certificates) | "" |

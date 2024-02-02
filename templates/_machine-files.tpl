@@ -280,13 +280,13 @@ Create the resolv.conf file
   owner: root
   permissions: "0644"
   content: |
-    nameserver {{ .Values.mgmt_cluster_ip }}
+    nameserver {{ include "rancher_dns_resolver" . }}
 {{- else }}
 - path: /etc/systemd/resolved.conf
   content: |
     [Resolve]
-    DNS={{ .Values.mgmt_cluster_ip }}
-    Domains=~{{ .Values.mgmt_cluster_domain }}
+    DNS={{ include "rancher_dns_resolver" . }}
+    Domains=~{{ .Values.rancher_domain }}
 {{- end }}
 {{- end }}
 

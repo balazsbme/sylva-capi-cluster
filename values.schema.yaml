@@ -1073,9 +1073,6 @@ properties:
   metallb_helm_extra_ca_certs:  # -------------------------------
     type: string
 
-  dns_resolver:  # -------------------------------
-    type: boolean
-
   enable_longhorn:
     type: boolean
 
@@ -1083,7 +1080,14 @@ properties:
     type: string
     format: ipv4
 
-  mgmt_cluster_domain:  # -------------------------------
+  use_custom_rancher_dns_resolver:  # -------------------------------
+    type: boolean
+
+  rancher_dns_resolver:  # -------------------------------
+    type: string
+    format: hostname
+
+  rancher_domain:  # -------------------------------
     type: string
     format: hostname
 
@@ -1498,12 +1502,12 @@ allOf:
 
   - if:
       properties:
-        dns_resolver:
+        use_custom_rancher_dns_resolver:
           const: true
     then:
       required:
         - mgmt_cluster_ip  # -------------------------------
-        - mgmt_cluster_domain  # -------------------------------
+        - rancher_domain  # -------------------------------
 
   ########## things we can enforce when infra_provider is capo ########
 
