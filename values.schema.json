@@ -1972,6 +1972,9 @@
               }
             }
           }
+        }
+      }
+    },
     "timeouts": {
       "type": "object",
       "additionalProperties": false,
