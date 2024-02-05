@@ -101,7 +101,7 @@ sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
 if [ -n "$sylva_longhorn_disks" ] ; then
   echo "processing Longhorn disk mounts defined by sylvaproject.org/default-longhorn-disks-config BMH annotation"
   disk_mount_paths=$(echo "$sylva_longhorn_disks" | jq -r '.[].path')
-  for mnt in "$disk_mount_paths"; do
+  for mnt in $disk_mount_paths; do
     disk=$(echo "$mnt" | awk -F"/var/longhorn/disks/" '{print $2}' | tr _ /)
     dev=/dev/$disk
     echo "longhorn disk $dev -> $mnt"
