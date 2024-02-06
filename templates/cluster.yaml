@@ -53,10 +53,6 @@ spec:
     apiVersion: {{ .Values.apiVersions.AWSManagedCluster }}
     kind: AWSManagedCluster
 {{ end }}
-{{ else if eq .Values.capi_providers.infra_provider "capa" }}
-    apiVersion: {{ .Values.apiVersions.AWSManagedCluster }}
-    kind: AWSManagedCluster
-{{ end }}
     name: {{ .Values.name }}
     namespace: {{ .Release.Namespace }}
 ---
