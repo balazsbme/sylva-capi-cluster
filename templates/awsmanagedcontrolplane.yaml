@@ -6,8 +6,8 @@ metadata:
   namespace: {{ .Release.Namespace }}
 {{ if eq .Values.capi_providers.infra_provider "capa" }}
 spec:
-  region: {{ .Values.capa.region_name }}
-  sshKeyName: {{ .Values.capa.ssh_key_name }}
+  region: eu-west-3
+  sshKeyName: test
   version: {{ .Values.k8s_version }}
 {{ end }}
 {{- end }}
