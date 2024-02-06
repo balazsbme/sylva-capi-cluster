@@ -25,7 +25,10 @@ template:
 {{ else if eq $machine_deployment_def.infra_provider "capm3" }}
 # TODO: check if CAPM3 does indeed use a MachineDeployment.spec.template.spec.failureDomain
 # 23.08.23 seems to be still Open in https://github.com/metal3-io/cluster-api-provider-metal3/issues/402
+{{ else if eq $machine_deployment_def.infra_provider "capa" }}
+# TODO: check if CAPA does indeed use a MachineDeployment.spec.template.spec.failureDomain
 {{ end }}
+
     bootstrap:
       configRef:
         apiVersion: {{ index $envAll.Values.apiVersions $config_template_resource_kind }}
@@ -49,5 +52,9 @@ template:
       apiVersion: {{ $envAll.Values.apiVersions.Metal3MachineTemplate }}
       kind: Metal3MachineTemplate
       name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.capm3 | include "Metal3MachineTemplateSpec-MD" | include "Metal3MachineTemplateSpec-remove-url-hostname" | sha1sum | trunc 10 }}
+{{ else if eq $machine_deployment_def.infra_provider "capa" }}
+      apiVersion: {{ $envAll.Values.apiVersions.AWSMachineTemplate }}
+      kind: AWSMachineTemplate
+      name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.capa | include "AWSMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
 {{ end }}
 {{ end }}
