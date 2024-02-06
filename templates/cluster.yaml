@@ -30,6 +30,9 @@ spec:
 {{ else if eq .Values.capi_providers.bootstrap_provider "cabpr" }}
     apiVersion: {{ .Values.apiVersions.RKE2ControlPlane }}
     kind: RKE2ControlPlane
+{{ else if eq .Values.capi_providers.bootstrap_provider "cabpe" }}
+    apiVersion: {{ .Values.apiVersions.AWSManagedControlPlane }}
+    kind: AWSManagedControlPlane
 {{ end }}
     name: {{ .Values.name }}-control-plane
     namespace: {{ .Release.Namespace }}
@@ -105,4 +108,11 @@ spec:
     host: {{ .Values.cluster_external_ip }}
     port: 6443
   noCloudProvider: true
+{{ else if eq .Values.capi_providers.infra_provider "capa" }}
+apiVersion: {{ .Values.apiVersions.AWSManagedCluster }}
+kind: AWSManagedCluster
+metadata:
+  name: {{ .Values.name }}
+  namespace: {{ .Release.Namespace }}
+spec: {}  
 {{ end }}
