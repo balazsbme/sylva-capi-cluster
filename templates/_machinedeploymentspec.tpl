@@ -25,7 +25,7 @@ template:
 {{ else if eq $machine_deployment_def.infra_provider "capm3" }}
 # TODO: check if CAPM3 does indeed use a MachineDeployment.spec.template.spec.failureDomain
 # 23.08.23 seems to be still Open in https://github.com/metal3-io/cluster-api-provider-metal3/issues/402
-{{ else if eq $machine_deployment_def.infra_provider "capa" }}
+#{{ else if eq $machine_deployment_def.infra_provider "capa" }}
 # TODO: check if CAPA does indeed use a MachineDeployment.spec.template.spec.failureDomain
 {{ end }}
 
