@@ -988,13 +988,15 @@
             "capd",
             "capo",
             "capv",
-            "capm3"
+            "capm3",
+            "capa"
           ]
         },
         "bootstrap_provider": {
           "enum": [
             "cabpk",
-            "cabpr"
+            "cabpr",
+            "cabpe"
           ]
         }
       }
