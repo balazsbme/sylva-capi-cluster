@@ -1,0 +1,13 @@
+{{- if eq .Values.capi_providers.bootstrap_provider "cabpe" }}
+apiVersion: controlplane.cluster.x-k8s.io/v1beta2
+kind: AWSManagedControlPlane
+metadata:
+  name: {{ .Values.name }}-control-plane
+  namespace: {{ .Release.Namespace }}
+{{ if eq .Values.capi_providers.infra_provider "capa" }}
+spec:
+  region: {{ .Values.capa.region_name }}
+  sshKeyName: {{ .Values.capa.ssh_key_name }}
+  version: {{ .Values.k8s_version }}
+{{ end }}
+{{- end }}
