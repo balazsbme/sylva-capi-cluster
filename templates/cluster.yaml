@@ -49,6 +49,13 @@ spec:
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
     apiVersion: {{ .Values.apiVersions.Metal3Cluster }}
     kind: Metal3Cluster
+{{ else if eq .Values.capi_providers.infra_provider "capa" }}
+    apiVersion: {{ .Values.apiVersions.AWSManagedCluster }}
+    kind: AWSManagedCluster
+{{ end }}
+{{ else if eq .Values.capi_providers.infra_provider "capa" }}
+    apiVersion: {{ .Values.apiVersions.AWSManagedCluster }}
+    kind: AWSManagedCluster
 {{ end }}
     name: {{ .Values.name }}
     namespace: {{ .Release.Namespace }}
