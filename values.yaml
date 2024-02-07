@@ -25,19 +25,19 @@ cluster_pods_cidrs: # network ranges (in CIDR notation) from which Pod networks 
 
 calico_wireguard_enabled: true # enable Calico encryption
 
-dns_resolver: false # boolean conditioning DNS client configuration
-
 enable_longhorn: false
 
 prevent_deletion: false
-#cluster_external_ip: 10.122.22.151 # address for kube-api (and other services) exposure
-cluster_public_ip: ""  # (optional) when set, the cluster apiServerFixedIP will be set to this address and CAPI will connect to the cluster via this address (typically used with CAPO when a Floating IP is bound to `cluster_external_ip`)
-cluster_external_ip_interfaces: [] ## list, will default to [control_plane.capm3.public_pool_interface]
+#cluster_virtual_ip: 10.122.22.151 # address for kube-api (and other services) exposure
+cluster_public_ip: ""  # (optional) when set, the cluster apiServerFixedIP will be set to this address and CAPI will connect to the cluster via this address (typically used with CAPO when a Floating IP is bound to `cluster_virtual_ip`)
+cluster_public_interfaces: [] ## list, (only for capm3) will default to [control_plane.capm3.public_pool_interface]
 
 cluster_api_cert_extra_SANs: [] # list of extra subjectAltNames to be added to cluster api endpoint certificate, useful if you want to access the api through a NAT or reverse-proxy
 
-#mgmt_cluster_external_ip: 11.11.11.11 # management cluster external IP used as DNS resolver for Rancher (hosted in a CAPI management cluster in Sylva) FQDN in case `dns_resolver` is set to true
-mgmt_cluster_external_domain: sylva # management cluster external domain, for defining the DNS client
+#mgmt_cluster_ip: 11.11.11.11 # management cluster external IP
+use_custom_rancher_dns_resolver: false # boolean - if true use csutom DNS config for Rancher domain (see `rancher_dns_resolver` and `rancher_domain`)
+#rancher_dns_resolver: "" # DNS resolver for Rancher FQDN if `use_custom_rancher_dns_resolver`. Default to `mgmt_cluster_ip`
+rancher_domain: sylva # management cluster external domain, for defining the DNS client
 
 metallb_helm_oci_url: "" # OCI registry endpoint for MetalLB chart used in RKE2 deployments; leave it unset/empty for non-OCI based deployments (with Internet access)
 metallb_helm_version: 0.13.9
@@ -127,7 +127,7 @@ capm3:
   provisioning_pool_prefix: 26
   dns_server: 1.1.1.1
   use_os_image_server_service_urls: false # Set to true in the case of libvirt-metal
-  # image_provisioning_host: .Values.mgmt_cluster_external_ip # The hostname/IP on which os-image-server is serving images for this cluster's hosts
+  # image_provisioning_host: .Values.mgmt_cluster_ip # The hostname/IP on which os-image-server is serving images for this cluster's hosts
   # image_key: replace_me # image used for CAPM3 CP & MD nodes (key of .Values.capm3.os_images)
   # machine_image_url: http://55.55.55.55/ubuntu-22.04-plain.qcow2 # URL for BM CP & MD node image on a webserver
   # machine_image_format: qcow2 # format for BM CP & MD node image

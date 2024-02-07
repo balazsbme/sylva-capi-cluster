@@ -17,8 +17,8 @@ agentConfig:
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
   - 'echo "node-ip: {{`"{{ ds.ec2_metadata.local_ipv4  }}"`}}" >> /etc/rancher/rke2/config.yaml'
-  {{- if .Values.dns_resolver }}
-  - | {{ tuple "false" .Values.mgmt_cluster_external_ip | include "shell-opensuse-dns" | nindent 4 }}
+  {{- if .Values.use_custom_rancher_dns_resolver }}
+  - | {{ tuple "false" (include "rancher_dns_resolver" .) | include "shell-opensuse-dns" | nindent 4 }}
   {{- else }}
   - | {{ tuple "true" "_unused_" | include "shell-opensuse-dns" | nindent 4 }}
   {{- end }}
@@ -51,8 +51,8 @@ preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
   - netplan apply
   - sleep 30 # fix to give OS time to become ready, per https://github.com/rancher-sandbox/cluster-api-provider-rke2/blob/main/samples/metal3/sample-cluster.yaml
-  {{- if .Values.dns_resolver }}
-  - | {{ tuple "false" .Values.mgmt_cluster_external_ip | include "shell-opensuse-dns" | nindent 4 }}
+  {{- if .Values.use_custom_rancher_dns_resolver }}
+  - | {{ tuple "false" (include "rancher_dns_resolver" .) | include "shell-opensuse-dns" | nindent 4 }}
   {{- else }}
   - | {{ tuple "false" .Values.capm3.dns_server | include "shell-opensuse-dns" | nindent 4 }}
   {{- end }}

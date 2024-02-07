@@ -90,7 +90,7 @@ metadata:
   namespace: {{ $envAll.Release.Namespace }}
 spec:
   controlPlaneEndpoint:
-    host: {{ $envAll.Values.cluster_external_ip }}
+    host: {{ $envAll.Values.cluster_virtual_ip }}
     port: 6443
 {{ else if eq $machine_deployment_def.infra_provider "capo" }}
 apiVersion: {{ $envAll.Values.apiVersions.OpenStackCluster }}
@@ -103,7 +103,7 @@ spec:
   externalNetworkId: {{ $envAll.Values.capo.network_id }}
   network:
     id: {{ $envAll.Values.capo.network_id }}
-  apiServerFixedIP: {{ eq $envAll.Values.cluster_public_ip "" | ternary $envAll.Values.cluster_external_ip $envAll.Values.cluster_public_ip }}
+  apiServerFixedIP: {{ eq $envAll.Values.cluster_public_ip "" | ternary $envAll.Values.cluster_virtual_ip $envAll.Values.cluster_public_ip }}
   identityRef:
     kind: Secret
     name: {{ $machine_deployment_def.capo.identity_ref_secret }}
@@ -123,7 +123,7 @@ metadata:
   namespace: {{ $envAll.Release.Namespace }}
 spec:
   controlPlaneEndpoint:
-    host: {{ $envAll.Values.cluster_external_ip }}
+    host: {{ $envAll.Values.cluster_virtual_ip }}
     port: 6443
   identityRef:
     kind: Secret
@@ -138,7 +138,7 @@ metadata:
   namespace: {{ $envAll.Release.Namespace }}
 spec:
   controlPlaneEndpoint:
-    host: {{ $envAll.Values.cluster_external_ip }}
+    host: {{ $envAll.Values.cluster_virtual_ip }}
     port: 6443
   noCloudProvider: true
 {{ end }}

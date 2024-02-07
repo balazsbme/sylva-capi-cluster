@@ -75,7 +75,7 @@ Create the Kubernetes manifest for kubeadm VIP .yaml file
         - name: vip_retryperiod
           value: "1"
         - name: address
-          value: {{ .Values.cluster_external_ip }}
+          value: {{ .Values.cluster_virtual_ip }}
         {{- if .Values.bgp_lbs.kube_vip }}
         - name: bgp_enable
           value: "true"
@@ -180,7 +180,7 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         namespace: metallb-system
       spec:
         addresses:
-          - {{ .Values.cluster_external_ip }}/32
+          - {{ .Values.cluster_virtual_ip }}/32
       ---
       apiVersion: metallb.io/v1beta1
       kind: L2Advertisement
@@ -191,7 +191,7 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         ipAddressPools:
         - lbpool
 {{- if eq .Values.capi_providers.infra_provider "capm3" }}
-        interfaces: {{ .Values.cluster_external_ip_interfaces | default (list .Values.control_plane.capm3.public_pool_interface) | required "we need one of: .cluster_external_ip_interfaces, control_plane.capm3.public_pool_interface" | toYaml | nindent 10 }}
+        interfaces: {{ .Values.cluster_public_interfaces | default (list .Values.control_plane.capm3.public_pool_interface) | required "we need one of: .cluster_public_interfaces, control_plane.capm3.public_pool_interface" | toYaml | nindent 10 }}
 {{- end }}
 {{- end }}
 
@@ -257,7 +257,7 @@ Create the Kubernetes manifest for RKE2 VIP .yaml file
           metallb.universe.tf/allow-shared-ip: cluster-external-ip
       spec:
         type: LoadBalancer
-        loadBalancerIP: {{ .Values.cluster_external_ip }}
+        loadBalancerIP: {{ .Values.cluster_virtual_ip }}
         ports:
         - name: https
           port: 6443
@@ -280,13 +280,13 @@ Create the resolv.conf file
   owner: root
   permissions: "0644"
   content: |
-    nameserver {{ .Values.mgmt_cluster_external_ip }}
+    nameserver {{ include "rancher_dns_resolver" . }}
 {{- else }}
 - path: /etc/systemd/resolved.conf
   content: |
     [Resolve]
-    DNS={{ .Values.mgmt_cluster_external_ip }}
-    Domains=~{{ .Values.mgmt_cluster_external_domain }}
+    DNS={{ include "rancher_dns_resolver" . }}
+    Domains=~{{ .Values.rancher_domain }}
 {{- end }}
 {{- end }}
 

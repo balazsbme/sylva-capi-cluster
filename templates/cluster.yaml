@@ -20,7 +20,7 @@ spec:
 # TODO: check if all infra providers need Cluster.spec.controlPlaneEndpoint
 {{ if eq .Values.capi_providers.infra_provider "capv" }}
   controlPlaneEndpoint:
-    host: {{ .Values.cluster_external_ip }}
+    host: {{ .Values.cluster_virtual_ip }}
     port: 6443
 {{ end }}
   controlPlaneRef:
@@ -67,7 +67,7 @@ spec:
   externalNetworkId: {{ .Values.capo.network_id }}
   network:
     id: {{ .Values.capo.network_id }}
-  apiServerFixedIP: {{ eq .Values.cluster_public_ip "" | ternary .Values.cluster_external_ip .Values.cluster_public_ip }}
+  apiServerFixedIP: {{ eq .Values.cluster_public_ip "" | ternary .Values.cluster_virtual_ip .Values.cluster_public_ip }}
   identityRef:
     kind: Secret
     name: {{ .Values.name }}-capo-cloud-config
@@ -87,7 +87,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   controlPlaneEndpoint:
-    host: {{ .Values.cluster_external_ip }}
+    host: {{ .Values.cluster_virtual_ip }}
     port: 6443
   identityRef:
     kind: Secret
@@ -102,7 +102,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   controlPlaneEndpoint:
-    host: {{ .Values.cluster_external_ip }}
+    host: {{ .Values.cluster_virtual_ip }}
     port: 6443
   noCloudProvider: true
 {{ end }}

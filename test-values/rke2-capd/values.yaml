@@ -16,5 +16,4 @@ k8s_version: v1.24.12+rke2r1 # add "+rke2r1" for cabpr (RKE2) clusters
 # Nodes number for controlplane and workers
 control_plane_replicas: 1
 
-cluster_external_ip: 172.27.0.100 # use the .100 (or any other that wouldn't be assigned by Docker) IP from the local kind subnet, returned by: docker network inspect -f '{{json .}}' kind | jq -r .IPAM.Config[0].Subnet
-
+cluster_virtual_ip: 172.27.0.100 # use the .100 (or any other that wouldn't be assigned by Docker) IP from the local kind subnet, returned by: docker network inspect -f '{{json .}}' kind | jq -r .IPAM.Config[0].Subnet

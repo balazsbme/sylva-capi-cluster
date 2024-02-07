@@ -362,7 +362,7 @@ Helper to produce the Metal3MachineTemplate.spec.template.spec.image specificati
   {{- end -}}
   {{- if ($def.image_key | default "") -}}
     {{- $os_image_info := $envAll.Values.os_images | dig $def.image_key "" | required (printf "%s: nothing in os_images for image_key %s" $context $def.image_key) }}
-    {{- $base_os_image_server_url := ternary ( printf "http://os-image-server-%s.os-images.svc.cluster.local:8080" $def.image_key ) ( printf "http://%s" ($envAll.Values.capm3.image_provisioning_host | default $envAll.Values.mgmt_cluster_external_ip) ) $envAll.Values.capm3.use_os_image_server_service_urls -}}
+    {{- $base_os_image_server_url := ternary ( printf "http://os-image-server-%s.os-images.svc.cluster.local:8080" $def.image_key ) ( printf "http://%s" ($envAll.Values.capm3.image_provisioning_host | default $envAll.Values.mgmt_cluster_ip) ) $envAll.Values.capm3.use_os_image_server_service_urls -}}
 checksum: {{ $os_image_info | dig "sha256" "" | required (printf "%s: no sha256 in os_images.%s" $context $def.image_key) }}
 checksumType: sha256
 format: {{ $os_image_info | dig "image-format" "" | required (printf "%s: no image-format in os_images.%s" $context $def.image_key) }}
@@ -459,4 +459,13 @@ sylva_longhorn_disks="No disks can be added to CAPD node"
 {{ printf "%s annotate node $(hostname) node.longhorn.io/default-disks-config=\"$sylva_longhorn_disks\"" $kubectl_command }}
 {{ printf "%s label node $(hostname) node.longhorn.io/create-default-disk=config" $kubectl_command }}
   {{- end }}
+{{- end -}}
+
+{{/* Define "rancher_dns_resolver" to managment cluster IP if not already set. */}}
+{{- define "rancher_dns_resolver" -}}
+  {{- if .Values.rancher_dns_resolver -}}
+    {{- .Values.rancher_dns_resolver -}}
+  {{- else -}}
+    {{- .Values.mgmt_cluster_ip -}}
+  {{- end -}}
 {{- end -}}

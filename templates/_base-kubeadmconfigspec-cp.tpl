@@ -21,7 +21,7 @@ clusterConfiguration: {}
 ntp: {{ .Values.ntp | toYaml | nindent 2 }}
 preKubeadmCommands:
   - set -e
-  {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.dns_resolver }}
+  {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.use_custom_rancher_dns_resolver }}
   - systemctl restart systemd-resolved
   {{- end }}
   {{- if .Values.proxies.http_proxy }}
@@ -35,7 +35,7 @@ files:
 {{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") (eq .Values.capi_providers.infra_provider "capm3") }}
     {{- $kubeadmcpfiles = include "kubernetes_kubeadm_vip" . | append $kubeadmcpfiles }}
 {{- end }}
-{{- if .Values.dns_resolver }}
+{{- if .Values.use_custom_rancher_dns_resolver }}
     {{- $kubeadmcpfiles = include "resolv_conf" . | append $kubeadmcpfiles -}}
 {{- end }}
 {{- if (.Values.registry_mirrors | dig "hosts_config" "") }}

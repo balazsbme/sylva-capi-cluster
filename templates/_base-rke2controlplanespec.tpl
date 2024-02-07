@@ -1,7 +1,7 @@
 {{- define "base-RKE2ControlPlaneSpec" }}
 
 registrationMethod: address
-registrationAddress: {{ .Values.cluster_external_ip }}
+registrationAddress: {{ .Values.cluster_virtual_ip }}
 agentConfig:
 {{- if .Values.cis_profile }}
   cisProfile: {{ .Values.cis_profile }}
@@ -43,7 +43,7 @@ preRKE2Commands:
   - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
   - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
   - sysctl --system
-  {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.dns_resolver }}
+  {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.use_custom_rancher_dns_resolver }}
   - systemctl restart systemd-resolved
   {{- end }}
   {{- if .Values.proxies.http_proxy }}
@@ -54,7 +54,7 @@ preRKE2Commands:
   {{- include "rke2-alias-commands" (tuple "cp") | nindent 2 }}
 files:
 {{ $rke2cpfiles := list }}
-{{- if .Values.dns_resolver }}
+{{- if .Values.use_custom_rancher_dns_resolver }}
     {{- $rke2cpfiles = include "resolv_conf" . | append $rke2cpfiles -}}
 {{- end }}
 {{- if (.Values.registry_mirrors | dig "hosts_config" "") }}

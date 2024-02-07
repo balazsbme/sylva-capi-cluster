@@ -25,7 +25,7 @@ ports:
         {{- end -}}
       {{- end }}
     {{- end }}
-      - ipAddress: {{ .Values.cluster_external_ip }}
+      - ipAddress: {{ .Values.cluster_virtual_ip }}
     {{- if .Values.bgp_lbs.metallb }}
       {{- range .Values.bgp_lbs.metallb.address_pools }}
         {{- range .addresses -}}
@@ -40,7 +40,7 @@ ports:
             {{- if regexMatch "^[0-9.]*/[0-9.]*$" . }}
               {{- $range := split "/" . }}
               {{- $ip_add := $range._0 }}
-              {{- if ne $ip_add $.Values.cluster_external_ip }}
+              {{- if ne $ip_add $.Values.cluster_virtual_ip }}
       - ipAddress: {{ $ip_add }}
               {{- end }}
             {{- end }}

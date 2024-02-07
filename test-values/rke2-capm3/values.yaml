@@ -1,6 +1,6 @@
 name: management-cluster
 
-cluster_external_ip: 192.168.130.30
+cluster_virtual_ip: 192.168.130.30
 
 cluster_pods_cidrs:
 - 100.72.0.0/16
@@ -28,7 +28,7 @@ capi_providers:
   infra_provider: capm3
 
 control_plane_replicas: 1
-dns_resolver: false
+use_custom_rancher_dns_resolver: false
 enable_longhorn: true
 
 capm3:

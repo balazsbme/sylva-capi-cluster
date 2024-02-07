@@ -750,7 +750,7 @@ required:
   - name
   - k8s_version
   - capi_providers
-  - cluster_external_ip
+  - cluster_virtual_ip
   - cluster_services_cidrs
   - cluster_pods_cidrs
 
@@ -1039,7 +1039,7 @@ properties:
               - layer2+3
               - layer3+4
 
-  cluster_external_ip:  # -------------------------------
+  cluster_virtual_ip:  # -------------------------------
     type: string
     format: ipv4
 
@@ -1055,7 +1055,7 @@ properties:
     items:
       type: string
 
-  cluster_external_ip_interfaces:  # -------------------------------
+  cluster_public_interfaces:  # -------------------------------
     type: array
     items:
       type: string
@@ -1073,17 +1073,21 @@ properties:
   metallb_helm_extra_ca_certs:  # -------------------------------
     type: string
 
-  dns_resolver:  # -------------------------------
-    type: boolean
-
   enable_longhorn:
     type: boolean
 
-  mgmt_cluster_external_ip:  # -------------------------------
+  mgmt_cluster_ip:  # -------------------------------
     type: string
     format: ipv4
 
-  mgmt_cluster_external_domain:  # -------------------------------
+  use_custom_rancher_dns_resolver:  # -------------------------------
+    type: boolean
+
+  rancher_dns_resolver:  # -------------------------------
+    type: string
+    format: hostname
+
+  rancher_domain:  # -------------------------------
     type: string
     format: hostname
 
@@ -1498,12 +1502,12 @@ allOf:
 
   - if:
       properties:
-        dns_resolver:
+        use_custom_rancher_dns_resolver:
           const: true
     then:
       required:
-        - mgmt_cluster_external_ip  # -------------------------------
-        - mgmt_cluster_external_domain  # -------------------------------
+        - mgmt_cluster_ip  # -------------------------------
+        - rancher_domain  # -------------------------------
 
   ########## things we can enforce when infra_provider is capo ########
 
@@ -1617,4 +1621,3 @@ allOf:
     then:
       required:
         - cis_profile
-
