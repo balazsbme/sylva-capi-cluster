@@ -1595,7 +1595,6 @@ allOf:
             - dns_server
           oneOf:
           - required:
-            - image_provisioning_host
             - image_key
           - required:
             - machine_image_url
