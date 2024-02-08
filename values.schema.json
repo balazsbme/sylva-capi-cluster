@@ -2176,7 +2176,6 @@
             "oneOf": [
               {
                 "required": [
-                  "image_provisioning_host",
                   "image_key"
                 ]
               },
