@@ -55,6 +55,6 @@ template:
 {{ else if eq $machine_deployment_def.infra_provider "capa" }}
       apiVersion: {{ $envAll.Values.apiVersions.AWSMachineTemplate }}
       kind: AWSMachineTemplate
-      name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ include "AWSMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
+      name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ include "AWSMachineTemplateSpec-MD" $machine_deployment_name | sha1sum | trunc 10 }}
 {{ end }}
 {{ end }}
