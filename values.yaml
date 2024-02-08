@@ -237,6 +237,29 @@ additional_commands: {}
 #  pre_bootstrap_commands: [] # set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider)
 #  post_bootstrap_commands: [] # set additional postKubeadmCommands (for cabpk bootstrap_provider) or postRKE2Commands (for cabpr bootstrap_provider)
 
+#audit_policies:
+#  omitStages:  # Don't generate audit events for all requests in RequestReceived stage.
+#   - "RequestReceived"
+#  rules:
+#  - level: Metadata # Log secrets and configmaps changes at metadata level
+#    users:
+#    - "system:kube-scheduler"
+#    - "system:kube-proxy"
+#    userGroups: ["system:authenticated"]
+#    namespaces: []
+#    omitStages:
+#    - "RequestReceived"
+#    nonResourceURLs:
+#    - "/api*"
+#    - "/version"
+#    verbs: ["create","get","delete"]
+#    omitManagedFields: false
+#    resources:
+#    - group: ""
+#      resources: ["secrets", "configmaps"]
+#      resources_name: ["secrets", "configmaps"]
+
+
 additional_files: {}
   # my-custom-file:
   #   content:
