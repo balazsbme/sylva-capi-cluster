@@ -13,8 +13,12 @@ metadata:
 spec:
   clusterNetwork:
 {{ if eq .Values.capi_providers.infra_provider "capa" }}
+    pods:
+      cidrBlocks:
+        - 192.168.0.0/16
     services:
-      cidrBlocks: 172.20.0.0/16
+      cidrBlocks: 
+        - 172.20.0.0/16
     pods:
       cidrBlocks: 192.168.0.0/16
 {{ else }}
