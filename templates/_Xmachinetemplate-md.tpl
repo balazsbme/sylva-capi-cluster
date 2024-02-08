@@ -38,7 +38,7 @@ spec:
 apiVersion: {{ $envAll.Values.apiVersions.AWSMachineTemplate }}
 kind: AWSMachineTemplate
 metadata:
-  name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def | include "kind: AWSMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
+  name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def | include "AWSMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
   namespace: {{ $envAll.Release.Namespace }}
   labels:
     role: worker
