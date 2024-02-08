@@ -123,6 +123,20 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `additional_files.x.owner` | the ownership of the CAPI Machine file, e.g. "root:root" | `""` |
 | `additional_files.x.path` | (optional, defaults additional_files entry x) the full path on disk where to store the CAPI Machine file | `""` |
 | `additional_files.x.permissions` | the permissions to assign to the CAPI Machine file, e.g. "0640" | `""` |
+| `audit_policies.omitStages` | OmitStages is a list of stages for which no events are created. Note that this can also be specified per rule in which case the union of both are omitted. | `[]` |
+| `audit_policies.rules` | set of Rules. Rules specify the audit Level a request should be recorded at. A request may match multiple rules, in which case the FIRST matching rule is used. The default audit level is None, but can be overridden by a catch-all rule at the end of the list. PolicyRules are strictly ordered. | `[]` |
+| `audit_policies.rules[].level` | The Level that requests matching this rule are recorded at.
+| `audit_policies.rules[].users` | The users (by authenticated user name) this rule applies to. An empty list implies every user. | `[]` |
+| `audit_policies.rules[].userGroups` |The user groups this rule applies to. A user is considered matching if it is a member of any of the UserGroups. An empty list implies every user group. | `[]` |
+| `audit_policies.rules[].namespaces` | Namespaces that this rule matches. The empty string "" matches non-namespaced resources. An empty list implies every namespace. | "" |
+| `audit_policies.rules[].omitStages` | OmitStages is a list of stages for which no events are created. Note that this can also be specified policy wide in which case the union of both are omitted. An empty list means no restrictions will apply. | |
+| `audit_policies.rules[].nonResourceURLs` | NonResourceURLs is a set of URL paths that should be audited. *s are allowed, but only as the full, final step in the path | |
+| `audit_policies.rules[].verbs` | The verbs that match this rule  ("get", "list", "delete", "watch", "create", "patch"  or "update"). An empty list implies every verb. | `[]` |
+| `audit_policies.rules[].omitManagedFields` | OmitManagedFields indicates whether to omit the managed fields of the request and response bodies from being written to the API audit log. |  |
+| `audit_policies.rules[].resources` | a set of Resources. Resources that this rule matches. An empty list implies all kinds in all API groups. | `[]` |
+| `audit_policies.rules[].resources[].group` | Group is the name of the API group that contains the resources. The empty string represents the core API group. | `[]` |
+| `audit_policies.rules[].resources[].resources` | Resources is a list of resources this rule applies to. | `[]` |
+| `audit_policies.rules[].resources[].resources_name` | ResourceNames is a list of resource instance names that the policy matches. Using this field. requires Resources to be specified. An empty list implies that every instance of the resource is matched. | `[]` |
 | `control_plane.kubelet_extra_args` |  | `anonymous-auth: "false"` |
 | `control_plane.rolloutStrategy` | dict mapped to (kubeadmcontrolplane|rke2controlplane).spec.rolloutStrategy | defaults to rollingUpdate with maxSurge 1 (maxSurge 0 for capm3/baremetal) |
 | `control_plane.rke2.additionalUserData` | mapped to `RKE2ControlPlane.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
