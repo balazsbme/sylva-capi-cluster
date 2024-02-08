@@ -34,6 +34,21 @@ spec:
   template:
     spec:
 {{ tuple $envAll $machine_deployment_name $machine_deployment_def | include "OpenStackMachineTemplateSpec-MD" | indent 6 }}
+{{ else if eq $machine_deployment_def.infra_provider "capa" }}
+apiVersion: {{ $envAll.Values.apiVersions.AWSMachineTemplate }}
+kind: AWSMachineTemplate
+metadata:
+  name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def | include "kind: AWSMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
+  namespace: {{ $envAll.Release.Namespace }}
+  labels:
+    role: worker
+{{ $labels | toYaml | indent 4 }}
+  annotations:
+    "helm.sh/resource-policy": keep
+spec:
+  template:
+    spec:
+{{ tuple $envAll $machine_deployment_name $machine_deployment_def | include "AWSMachineTemplateSpec-MD" | indent 6 }}
 {{ else if eq $machine_deployment_def.infra_provider "capv" }}
 apiVersion: {{ $envAll.Values.apiVersions.VSphereMachineTemplate }}
 kind: VSphereMachineTemplate
