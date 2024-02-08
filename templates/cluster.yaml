@@ -19,8 +19,6 @@ spec:
     services:
       cidrBlocks: 
         - 172.20.0.0/16
-    pods:
-      cidrBlocks: 192.168.0.0/16
 {{ else }}
     services:
       cidrBlocks: {{ .Values.cluster_services_cidrs | toYaml | nindent 8 }}
