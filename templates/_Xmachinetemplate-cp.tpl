@@ -91,19 +91,19 @@ spec:
 apiVersion: {{ .Values.apiVersions.IPPool }}
 kind: IPPool
 metadata:
-  name: {{ printf "%s-%s" .Values.name .Values.capm3.public_pool_name }}
+  name: {{ printf "%s-%s" .Values.name .Values.capm3.primary_pool_name }}
   namespace: {{ .Release.Namespace }}
 spec:
   clusterName: {{ .Values.name }}
   namePrefix: {{ .Values.name }}-bmv4
-  gateway: {{ .Values.capm3.public_pool_gateway }}
+  gateway: {{ .Values.capm3.primary_pool_gateway }}
   pools:
-  - start: {{ .Values.capm3.public_pool_start }}
-    end: {{ .Values.capm3.public_pool_end }}
-  prefix: {{ .Values.capm3.public_pool_prefix }}
+  - start: {{ .Values.capm3.primary_pool_start }}
+    end: {{ .Values.capm3.primary_pool_end }}
+  prefix: {{ .Values.capm3.primary_pool_prefix }}
   {{- $envAll := . }}
-  {{- $startIP := split "." .Values.capm3.public_pool_start }}
-  {{- $endIP := split "." .Values.capm3.public_pool_end }}
+  {{- $startIP := split "." .Values.capm3.primary_pool_start }}
+  {{- $endIP := split "." .Values.capm3.primary_pool_end }}
   {{- $preAllocationsExist := false }}
   {{- range $bmh_name, $_ := $envAll.Values.baremetal_hosts }}
     {{- with index $envAll.Values.baremetal_hosts $bmh_name "ip_preallocations" }}
@@ -115,7 +115,7 @@ spec:
   preAllocations:
             {{- $preAllocationsExist = true }}
           {{- end }}
-    {{ printf "%s-%s" (printf "%s-%s" $envAll.Values.name $bmh_name) (printf "%s-%s" $envAll.Values.name $envAll.Values.capm3.public_pool_name) }}: {{ $ip }}
+    {{ printf "%s-%s" (printf "%s-%s" $envAll.Values.name $bmh_name) (printf "%s-%s" $envAll.Values.name $envAll.Values.capm3.primary_pool_name) }}: {{ $ip }}
         {{- end }}
       {{- end }}
     {{- end }}

@@ -92,16 +92,16 @@ networkData:
       ipAddressFromIPPool: {{ printf "%s-%s" .Values.name .Values.capm3.provisioning_pool_name }}
       link: {{ .Values.control_plane.capm3.provisioning_pool_interface | default .Values.capm3.provisioning_pool_interface | required "provisioning_pool_interface needs to be specified under capm3 or control_plane.capm3" }}
       routes: {{ pluck "routes" (.Values.capm3.networkData.provisioning_pool_interface | default dict) (.Values.control_plane.capm3.networkData.provisioning_pool_interface | default dict) | last | default list | toYaml | nindent 8 }}
-    - id: {{ .Values.control_plane.capm3.public_pool_interface | default .Values.capm3.public_pool_interface | required "public_pool_interface needs to be specified under capm3 or control_plane.capm3" }}
-      ipAddressFromIPPool: {{ printf "%s-%s" .Values.name .Values.capm3.public_pool_name }}
-      link: {{ .Values.control_plane.capm3.public_pool_interface | default .Values.capm3.public_pool_interface | required "public_pool_interface needs to be specified under capm3 or control_plane.capm3" }}
-      {{- if or .Values.capm3.networkData.public_pool_interface .Values.control_plane.capm3.networkData.public_pool_interface }}
+    - id: {{ .Values.control_plane.capm3.primary_pool_interface | default .Values.capm3.primary_pool_interface | required "primary_pool_interface needs to be specified under capm3 or control_plane.capm3" }}
+      ipAddressFromIPPool: {{ printf "%s-%s" .Values.name .Values.capm3.primary_pool_name }}
+      link: {{ .Values.control_plane.capm3.primary_pool_interface | default .Values.capm3.primary_pool_interface | required "primary_pool_interface needs to be specified under capm3 or control_plane.capm3" }}
+      {{- if or .Values.capm3.networkData.primary_pool_interface .Values.control_plane.capm3.networkData.primary_pool_interface }}
       routes:
-{{ pluck "routes" .Values.capm3.networkData.public_pool_interface .Values.control_plane.capm3.networkData.public_pool_interface | last | toYaml | indent 8 }}
+{{ pluck "routes" .Values.capm3.networkData.primary_pool_interface .Values.control_plane.capm3.networkData.primary_pool_interface | last | toYaml | indent 8 }}
       {{- else }}
       routes:
         - gateway:
-            fromIPPool: {{ printf "%s-%s" .Values.name .Values.capm3.public_pool_name }}
+            fromIPPool: {{ printf "%s-%s" .Values.name .Values.capm3.primary_pool_name }}
           network: 0.0.0.0
       {{- end }}
   services:

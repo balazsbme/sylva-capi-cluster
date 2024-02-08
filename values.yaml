@@ -30,7 +30,7 @@ enable_longhorn: false
 prevent_deletion: false
 #cluster_virtual_ip: 10.122.22.151 # address for kube-api (and other services) exposure
 cluster_public_ip: ""  # (optional) when set, the cluster apiServerFixedIP will be set to this address and CAPI will connect to the cluster via this address (typically used with CAPO when a Floating IP is bound to `cluster_virtual_ip`)
-cluster_public_interfaces: [] ## list, (only for capm3) will default to [control_plane.capm3.public_pool_interface]
+cluster_public_interfaces: [] ## list, (only for capm3) will default to [control_plane.capm3.primary_pool_interface]
 
 cluster_api_cert_extra_SANs: [] # list of extra subjectAltNames to be added to cluster api endpoint certificate, useful if you want to access the api through a NAT or reverse-proxy
 
@@ -113,12 +113,12 @@ capv:
   storagePolicyName: "" # vSphere storage policy name
 
 capm3:
-  public_pool_name: "public-pool"
-  public_pool_network: 10.122.22.128
-  public_pool_gateway: 10.122.22.129
-  public_pool_end: 10.122.22.150
-  public_pool_start: 10.122.22.140
-  public_pool_prefix: 26
+  primary_pool_name: "public-pool"
+  primary_pool_network: 10.122.22.128
+  primary_pool_gateway: 10.122.22.129
+  primary_pool_end: 10.122.22.150
+  primary_pool_start: 10.122.22.140
+  primary_pool_prefix: 26
   provisioning_pool_name: "provisioning-pool"
   provisioning_pool_network: 10.91.91.192
   provisioning_pool_gateway: 10.91.91.193
@@ -137,7 +137,7 @@ capm3:
   automatedCleaningMode: "metadata" # setting it to disabled means don’t perform [automated cleaning](https://docs.openstack.org/ironic/latest/admin/cleaning.html#automated-cleaning), while metadata value enables automated cleaning; useful for [disabling disk cleaning before upgrading the cluster nodes](https://github.com/metal3-io/metal3-docs/blob/main/design/cluster-api-provider-metal3/allow_disabling_node_disk_cleaning.md#design-details)
   networkData:
     provisioning_pool_interface: {}
-    public_pool_interface: {}
+    primary_pool_interface: {}
       # routes:
       # - network: "0.0.0.0"
       #   prefix: 0
@@ -149,7 +149,7 @@ capm3:
   network_interfaces:
     bondXmitHashPolicy: "layer3+4"   # default value for Metal3DataTemplate.spec.networkData.links.bonds[*].bondXmitHashPolicy
   provisioning_pool_interface: bond0
-#  public_pool_interface: bond0.13
+#  primary_pool_interface: bond0.13
 
 baremetal_host_default: {}
 #    credentials:
@@ -330,14 +330,14 @@ control_plane:
         #   prefix: 24
         #   gateway:
         #     string: "192.168.120.254"
-      public_pool_interface: {}
+      primary_pool_interface: {}
         # routes:
         # - network: "0.0.0.0"
         #   prefix: 0
         #   gateway:
         #     string: "192.168.2.254"
     # provisioning_pool_interface: bond0
-    # public_pool_interface: bond0.13
+    # primary_pool_interface: bond0.13
   network_interfaces: {}
     # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
     # bond0:
@@ -444,14 +444,14 @@ machine_deployment_default: # set of default values for MachineDeployments
         #   prefix: 24
         #   gateway:
         #     string: "192.168.110.254"
-      public_pool_interface: {}
+      primary_pool_interface: {}
         # routes:
         # - network: "0.0.0.0"
         #   prefix: 0
         #   gateway:
         #     string: "192.168.2.254"
     # provisioning_pool_interface: bond0
-    # public_pool_interface: bond0.13
+    # primary_pool_interface: bond0.13
   network_interfaces: {} # set of default values for MachineDeployments network interfaces
 
 machine_deployments: {} # set of MachineDeployments
@@ -477,7 +477,7 @@ machine_deployments: {} # set of MachineDeployments
   #            prefix: 24
   #            gateway:
   #              string: "192.168.111.254"
-  #        public_pool_interface:
+  #        primary_pool_interface:
   #          routes:
   #          - network: "0.0.0.0"
   #            prefix: 0
