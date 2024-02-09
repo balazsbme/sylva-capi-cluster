@@ -57,7 +57,7 @@ networkData:
   links:
     ethernets:
     {{- range $interface_name, $interface_def := .Values.control_plane.network_interfaces }}
-    {{- if not (hasKey $interface_def "bond_mode") }}
+    {{- if not (eq $interface_def.type "bond") }}
     - id: {{ $interface_name }}
       macAddress:
         fromHostInterface: {{ dig "macAddress" "fromHostInterface" $interface_name $interface_def }}
@@ -66,13 +66,13 @@ networkData:
     {{- end }}
     bonds:
     {{- range $interface_name, $interface_def := .Values.control_plane.network_interfaces }}
-    {{- if hasKey $interface_def "bond_mode" }}
+    {{- if eq $interface_def.type "bond" }}
     - id: {{ $interface_name }}
       bondLinks:
         {{- range $bond_interfaces := $interface_def.interfaces }}
         - {{ $bond_interfaces }}
         {{- end }}
-      bondMode: {{ $interface_def.bond_mode }}
+      bondMode: {{ $interface_def.bond_mode | default $.Values.capm3.network_interfaces.bond_mode }}
       bondXmitHashPolicy: {{ $interface_def.bondXmitHashPolicy | default $.Values.capm3.network_interfaces.bondXmitHashPolicy }}
       macAddress:
         fromHostInterface: {{ first $interface_def.interfaces }}
@@ -80,7 +80,7 @@ networkData:
     {{- end }}
     vlans:
     {{- range $interface_name, $interface_def := .Values.control_plane.network_interfaces }}
-    {{- if hasKey $interface_def "bond_mode" }}
+    {{- if eq $interface_def.type "bond" }}
 {{ tuple $ $interface_name $interface_def | include "listOfVlansPerBond" | indent 4 }}
     {{- else }}
 {{ tuple $ $interface_name $interface_def | include "listOfVlansPerInterface" | indent 4 }}

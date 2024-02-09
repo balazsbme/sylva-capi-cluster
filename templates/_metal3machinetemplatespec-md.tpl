@@ -258,7 +258,7 @@ networkData:
   links:
     ethernets:
     {{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
-    {{- if not (hasKey $machine_network_interface_def "bond_mode") }}
+    {{- if not (eq $machine_network_interface_def.type "bond") }}
     - id: {{ $machine_network_interface_name }}
       macAddress:
         fromHostInterface: {{ dig "macAddress" "fromHostInterface" $machine_network_interface_name $machine_network_interface_def }}
@@ -267,13 +267,13 @@ networkData:
     {{- end }}
     bonds:
     {{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
-    {{- if hasKey $machine_network_interface_def "bond_mode" }}
+    {{- if eq $machine_network_interface_def.type "bond" }}
     - id: {{ $machine_network_interface_name }}
       bondLinks:
         {{- range $bond_interfaces := $machine_network_interface_def.interfaces }}
         - {{ $bond_interfaces }}
         {{- end }}
-      bondMode: {{ $machine_network_interface_def.bond_mode }}
+      bondMode: {{ $machine_network_interface_def.bond_mode | default $envAll.Values.capm3.network_interfaces.bond_mode }}
       bondXmitHashPolicy: {{ $machine_network_interface_def.bondXmitHashPolicy | default $envAll.Values.capm3.network_interfaces.bondXmitHashPolicy }}
       macAddress:
        fromHostInterface: {{ first $machine_network_interface_def.interfaces }}
@@ -281,7 +281,7 @@ networkData:
     {{- end }}
     vlans:
     {{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
-    {{- if hasKey $machine_network_interface_def "bond_mode" }}
+    {{- if eq $machine_network_interface_def.type "bond" }}
 {{ tuple $ $machine_network_interface_name $machine_network_interface_def | include "listOfVlansPerBond" | indent 4}}
     {{- else }}
 {{ tuple $ $machine_network_interface_name $machine_network_interface_def | include "listOfVlansPerInterface" | indent 4}}

@@ -566,6 +566,26 @@
         }
       }
     },
+    "capm3-network-interfaces-bondMode": {
+      "type": "string",
+      "enum": [
+        "balance-rr",
+        "active-backup",
+        "balance-xor",
+        "broadcast",
+        "balance-tlb",
+        "balance-alb",
+        "802.3ad"
+      ]
+    },
+    "capm3-network-interfaces-bondXmitHashPolicy": {
+      "type": "string",
+      "enum": [
+        "layer2",
+        "layer2+3",
+        "layer3+4"
+      ]
+    },
     "capm3-network-interfaces": {
       "type": "object",
       "additionalProperties": false,
@@ -575,39 +595,10 @@
       "patternProperties": {
         ".*": {
           "additionalProperties": false,
+          "required": [
+            "type"
+          ],
           "allOf": [
-            {
-              "if": {
-                "required": [
-                  "interfaces"
-                ]
-              },
-              "then": {
-                "not": {
-                  "required": [
-                    "vlans",
-                    "type"
-                  ]
-                }
-              }
-            },
-            {
-              "if": {
-                "required": [
-                  "vlans"
-                ]
-              },
-              "then": {
-                "not": {
-                  "required": [
-                    "bond_mode",
-                    "bondXmitHashPolicy",
-                    "interfaces",
-                    "type"
-                  ]
-                }
-              }
-            },
             {
               "if": {
                 "required": [
@@ -641,22 +632,10 @@
               }
             },
             "bond_mode": {
-              "enum": [
-                "balance-rr",
-                "active-backup",
-                "balance-xor",
-                "broadcast",
-                "balance-tlb",
-                "balance-alb",
-                "802.3ad"
-              ]
+              "$ref": "#/$defs/capm3-network-interfaces-bondMode"
             },
             "bondXmitHashPolicy": {
-              "enum": [
-                "layer2",
-                "layer2+3",
-                "layer3+4"
-              ]
+              "$ref": "#/$defs/capm3-network-interfaces-bondXmitHashPolicy"
             },
             "vlans": {
               "type": "array",
@@ -685,7 +664,8 @@
                 "tap",
                 "vhostuser",
                 "vif",
-                "phy"
+                "phy",
+                "bond"
               ]
             },
             "macAddress": {
@@ -1380,12 +1360,10 @@
           "additionalProperties": false,
           "properties": {
             "bondXmitHashPolicy": {
-              "type": "string",
-              "enum": [
-                "layer2",
-                "layer2+3",
-                "layer3+4"
-              ]
+              "$ref": "#/$defs/capm3-network-interfaces-bondXmitHashPolicy"
+            },
+            "bond_mode": {
+              "$ref": "#/$defs/capm3-network-interfaces-bondMode"
             }
           }
         }
