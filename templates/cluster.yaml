@@ -2,12 +2,13 @@
 apiVersion: {{ .Values.apiVersions.Cluster }}
 kind: Cluster
 metadata:
-  {{- if .Values.prevent_deletion }}
   annotations:
-    "helm.sh/resource-policy": keep
-  {{- end }}
-  #  "helm.sh/hook": pre-delete
-  #  "helm.sh/hook-weight": "-5"
+    "helm.sh/hook": pre-delete
+    "helm.sh/hook-weight": "-5"
+#  {{- if .Values.prevent_deletion }}
+#  annotations:
+#    "helm.sh/resource-policy": keep
+#  {{- end }}
   labels:
     cluster.x-k8s.io/cluster-name: {{ .Values.name }}
   name: {{ .Values.name }}
