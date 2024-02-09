@@ -460,6 +460,26 @@ $defs:
             dnsFromIPPool: # -------------------------------
               type: string
 
+  capm3-network-interfaces-bondMode:
+    type: string
+    # kubectl explain metal3datatemplate.spec.networkData.links.bonds.bondMode
+    enum:
+      - balance-rr
+      - active-backup
+      - balance-xor
+      - broadcast
+      - balance-tlb
+      - balance-alb
+      - 802.3ad
+
+  capm3-network-interfaces-bondXmitHashPolicy:
+    type: string
+    # kubectl explain metal3datatemplate.spec.networkData.links.bonds.bondXmitHashPolicy
+    enum:
+      - layer2
+      - layer2+3
+      - layer3+4
+
   capm3-network-interfaces:
     type: object
     additionalProperties: false
@@ -467,26 +487,10 @@ $defs:
     patternProperties:
       '.*':   # -------------------------------
         additionalProperties: false
+        required:
+          - type
 
         allOf:
-        - if:
-            required:  # if 'interfaces' is set ...
-              - interfaces
-          then:
-            not:  # ... then those fields cannot be
-              required:
-              - vlans
-              - type
-        - if:
-            required:  # if 'vlans' is set ...
-              - vlans
-          then:
-            not:  # ... then those fields cannot be
-              required:
-              - bond_mode
-              - bondXmitHashPolicy
-              - interfaces
-              - type
         - if:
             required:  # if 'type' is set and is not a bond
               - type
@@ -509,21 +513,9 @@ $defs:
               type: string
               $ref: "#/$defs/linux-ifname"
           bond_mode:  # -------------------------------
-            # kubectl explain metal3datatemplate.spec.networkData.links.bonds.bondMode
-            enum:
-              - balance-rr
-              - active-backup
-              - balance-xor
-              - broadcast
-              - balance-tlb
-              - balance-alb
-              - 802.3ad
+            $ref: "#/$defs/capm3-network-interfaces-bondMode"
           bondXmitHashPolicy:  # -------------------------------
-            # kubectl explain metal3datatemplate.spec.networkData.links.bonds.bondXmitHashPolicy
-            enum:
-              - layer2
-              - layer2+3
-              - layer3+4
+            $ref: "#/$defs/capm3-network-interfaces-bondXmitHashPolicy"
           # if vlans ...
           vlans:  # -------------------------------
             type: array
@@ -541,6 +533,7 @@ $defs:
           # if 'type' ...
           type:  # -------------------------------
             # kubectl explain metal3datatemplate.spec.networkData.links.ethernets.type
+            # and an additional value "bond" to be used for signaling which interface is a bond
             enum:
               - bridge
               - dvs
@@ -551,6 +544,7 @@ $defs:
               - vhostuser
               - vif
               - phy
+              - bond
           macAddress:  # -------------------------------
             type: object
             additionalProperties: false
@@ -1033,11 +1027,9 @@ properties:
         additionalProperties: false
         properties:
           bondXmitHashPolicy:  # -------------------------------
-            type: string
-            enum:
-              - layer2
-              - layer2+3
-              - layer3+4
+            $ref: "#/$defs/capm3-network-interfaces-bondXmitHashPolicy"
+          bond_mode:  # -------------------------------
+            $ref: "#/$defs/capm3-network-interfaces-bondMode"
 
   cluster_virtual_ip:  # -------------------------------
     type: string

@@ -148,6 +148,7 @@ capm3:
       #     - "8.8.4.4"
   network_interfaces:
     bondXmitHashPolicy: "layer3+4"   # default value for Metal3DataTemplate.spec.networkData.links.bonds[*].bondXmitHashPolicy
+    bond_mode: "802.3ad"   # default value for Metal3DataTemplate.spec.networkData.links.bonds[*].bondMode; out of balance-rr, active-backup, balance-xor, broadcast, balance-tlb, balance-alb, 802.3ad
   provisioning_pool_interface: bond0
 #  public_pool_interface: bond0.13
 
@@ -341,8 +342,10 @@ control_plane:
   network_interfaces: {}
     # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
     # bond0:
+    #   type: bond
     #   # bond_mode can be one of balance-rr, active-backup, balance-xor, broadcast, balance-tlb, balance-alb, 802.3ad
     #   # https://github.com/metal3-io/cluster-api-provider-metal3/blob/v1.6.0/api/v1beta1/metal3datatemplate_types.go#L245-L246
+    #   # if missed, it defaults to .capm3.network_interfaces.bond_mode
     #   bond_mode: 802.3ad
     #   # bondXmitHashPolicy can be one of layer2, layer2+3, layer3+4 when bond_mode is balance-xor or 802.3ad
     #   # https://github.com/metal3-io/cluster-api-provider-metal3/blob/v1.6.0/api/v1beta1/metal3datatemplate_types.go#L249-L250
@@ -486,8 +489,10 @@ machine_deployments: {} # set of MachineDeployments
   #   network_interfaces:
   #    # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
   #     bond0:
+  #       type: bond
   #       # bond_mode can be one of balance-rr, active-backup, balance-xor, broadcast, balance-tlb, balance-alb, 802.3ad
   #       # https://github.com/metal3-io/cluster-api-provider-metal3/blob/v1.6.0/api/v1beta1/metal3datatemplate_types.go#L245-L246
+  #       # if missed, it defaults to .capm3.network_interfaces.bond_mode
   #       bond_mode: balance-tlb   # no bondXmitHashPolicy would apply
   #       interfaces:
   #         - ens1f0
@@ -495,6 +500,7 @@ machine_deployments: {} # set of MachineDeployments
   #       vlans:
   #         - id: 92
   #     bond1:
+  #       type: bond
   #       bond_mode: 802.3ad
   #       interfaces:
   #         - ens2f0
@@ -598,8 +604,10 @@ machine_deployments: {} # set of MachineDeployments
   #   network_interfaces:
   #     # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
   #     bond0:
+  #       type: bond
   #       # bond_mode can be one of balance-rr, active-backup, balance-xor, broadcast, balance-tlb, balance-alb, 802.3ad
   #       # https://github.com/metal3-io/cluster-api-provider-metal3/blob/v1.6.0/api/v1beta1/metal3datatemplate_types.go#L245-L246
+  #       # if missed, it defaults to .capm3.network_interfaces.bond_mode
   #       bond_mode: balance-xor
   #       # bondXmitHashPolicy can be one of layer2, layer2+3, layer3+4 when bond_mode is balance-xor or 802.3ad
   #       # https://github.com/metal3-io/cluster-api-provider-metal3/blob/v1.6.0/api/v1beta1/metal3datatemplate_types.go#L249-L250
