@@ -3,8 +3,8 @@ apiVersion: {{ .Values.apiVersions.Cluster }}
 kind: Cluster
 metadata:
   annotations:
-    "helm.sh/hook": "pre-delete"
-    "helm.sh/hook-weight": "-5"
+    "helm.sh/hook": pre-delete
+#    "helm.sh/hook-weight": "-5"
 #  {{- if .Values.prevent_deletion }}
 #  annotations:
 #    "helm.sh/resource-policy": keep
