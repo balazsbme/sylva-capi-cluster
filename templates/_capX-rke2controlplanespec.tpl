@@ -6,7 +6,7 @@ agentConfig:
   cisProfile: null
   kubelet:
     extraArgs:
-      - "eviction-hard=nodefs.available<0%,nodefs.inodesFree<0%,imagefs.available<0%"
+        eviction-hard: "nodefs.available<0%,nodefs.inodesFree<0%,imagefs.available<0%"
   ntp: null {{/* CAPD infra provider does not support NTP configuration for RKE2ControlPlane.spec.agentConfig */}}
 serverConfig:
   tlsSan:
@@ -21,7 +21,7 @@ files: []
 agentConfig:
   kubelet:
     extraArgs:
-      - "provider-id=openstack:///{{`{{ ds.meta_data.uuid }}`}}"
+      provider-id: "openstack:///{{`{{ ds.meta_data.uuid }}`}}"
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
   {{- if .Values.use_custom_rancher_dns_resolver }}
@@ -44,7 +44,7 @@ postRKE2Commands:
 agentConfig:
   kubelet:
     extraArgs:
-      - "--cloud-provider=external"
+      cloud-provider: external
 serverConfig:
   disableComponents:
     kubernetesComponents:
@@ -58,11 +58,11 @@ files: []
 agentConfig:
   kubelet:
     extraArgs:
-      - "provider-id=metal3://{{`{{ ds.meta_data.providerid }}`}}"
+      provider-id: "metal3://{{`{{ ds.meta_data.providerid }}`}}"
   nodeName: {{`'{{ ds.meta_data.local_hostname }}'`}}
   {{- if .Values.enable_longhorn }}
   nodeLabels:
-    - node.longhorn.io/create-default-disk=config
+    node.longhorn.io/create-default-disk: "config"
   {{- end }}
 preRKE2Commands:
   - netplan apply

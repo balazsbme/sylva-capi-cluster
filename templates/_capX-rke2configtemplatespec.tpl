@@ -1,7 +1,7 @@
 {{- define "capd-RKE2ConfigTemplateSpec" }}
 agentConfig:
   kubelet:
-    extraArgs: []
+    extraArgs: {}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
 files: []
@@ -11,7 +11,7 @@ files: []
 agentConfig:
   kubelet:
     extraArgs:
-      - "provider-id=openstack:///{{`{{ ds.meta_data.uuid }}`}}"
+      provider-id: "openstack:///{{`{{ ds.meta_data.uuid }}`}}"
   # TODO: confirm agentConfig.nodeName for CAPO
   # nodeName: {}
 preRKE2Commands:
@@ -29,7 +29,7 @@ files: []
 agentConfig:
   kubelet:
     extraArgs:
-      - "--cloud-provider=external"
+      cloud-provider: "external"
   nodeName: {{`"{{ ds.meta_data.hostname }}"`}}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
@@ -41,11 +41,11 @@ files: []
 agentConfig:
   kubelet:
     extraArgs:
-      - provider-id=metal3://{{`{{ ds.meta_data.providerid }}`}}
+      provider-id: "metal3://{{`{{ ds.meta_data.providerid }}`}}"
   nodeName: {{`"{{ ds.meta_data.local_hostname }}"`}}
   {{- if .Values.enable_longhorn }}
   nodeLabels:
-    - node.longhorn.io/create-default-disk=config
+    node.longhorn.io/create-default-disk: "config"
   {{- end }}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log

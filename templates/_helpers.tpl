@@ -347,7 +347,56 @@ or:
 
 
 {{/*
+transform_dict_to_list: Transform a dict (key: values )in a list of item (key=value)
 
+Use this function, when the target field is a list and you want the values in your helm chart to be a dict. 
+This will allow better override of helm chart value and benefit from the functionnality of mergeOverwrite.
+
+Usage:
+
+    $source_list | include "transform_dict_to_list" | fromYamlArray
+
+If dict has key
+
+Values:
+
+    source_list:
+      one: thing
+      two: stuff
+
+Template:
+
+{{- tuple $source_list | include "transform_dict_to_list" | fromYamlArray }}
+
+Result:
+
+    - one=thing
+    - two=stuff
+
+If dict is empty
+
+Values:
+
+    source_list: {}
+
+Template:
+
+{{- tuple $source_list | include "transform_dict_to_list" | fromYamlArray }}
+
+
+*/}}
+
+{{- define "transform_dict_to_list" }}
+{{- $current_list := list -}}
+{{ range $dict_key, $dict_value := . }}
+{{ $current_list = append $current_list (printf "%s=%v" $dict_key $dict_value) }}
+{{ end }}
+
+{{- $current_list | toYaml -}}
+
+{{- end }}
+
+{{/*
 capm3 image details
 
 Helper to produce the Metal3MachineTemplate.spec.template.spec.image specification
