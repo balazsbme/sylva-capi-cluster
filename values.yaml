@@ -277,6 +277,7 @@ additional_files: {}
   #   permissions: "0640"  # the permissions to assign to the CAPI Machine file, e.g. "0640"
 
 control_plane:
+  # node_class: generic
   # capd:
   #   image_name: replace_me # image used for CAPD CP nodes
   # capo:
@@ -395,6 +396,7 @@ machine_deployment_default: # set of default values for MachineDeployments
     #   rollingUpdate:
     #     maxUnavailable: 2
     #     maxSurge: 1
+  # node_class: generic
   metadata:
     labels: {}
     annotations: {}
@@ -484,6 +486,7 @@ machine_deployments: {} # set of MachineDeployments
   # md0:
   #   infra_provider: capo # capd, capo, capm3 or capv; defaults to `capi_providers.infra_provider`
   #   replicas: 2
+  #   node_class: generic
   #   metadata:
   #     labels:
   #       mdLabel: mdLabelValue0
@@ -617,6 +620,7 @@ machine_deployments: {} # set of MachineDeployments
   # md1:
   #   # infra_provider: capo # capd, capo, capm3 or capv
   #   # replicas: 3
+  #   node_class: generic
   #   metadata:
   #     annotations:
   #       mdAnnotation: mdAnnotationValue1
@@ -733,6 +737,24 @@ bgp_lbs:
     #      - 10.122.22.151/32
     #      - 10.10.10.10-10.10.10.120
 
+default_node_class: generic
+node_classes:
+  generic:
+    kernel_cmdline:
+      hugepages:
+        enabled: false
+        2M_percentage_total: ""
+        1G_percentage_total: ""
+        default_size: 2M
+      extra_options: ""
+    kubelet_extra_args: {}
+    kubelet_config_file_options: {}
+    nodeTaints: {}
+    nodeLabels: {}
+    nodeAnnotations: {}
+    additional_commands:
+      pre_bootstrap_commands: []
+      post_bootstrap_commands: []
 
 apiVersions:
   # capi
