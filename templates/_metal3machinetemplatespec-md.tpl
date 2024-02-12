@@ -45,7 +45,7 @@ usage: |
     name: workload-cluster
     worker_machine_image: "Ubuntu 20.04 Pack"
     capm3:
-      primary_pool_name: "public-pool"
+      primary_pool_name: "primary-pool"
       primary_pool_network: 172.20.36.128
       primary_pool_gateway: "172.20.36.129"
       primary_pool_end: 172.20.36.150
@@ -207,11 +207,11 @@ return: |
               network: 172.20.39.192
               prefix: 26
           - id: bond0.13
-            ipAddressFromIPPool: public-pool
+            ipAddressFromIPPool: primary-pool
             link: bond0.13
             routes:
             - gateway:
-                fromIPPool: public-pool
+                fromIPPool: primary-pool
               network: 0.0.0.0
         services:
           dns:

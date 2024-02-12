@@ -73,7 +73,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `capm3.use_os_image_server_service_urls` | boolean conditioning the machine_image_url to http://os-image-server-<image_key>.os-images.svc.cluster.local:8080/<filename>, to be used in [libvirt-metal](https://gitlab.com/sylva-projects/sylva-elements/container-images/libvirt-metal/-/tree/main) management cluster | `false` |
 | `capm3.image_provisioning_host` | hostname/IP on which os-image-server is serving images, defaults to mgmt_cluster_ip value | `"11.11.11.11"` |
 | `capm3.image_key` | image used for CP & MD nodes. Key of `os_images` dictionary (typically populated by sylva-core from  the `os-images-info` ConfigMap). If this is set, all `capm3.machine_image_*` must not be set. | `"replace_me"` |
-| `capm3.primary_pool_name` |  | `"public-pool"` |
+| `capm3.primary_pool_name` |  | `"primary-pool"` |
 | `capm3.primary_pool_network` |  | `"172.20.36.128"` |
 | `capm3.primary_pool_gateway` |  | `"172.20.36.129"` |
 | `capm3.primary_pool_end` |  | `"172.20.36.150"` |
@@ -104,7 +104,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `baremetal_hosts` | set of BareMetalHosts | `{}` |
 | `baremetal_hosts.x.ip_preallocations` | dict containing predictable IP allocation for BM nodes, see [CAPM3 node IP reuse](https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/docs/ip_reuse.md#ip-reuse) | `{}` |
 | `baremetal_hosts.x.ip_preallocations.provisioning)` | IP allocation for BM node x on provisioning network  | `"172.20.39.214"` |
-| `baremetal_hosts.x.ip_preallocations.public` | IP allocation for BM node x on public network  | `"172.20.36.142"` |
+| `baremetal_hosts.x.ip_preallocations.primary` | IP allocation for BM node x on primary network  | `"172.20.36.142"` |
 | `kubelet_extra_args` | dict of kubelet args | `anonymous-auth: "false"` |
 | `rke2.additionalUserData` | mapped to `RKE2ControlPlane.spec.agentConfig.additionalUserData` & `RKE2ConfigTemplate.spec.template.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
 | `rke2.nodeLabels` | dict specifying labels for CP & MD nodes | `{}` |

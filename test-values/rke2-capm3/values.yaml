@@ -47,7 +47,7 @@ capm3:
   provisioning_pool_start: 192.168.133.100
   primary_pool_end: 192.168.130.120
   primary_pool_gateway: 192.168.130.1
-  primary_pool_name: public-pool
+  primary_pool_name: primary-pool
   primary_pool_network: 192.168.130.0
   primary_pool_prefix: "24"
   primary_pool_start: 192.168.130.100

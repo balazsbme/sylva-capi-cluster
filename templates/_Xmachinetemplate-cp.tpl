@@ -107,8 +107,8 @@ spec:
   {{- $preAllocationsExist := false }}
   {{- range $bmh_name, $_ := $envAll.Values.baremetal_hosts }}
     {{- with index $envAll.Values.baremetal_hosts $bmh_name "ip_preallocations" }}
-      {{- if .public }}
-        {{- $ip := .public }}
+      {{- if .primary }}
+        {{- $ip := .primary }}
         {{- $checkIP := split "." $ip }}
         {{- if and (eq $startIP._0 $checkIP._0) (eq $startIP._1 $checkIP._1) (eq $startIP._2 $checkIP._2) (and (ge (int $checkIP._3) (int $startIP._3)) (le (int $checkIP._3) (int $endIP._3))) }}
           {{- if not $preAllocationsExist }}

@@ -645,7 +645,7 @@ $defs:
         type: object
         properties:
 
-          public:  # -------------------------------
+          primary:  # -------------------------------
             type: string
             format: ipv4
 

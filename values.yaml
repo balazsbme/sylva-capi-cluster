@@ -113,7 +113,7 @@ capv:
   storagePolicyName: "" # vSphere storage policy name
 
 capm3:
-  primary_pool_name: "public-pool"
+  primary_pool_name: "primary-pool"
   primary_pool_network: 10.122.22.128
   primary_pool_gateway: 10.122.22.129
   primary_pool_end: 10.122.22.150
@@ -186,7 +186,7 @@ baremetal_hosts: {}
 #      rootDeviceHints:
 #        hctl: 2:1:0:0
 #    ip_preallocations:
-#      public: 10.122.22.140
+#      primary: 10.122.22.140
 #      provisioning: 10.91.91.213
 #  bmh2:
 #    credentials:
@@ -196,7 +196,7 @@ baremetal_hosts: {}
 #      labels:
 #        cluster-role: worker
 #    ip_preallocations:
-#      public: 10.122.22.141
+#      primary: 10.122.22.141
 #      provisioning: 10.91.91.214
 
 kubelet_extra_args:
