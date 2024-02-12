@@ -378,6 +378,23 @@ Configure rke2-coredns HelmChart to tolerate node.cloudprovider.kubernetes.io/un
 {{- end }}
 
 {{/*
+Configure rke2-kubelet-config-file
+*/}}
+{{- define "rke2-kubelet-config-file" }}
+- path: /var/lib/rancher/rke2/server/kubelet-configuration-file.yaml
+  owner: root:root
+  permissions: "0644"
+  content: |
+    ---
+    apiVersion: kubelet.config.k8s.io/v1beta1
+    kind: KubeletConfiguration
+    {{- if . }}
+    {{ . | toYaml | nindent 4 }}
+    {{- end }}
+{{- end }}
+
+
+{{/*
 Create the machine files defined from external files through chart values .additional_files
 */}}
 {{- define "additional_files" -}}

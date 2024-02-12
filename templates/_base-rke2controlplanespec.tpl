@@ -7,21 +7,18 @@ agentConfig:
   cisProfile: {{ .Values.cis_profile }}
 {{- end }}
   additionalUserData:
-    config: |{{ mergeOverwrite (dict) .Values.rke2.additionalUserData.config .Values.control_plane.rke2.additionalUserData.config | toYaml | nindent 6 }}
+    config: |{{ mergeOverwrite (deepCopy .Values.rke2.additionalUserData.config) (deepCopy .Values.control_plane.rke2.additionalUserData.config) (dict "bootcmd" (list (tuple . .Values.control_plane.node_class | include "get_node_class_grub_command"))) | toYaml | nindent 6 }}
     strict: {{ pluck "strict" .Values.rke2.additionalUserData .Values.control_plane.rke2.additionalUserData | last | default false | toYaml }}
   nodeLabels:
-    {{ range $node_label_key, $node_label_value := mergeOverwrite (deepCopy .Values.rke2.nodeLabels) (.Values.control_plane.rke2.nodeLabel | default dict) }}
-    - {{ printf "%s=%s" $node_label_key $node_label_value }}
-    {{ end }}
-  nodeAnnotations: {{ mergeOverwrite (deepCopy .Values.rke2.nodeAnnotations) (.Values.control_plane.rke2.nodeAnnotations | default dict) | toYaml | nindent 4 }}
+    {{ mergeOverwrite (deepCopy (.Values.rke2.nodeLabels | default dict )) (deepCopy (.Values.control_plane.rke2.nodeLabel | default dict)) (deepCopy (tuple . "nodeLabels" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml)) | toYaml | nindent 4 }}
+  nodeAnnotations: {{ mergeOverwrite (deepCopy (.Values.rke2.nodeAnnotations | default dict )) (deepCopy (.Values.control_plane.rke2.nodeAnnotations | default dict)) (deepCopy (tuple . "nodeAnnotations" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml)) | toYaml | nindent 4 }}
   version: {{ .Values.k8s_version }}
   airGapped: {{ .Values.air_gapped }}
-  nodeTaints: []
+  nodeTaints: {{ mergeOverwrite (deepCopy (.Values.rke2.nodeTaints | default dict )) (deepCopy (.Values.control_plane.rke2.nodeTaints | default dict)) (deepCopy (tuple . "nodeTaints" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml)) | toYaml | nindent 4 }}
   kubelet:
     extraArgs:
-      {{ range $kubelet_flag_key, $kubelet_flag_value := mergeOverwrite (deepCopy .Values.kubelet_extra_args) (deepCopy .Values.control_plane.kubelet_extra_args) }}
-      - {{ printf "%s=%s" $kubelet_flag_key $kubelet_flag_value | quote }}
-      {{ end }}
+      {{ mergeOverwrite (dict "config" "kubelet-configuration-file.yaml") (deepCopy (.Values.kubelet_extra_args | default dict )) (deepCopy (.Values.control_plane.kubelet_extra_args | default dict )) (deepCopy (tuple . "kubelet_extra_args" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml)) | toYaml | nindent 6 }}
+
   {{- if .Values.ntp }}
   ntp:
 {{ .Values.ntp | toYaml | indent 4 }} {{/* this line needs to have no leading spaces to ensure correct rendering */}}
@@ -54,6 +51,7 @@ preRKE2Commands:
   {{- include "rke2-alias-commands" (tuple "cp") | nindent 2 }}
 files:
 {{ $rke2cpfiles := list }}
+{{- $rke2cpfiles = include "rke2-kubelet-config-file" (tuple . "kubelet_config_file_options" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | append $rke2cpfiles -}}
 {{- if .Values.use_custom_rancher_dns_resolver }}
     {{- $rke2cpfiles = include "resolv_conf" . | append $rke2cpfiles -}}
 {{- end }}

@@ -6,25 +6,38 @@
   {{- $machine_rke2_specs := $machine_deployment_def.rke2 -}}
   {{- $machine_additional_commands := $machine_deployment_def.additional_commands -}}
   {{- $machine_additional_files := $machine_deployment_def.additional_files -}}
+  {{- $machine_node_class := $machine_deployment_def.node_class -}}
   {{- $machine_infra_provider := $machine_deployment_def.infra_provider -}}
 
   {{/*********** Initialize the components of the RKE2ConfigTemplate.spec.template.spec fields */}}
-  {{- $base := tuple $envAll $machine_kubelet_extra_args $machine_rke2_specs $machine_additional_files $machine_infra_provider | include "base-RKE2ConfigTemplateSpec" | fromYaml }}
-  {{- $infra := include (printf "%s-RKE2ConfigTemplateSpec" $envAll.Values.capi_providers.infra_provider) $envAll | fromYaml }}
+  {{- $base := tuple $envAll $machine_deployment_def| include "base-RKE2ConfigTemplateSpec" | fromYaml }}
+  {{- $infra := include (printf "%s-RKE2ConfigTemplateSpec" $machine_infra_provider) $envAll | fromYaml }}
 
-agentConfig: {{ mergeOverwrite $base.agentConfig $infra.agentConfig (dict "nodeLabels" (concat $base.agentConfig.nodeLabels ($infra.agentConfig.nodeLabels | default list))) (dict "kubelet" (dict "extraArgs" (concat $base.agentConfig.kubelet.extraArgs $infra.agentConfig.kubelet.extraArgs))) | toYaml | nindent 2 }}
-{{- $md_additional_commands := deepCopy ($envAll.Values.additional_commands | default dict) -}}
-{{- if $machine_additional_commands }}
-  {{- tuple $md_additional_commands $machine_additional_commands | include "merge-append" }}
-{{- end }}
+  {{/*********** Initialize agentConfig fields that are dict in value but should be list */}}
+
+  {{- $kubelet_extra_args := mergeOverwrite (deepCopy ($base.agentConfig.kubelet.extraArgs| default dict)) (deepCopy ($infra.agentConfig.kubelet.extraArgs| default dict))  | include "transform_dict_to_list" | fromYamlArray }}
+  
+  {{- $node_labels := mergeOverwrite (deepCopy ($base.agentConfig.nodeLabels| default dict)) (deepCopy ($infra.agentConfig.nodeLabels | default dict))  | include "transform_dict_to_list" | fromYamlArray  }}
+  {{- $node_taints := mergeOverwrite (deepCopy ($base.agentConfig.nodeTaints| default dict)) (deepCopy ($infra.agentConfig.nodeTaints| default dict))  | include "transform_dict_to_list" | fromYamlArray }}
+  {{- $node_class_additional_commands := deepCopy (tuple $envAll "additional_commands" $machine_node_class | include "get_node_class_argument" | fromYaml) }}
+  {{- $node_class_nodeAnnotations := deepCopy (tuple $envAll "nodeAnnotations" $machine_node_class | include "get_node_class_argument" | fromYaml) }}
+
+
+  {{- $md_additional_commands := deepCopy ($envAll.Values.additional_commands | default dict) -}}
+  {{- tuple $md_additional_commands $machine_additional_commands $node_class_additional_commands| include "merge-append" }}
+
+
+agentConfig: {{ mergeOverwrite (omit (deepCopy $base.agentConfig) "kubelet" "nodeLabels" "nodeTaints") ( omit (deepCopy $infra.agentConfig) "kubelet" "nodeLabels" "nodeTaints") (dict "kubelet" (dict "extraArgs" $kubelet_extra_args)) (dict "nodeLabels" $node_labels) (dict "nodeTaints" $node_taints) | toYaml | nindent 2 }}
 preRKE2Commands:
   {{ $infra.preRKE2Commands | toYaml | nindent 2 }}
   {{ $base.preRKE2Commands | toYaml | nindent 2 }}
 {{- if $md_additional_commands.pre_bootstrap_commands }}
   {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 2 }}
 {{- end }}
+
 files: {{ concat $base.files $infra.files | toYaml | nindent 2 }}
-{{ $md_rke2_nodeAnnotations := mergeOverwrite (deepCopy $envAll.Values.rke2.nodeAnnotations) ($machine_rke2_specs.nodeAnnotations | default dict) }}
+
+  {{- $md_rke2_nodeAnnotations := mergeOverwrite (deepCopy $envAll.Values.rke2.nodeAnnotations) (deepCopy ($machine_rke2_specs.nodeAnnotations | default dict)) $node_class_nodeAnnotations }}
   {{- $base_merged_infra := dict }}
   {{- tuple $base_merged_infra $base $infra | include "merge-append" }}
 postRKE2Commands:

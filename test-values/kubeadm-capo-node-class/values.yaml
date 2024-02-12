@@ -1,0 +1,93 @@
+# Default values for sylva-capi-cluster kubeadm-capd Sylva cluster.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+name: my-capo-cluster
+
+capi_providers:
+  infra_provider: capo
+  bootstrap_provider: cabpk
+
+capo:
+  image_name: "foo image"
+  ssh_key_name: my-ssh-key
+  network_id: 8c174480-57ec-4162-81fe-5487db9002f7
+  clouds_yaml:
+    clouds:
+      capo_cloud:
+        auth:
+          auth_url: https://1.2.3.4:13002/v3
+          user_domain_name: Default
+          project_domain_name: default
+          project_name: Foo
+          username: MyUserName
+          password: _password_
+        region_name: RegionOne
+        verify: false
+  resources_tag: my-tag
+
+control_plane:
+  capo:
+    security_group_names:
+    - capo-cluster-security-group-ctrl-plane
+    - common_security_group_name
+    server_group_id: 2af435f0-e4a4-4584-af7f-1034ae87b008
+
+# kubernetes version to be used
+k8s_version: v1.24.12 # add "+rke2r1" for cabpr (RKE2) clusters
+
+# Nodes number for controlplane and workers
+control_plane_replicas: 1
+
+cluster_virtual_ip: 172.27.0.100 # use the .100 (or any other that wouldn't be assigned by Docker) IP from the local kind subnet, returned by: docker network inspect -f '{{json .}}' kind | jq -r .IPAM.Config[0].Subnet
+
+machine_deployment_default:
+  node_class: test_capo_kubeadm
+  capo:
+    security_group_names:
+    - capo-cluster-security-group-workers
+    - common_security_group_name
+    server_group_id: 7fb8d72f-f25c-4ada-ab49-9a4fba4b6d91
+
+machine_deployments:
+  md0:
+    replicas: 1
+    machine_deployment_spec:
+      strategy:
+        rollingUpdate:
+          maxUnavailable: 2
+          maxSurge: 1
+    metadata:
+      labels:
+        foo: bar
+
+default_node_class: test_capo_kubeadm
+node_classes:
+  test_capo_kubeadm:
+    kernel_cmdline:
+      hugepage:
+        enabled: true
+        2M_percentage_total: "0.1"
+        1G_percentage_total: "0.6"
+        default_size: 2M
+      extra_options: ""
+    kubelet_extra_args:
+      topology-manager-policy: none
+      topology-manager-scope: container
+    # kubelet_config_file_options: {}
+    kubelet_config_file_options:
+      kubeReserved:
+        cpu: "200m"
+        memory: "500Mi"
+      systemReserved:
+        cpu: "200m"
+        memory: "500Mi"
+    nodeTaints: {}
+    nodeLabels:
+      sylva.org/annotate-node-label-sriov: true
+    nodeAnnotations: {}
+    additional_commands:
+      pre_bootstrap_commands:
+        - echo 'pre' > /pre
+      post_bootstrap_commands:
+        - echo 'post' > /post

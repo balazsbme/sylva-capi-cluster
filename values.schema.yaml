@@ -661,6 +661,9 @@ $defs:
       machine_deployment_spec:  # -------------------------------
         type: "object"
 
+      node_class:  # -------------------------------
+        type: string
+
       infra_provider:  # -------------------------------
         type: string
 
@@ -734,6 +737,51 @@ $defs:
           - $ref: "#/$defs/capm3-network-interfaces"
           - $ref: "#/$defs/capv-network-interfaces"
           - $ref: "#/$defs/capo-network-interfaces"
+
+  node_class:
+    type: object
+    additionalProperties: false
+    required:
+      - kernel_cmdline
+      - kubelet_extra_args
+      - kubelet_config_file_options
+      - nodeTaints
+      - nodeLabels
+      - nodeAnnotations
+      - additional_commands
+    properties:
+      kernel_cmdline:  # -------------------------------
+        type: object
+        additionalProperties: false
+        properties:
+          hugepages:  # -------------------------------
+            type: object
+            additionalProperties: false
+            properties:
+              enabled:  # -------------------------------
+                type: boolean
+              2M_percentage_total:  # -------------------------------
+                type: string
+              1G_percentage_total:  # -------------------------------
+                type: string
+              default_size:  # -------------------------------
+                type: string
+                enum: ["2M","1G"]
+          extra_options:  # -------------------------------
+            type: string
+      kubelet_extra_args:  # -------------------------------
+        type: object
+      kubelet_config_file_options:  # -------------------------------
+        type: object
+      nodeTaints:  # -------------------------------
+        type: object
+      nodeLabels:  # -------------------------------
+        type: object
+      nodeAnnotations:  # -------------------------------
+        type: object
+      additional_commands:  # -------------------------------
+        $ref: "#/$defs/bootstrap-additional-commands"
+
 
 additionalProperties: false
 
@@ -1267,6 +1315,9 @@ properties:
                 minimum: 0
                 maximum: 1
 
+      node_class:  # -------------------------------
+        type: string
+
       rke2:  # -------------------------------
         $ref: "#/$defs/rke2"
 
@@ -1489,6 +1540,18 @@ properties:
             pattern: "^[1-9][0-9]+$"
           uri:  # -------------------------------
             type: string
+
+  default_node_class:  # -------------------------------
+    type: string
+
+  node_classes: # -------------------------------
+    type: object
+    patternProperties:
+
+      "^[a-z0-9][a-z0-9-]*[a-z0-9]$":  # -------------------------------
+        allOf:
+          - $ref: "#/$defs/node_class"
+
 
 allOf:
 
