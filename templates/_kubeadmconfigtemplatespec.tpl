@@ -12,9 +12,9 @@
   {{- $base := tuple $envAll $machine_kubelet_extra_args $machine_additional_files $machine_infra_provider | include "base-KubeadmConfigTemplateSpec" | fromYaml }}
   {{- $infra := include (printf "%s-KubeadmConfigTemplateSpec" $envAll.Values.capi_providers.infra_provider) $envAll | fromYaml }}
 
-joinConfiguration: {{ mergeOverwrite $base.joinConfiguration $infra.joinConfiguration | toYaml | nindent 2 }}
+joinConfiguration: {{ mergeOverwrite (deepCopy $base.joinConfiguration) $infra.joinConfiguration | toYaml | nindent 2 }}
 {{- if $envAll.Values.ntp }}
-ntp: {{ mergeOverwrite $base.ntp $infra.ntp | toYaml | nindent 2 }}
+ntp: {{ mergeOverwrite (deepCopy $base.ntp) $infra.ntp | toYaml | nindent 2 }}
 {{- end }}
 {{- $md_additional_commands := deepCopy ($envAll.Values.additional_commands | default dict) -}}
 {{- if $machine_additional_commands }}

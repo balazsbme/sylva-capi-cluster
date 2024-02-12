@@ -55,11 +55,11 @@ spec:
       name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | include "Metal3MachineTemplateSpec-remove-url-hostname" | sha1sum | trunc 10 }}
 {{ end }}
   kubeadmConfigSpec:
-    initConfiguration: {{ mergeOverwrite $base.initConfiguration $infra.initConfiguration | toYaml | nindent 6 }}
-    joinConfiguration: {{ mergeOverwrite $base.joinConfiguration $infra.joinConfiguration | toYaml | nindent 6 }}
-    clusterConfiguration: {{ mergeOverwrite $base.clusterConfiguration $infra.clusterConfiguration (dict "apiServer" (dict "certSANs" $APICertSANs )) | toYaml | nindent 6 }}
+    initConfiguration: {{ mergeOverwrite (deepCopy $base.initConfiguration) $infra.initConfiguration | toYaml | nindent 6 }}
+    joinConfiguration: {{ mergeOverwrite (deepCopy $base.joinConfiguration) $infra.joinConfiguration | toYaml | nindent 6 }}
+    clusterConfiguration: {{ mergeOverwrite (deepCopy $base.clusterConfiguration) (deepCopy $infra.clusterConfiguration) (dict "apiServer" (dict "certSANs" $APICertSANs )) | toYaml | nindent 6 }}
     {{- if and .Values.ntp (not (eq .Values.capi_providers.infra_provider "capd")) }} {{/* CAPD infra provider does not support NTP configuration for KubeadmControlPlane.spec.kubeadmConfigSpec */}}
-    ntp: {{ mergeOverwrite $base.ntp $infra.ntp | toYaml | nindent 6 }}
+    ntp: {{ mergeOverwrite (deepCopy $base.ntp) $infra.ntp | toYaml | nindent 6 }}
     {{- end }}
     # TODO: check if all infra providers can agree on same set of KubeadmControlPlane.spec.kubeadmConfigSpec.preKubeadmCommands
     # except the .Values.use_custom_rancher_dns_resolver (DNS client config) scenario, which differs for CAPD (no service restart)
