@@ -1095,7 +1095,7 @@ properties:
     items:
       type: string
 
-  cluster_public_interfaces:  # -------------------------------
+  cluster_primary_interfaces:  # -------------------------------
     type: array
     items:
       type: string

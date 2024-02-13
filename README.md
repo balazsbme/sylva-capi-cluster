@@ -22,7 +22,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `enable_longhorn` |  | `false` |
 | `cluster_virtual_ip` | address for kube-api (and other services) exposure | `"10.122.22.151"` |
 | `cluster_public_ip` | (optional) when set, the cluster apiServerFixedIP will be set to this address and CAPI will connect to the cluster via this address (typically used with CAPO when a Floating IP is bound to `cluster_virtual_ip`) | `""` |
-| `cluster_public_interfaces` | list, (only for capm3) will default to [control_plane.capm3.primary_pool_interface] | `[]` |
+| `cluster_primary_interfaces` | list, (only for capm3) will default to [control_plane.capm3.primary_pool_interface] | `[]` |
 | `cluster_api_cert_extra_SANs` | (optional) list of extra subjectAltNames to be added to cluster api endpoint certificate, useful if you want to access the api through a NAT or reverse-proxy | `[]` |
 | `mgmt_cluster_ip` | management cluster external IP | `"11.11.11.11"` |
 | `use_custom_rancher_dns_resolver` | boolean - if true use csutom DNS config for Rancher domain (see `rancher_dns_resolver` and `rancher_domain`) | `false` |
