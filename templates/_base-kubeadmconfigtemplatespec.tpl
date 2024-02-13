@@ -10,7 +10,7 @@ joinConfiguration:
 ntp: {{ $envAll.Values.ntp | toYaml | nindent 2 }}
 preKubeadmCommands:
   - set -e
-  {{- if and (not (eq $envAll.Values.capi_providers.infra_provider "capd")) $envAll.Values.use_custom_rancher_dns_resolver }}
+  {{- if and (not (eq $machine_infra_provider "capd")) $envAll.Values.use_custom_rancher_dns_resolver }}
   - systemctl restart systemd-resolved
   {{- end }}
   {{- if $envAll.Values.proxies.http_proxy }}
