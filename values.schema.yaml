@@ -927,18 +927,18 @@ properties:
           allowed_address_pairs:
             type: array
             items:
-              - type: object
-                additionalProperties: false
-                required: [ip]
-                properties:
-                  ip:
-                    anyOf:
-                      - type: string
-                        format: ipv4
-                      - $ref: "#/$defs/ipv4-cidr-full"
-                  mac:
-                    type: string
-                    format: mac
+              type: object
+              additionalProperties: false
+              required: [ip]
+              properties:
+                ip:
+                  anyOf:
+                    - type: string
+                      format: ipv4
+                    - $ref: "#/$defs/ipv4-cidr-full"
+                mac:
+                  type: string
+                  format: mac
 
   capv: # -------------------------------
     type: object
