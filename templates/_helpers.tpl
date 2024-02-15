@@ -260,7 +260,7 @@ Usage:
 {{- $dns_server:= index . 1 -}}
 
 OS_DISTRIBUTOR=$(lsb_release -i | awk -F ' ' '{print $3}')
-if [[ "${OS_DISTRIBUTOR}" == "openSUSE" ]]; then
+if [[ "${OS_DISTRIBUTOR}" == "openSUSE" || "${OS_DISTRIBUTOR}" == "SUSE" ]]; then
   ASSIGN_DNS_FROM_DHCP={{ $assign_dns_from_dhcp }}
   DNS_STATIC_SERVERS={{ $dns_server }}
   DNS_POLICY="auto"
