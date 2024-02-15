@@ -236,7 +236,9 @@ $defs:
         type: string
 
       tag: # -------------------------------
-        type: string
+        anyOf:
+          - type: string
+          - type: number
 
   capo-common:
     type: object
@@ -1281,6 +1283,9 @@ properties:
       kube_vip:  # -------------------------------
         $ref: "#/$defs/container-image"
 
+      kubectl: # -------------------------------
+        $ref: "#/$defs/container-image"
+
   kubelet_extra_args:  # -------------------------------
     type: object
 
@@ -1486,6 +1491,12 @@ properties:
                     items:
                       anyOf:
                         - type: string
+  timeouts: # -------------------------------
+    type: object
+    additionalProperties: false
+    properties:
+      cluster_delete_hook_job_timeout:  # -------------------------------
+        type: integer
 
   additional_files: # -------------------------------
     $ref: "#/$defs/bootstrap-additional-files"
