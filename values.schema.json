@@ -383,7 +383,7 @@
           "additionalProperties": false,
           "required": [
             "provisioning_pool_interface",
-            "public_pool_interface"
+            "primary_pool_interface"
           ],
           "properties": {
             "provisioning_pool_interface": {
@@ -394,7 +394,7 @@
                 }
               }
             },
-            "public_pool_interface": {
+            "primary_pool_interface": {
               "type": "object",
               "properties": {
                 "routes": {
@@ -408,7 +408,7 @@
           "type": "string",
           "$ref": "#/$defs/linux-ifname"
         },
-        "public_pool_interface": {
+        "primary_pool_interface": {
           "type": "string",
           "$ref": "#/$defs/linux-ifname"
         }
@@ -476,7 +476,7 @@
           "additionalProperties": false,
           "required": [
             "provisioning_pool_interface",
-            "public_pool_interface"
+            "primary_pool_interface"
           ],
           "properties": {
             "provisioning_pool_interface": {
@@ -487,7 +487,7 @@
                 }
               }
             },
-            "public_pool_interface": {
+            "primary_pool_interface": {
               "type": "object",
               "properties": {
                 "routes": {
@@ -500,7 +500,7 @@
         "provisioning_pool_interface": {
           "type": "string"
         },
-        "public_pool_interface": {
+        "primary_pool_interface": {
           "type": "string"
         },
         "hostSelector": {
@@ -788,7 +788,7 @@
         "ip_preallocations": {
           "type": "object",
           "properties": {
-            "public": {
+            "primary": {
               "type": "string",
               "format": "ipv4"
             },
@@ -1343,7 +1343,7 @@
           "additionalProperties": false,
           "required": [
             "provisioning_pool_interface",
-            "public_pool_interface"
+            "primary_pool_interface"
           ],
           "properties": {
             "provisioning_pool_interface": {
@@ -1354,7 +1354,7 @@
                 }
               }
             },
-            "public_pool_interface": {
+            "primary_pool_interface": {
               "type": "object",
               "properties": {
                 "routes": {
@@ -1368,30 +1368,30 @@
           "type": "string",
           "$ref": "#/$defs/linux-ifname"
         },
-        "public_pool_interface": {
+        "primary_pool_interface": {
           "type": "string",
           "$ref": "#/$defs/linux-ifname"
         },
-        "public_pool_name": {
+        "primary_pool_name": {
           "type": "string"
         },
-        "public_pool_network": {
+        "primary_pool_network": {
           "type": "string",
           "format": "ipv4"
         },
-        "public_pool_gateway": {
+        "primary_pool_gateway": {
           "type": "string",
           "format": "ipv4"
         },
-        "public_pool_end": {
+        "primary_pool_end": {
           "type": "string",
           "format": "ipv4"
         },
-        "public_pool_start": {
+        "primary_pool_start": {
           "type": "string",
           "format": "ipv4"
         },
-        "public_pool_prefix": {
+        "primary_pool_prefix": {
           "$ref": "#/$defs/ipv4-prefix"
         },
         "provisioning_pool_name": {
@@ -1456,7 +1456,7 @@
         "type": "string"
       }
     },
-    "cluster_public_interfaces": {
+    "cluster_primary_interfaces": {
       "type": "array",
       "items": {
         "type": "string",
@@ -2222,11 +2222,11 @@
         "properties": {
           "capm3": {
             "required": [
-              "public_pool_network",
-              "public_pool_gateway",
-              "public_pool_end",
-              "public_pool_start",
-              "public_pool_prefix",
+              "primary_pool_network",
+              "primary_pool_gateway",
+              "primary_pool_end",
+              "primary_pool_start",
+              "primary_pool_prefix",
               "provisioning_pool_network",
               "provisioning_pool_gateway",
               "provisioning_pool_end",
