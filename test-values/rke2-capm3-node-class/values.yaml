@@ -12,7 +12,7 @@ control_plane_replicas: 1
 control_plane:
   capm3:
     provisioning_pool_interface: ens3
-    public_pool_interface: ens4
+    primary_pool_interface: ens4
   network_interfaces:
     ens3:
       type: phy
@@ -35,12 +35,12 @@ capm3:
   machine_image_format: raw
   machine_image_checksum: "http://11.11.11.11/ubuntu-jammy-plain-rke2-1.26.9.raw.sha256sum"
   machine_image_checksum_type: sha256
-  public_pool_name: "public-pool"
-  public_pool_network: 192.168.130.0
-  public_pool_gateway: 192.168.130.1
-  public_pool_start: 192.168.130.100
-  public_pool_end: 192.168.130.120
-  public_pool_prefix: "24"
+  primary_pool_name: "primary-pool"
+  primary_pool_network: 192.168.130.0
+  primary_pool_gateway: 192.168.130.1
+  primary_pool_start: 192.168.130.100
+  primary_pool_end: 192.168.130.120
+  primary_pool_prefix: "24"
   provisioning_pool_name: "provisioning-pool"
   provisioning_pool_network: 192.168.133.0
   provisioning_pool_gateway: 192.168.133.1
@@ -99,7 +99,7 @@ machine_deployments:
           cluster-role: worker
       failure_domain: region0
       provisioning_pool_interface: ens3
-      public_pool_interface: ens4
+      primary_pool_interface: ens4
     network_interfaces:
       ens3:
         type: phy

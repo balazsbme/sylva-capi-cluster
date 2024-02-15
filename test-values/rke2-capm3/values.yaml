@@ -45,17 +45,17 @@ capm3:
   provisioning_pool_network: 192.168.133.0
   provisioning_pool_prefix: "24"
   provisioning_pool_start: 192.168.133.100
-  public_pool_end: 192.168.130.120
-  public_pool_gateway: 192.168.130.1
-  public_pool_name: public-pool
-  public_pool_network: 192.168.130.0
-  public_pool_prefix: "24"
-  public_pool_start: 192.168.130.100
+  primary_pool_end: 192.168.130.120
+  primary_pool_gateway: 192.168.130.1
+  primary_pool_name: primary-pool
+  primary_pool_network: 192.168.130.0
+  primary_pool_prefix: "24"
+  primary_pool_start: 192.168.130.100
 
 control_plane:
   capm3:
     provisioning_pool_interface: ens3
-    public_pool_interface: ens4
+    primary_pool_interface: ens4
   network_interfaces:
     ens3:
       type: phy
@@ -83,7 +83,7 @@ machine_deployments:
         matchLabels:
           cluster-role: worker
       provisioning_pool_interface: ens3
-      public_pool_interface: ens4
+      primary_pool_interface: ens4
     infra_provider: capm3
     metadata:
       labels:

@@ -191,7 +191,7 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         ipAddressPools:
         - lbpool
 {{- if eq .Values.capi_providers.infra_provider "capm3" }}
-        interfaces: {{ .Values.cluster_public_interfaces | default (list .Values.control_plane.capm3.public_pool_interface) | required "we need one of: .cluster_public_interfaces, control_plane.capm3.public_pool_interface" | toYaml | nindent 10 }}
+        interfaces: {{ .Values.cluster_primary_interfaces | default (list .Values.control_plane.capm3.primary_pool_interface) | required "we need one of: .cluster_primary_interfaces, control_plane.capm3.primary_pool_interface" | toYaml | nindent 10 }}
 {{- end }}
 {{- end }}
 
