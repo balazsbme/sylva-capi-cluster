@@ -1068,9 +1068,11 @@ properties:
       provisioning_pool_prefix:  # -------------------------------
         $ref: "#/$defs/ipv4-prefix"
 
-      dns_server:  # -------------------------------
-        type: string
-        format: ipv4
+      dns_servers:  # -------------------------------
+        type: array
+        items:
+          type: string
+          format: ipv4
 
       network_interfaces:  # -------------------------------
         type: object
@@ -1658,7 +1660,7 @@ allOf:
             - provisioning_pool_end
             - provisioning_pool_start
             - provisioning_pool_prefix
-            - dns_server
+            - dns_servers
           oneOf:
           - required:
             - image_key

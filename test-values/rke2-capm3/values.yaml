@@ -32,7 +32,8 @@ use_custom_rancher_dns_resolver: false
 enable_longhorn: true
 
 capm3:
-  dns_server: 192.168.130.1
+  dns_servers:
+  - 192.168.130.1
   image_provisioning_host: 2.2.2.2
   machine_image_checksum: http://192.168.130.1/ubuntu-jammy-plain-rke2-1.26.9.raw.sha256sum
   machine_image_checksum_type: sha256

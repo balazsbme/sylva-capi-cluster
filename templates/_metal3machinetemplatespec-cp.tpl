@@ -105,6 +105,5 @@ networkData:
           network: 0.0.0.0
       {{- end }}
   services:
-    dns:
-    - {{ .Values.capm3.dns_server }}
+    dns: {{ .Values.capm3.dns_servers | toYaml | nindent 4 }}
 {{ end }}
