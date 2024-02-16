@@ -57,7 +57,8 @@ usage: |
       provisioning_pool_end: 172.20.39.219
       provisioning_pool_start: 172.20.39.213
       provisioning_pool_prefix: "26"
-      dns_server: 10.193.21.160
+      dns_servers:
+      - 10.193.21.160
     :
     machine_deployments:
       md0:
@@ -306,6 +307,5 @@ networkData:
         network: 0.0.0.0
       {{- end }}
   services:
-    dns:
-    - {{ $envAll.Values.capm3.dns_server }}
+    dns: {{ $envAll.Values.capm3.dns_servers | toYaml | nindent 4 }}
 {{- end -}}

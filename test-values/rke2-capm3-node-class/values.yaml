@@ -47,7 +47,8 @@ capm3:
   provisioning_pool_start: 192.168.133.100
   provisioning_pool_end: 192.168.133.120
   provisioning_pool_prefix: "24"
-  dns_server: 192.168.130.1
+  dns_servers:
+  - 192.168.130.1
 baremetal_hosts:
   server1:
     credentials:

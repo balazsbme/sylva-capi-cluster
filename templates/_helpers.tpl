@@ -250,19 +250,20 @@ Check the Linux distributor is openSUSE and configure DNS in /etc/sysconfig/netw
 
 Usage:
 
-    tuple $assign_dns_from_dhcp $dns_server | include "shell-opensuse-dns"
+    tuple $assign_dns_from_dhcp $dns_servers | include "shell-opensuse-dns"
 
 - whenever $assign_dns_from_dhcp is equal to string "true", then only "netconfig update -f" is used, while NETCONFIG_DNS_POLICY is set to the (default) value "auto"; see https://gitlab.com/sylva-projects/sylva-elements/helm-charts/sylva-capi-cluster/-/merge_requests/199#note_1677434793,
-- whenever $assign_dns_from_dhcp is not equal to string "true", then NETCONFIG_DNS_STATIC_SERVERS and NETCONFIG_DNS_POLICY are set to the values of $dns_server and "STATIC", respectively.
+- whenever $assign_dns_from_dhcp is not equal to string "true", then NETCONFIG_DNS_STATIC_SERVERS and NETCONFIG_DNS_POLICY are set to the values of $dns_servers and "STATIC", respectively.
 */}}
 {{- define "shell-opensuse-dns" -}}
 {{- $assign_dns_from_dhcp := index . 0 -}}
-{{- $dns_server:= index . 1 -}}
+{{- $dns_servers:= index . 1 -}}
 
 OS_DISTRIBUTOR=$(lsb_release -i | awk -F ' ' '{print $3}')
 if [[ "${OS_DISTRIBUTOR}" == "openSUSE" || "${OS_DISTRIBUTOR}" == "SUSE" ]]; then
   ASSIGN_DNS_FROM_DHCP={{ $assign_dns_from_dhcp }}
-  DNS_STATIC_SERVERS={{ $dns_server }}
+  # for SUSE OS, the NETCONFIG_DNS_STATIC_SERVERS needs to be of form "1.1.1.1 8.8.8.8 8.8.4.4" if more IPs are to be used
+  DNS_STATIC_SERVERS="{{ $dns_servers | join " " }}"
   DNS_POLICY="auto"
   if [[ ! "${ASSIGN_DNS_FROM_DHCP}" == "true" ]]; then
     DNS_POLICY="STATIC"
@@ -349,7 +350,7 @@ or:
 {{/*
 transform_dict_to_list: Transform a dict (key: values )in a list of item (key=value)
 
-Use this function, when the target field is a list and you want the values in your helm chart to be a dict. 
+Use this function, when the target field is a list and you want the values in your helm chart to be a dict.
 This will allow better override of helm chart value and benefit from the functionnality of mergeOverwrite.
 
 Usage:
