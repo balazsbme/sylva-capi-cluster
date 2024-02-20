@@ -727,9 +727,6 @@ $defs:
               clouds_yaml:  # -------------------------------
                 $ref: "#/$defs/openstack-clouds-yaml"
 
-      capa:  # -------------------------------
-        type: object
-
       capv:  # -------------------------------
         $ref: "#/$defs/capv-common"
 
