@@ -88,6 +88,12 @@ capo:
   #     - ip: "42.42.42.0/24"    # example with a CIDR/MAC pair
   #       mac: ab:cd:ef:01:02:03
 
+
+capa:
+  # instance_type: t3.medium
+  # ssh_key_name: capi-server
+
+
 capv:
   username: replace_me # vSphere username
   password: replace_me # vSphere password
