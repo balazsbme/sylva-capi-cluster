@@ -1214,18 +1214,6 @@
         }
       }
     },
-    "capa": {
-      "type": "object",
-      "properties": {
-        "instance_type": {
-          "type": "string"
-        },
-        "ssh_key_name": {
-          "type": "string",
-          "pattern": "^[0-9A-Za-z@._ -]+$"
-        }
-      }
-    },
     "capv": {
       "type": "object",
       "properties": {
