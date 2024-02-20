@@ -944,6 +944,16 @@ properties:
                   type: string
                   format: mac
 
+  capa: # -------------------------------
+    type: object
+    # required:  # we don't require properties here, this is done further down this
+                 # schema under an 'if', only if capi_provider.infra_provider == capo
+    properties:
+
+      ssh_key_name:  # Openstack API reference: https://docs.openstack.org/api-ref/compute/#import-or-create-keypair
+        type: string
+        pattern: ^[0-9A-Za-z@._ -]+$
+
   capv: # -------------------------------
     type: object
     # required:  # we don't require properties here, this is done further down this
