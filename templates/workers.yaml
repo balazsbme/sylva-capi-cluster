@@ -56,6 +56,9 @@
   {{- else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpk" -}}
     {{ $config_template_resource_kind = "KubeadmConfigTemplate" -}}
     {{ $config_template_helm_include = "KubeadmConfigTemplateSpec" -}}
+  {{- else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpe" -}}
+    {{ $config_template_resource_kind = "EKSConfigTemplate" -}}
+    {{ $config_template_helm_include = "EKSConfigTemplateSpec" -}}
   {{- end -}}
 
   {{- $config_template_resource_template_spec := tuple $envAll $machine_deployment_def | include $config_template_helm_include }}
