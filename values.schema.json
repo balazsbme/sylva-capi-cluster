@@ -903,6 +903,9 @@
             }
           }
         },
+        "capa": {
+          "type": "object"
+        },
         "capv": {
           "$ref": "#/$defs/capv-common"
         },
@@ -2216,13 +2219,6 @@
           "capa"
         ],
         "properties": {
-          "control_plane": {
-            "properties": {
-              "network_interfaces": {
-                "$ref": "#/$defs/capo-network-interfaces"
-              }
-            }
-          },
           "capa": {
             "required": [
               "ssh_key_name",

@@ -727,6 +727,9 @@ $defs:
               clouds_yaml:  # -------------------------------
                 $ref: "#/$defs/openstack-clouds-yaml"
 
+      capa:  # -------------------------------
+        type: object
+
       capv:  # -------------------------------
         $ref: "#/$defs/capv-common"
 
@@ -1633,11 +1636,6 @@ allOf:
       required:
         - capa
       properties:
-        control_plane:  # -------------------------------
-          # we need control_plane.network_interfaces to match what is expected for capo
-          properties:
-            network_interfaces:
-              $ref: "#/$defs/capo-network-interfaces"
         capa:  # -------------------------------
           required:
             - ssh_key_name
