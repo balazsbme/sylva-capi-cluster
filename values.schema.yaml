@@ -1611,6 +1611,28 @@ allOf:
             - required:
               - image_key
 
+ ########## things we can enforce when infra_provider is capa ########
+
+  - if:
+      properties:
+        capi_providers:
+          properties:
+            infra_provider:
+              const: capa
+    then:
+      required:
+        - capa
+      properties:
+        control_plane:  # -------------------------------
+          # we need control_plane.network_interfaces to match what is expected for capo
+          properties:
+            network_interfaces:
+              $ref: "#/$defs/capo-network-interfaces"
+        capa:  # -------------------------------
+          required:
+            - ssh_key_name
+            - instance_type
+
   ########## things we can enforce when infra_provider is capv ########
 
   - if:
