@@ -63,7 +63,23 @@ if [ ! -f "/var/lib/grub-init" ]; then
   echo "GRUB_RECORDFAIL_TIMEOUT=1" >> /etc/default/grub
   echo 'GRUB_CMDLINE_LINUX="$GRUB_CMDLINE_LINUX '$next_grub'"' >> /etc/default/grub
 
-  update-grub
+  if type update-grub > /dev/null; then
+	  update-grub
+  else
+    if type grub2-mkconfig >/dev/null; then
+      GRUB_MKCONFIG="grub2-mkconfig"
+    else
+      GRUB_MKCONFIG="grub-mkconfig"
+    fi
+    if [ -d /boot/grub2 ]; then
+      GRUB_CFG=/boot/grub2/grub.cfg
+      GRUBENV=/boot/grub2/grubenv
+    else
+      GRUB_CFG=/boot/grub/grub.cfg
+      GRUBENV=/boot/grub/grubenv
+    fi
+    $GRUB_MKCONFIG -o $GRUB_CFG
+  fi
   cloud-init clean --reboot
 fi
 {{- end }}
