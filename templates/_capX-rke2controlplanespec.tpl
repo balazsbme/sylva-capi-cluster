@@ -65,7 +65,12 @@ agentConfig:
     node.longhorn.io/create-default-disk: "config"
   {{- end }}
 preRKE2Commands:
-  - netplan apply
+  - OS_DISTRIBUTOR=$(lsb_release -i | awk -F ' ' '{print $3}')
+  - |
+    if [[ "${OS_DISTRIBUTOR}" == "SUSE" ]]; then
+      wicked ifreload all
+    else
+      netplan apply
   - sleep 30 # fix to give OS time to become ready
   {{- if .Values.use_custom_rancher_dns_resolver }}
   - | {{ tuple "false" (include "rancher_dns_resolver" .) | include "shell-opensuse-dns" | nindent 4 }}

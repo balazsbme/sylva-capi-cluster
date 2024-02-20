@@ -49,7 +49,12 @@ agentConfig:
   {{- end }}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
-  - netplan apply
+  - OS_DISTRIBUTOR=$(lsb_release -i | awk -F ' ' '{print $3}')
+  - |
+    if [[ "${OS_DISTRIBUTOR}" == "SUSE" ]]; then
+      wicked ifreload all
+    else
+      netplan apply
   - sleep 30 # fix to give OS time to become ready, per https://github.com/rancher-sandbox/cluster-api-provider-rke2/blob/main/samples/metal3/sample-cluster.yaml
   {{- if .Values.use_custom_rancher_dns_resolver }}
   - | {{ tuple "false" (include "rancher_dns_resolver" .) | include "shell-opensuse-dns" | nindent 4 }}
