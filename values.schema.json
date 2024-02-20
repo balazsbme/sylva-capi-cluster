@@ -1001,7 +1001,8 @@
   ],
   "properties": {
     "name": {
-      "type": "string"
+      "type": "string",
+      "format": "hostname"
     },
     "air_gapped": {
       "type": "boolean"

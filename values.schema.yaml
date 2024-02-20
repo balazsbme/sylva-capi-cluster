@@ -801,6 +801,7 @@ required:
 properties:
   name:  # -------------------------------
     type: string
+    format: hostname
   air_gapped:  # -------------------------------
     type: boolean
   cis_profile:  # -------------------------------
