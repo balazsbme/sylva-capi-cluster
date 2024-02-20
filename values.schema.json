@@ -2196,6 +2196,39 @@
           "capi_providers": {
             "properties": {
               "infra_provider": {
+                "const": "capa"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "capa"
+        ],
+        "properties": {
+          "control_plane": {
+            "properties": {
+              "network_interfaces": {
+                "$ref": "#/$defs/capo-network-interfaces"
+              }
+            }
+          },
+          "capa": {
+            "required": [
+              "ssh_key_name",
+              "instance_type"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "capi_providers": {
+            "properties": {
+              "infra_provider": {
                 "const": "capv"
               }
             }
