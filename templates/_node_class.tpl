@@ -60,10 +60,22 @@ if [ ! -f "/var/lib/grub-init" ]; then
   next_grub="{{ $grub_extra_options }} hugepagesz=1G hugepages=$number_hugepage_1G hugepagesz=2M hugepages=$number_hugepage_2M default_hugepagesz=2M default_hugepagesz={{ $hugepages_default_size }} transparent_hugepage=never"
 
   sed -i -e '/GRUB_TIMEOUT=5/ d' /etc/default/grub
+  current_grub_cmdline_linux_default=$(grep '^GRUB_CMDLINE_LINUX_DEFAULT=' /etc/default/grub | tail -1 | sed -e "s/^[^=]*=[\"']\\?//" -e "s/['\"]$//")
+  sed -i -e '/^GRUB_CMDLINE_LINUX_DEFAULT=/ d' /etc/default/grub
   echo "GRUB_RECORDFAIL_TIMEOUT=1" >> /etc/default/grub
-  echo 'GRUB_CMDLINE_LINUX="$GRUB_CMDLINE_LINUX '$next_grub'"' >> /etc/default/grub
+  echo "GRUB_CMDLINE_LINUX_DEFAULT=\"$current_grub_cmdline_linux_default $next_grub\"" >> /etc/default/grub
 
-  update-grub
+  if type grub2-mkconfig >/dev/null; then
+    GRUB_MKCONFIG="grub2-mkconfig"
+  else
+    GRUB_MKCONFIG="grub-mkconfig"
+  fi
+  if [ -d /boot/grub2 ]; then
+    GRUB_CFG=/boot/grub2/grub.cfg
+  else
+    GRUB_CFG=/boot/grub/grub.cfg
+  fi
+  $GRUB_MKCONFIG -o $GRUB_CFG
   cloud-init clean --reboot
 fi
 {{- end }}
