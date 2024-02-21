@@ -72,10 +72,6 @@ networkData:
         {{- range $bond_interfaces := $interface_def.interfaces }}
         - {{ $bond_interfaces }}
         {{- end }}
-      bondOptions:
-        mode: {{ $interface_def.bond_mode | default $.Values.capm3.network_interfaces.bond_mode }}
-        xmitHashPolicy: {{ $interface_def.bondXmitHashPolicy | default $.Values.capm3.network_interfaces.bondXmitHashPolicy }}
-        miimon: "100"
       bondMode: {{ $interface_def.bond_mode | default $.Values.capm3.network_interfaces.bond_mode }}
       bondXmitHashPolicy: {{ $interface_def.bondXmitHashPolicy | default $.Values.capm3.network_interfaces.bondXmitHashPolicy }}
       macAddress:
