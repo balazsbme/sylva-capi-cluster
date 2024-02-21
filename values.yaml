@@ -90,8 +90,8 @@ capo:
 
 
 capa:
-  # instance_type: t3.medium
-  # ssh_key_name: capi-server
+  instance_type: replace_me
+  ssh_key_name: creplace_me
 
 
 capv:
