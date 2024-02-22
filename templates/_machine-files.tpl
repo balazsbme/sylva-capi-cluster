@@ -25,7 +25,7 @@ Create the RKE2 containerd config .toml file
 {{- define "rke2_config_toml" -}}
 - path: /var/lib/rancher/rke2/agent/etc/containerd/config.toml.tmpl
   owner: "root:root"
-  permissions: "064O"
+  permissions: "0640"
   encoding: base64
   # Template copied from https://github.com/k3s-io/k3s/blob/master/pkg/agent/templates/templates_linux.go
   # adapted to use /etc/containerd/registry.d directory for registry configuration (to be consistent with kubeadm)
