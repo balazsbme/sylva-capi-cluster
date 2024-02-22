@@ -13,14 +13,14 @@ usage: |
           bond0:
             bond_mode: 802.3ad
             interfaces:
-              - ens1fO
+              - ens1f0
               - ens1f1
             vlans:
               - id: 92
           bond1:
             bond_mode: 802.3ad
             interfaces:
-              - ens2fO
+              - ens2f0
               - ens2f1
             vlans:
               - id: 206
