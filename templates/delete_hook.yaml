@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: fail-deletion-hook
+  name: {{ .Release.Name }}-fail-deletion-hook
   namespace: {{ .Release.Namespace }}
   annotations:
     "helm.sh/hook": pre-delete

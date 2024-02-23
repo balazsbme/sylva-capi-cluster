@@ -1,4 +1,5 @@
-{{- if .Values.enable_longhorn }}
+{{- if and (tuple . "base" | include "in-resource-groups")
+           .Values.enable_longhorn -}}
 {{- $envAll := . }}
   {{ if eq $envAll.Values.capi_providers.infra_provider "capm3" }}
     {{- $longhorn_annotated_bmh_list := list -}}
