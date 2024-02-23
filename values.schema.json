@@ -2058,7 +2058,7 @@
       "patternProperties": {
         "^[a-z0-9][a-z0-9.-]*[a-z0-9]$": {
           "type": "object",
-          "additionalProperties": false,
+          "additionalProperties": true,
           "properties": {
             "openstack_glance_uuid": {
               "$ref": "#/$defs/openstack-uuid"

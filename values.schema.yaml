@@ -1526,7 +1526,7 @@ properties:
     patternProperties:
       "^[a-z0-9][a-z0-9.-]*[a-z0-9]$":
         type: object
-        additionalProperties: false
+        additionalProperties: true  # to allow adding annotations in diskimage-builder without having to update here
         properties:
           openstack_glance_uuid:  # -------------------------------
             $ref: "#/$defs/openstack-uuid"
