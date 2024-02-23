@@ -1004,6 +1004,18 @@
       "type": "string",
       "format": "hostname"
     },
+    "resource_groups": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "baremetal-hosts",
+          "cluster-resource",
+          "base",
+          "all"
+        ]
+      }
+    },
     "air_gapped": {
       "type": "boolean"
     },

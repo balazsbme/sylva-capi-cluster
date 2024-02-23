@@ -799,11 +799,24 @@ required:
   - cluster_pods_cidrs
 
 properties:
+
   name:  # -------------------------------
     type: string
     format: hostname
+
+  resource_groups:
+    type: array
+    items:
+      type: string
+      enum:
+        - baremetal-hosts
+        - cluster-resource
+        - base
+        - all
+
   air_gapped:  # -------------------------------
     type: boolean
+
   cis_profile:  # -------------------------------
     anyOf:
       - type: string

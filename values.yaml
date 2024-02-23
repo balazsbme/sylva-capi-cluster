@@ -4,6 +4,22 @@
 
 name: workload-cluster # name of the CAPI cluster
 
+# resource_groups is used to select which resources are produced
+# more than one can be specified
+#
+# - all: have all resources be generated
+# - baremetal-hosts: capm3 BareMetalHosts resources
+# - cluster-resource: the Cluster CAPI resource
+# - base: everything except what is covered above by baremetal-hosts and cluster-resource
+#      ie. infra and bootstrap/controlplane resources, and all machine deployments, including
+#      the resources they needs (with the exception of BareMetalHosts resources)
+resource_groups:
+  - all
+  # - baremetal-hosts
+  # - cluster-resource
+  # - base
+  # - all
+
 air_gapped: false # can be set to true to do an RKE2 deployment disconnected from the Internet
 
 cis_profile: "" # CIS profile to be used. Curently supported only for rke2 clusters. "cis-1.6" for k8s prior to 1.25, "cis-1.23" for 1.25+

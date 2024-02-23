@@ -1,3 +1,4 @@
+{{- if (tuple . "cluster-resource" | include "in-resource-groups") -}}
 ---
 apiVersion: {{ .Values.apiVersions.Cluster }}
 kind: Cluster
@@ -49,6 +50,8 @@ spec:
 {{ end }}
     name: {{ .Values.name }}
     namespace: {{ .Release.Namespace }}
+{{ end }}
+{{ if (tuple . "base" | include "in-resource-groups") }}
 ---
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
 apiVersion: {{ .Values.apiVersions.DockerCluster }}
@@ -105,4 +108,5 @@ spec:
     host: {{ .Values.cluster_virtual_ip }}
     port: 6443
   noCloudProvider: true
+{{ end }}
 {{ end }}

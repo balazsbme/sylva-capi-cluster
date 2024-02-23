@@ -519,3 +519,32 @@ sylva_longhorn_disks="No disks can be added to CAPD node"
     {{- .Values.mgmt_cluster_ip -}}
   {{- end -}}
 {{- end -}}
+
+
+{{/*
+
+"in-resource-groups"
+
+used to check if a "group" of resources is present in .Values.resource_groups
+
+returns 'true' if the parameter is in .Values.resource_groups or if 'all' is in .Values.resource_groups
+else returns ''
+
+usage:
+
+  {{ if (tuple . "baremetal-hosts" | include "in-resource-groups") }}
+  ...
+
+
+*/}}
+{{- define "in-resource-groups" -}}
+  {{- $envAll := index . 0 }}
+  {{- $group := index . 1 }}
+  {{- if $envAll.Values.resource_groups | has "all" -}}
+  true
+  {{- else if $envAll.Values.resource_groups | has $group -}}
+  true
+  {{- else -}}
+  {{/* return an empty string, which will evaluate as false */}}
+  {{- end -}}
+{{- end -}}

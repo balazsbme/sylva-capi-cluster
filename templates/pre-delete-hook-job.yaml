@@ -1,8 +1,9 @@
+{{- if (tuple . "cluster-resource" | include "in-resource-groups") -}}
 ---
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: {{ .Values.name }}-pre-delete-hook
+  name: {{ .Release.Name }}-pre-delete-hook
   namespace: {{ .Release.Namespace }}
   annotations:
     "helm.sh/hook": pre-delete
@@ -10,9 +11,9 @@ metadata:
 spec:
   template:
     metadata:
-      name: {{ .Values.name }}-pre-delete-hook
+      name: {{ .Release.Name }}-pre-delete-hook
     spec:
-      serviceAccountName: {{ .Values.name }}-pre-delete-hook-sa
+      serviceAccountName: {{ .Release.Name }}-pre-delete-hook-sa
       restartPolicy: OnFailure
       securityContext:
         allowPrivilegeEscalation: false
@@ -54,14 +55,14 @@ spec:
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: {{ .Values.name }}-pre-delete-hook-sa
+  name: {{ .Release.Name }}-pre-delete-hook-sa
   namespace: {{ .Release.Namespace }}
 
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  name: {{ .Values.name }}-pre-delete-hook-cr
+  name: {{ .Release.Name }}-pre-delete-hook-cr
   namespace: {{ .Release.Namespace }}
 rules:
 - apiGroups: ["*"]
@@ -72,13 +73,14 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: {{ .Values.name }}-pre-delete-hook-crb
+  name: {{ .Release.Name }}-pre-delete-hook-crb
   namespace: {{ .Release.Namespace }}
 subjects:
 - kind: ServiceAccount
-  name: {{ .Values.name }}-pre-delete-hook-sa
+  name: {{ .Release.Name }}-pre-delete-hook-sa
   namespace: {{ .Release.Namespace }}
 roleRef:
   kind: Role
-  name: {{ .Values.name }}-pre-delete-hook-cr
+  name: {{ .Release.Name }}-pre-delete-hook-cr
   apiGroup: rbac.authorization.k8s.io
+{{ end }}

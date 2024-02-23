@@ -1,4 +1,5 @@
-{{- if eq .Values.capi_providers.bootstrap_provider "cabpr" }}
+{{- if and (tuple . "base" | include "in-resource-groups")
+           (eq .Values.capi_providers.bootstrap_provider "cabpr") }}
 {{ include "XMachineTemplate-CP" . }}
 
   {{/*********** Initialize the components of the RKE2ControlPlane.spec fields */}}

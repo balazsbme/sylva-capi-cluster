@@ -1,4 +1,5 @@
-{{ if eq .Values.capi_providers.infra_provider "capm3" }}
+{{ if and (tuple . "baremetal-hosts" | include "in-resource-groups")
+          (eq .Values.capi_providers.infra_provider "capm3") }}
 {{- $envAll := . }}
 {{- range $bmh_name, $bmh_data := .Values.baremetal_hosts }}
 
