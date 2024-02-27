@@ -388,9 +388,9 @@ Configure rke2-kubelet-config-file
     ---
     apiVersion: kubelet.config.k8s.io/v1beta1
     kind: KubeletConfiguration
-    {{- if . }}
+    {{ if . }}
     {{ . | toYaml | nindent 4 }}
-    {{- end }}
+    {{ end }}
 {{- end }}
 
 
