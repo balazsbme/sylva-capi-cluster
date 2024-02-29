@@ -1,4 +1,5 @@
 {{- $envAll := . }}
+{{- if tuple . "base" | include "in-resource-groups" }}
 {{- range $machine_deployment_name, $machine_deployment_specs := .Values.machine_deployments }}
 
   {{/*********** Finalize the definition of the machine_deployments.X
@@ -160,4 +161,5 @@ metadata:
 spec:
   template:
     spec: {{- $config_template_resource_template_spec | nindent 6 }}
+{{- end }}
 {{- end }}
