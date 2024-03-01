@@ -104,6 +104,10 @@ capo:
   #     - ip: "42.42.42.0/24"    # example with a CIDR/MAC pair
   #       mac: ab:cd:ef:01:02:03
 
+capa:
+  instance_type: replace_me
+  ssh_key_name: replace_me
+
 capv:
   username: replace_me # vSphere username
   password: replace_me # vSphere password
@@ -803,6 +807,13 @@ apiVersions:
   # metal3
   BareMetalHost: metal3.io/v1alpha1
   IPPool: ipam.metal3.io/v1alpha1
+  # capa
+  AWSManagedCluster: infrastructure.cluster.x-k8s.io/v1beta2
+  AWSMachineTemplate: infrastructure.cluster.x-k8s.io/v1beta2
+  #capbr / eks
+  EKSConfigTemplate: bootstrap.cluster.x-k8s.io/v1beta2
+  AWSManagedControlPlane: controlplane.cluster.x-k8s.io/v1beta2
+
 
 timeouts:
   cluster_delete_hook_job_timeout: 300
