@@ -843,10 +843,12 @@ properties:
           - capo
           - capv
           - capm3
+          - capa
       bootstrap_provider:  # -------------------------------
         enum:
           - cabpk
           - cabpr
+          - cabpe
 
   k8s_version:  # -------------------------------
     type: string
@@ -955,6 +957,16 @@ properties:
                 mac:
                   type: string
                   format: mac
+
+  capa: # -------------------------------
+    type: object
+    # required:  # we don't require properties here, this is done further down this
+                 # schema under an 'if', only if capi_provider.infra_provider == capo
+    properties:
+
+      ssh_key_name:  # Openstack API reference: https://docs.openstack.org/api-ref/compute/#import-or-create-keypair
+        type: string
+        pattern: ^[0-9A-Za-z@._ -]+$
 
   capv: # -------------------------------
     type: object
@@ -1622,6 +1634,23 @@ allOf:
               - image_name
             - required:
               - image_key
+
+   ########## things we can enforce when infra_provider is capa ########
+
+  - if:
+      properties:
+        capi_providers:
+          properties:
+            infra_provider:
+              const: capa
+    then:
+      required:
+        - capa
+      properties:
+        capa:  # -------------------------------
+          required:
+            - ssh_key_name
+            - instance_type
 
   ########## things we can enforce when infra_provider is capv ########
 
