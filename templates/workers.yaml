@@ -160,3 +160,20 @@ spec:
     spec: {{- $config_template_resource_template_spec | nindent 6 }}
 {{- end }}
 {{ end }}
+---
+{{- if (tuple . "cluster-resource" | include "in-resource-groups") -}}
+{{ if eq .Values.capi_providers.infra_provider "capa" }}
+apiVersion: cluster.x-k8s.io/v1beta1
+kind: MachinePool
+metadata:
+  name: {{ $envAll.Values.name }}-{{ $machine_pool_name }}
+  namespace: {{ $envAll.Release.Namespace }}
+  labels:
+    cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
+{{ $labels | toYaml | indent 4 }}
+annotations: {{ $machine_pool_def | dig "metadata" "annotations" dict | toYaml | nindent 4 }}
+{{ $baseSpec :=  tuple $envAll $machine_pool_def $config_template_resource_kind $config_template_resource_name $machine_pool_name | include "MachinePoolSpec" | indent 0 | fromYaml }}
+{{ $finalSpecs := mergeOverwrite $baseSpec ($machine_pool_def.machine_pool_spec | default dict) }}
+spec: {{ $finalSpecs | toYaml | nindent 2 }}
+{{ end }}
+{{ end }}
