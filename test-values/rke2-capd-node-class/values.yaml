@@ -33,7 +33,7 @@ default_node_class: test_capd_rke2
 node_classes:
   test_capd_rke2:
     kernel_cmdline:
-      hugepage:
+      hugepages:
         enabled: true
         2M_percentage_total: "0.1"
         1G_percentage_total: "0.6"

@@ -40,9 +40,10 @@ Update grub to configure hugepage and add extra option to GRUB_CMDLINE_LINUX
 {{- $hugepages_2M_percentage_total := get (get $current_grub "hugepages") "2M_percentage_total" -}}
 {{- $hugepages_1G_percentage_total := get (get $current_grub "hugepages") "1G_percentage_total" -}}
 {{- $hugepages_default_size := get (get $current_grub "hugepages") "default_size" -}}
+{{- $hugepages_enabled := get (get $current_grub "hugepages") "enabled" -}}
 {{- $grub_extra_options := $current_grub.extra_options -}}
 {{/* Make sure that 10% of memory is not hugepage and enabled*/}}
-{{- if $current_grub.hugepages.enabled -}}
+{{- if $hugepages_enabled -}}
   {{- if gt (addf $hugepages_2M_percentage_total $hugepages_1G_percentage_total) 0.9 -}}
   {{- printf "DEBUG: node class name '%s' has more than 90 percent of memory allocated to hugepage, hugepage_2M:'%s' hugepage_1G'%s'" $node_class_name $hugepages_2M_percentage_total $grub.hugepages_1G_percentage_total | fail -}}
   {{- end -}}
@@ -50,7 +51,8 @@ Update grub to configure hugepage and add extra option to GRUB_CMDLINE_LINUX
 {{- $hugepages_2M_percentage_total = 0 -}}
 {{- $hugepages_1G_percentage_total = 0 -}}
 {{- end -}}
-
+{{/*  Only reboot if HugePages is enabled or Kernel has extra options */}}
+{{- if or (eq $hugepages_enabled true) (ne $grub_extra_options "") -}}
 if [ ! -f "/var/lib/grub-init" ]; then
   touch "/var/lib/grub-init"
   total_ram=$(awk '/MemTotal/ { printf "%.0f", $2/1024 }' /proc/meminfo)
@@ -78,4 +80,7 @@ if [ ! -f "/var/lib/grub-init" ]; then
   $GRUB_MKCONFIG -o $GRUB_CFG
   cloud-init clean --reboot
 fi
+{{- else -}}
+echo "No update" > /var/lib/grub-init
+{{- end -}}
 {{- end }}

@@ -65,7 +65,7 @@ default_node_class: test_capo_kubeadm
 node_classes:
   test_capo_kubeadm:
     kernel_cmdline:
-      hugepage:
+      hugepages:
         enabled: true
         2M_percentage_total: "0.1"
         1G_percentage_total: "0.6"
