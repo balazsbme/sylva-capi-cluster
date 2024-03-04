@@ -175,7 +175,7 @@ spec:
   
   {{/*********** Prepare complete labels used in generated object */}}
   {{- $labels := dict -}}
-  {{- $labels := deepCopy ($machine_deployment_def | dig "metadata" "labels" dict) -}}
+  {{- $labels := deepCopy ($machine_pool_def | dig "metadata" "labels" dict) -}}
   {{- $_ := mergeOverwrite $labels (include "sylva-capi-cluster.labels" $envAll | fromYaml) -}}
 
 apiVersion: cluster.x-k8s.io/v1beta1
