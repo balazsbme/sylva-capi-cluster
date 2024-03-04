@@ -167,6 +167,7 @@ capm3:
   network_interfaces:
     bondXmitHashPolicy: "layer3+4"   # default value for Metal3DataTemplate.spec.networkData.links.bonds[*].bondXmitHashPolicy
     bond_mode: "802.3ad"   # default value for Metal3DataTemplate.spec.networkData.links.bonds[*].bondMode; out of balance-rr, active-backup, balance-xor, broadcast, balance-tlb, balance-alb, 802.3ad
+    mtu: 1500
   provisioning_pool_interface: bond0
 #  primary_pool_interface: bond0.13
 
