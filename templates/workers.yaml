@@ -172,6 +172,11 @@ spec:
   {{- $machine_pool_def := dict -}}
   {{- $machine_pool_def := deepCopy ($envAll.Values.machine_pool_default | default dict) -}}
   {{- $machine_pool_def := mergeOverwrite $machine_pool_def $machine_pool_specs -}}
+  
+  {{/*********** Prepare complete labels used in generated object */}}
+  {{- $labels := dict -}}
+  {{- $labels := deepCopy ($machine_deployment_def | dig "metadata" "labels" dict) -}}
+  {{- $_ := mergeOverwrite $labels (include "sylva-capi-cluster.labels" $envAll | fromYaml) -}}
 
 apiVersion: cluster.x-k8s.io/v1beta1
 kind: MachinePool
