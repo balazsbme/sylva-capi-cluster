@@ -78,7 +78,11 @@ if [ ! -f "/var/lib/grub-init" ]; then
     GRUB_CFG=/boot/grub/grub.cfg
   fi
   $GRUB_MKCONFIG -o $GRUB_CFG
-  cloud-init clean --reboot
+
+  # Launch cloud-init clean in background and wait to make sure that following modules won't be executed by cloud-init before it receives the SIGTERM signal
+  cloud-init clean --reboot &
+  echo "cloud-init clean issued at: $(date +"%T.%N")"
+  sleep 10
 fi
 {{- else -}}
 echo "No update" > /var/lib/grub-init
