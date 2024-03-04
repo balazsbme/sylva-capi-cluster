@@ -1083,6 +1083,10 @@ properties:
             $ref: "#/$defs/capm3-network-interfaces-bondXmitHashPolicy"
           bond_mode:  # -------------------------------
             $ref: "#/$defs/capm3-network-interfaces-bondMode"
+          mtu:   # -------------------------------
+            type: integer
+            min: 1280  # set to ipv6 minimum
+            max: 9000
 
   cluster_virtual_ip:  # -------------------------------
     type: string

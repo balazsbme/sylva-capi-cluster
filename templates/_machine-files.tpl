@@ -354,6 +354,10 @@ Configure rke2-calico HelmChart to tolerate node.cloudprovider.kubernetes.io/uni
             - key: "node.cloudprovider.kubernetes.io/uninitialized"
               effect: "NoSchedule"
               value: "true"
+        {{- if .Values.capi_providers.infra_provider | eq "capm3" }}
+          calicoNetwork:
+            mtu: {{ .Values.capm3.network_interfaces.mtu }}
+        {{- end }}
 {{- end }}
 
 {{/*

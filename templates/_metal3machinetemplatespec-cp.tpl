@@ -59,6 +59,7 @@ networkData:
     {{- range $interface_name, $interface_def := .Values.control_plane.network_interfaces }}
     {{- if not (eq $interface_def.type "bond") }}
     - id: {{ $interface_name }}
+      mtu: {{ $.Values.capm3.network_interfaces.mtu }}
       macAddress:
         fromHostInterface: {{ dig "macAddress" "fromHostInterface" $interface_name $interface_def }}
       type: {{ dig "type" "phy" $interface_def  }}
@@ -68,6 +69,7 @@ networkData:
     {{- range $interface_name, $interface_def := .Values.control_plane.network_interfaces }}
     {{- if eq $interface_def.type "bond" }}
     - id: {{ $interface_name }}
+      mtu: {{ $.Values.capm3.network_interfaces.mtu }}
       bondLinks:
         {{- range $bond_interfaces := $interface_def.interfaces }}
         - {{ $bond_interfaces }}

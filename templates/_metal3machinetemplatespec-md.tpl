@@ -261,6 +261,7 @@ networkData:
     {{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
     {{- if not (eq $machine_network_interface_def.type "bond") }}
     - id: {{ $machine_network_interface_name }}
+      mtu: {{ $envAll.Values.capm3.network_interfaces.mtu }}
       macAddress:
         fromHostInterface: {{ dig "macAddress" "fromHostInterface" $machine_network_interface_name $machine_network_interface_def }}
       type: {{ dig "type" "phy" $machine_network_interface_def  }}
@@ -270,6 +271,7 @@ networkData:
     {{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
     {{- if eq $machine_network_interface_def.type "bond" }}
     - id: {{ $machine_network_interface_name }}
+      mtu: {{ $envAll.Values.capm3.network_interfaces.mtu }}
       bondLinks:
         {{- range $bond_interfaces := $machine_network_interface_def.interfaces }}
         - {{ $bond_interfaces }}
