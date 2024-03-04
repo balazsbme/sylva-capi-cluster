@@ -163,6 +163,14 @@ spec:
 ---
 {{- if (tuple . "cluster-resource" | include "in-resource-groups") -}}
 {{ if eq .Values.capi_providers.infra_provider "capa" }}
+{{- range $machine_pool_name, $machine_pool_specs := .Values.machine_pool }}
+
+  {{/*********** Finalize the definition of the machine_deployments.X
+  item by merging the machine_deployment_default */}}
+  {{- $machine_pool_def := dict -}}
+  {{- $machine_pool_def := deepCopy ($envAll.Values.machine_pool_default | default dict) -}}
+  {{- $machine_pool_def := mergeOverwrite $machine_deployment_def $machine_pool_specs -}}
+
 apiVersion: cluster.x-k8s.io/v1beta1
 kind: MachinePool
 metadata:
