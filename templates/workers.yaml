@@ -159,10 +159,10 @@ spec:
   template:
     spec: {{- $config_template_resource_template_spec | nindent 6 }}
 {{- end }}
-{{ end }}
 ---
-{{- if (tuple . "cluster-resource" | include "in-resource-groups") -}}
-{{ if eq .Values.capi_providers.infra_provider "capa" }}
+
+{{- $envAll := . }}
+{{- if tuple . "base" | include "in-resource-groups" }}
 {{- range $machine_pool_name, $machine_pool_specs := .Values.machine_pool }}
 
   {{/*********** Finalize the definition of the machine_deployments.X
@@ -170,6 +170,19 @@ spec:
   {{- $machine_pool_def := dict -}}
   {{- $machine_pool_def := deepCopy ($envAll.Values.machine_pool_default | default dict) -}}
   {{- $machine_pool_def := mergeOverwrite $machine_deployment_def $machine_pool_specs -}}
+
+  {{/*********** Prepare complete labels used in generated object */}}
+  {{- $labels := dict -}}
+  {{- $labels := deepCopy ($machine_pool_def | dig "metadata" "labels" dict) -}}
+  {{- $_ := mergeOverwrite $labels (include "sylva-capi-cluster.labels" $envAll | fromYaml) -}}
+
+  {{/*********** Set the default machine_pool.X.infra_provider, if not specifically defined */}}
+  {{ if not ($machine_pool_def.infra_provider) }}
+  {{- $_ := set $machine_pool_def "infra_provider" $envAll.Values.capi_providers.infra_provider -}}
+  {{ end }}
+
+  {{/*********** Set other default configurations for the machine pool */}}
+  {{/* Define other default configurations here */}}
 
 apiVersion: cluster.x-k8s.io/v1beta1
 kind: MachinePool
