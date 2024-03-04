@@ -178,6 +178,9 @@ spec:
   {{- $labels := deepCopy ($machine_pool_def | dig "metadata" "labels" dict) -}}
   {{- $_ := mergeOverwrite $labels (include "sylva-capi-cluster.labels" $envAll | fromYaml) -}}
 
+  {{- $config_template_resource_kind := "KubeadmConfigTemplate" }}
+  {{- $config_template_helm_include := "KubeadmConfigTemplateSpec" }}
+
 apiVersion: cluster.x-k8s.io/v1beta1
 kind: MachinePool
 metadata:
