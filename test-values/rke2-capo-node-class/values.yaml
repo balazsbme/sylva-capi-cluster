@@ -35,7 +35,7 @@ control_plane:
     server_group_id: 2af435f0-e4a4-4584-af7f-1034ae87b008
 
 capo:
-  image_name: "foo image"
+  image_name: ubuntu-jammy-plain-rke2-1-26-9
   ssh_key_name: my-ssh-key
   network_id: 8c174480-57ec-4162-81fe-5487db9002f7
   clouds_yaml:

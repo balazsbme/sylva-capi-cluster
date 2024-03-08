@@ -249,7 +249,8 @@ $defs:
         type: string
 
       image_key:  # -------------------------------
-        type: string  # TBC //////
+        type: string  #
+        pattern: "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
 
       flavor_name:  # -------------------------------
         type: string

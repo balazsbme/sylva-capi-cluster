@@ -9,7 +9,7 @@ capi_providers:
   bootstrap_provider: cabpk
 
 capo:
-  image_name: "foo image"
+  image_name: ubuntu-jammy-plain-kubeadm-1-26-9
   ssh_key_name: my-ssh-key
   network_id: 8c174480-57ec-4162-81fe-5487db9002f7
   clouds_yaml:
