@@ -190,7 +190,7 @@ spec:
     {{ $config_template_resource_kind = "KubeadmConfigTemplate" -}}
     {{ $config_template_helm_include = "KubeadmConfigTemplateSpec" -}}
   {{- else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpe" -}}
-    {{ $config_template_resource_kind = "EKSConfigTemplate" -}}
+    {{ $config_template_resource_kind = "EKSConfig" -}}
     {{ $config_template_helm_include = "EKSConfigTemplateSpec" -}}
   {{- end -}}
 
