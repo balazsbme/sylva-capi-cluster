@@ -181,6 +181,20 @@ spec:
   {{- $labels := deepCopy ($machine_pool_def | dig "metadata" "labels" dict) -}}
   {{- $_ := mergeOverwrite $labels (include "sylva-capi-cluster.labels" $envAll | fromYaml) -}}
 
+  {{- $config_template_resource_kind := "" }}
+  {{- $config_template_helm_include := "" }}
+  {{- if eq $envAll.Values.capi_providers.bootstrap_provider "cabpr" -}}
+    {{ $config_template_resource_kind = "RKE2ConfigTemplate" -}}
+    {{ $config_template_helm_include = "RKE2ConfigTemplateSpec" -}}
+  {{- else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpk" -}}
+    {{ $config_template_resource_kind = "KubeadmConfigTemplate" -}}
+    {{ $config_template_helm_include = "KubeadmConfigTemplateSpec" -}}
+  {{- else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpe" -}}
+    {{ $config_template_resource_kind = "EKSConfigTemplate" -}}
+    {{ $config_template_helm_include = "EKSConfigTemplateSpec" -}}
+  {{- end -}}
+
+
 
   {{- $config_template_resource_template_spec := tuple $envAll $machine_pool_def | include $config_template_helm_include }}
   {{- $config_template_resource_name := printf "%s-%s-%s" $envAll.Values.name $machine_pool_name ($config_template_resource_template_spec | sha1sum | trunc 10) }}
