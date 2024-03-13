@@ -891,6 +891,12 @@
                 "type": "string"
               }
             },
+            "additional_security_group_names": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
             "identity_ref_secret": {
               "type": "object",
               "additionalProperties": false,
@@ -1831,6 +1837,12 @@
               "$ref": "#/$defs/openstack-uuid"
             },
             "security_group_names": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "additional_security_group_names": {
               "type": "array",
               "items": {
                 "type": "string"

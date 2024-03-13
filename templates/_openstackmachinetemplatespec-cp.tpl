@@ -11,6 +11,11 @@ securityGroups:
 {{- range .Values.control_plane.capo.security_group_names }}
   - name: {{ . }}
 {{ end }}
+{{- if .Values.control_plane.capo.additional_security_group_names }}
+{{- range .Values.control_plane.capo.additional_security_group_names }}
+  - name: {{ . }}
+{{ end }}
+{{- end }}
 ports:
   - network:
       id: {{ .Values.capo.network_id }}
