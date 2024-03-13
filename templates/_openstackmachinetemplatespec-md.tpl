@@ -17,7 +17,10 @@ usage: |
     machine_deployment_default:
       capo:
         server_group_id: foo
-        security_group_name: capo-cluster-security-group-worker
+        security_group_names:
+        - capo-cluster-security-group-worker
+        additional_security_group_names: 
+        - capo-cluster-security-group-worker
     :
     machine_deployments:
       md0:
@@ -88,6 +91,11 @@ securityGroups:
 {{- range $machine_capo_specs.security_group_names }}
   - name: {{ . }}
 {{ end }}
+{{- if $machine_capo_specs.additional_security_group_names }}
+{{- range $machine_capo_specs.additional_security_group_names }}
+  - name: {{ . }}
+{{ end }}
+{{- end }}
 ports:
   - network:
       id: {{ $machine_capo_specs.network_id | default $envAll.Values.capo.network_id }}
