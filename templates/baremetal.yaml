@@ -58,8 +58,6 @@ metadata:
   namespace: {{ $envAll.Release.Namespace }}
   labels:
 {{ $labels | toYaml | indent 4 }}
-    snmp-data/machine-name: {{ $bmh_name }}
-    snmp-data/cluster-name: {{ $envAll.Values.name }}
   annotations:
 {{ $annotations | toYaml | indent 4 }}
     sylva.org/baremetal-host-name: {{ $bmh_name }}
