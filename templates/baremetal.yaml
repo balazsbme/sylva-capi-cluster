@@ -60,6 +60,8 @@ metadata:
 {{ $labels | toYaml | indent 4 }}
   annotations:
 {{ $annotations | toYaml | indent 4 }}
+    sylva.org/baremetal-host-name: {{ $bmh_name }}
+    sylva.org/cluster-name: {{ $envAll.Values.name }}
 spec: {{ $bmh_spec | toYaml | nindent 2 }}
 {{- end }}
 {{- end }}
