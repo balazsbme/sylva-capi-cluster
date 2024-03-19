@@ -1910,6 +1910,41 @@
                   }
                 }
               }
+            },
+            {
+              "if": {
+                "properties": {
+                  "bmh_metadata": {
+                    "properties": {
+                      "labels": {
+                        "properties": {
+                          "snmp-enabled": {
+                            "const": "true"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "bmh_metadata": {
+                    "required": [
+                      "annotations"
+                    ],
+                    "properties": {
+                      "annotations": {
+                        "required": [
+                          "sylvaproject.org/snmp-auth",
+                          "sylvaproject.org/snmp-hw-type",
+                          "sylvaproject.org/snmp-endpoint"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
             }
           ]
         }
