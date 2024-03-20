@@ -267,6 +267,12 @@ $defs:
           volumeType:  # -------------------------------
             type: string
 
+      os_distro:
+        type: string
+
+      os_hardened:
+        type: boolean
+
   capo-network-interfaces:
     type: object
     additionalProperties: false
@@ -697,6 +703,12 @@ $defs:
 
       additional_files: # -------------------------------
         $ref: "#/$defs/bootstrap-additional-files"
+
+      os_distro:
+        type: string
+
+      os_hardened:
+        type: boolean
 
       capo:  # -------------------------------
         type: object
@@ -1379,6 +1391,12 @@ properties:
             type: array
             items:
               type: string
+
+      os_distro:
+        type: string
+
+      os_hardened:
+        type: boolean
 
       capv:  # -------------------------------
         $ref: "#/$defs/capv-common"

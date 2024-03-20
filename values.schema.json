@@ -256,6 +256,12 @@
               "type": "string"
             }
           }
+        },
+        "os_distro": {
+          "type": "string"
+        },
+        "os_hardened": {
+          "type": "boolean"
         }
       }
     },
@@ -850,6 +856,12 @@
         "additional_files": {
           "$ref": "#/$defs/bootstrap-additional-files"
         },
+        "os_distro": {
+          "type": "string"
+        },
+        "os_hardened": {
+          "type": "boolean"
+        },
         "capo": {
           "type": "object",
           "properties": {
@@ -875,6 +887,12 @@
                   "type": "string"
                 }
               }
+            },
+            "os_distro": {
+              "type": "string"
+            },
+            "os_hardened": {
+              "type": "boolean"
             },
             "failure_domain": {
               "type": "string"
@@ -1176,6 +1194,12 @@
               "type": "string"
             }
           }
+        },
+        "os_distro": {
+          "type": "string"
+        },
+        "os_hardened": {
+          "type": "boolean"
         },
         "control_plane_az": {
           "type": "array",
@@ -1833,6 +1857,12 @@
                 }
               }
             },
+            "os_distro": {
+              "type": "string"
+            },
+            "os_hardened": {
+              "type": "boolean"
+            },
             "server_group_id": {
               "$ref": "#/$defs/openstack-uuid"
             },
@@ -1849,6 +1879,12 @@
               }
             }
           }
+        },
+        "os_distro": {
+          "type": "string"
+        },
+        "os_hardened": {
+          "type": "boolean"
         },
         "capv": {
           "$ref": "#/$defs/capv-common"
