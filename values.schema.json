@@ -1129,7 +1129,7 @@
     },
     "capd": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "properties": {
         "docker_host_socket": {
           "type": "string",
@@ -1147,9 +1147,6 @@
           }
         },
         "image_name": {
-          "type": "string"
-        },
-        "lb_configmap_name": {
           "type": "string"
         }
       }
