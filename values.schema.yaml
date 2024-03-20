@@ -835,6 +835,12 @@ properties:
   air_gapped:  # -------------------------------
     type: boolean
 
+  os_distro:
+    type: string
+
+  os_hardened:
+    type: boolean
+
   cis_profile:  # -------------------------------
     anyOf:
       - type: string
