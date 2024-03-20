@@ -1148,6 +1148,9 @@
         },
         "image_name": {
           "type": "string"
+        },
+        "lb_configmap_name": {
+          "type": "string"
         }
       }
     },

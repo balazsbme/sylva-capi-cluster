@@ -913,6 +913,9 @@ properties:
       image_name:  # -------------------------------
         type: string
 
+      lb_configmap_name:  # -------------------------------
+        type: string
+
   capo: # -------------------------------
     type: object
     # required:  # we don't require properties here, this is done further down this
