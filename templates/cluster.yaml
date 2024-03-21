@@ -59,11 +59,11 @@ kind: DockerCluster
 metadata:
   name: {{ .Values.name }}
   namespace: {{ .Release.Namespace }}
-{{- if .Values.capd.rke_lb_configmap_name }}
+{{- if .Values.capd.lb_configmap_name }}
 spec:
   loadBalancer:
     customHAProxyConfigTemplateRef:
-      name: {{ .Values.capd.rke_lb_configmap_name }}
+      name: {{ .Values.capd.lb_configmap_name }}
 {{- end }}
 {{ else if eq .Values.capi_providers.infra_provider "capo" }}
 apiVersion: {{ .Values.apiVersions.OpenStackCluster }}

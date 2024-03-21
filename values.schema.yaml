@@ -899,7 +899,7 @@ properties:
 
   capd:  # -------------------------------
     type: object
-    additionalProperties: true
+    additionalProperties: false
     properties:
       docker_host_socket:  # -------------------------------
         type: string
@@ -911,6 +911,9 @@ properties:
               pattern: ^unix://.*
 
       image_name:  # -------------------------------
+        type: string
+
+      lb_configmap_name: # -------------------------------
         type: string
 
   capo: # -------------------------------
