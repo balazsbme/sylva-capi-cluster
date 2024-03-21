@@ -1,5 +1,6 @@
 {{- $envAll := . }}
 {{- if tuple . "base" | include "in-resource-groups" }}
+{{ if ne .Values.capi_providers.infra_provider "capa" }}
 {{- range $machine_deployment_name, $machine_deployment_specs := .Values.machine_deployments }}
 
   {{/*********** Finalize the definition of the machine_deployments.X
@@ -163,7 +164,7 @@ spec:
     spec: {{- $config_template_resource_template_spec | nindent 6 }}
 {{- end }}
 {{ end }}
-
+{{ end }}
 ---
 
 {{- if tuple . "cluster-resource" | include "in-resource-groups" }}
