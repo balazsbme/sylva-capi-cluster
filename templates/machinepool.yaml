@@ -1,6 +1,7 @@
 ---
 
 {{- if tuple . "cluster-resource" | include "in-resource-groups" }}
+{{- $envAll := . }}
 {{ if eq .Values.capi_providers.infra_provider "capa" }}
 {{- range $machine_pool_name, $machine_pool_specs := .Values.machine_pool }}
 
