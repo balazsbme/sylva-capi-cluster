@@ -67,7 +67,7 @@ etcd:
 
 capd:
   docker_host_socket: /var/run/docker.sock # host path extra mount for CAPD controller
-  image_name: registry.gitlab.com/sylva-projects/sylva-elements/container-images/rke2-in-docker:v1-24-12-rke2r1 # image used for CABPR (RKE2) CAPD CP & MD nodes
+  image_name: kindest/kindnetd:v20230510-486859a6 #registry.gitlab.com/sylva-projects/sylva-elements/container-images/rke2-in-docker:v1-24-12-rke2r1 # image used for CABPR (RKE2) CAPD CP & MD nodes
   lb_configmap_name: "" # the reference to a config map that contains the configuration template for custom HAProxy config; for RKE2 use "lb-custom-config"
 
 os_images: {}
