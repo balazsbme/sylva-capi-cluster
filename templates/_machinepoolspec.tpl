@@ -25,5 +25,5 @@ template:
       apiVersion: {{ $envAll.Values.apiVersions.AWSMachinePool }}
       kind: AWSMachinePool
       # name: {{ $envAll.Values.name }}-md-{{ $machine_pool_name }}-{{ tuple $envAll $machine_pool_name $machine_pool_def | include "AWSMachinePoolSpec-MD" | sha1sum | trunc 10 }}
-      name: test-machine-pool
+      name: worker-private-efficient
 {{ end }}
