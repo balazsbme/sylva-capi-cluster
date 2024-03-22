@@ -44,7 +44,11 @@ spec:
     apiVersion: {{ .Values.apiVersions.AWSManagedControlPlane }}
     kind: AWSManagedControlPlane
 {{ end }}
+{{ if eq .Values.capi_providers.infra_provider "capa" }}
+    name: name-provided-cluster-control-plane
+{{ else }}
     name: {{ .Values.name }}-control-plane
+{{ end }}
     namespace: {{ .Release.Namespace }}
   infrastructureRef:
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
