@@ -43,7 +43,7 @@ apiVersion: bootstrap.cluster.x-k8s.io/v1beta2
 kind: EKSConfig
 metadata:
   name: test-aws-md-0
-  namespace: default
+  namespace: {{ .Release.Namespace }}
 spec:
   kubeletExtraArgs:
     node-labels: "rudimk.com/workload-kind=system"
