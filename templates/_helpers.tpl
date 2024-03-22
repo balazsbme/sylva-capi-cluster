@@ -332,10 +332,12 @@ or:
   {{- $envAll := index . 0 -}}
   {{- $context := index . 1 -}}{{/* this is just used to display useful error messages */}}
   {{- $def := index . 2 -}}
-  {{- if and ($def.image_key | default "") ($def.image_name | default "") -}}
+  {{- $osImageName := include "get-image-name" (tuple $envAll.Values  $def)}}
+  {{- if $osImageName -}}
+    image: {{$osImageName}}
+  {{- else if and ($def.image_key | default "") ($def.image_name | default "") -}}
     {{- fail (printf "%s: both .image_key and .image_name are set or inherited, need to choose one (set the other to '')" $context) -}}
-  {{- end -}}
-  {{- if ($def.image_key | default "") -}}
+  {{- else if ($def.image_key | default "") -}}
     imageUUID: {{ $envAll.Values.os_images
                     | dig $def.image_key ""
                     | required (printf "%s: nothing in os_images for image_key %s" $context $def.image_key)
@@ -345,6 +347,8 @@ or:
     image: {{ $def | dig "image_name" "" | required "%s: neither image_key or image_name was specified" -}}
   {{- end -}}
 {{- end -}}
+
+
 
 
 {{/*
@@ -410,13 +414,14 @@ Helper to produce the Metal3MachineTemplate.spec.template.spec.image specificati
   {{- if and ($def.image_key | default "") ($def.machine_image_url | default "") -}}
     {{- fail (printf "%s: both .image_key and .machine_image_url are set or inherited, need to choose one (set the other to '')" $context) -}}
   {{- end -}}
-  {{- if ($def.image_key | default "") -}}
-    {{- $os_image_info := $envAll.Values.os_images | dig $def.image_key "" | required (printf "%s: nothing in os_images for image_key %s" $context $def.image_key) }}
-    {{- $base_os_image_server_url := ternary ( printf "http://os-image-server-%s.os-images.svc.cluster.local:8080" $def.image_key ) ( printf "http://%s" ($envAll.Values.capm3.image_provisioning_host | default $envAll.Values.mgmt_cluster_ip) ) $envAll.Values.capm3.use_os_image_server_service_urls -}}
-checksum: {{ $os_image_info | dig "sha256" "" | required (printf "%s: no sha256 in os_images.%s" $context $def.image_key) }}
+  {{- $image_key := include "get-image-name" (tuple $envAll.Values  $def) | default ($def.image_key | default "") }}
+  {{- if $image_key -}}
+    {{- $os_image_info := $envAll.Values.os_images | dig $image_key "" | required (printf "%s: nothing in os_images for image_key %s" $context $image_key) }}
+    {{- $base_os_image_server_url := ternary ( printf "http://os-image-server-%s.os-images.svc.cluster.local:8080" $image_key ) ( printf "http://%s" ($envAll.Values.capm3.image_provisioning_host | default $envAll.Values.mgmt_cluster_ip) ) $envAll.Values.capm3.use_os_image_server_service_urls -}}
+checksum: {{ $os_image_info | dig "sha256" "" | required (printf "%s: no sha256 in os_images.%s" $context $image_key) }}
 checksumType: sha256
-format: {{ $os_image_info | dig "image-format" "" | required (printf "%s: no image-format in os_images.%s" $context $def.image_key) }}
-url: {{ $base_os_image_server_url }}/{{ $os_image_info | dig "filename" "" | required (printf "%s: no filename in os_images.%s" $context $def.image_key) }}
+format: {{ $os_image_info | dig "image-format" "" | required (printf "%s: no image-format in os_images.%s" $context $image_key) }}
+url: {{ $base_os_image_server_url }}/{{ $os_image_info | dig "filename" "" | required (printf "%s: no filename in os_images.%s" $context $image_key) }}
   {{- else -}}
 checksum: {{ $def.machine_image_checksum }}
 checksumType: {{ $def.machine_image_checksum_type }}
