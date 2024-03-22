@@ -73,6 +73,12 @@ $defs:
       - type: string
         pattern: ^([0-9]|[12]\d|3[012])$
 
+  dict-with-strings:
+    type: object
+    patternProperties:
+      '.*':
+        type: string
+
   openstack-uuid:
     type: string
     pattern: "[a-z0-9]{8}-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{12}"  # an OpenStack UUID
@@ -149,10 +155,10 @@ $defs:
             type: object
 
       nodeLabels:  # -------------------------------
-        type: object
+        $ref: "#/$defs/dict-with-strings"
 
       nodeAnnotations:  # -------------------------------
-        type: object
+        $ref: "#/$defs/dict-with-strings"
 
   kubeadm-users:
     type: object
@@ -577,10 +583,10 @@ $defs:
         properties:
 
           labels:  # -------------------------------
-            type: object
+            $ref: "#/$defs/dict-with-strings"
 
           annotations:  # -------------------------------
-            type: object
+            $ref: "#/$defs/dict-with-strings"
 
       bmh_spec:  # -------------------------------
         type: object
@@ -678,10 +684,10 @@ $defs:
         properties:
 
           labels:  # -------------------------------
-            type: object
+            $ref: "#/$defs/dict-with-strings"
 
           annotations:  # -------------------------------
-            type: object
+            $ref: "#/$defs/dict-with-strings"
 
       kubelet_extra_args:  # -------------------------------
         type: object
@@ -784,9 +790,9 @@ $defs:
       nodeTaints:  # -------------------------------
         type: object
       nodeLabels:  # -------------------------------
-        type: object
+        $ref: "#/$defs/dict-with-strings"
       nodeAnnotations:  # -------------------------------
-        type: object
+        $ref: "#/$defs/dict-with-strings"
       additional_commands:  # -------------------------------
         $ref: "#/$defs/bootstrap-additional-commands"
 

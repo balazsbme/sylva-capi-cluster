@@ -28,6 +28,14 @@
         }
       ]
     },
+    "dict-with-strings": {
+      "type": "object",
+      "patternProperties": {
+        ".*": {
+          "type": "string"
+        }
+      }
+    },
     "openstack-uuid": {
       "type": "string",
       "pattern": "[a-z0-9]{8}-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{12}"
@@ -125,10 +133,10 @@
           }
         },
         "nodeLabels": {
-          "type": "object"
+          "$ref": "#/$defs/dict-with-strings"
         },
         "nodeAnnotations": {
-          "type": "object"
+          "$ref": "#/$defs/dict-with-strings"
         }
       }
     },
@@ -710,10 +718,10 @@
           "type": "object",
           "properties": {
             "labels": {
-              "type": "object"
+              "$ref": "#/$defs/dict-with-strings"
             },
             "annotations": {
-              "type": "object"
+              "$ref": "#/$defs/dict-with-strings"
             }
           }
         },
@@ -828,10 +836,10 @@
           "type": "object",
           "properties": {
             "labels": {
-              "type": "object"
+              "$ref": "#/$defs/dict-with-strings"
             },
             "annotations": {
-              "type": "object"
+              "$ref": "#/$defs/dict-with-strings"
             }
           }
         },
@@ -987,10 +995,10 @@
           "type": "object"
         },
         "nodeLabels": {
-          "type": "object"
+          "$ref": "#/$defs/dict-with-strings"
         },
         "nodeAnnotations": {
-          "type": "object"
+          "$ref": "#/$defs/dict-with-strings"
         },
         "additional_commands": {
           "$ref": "#/$defs/bootstrap-additional-commands"
