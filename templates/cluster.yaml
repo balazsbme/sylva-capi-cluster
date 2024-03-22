@@ -63,7 +63,11 @@ spec:
     apiVersion: {{ .Values.apiVersions.AWSManagedCluster }}
     kind: AWSManagedCluster
 {{ end }}
+{{ if eq .Values.capi_providers.infra_provider "capa" }}
+    name: name-provided-cluster
+{{ else }}
     name: {{ .Values.name }}
+{{ end }}
     namespace: {{ .Release.Namespace }}
 {{ end }}
 {{ if (tuple . "base" | include "in-resource-groups") }}
@@ -127,7 +131,7 @@ spec:
 apiVersion: {{ .Values.apiVersions.AWSManagedCluster }}
 kind: AWSManagedCluster
 metadata:
-  name: {{ .Values.name }}
+  name: name-provided-cluster
   namespace: {{ .Release.Namespace }}
 spec: {} 
 {{ end }}
