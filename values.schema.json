@@ -241,6 +241,12 @@
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
         },
+        "os_distro": {
+          "type": "string"
+        },
+        "os_hardened": {
+          "type": "boolean"
+        },
         "flavor_name": {
           "type": "string"
         },
@@ -256,12 +262,6 @@
               "type": "string"
             }
           }
-        },
-        "os_distro": {
-          "type": "string"
-        },
-        "os_hardened": {
-          "type": "boolean"
         }
       }
     },
@@ -349,6 +349,12 @@
         "image_key": {
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
+        },
+        "os_distro": {
+          "type": "string"
+        },
+        "os_hardened": {
+          "type": "boolean"
         },
         "machine_image_url": {
           "type": "string",
@@ -442,6 +448,12 @@
         "image_key": {
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
+        },
+        "os_distro": {
+          "type": "string"
+        },
+        "os_hardened": {
+          "type": "boolean"
         },
         "machine_image_url": {
           "type": "string",
@@ -872,6 +884,12 @@
               "type": "string",
               "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
             },
+            "os_distro": {
+              "type": "string"
+            },
+            "os_hardened": {
+              "type": "boolean"
+            },
             "flavor_name": {
               "type": "string"
             },
@@ -887,12 +905,6 @@
                   "type": "string"
                 }
               }
-            },
-            "os_distro": {
-              "type": "string"
-            },
-            "os_hardened": {
-              "type": "boolean"
             },
             "failure_domain": {
               "type": "string"
@@ -1026,6 +1038,9 @@
     "cluster_pods_cidrs"
   ],
   "properties": {
+    "helm-library-charts": {
+      "type": "object"
+    },
     "name": {
       "type": "string",
       "format": "hostname"
@@ -1185,6 +1200,12 @@
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
         },
+        "os_distro": {
+          "type": "string"
+        },
+        "os_hardened": {
+          "type": "boolean"
+        },
         "flavor_name": {
           "type": "string"
         },
@@ -1200,12 +1221,6 @@
               "type": "string"
             }
           }
-        },
-        "os_distro": {
-          "type": "string"
-        },
-        "os_hardened": {
-          "type": "boolean"
         },
         "control_plane_az": {
           "type": "array",
@@ -1354,6 +1369,12 @@
         "image_key": {
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
+        },
+        "os_distro": {
+          "type": "string"
+        },
+        "os_hardened": {
+          "type": "boolean"
         },
         "machine_image_url": {
           "type": "string",
@@ -1847,6 +1868,12 @@
               "type": "string",
               "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
             },
+            "os_distro": {
+              "type": "string"
+            },
+            "os_hardened": {
+              "type": "boolean"
+            },
             "flavor_name": {
               "type": "string"
             },
@@ -1862,12 +1889,6 @@
                   "type": "string"
                 }
               }
-            },
-            "os_distro": {
-              "type": "string"
-            },
-            "os_hardened": {
-              "type": "boolean"
             },
             "server_group_id": {
               "$ref": "#/$defs/openstack-uuid"
@@ -2258,6 +2279,12 @@
                 "required": [
                   "image_key"
                 ]
+              },
+              {
+                "required": [
+                  "os_distro",
+                  "os_hardened"
+                ]
               }
             ]
           }
@@ -2341,6 +2368,12 @@
               {
                 "required": [
                   "machine_image_url"
+                ]
+              },
+              {
+                "required": [
+                  "os_distro",
+                  "os_hardened"
                 ]
               }
             ]
