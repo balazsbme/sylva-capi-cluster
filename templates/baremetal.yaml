@@ -15,11 +15,12 @@
   {{- $_ := mergeOverwrite $labels (include "sylva-capi-cluster.labels" $envAll | fromYaml) -}}
 
   {{/*********** Prepare complete annotations used in generated object */}}
-  {{- $annotations := dict -}}
+  {{- $annotations_default := dict "sylvaproject.org/baremetal-host-name" $bmh_name "sylvaproject.org/cluster-name" $envAll.Values.name -}}
   {{- $annotations := deepCopy ($bmh_def | dig "bmh_metadata" "annotations" dict) -}}
   {{- if (hasKey $annotations "disk") -}}
     {{- fail (printf "baremetal_hosts.%s.bmh_metadata.annotations.disk is not accepted, as the Longhorn defaultDataPath configuration is now obsolete. Please use annotation sylvaproject.org/default-longhorn-disks-config" $bmh_name) -}}
   {{- end -}}
+  {{- $_ := mergeOverwrite $annotations $annotations_default -}}
 
   {{/*********** Check if the required annotations are set when snmp is enabled */}}
   {{- if (eq (get $labels "snmp-enabled") "true") -}}
@@ -67,8 +68,6 @@ metadata:
 {{ $labels | toYaml | indent 4 }}
   annotations:
 {{ $annotations | toYaml | indent 4 }}
-    sylvaproject.org/baremetal-host-name: {{ $bmh_name }}
-    sylvaproject.org/cluster-name: {{ $envAll.Values.name }}
 spec: {{ $bmh_spec | toYaml | nindent 2 }}
 {{- end }}
 {{- end }}
