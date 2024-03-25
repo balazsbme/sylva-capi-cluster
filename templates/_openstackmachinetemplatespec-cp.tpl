@@ -26,8 +26,8 @@ ports:
       {{- end }}
     {{- end }}
       - ipAddress: {{ .Values.cluster_virtual_ip }}
-    {{- if .Values.bgp_lbs.metallb }}
-      {{- range .Values.bgp_lbs.metallb.address_pools }}
+    {{- if (or .Values.metallb.bgp_lbs .Values.metallb.l2_lbs) }}
+      {{- range (concat (.Values.metallb.bgp_lbs.address_pools | default list) (.Values.metallb.l2_lbs.address_pools | default list) ) }}
         {{- range .addresses -}}
           {{- if regexMatch "^[0-9.]*-[0-9.]*$" . -}}
             {{- $range := split "-" . }}
