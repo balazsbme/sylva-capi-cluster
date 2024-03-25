@@ -1038,7 +1038,7 @@
     "cluster_pods_cidrs"
   ],
   "properties": {
-    "helm-library-charts": {
+    "sylva-library": {
       "type": "object"
     },
     "name": {
