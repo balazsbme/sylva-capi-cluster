@@ -1147,10 +1147,12 @@
           }
         },
         "image_name": {
-          "type": "string"
+          "type": "string",
+          "optional": true
         },
         "lb_configmap_name": {
-          "type": "string"
+          "type": "string",
+          "optional": true
         }
       }
     },
@@ -1772,6 +1774,10 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "capd": {
+          "type": "object",
+          "optional": true
+        },
         "kubelet_extra_args": {
           "type": "object"
         },

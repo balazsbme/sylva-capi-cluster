@@ -912,9 +912,11 @@ properties:
 
       image_name:  # -------------------------------
         type: string
+        optional: true
 
       lb_configmap_name: # -------------------------------
         type: string
+        optional: true
 
   capo: # -------------------------------
     type: object
@@ -1331,6 +1333,10 @@ properties:
     type: object
     additionalProperties: false
     properties:
+
+      capd:  # -------------------------------
+        type: object
+        optional: true
 
       kubelet_extra_args:  # -------------------------------
         type: object
