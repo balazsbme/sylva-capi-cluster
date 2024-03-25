@@ -76,8 +76,8 @@ os_images:
   ubuntu-jammy-plain-kubeadm-1-27-10:
     openstack_glance_uuid: abcdefab-123a-0002-abcd-abcdef123456
 
-bgp_lbs:
-  kube_vip:
+kube_vip:
+  bgp_lbs:
     bgp_routerid: 192.168.0.2
     bgp_as: 65000
     bgp_peers: 192.168.0.10:65000::false,192.168.0.11:65000::false

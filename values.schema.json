@@ -239,6 +239,37 @@
         }
       }
     },
+    "metallb_address_pools": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "addresses"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "addresses": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ipv4-cidr-full"
+                },
+                {
+                  "$ref": "#/$defs/ipv4-range"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
     "capo-common": {
       "type": "object",
       "properties": {
@@ -1636,11 +1667,11 @@
         }
       }
     },
-    "bgp_lbs": {
+    "kube_vip": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "kube_vip": {
+        "bgp_lbs": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
@@ -1668,41 +1699,51 @@
               "type": "integer"
             }
           }
-        },
-        "metallb": {
+        }
+      }
+    },
+    "metallb": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "l2_lbs": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
             "address_pools": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "name",
-                  "addresses"
-                ],
-                "properties": {
-                  "name": {
-                    "type": "string"
-                  },
-                  "addresses": {
-                    "type": "array",
-                    "minItems": 1,
-                    "items": {
-                      "anyOf": [
-                        {
-                          "$ref": "#/$defs/ipv4-cidr-full"
-                        },
-                        {
-                          "$ref": "#/$defs/ipv4-range"
-                        }
-                      ]
+              "$ref": "#/$defs/metallb_address_pools"
+            },
+            "l2_options": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "advertisements": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "node_selectors": {
+                        "type": "array"
+                      },
+                      "interface": {
+                        "type": "string"
+                      },
+                      "advertised_pools": {
+                        "type": "array"
+                      }
                     }
                   }
                 }
               }
+            }
+          }
+        },
+        "bgp_lbs": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "address_pools": {
+              "$ref": "#/$defs/metallb_address_pools"
             },
             "l3_options": {
               "type": "object",

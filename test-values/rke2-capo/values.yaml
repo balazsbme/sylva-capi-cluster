@@ -60,8 +60,22 @@ machine_deployments:
       labels:
         foo: bar
 
-bgp_lbs:
-  metallb:
+metallb:
+  l2_lbs:
+    address_pools:
+      - name: my-custom-pool
+        addresses:
+          - 10.122.22.151/32
+          - 10.10.10.10-10.10.10.12
+    l2_options:
+      advertisements:
+        - name: my-custom-advertisement
+          node_selectors:
+            - kubernetes.io/hostname: hostB
+          interface: eth1
+          advertised_pools:
+            - my-custom-pool
+  bgp_lbs:
     l3_options:
       bgp_peers:
         - name: test-peer-1

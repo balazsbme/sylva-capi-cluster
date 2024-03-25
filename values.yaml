@@ -735,8 +735,8 @@ registry_mirrors: {} #add your local registry mirror to avoid rate limiting if r
     #registry.k8s.io:
     #  - mirror_url: https://<provide_your_url>
 
-bgp_lbs:
-  kube_vip: {} # add your kube-vip config if required
+kube_vip:
+  bgp_lbs: {} # add your kube-vip config if required
     #bgp_routerid: # Typically the address of the local node
     #bgp_routerinterface: # Used to associate the routerID with the control plane's interface.
     #bgp_sourceif: # Determines which interface BGP should peer from
@@ -744,7 +744,22 @@ bgp_lbs:
     #bgp_as: # The AS we peer from
     #bgp_peers: # <address:AS:password:multihop> # Comma separated list of BGP peers
     #vip_cidr: # Defaults "32" # Used when advertising BGP addresses (typically as x.x.x.x/32)
-  metallb: {} # add your metallb-l3 config if required
+metallb:
+  l2_lbs: {} # add your metallb-l2 config if required
+    #address_pools:
+    #  - name: my-custom-pool
+    #    addresses:
+    #      - 10.122.22.151/32
+    #      - 10.10.10.10-10.10.10.120
+    #l2_options:
+    #  advertisements:
+    #    - node_selectors:
+    #        - kubernetes.io/hostname: hostB #  to limit the set of nodes for a given advertisement, the node selector must be set
+    #      interface: eth1  # interfaces selector can also be used together with node_selectors
+    #      advertised_pools:
+    #        - my-custom-pool # additional IP pools to be advertised to this peer
+
+  bgp_lbs: {} # add your metallb-l3 config if required
     #l3_options:
     #  bgp_peers:
     #    - name: peerName

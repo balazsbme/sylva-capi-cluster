@@ -76,10 +76,10 @@ Create the Kubernetes manifest for kubeadm VIP .yaml file
           value: "1"
         - name: address
           value: {{ .Values.cluster_virtual_ip }}
-        {{- if .Values.bgp_lbs.kube_vip }}
+        {{- if .Values.kube_vip.bgp_lbs }}
         - name: bgp_enable
           value: "true"
-        {{- range $key, $value := .Values.bgp_lbs.kube_vip }}
+        {{- range $key, $value := .Values.kube_vip.bgp_lbs }}
         - name: {{ $key }}
           value: {{ $value }}
         {{- end }}
@@ -193,18 +193,46 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
 {{- if eq .Values.capi_providers.infra_provider "capm3" }}
         interfaces: {{ .Values.cluster_primary_interfaces | default (list .Values.control_plane.capm3.primary_pool_interface) | required "we need one of: .cluster_primary_interfaces, control_plane.capm3.primary_pool_interface" | toYaml | nindent 10 }}
 {{- end }}
+{{- if .Values.metallb.l2_lbs }}
+  {{- range .Values.metallb.l2_lbs.address_pools }}
+      ---
+      apiVersion: metallb.io/v1beta1
+      kind: IPAddressPool
+      metadata:
+        name: {{ .name }}
+        namespace: metallb-system
+      spec:
+        addresses: {{ .addresses | toYaml | nindent 8 }}
+  {{- end -}}
+  {{- range .Values.metallb.l2_lbs.l2_options.advertisements }}
+      ---
+      apiVersion: metallb.io/v1beta1
+      kind: L2Advertisement
+      metadata:
+        name: {{ .name }}
+        namespace: metallb-system
+      spec:
+        ipAddressPools: {{ .advertised_pools | toYaml | nindent 8 }}
+        {{- if .node_selectors }}
+        node_selectors: {{ .node_selectors | toYaml | nindent 8 }}
+        {{- end }}
+        {{- if .interface }}
+        interface: {{ .interface }}
+        {{- end }}
+  {{- end }}
+{{- end }}
 {{- end }}
 
 {{/*
 Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
 */}}
 {{- define "kubernetes_rke2_metallb_l3" -}}
-{{- if .Values.bgp_lbs.metallb }}
+{{- if .Values.metallb.bgp_lbs }}
 - path: /var/lib/rancher/rke2/server/manifests/metallb-l3.yaml
   owner: "root:root"
   permissions: "0644"
   content: |
-    {{- range .Values.bgp_lbs.metallb.address_pools }}
+    {{- range .Values.metallb.bgp_lbs.address_pools }}
       ---
       apiVersion: metallb.io/v1beta1
       kind: IPAddressPool
@@ -214,7 +242,7 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
       spec:
         addresses: {{ .addresses | toYaml | nindent 8 }}
     {{- end -}}
-    {{- range .Values.bgp_lbs.metallb.l3_options.bgp_peers }}
+    {{- range .Values.metallb.bgp_lbs.l3_options.bgp_peers }}
       ---
       apiVersion: metallb.io/v1beta2
       kind: BGPPeer
