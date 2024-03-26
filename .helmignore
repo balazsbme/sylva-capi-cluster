@@ -29,3 +29,5 @@ docs
 utils
 values.schema.yaml
 renovate.json
+# Sylva-library files exceptions
+templates/sylva-library/Readme.md
