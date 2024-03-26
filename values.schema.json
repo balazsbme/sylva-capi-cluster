@@ -1168,7 +1168,7 @@
     },
     "capd": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "properties": {
         "docker_host_socket": {
           "type": "string",
