@@ -1,3 +1,0 @@
-[submodule "templates/sylva-library"]
-	path = templates/sylva-library
-	url = https://gitlab.com/sylva-projects/sylva-elements/helm-charts/sylva-library.git
