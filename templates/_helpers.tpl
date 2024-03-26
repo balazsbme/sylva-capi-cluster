@@ -332,9 +332,13 @@ or:
   {{- $envAll := index . 0 -}}
   {{- $context := index . 1 -}}{{/* this is just used to display useful error messages */}}
   {{- $def := index . 2 -}}
-  {{- $osImageName := include "get-image-name" (tuple $envAll.Values  $def)}}
-  {{- if $osImageName -}}
-    image: {{$osImageName}}
+  {{- $image_key := include "get-image-name" (tuple $envAll.Values  $def)}}
+  {{- if ($image_key | default "") -}}
+    imageUUID: {{ $envAll.Values.os_images
+                    | dig $image_key ""
+                    | required (printf "%s: nothing in os_images for image_key %s" $context $image_key)
+                    | dig "openstack_glance_uuid" ""
+                    | required (printf "%s: no openstack_glance_uuid in os_images.%s" $context $image_key) -}}
   {{- else if and ($def.image_key | default "") ($def.image_name | default "") -}}
     {{- fail (printf "%s: both .image_key and .image_name are set or inherited, need to choose one (set the other to '')" $context) -}}
   {{- else if ($def.image_key | default "") -}}
