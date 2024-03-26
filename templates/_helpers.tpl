@@ -276,6 +276,18 @@ fi
 
 
 {{/*
+Check the air_gapped RKE2 version matches the requested one
+*/}}
+{{- define "check-rke2-version" -}}
+tar -zxvf /opt/rke2-artifacts/rke2.linux-amd64.tar.gz bin/rke2
+rke2version=$(./bin/rke2 -v | head -1 | cut -d " " -f 3)
+if [ "$rke2version" != "{{ .Values.k8s_version }}" ]; then
+  echo "ERROR: Local RKE2 version $rke2version is different than the expected {{ .Values.k8s_version }}" && exit 1
+fi
+{{- end -}}
+
+
+{{/*
 
 "control-plane-rollout-strategy" Named template
 
