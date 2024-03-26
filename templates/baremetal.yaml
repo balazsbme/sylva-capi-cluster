@@ -21,6 +21,13 @@
     {{- fail (printf "baremetal_hosts.%s.bmh_metadata.annotations.disk is not accepted, as the Longhorn defaultDataPath configuration is now obsolete. Please use annotation sylvaproject.org/default-longhorn-disks-config" $bmh_name) -}}
   {{- end -}}
 
+  {{/*********** Check if the required annotations are set when snmp is enabled */}}
+  {{- if (eq (get $labels "snmp-enabled") "true") -}}
+  {{- $_ := required (printf "(baremetal_hosts.%s|baremetal_hosts_default).bmh_metadata.annotations.sylvaproject.org/snmp-auth must be set since snmp-enabled is true" $bmh_name) (get $annotations "sylvaproject.org/snmp-auth") -}}
+  {{- $_ := required (printf "(baremetal_hosts.%s|baremetal_hosts_default).bmh_metadata.annotations.sylvaproject.org/snmp-hw-type must be set since snmp-enabled is true" $bmh_name) (get $annotations "sylvaproject.org/snmp-hw-type") -}}
+  {{- $_ := required (printf "(baremetal_hosts.%s|baremetal_hosts_default).bmh_metadata.annotations.sylvaproject.org/snmp-endpoint must be set since snmp-enabled is true" $bmh_name) (get $annotations "sylvaproject.org/snmp-endpoint") -}}
+  {{- end -}}
+
   {{/*********** Base64 encode the BMH annotation key "sylvaproject.org/default-longhorn-disks-config" value */}}
   {{- if $envAll.Values.enable_longhorn }}
     {{- $sylva_longhorn_annotation := get $annotations "sylvaproject.org/default-longhorn-disks-config" -}}
@@ -60,8 +67,8 @@ metadata:
 {{ $labels | toYaml | indent 4 }}
   annotations:
 {{ $annotations | toYaml | indent 4 }}
-    sylva.org/baremetal-host-name: {{ $bmh_name }}
-    sylva.org/cluster-name: {{ $envAll.Values.name }}
+    sylvaproject.org/baremetal-host-name: {{ $bmh_name }}
+    sylvaproject.org/cluster-name: {{ $envAll.Values.name }}
 spec: {{ $bmh_spec | toYaml | nindent 2 }}
 {{- end }}
 {{- end }}
