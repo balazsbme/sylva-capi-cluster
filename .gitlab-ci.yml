@@ -11,6 +11,7 @@ workflow:
     - when: always
 
 variables:
+  GIT_SUBMODULE_STRATEGY: recursive
   GITLEAKS_ARGS: '--verbose --log-opts=$CI_COMMIT_SHA'
   SYLVA_CORE_BRANCH:
     value: main
