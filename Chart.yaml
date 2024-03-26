@@ -22,7 +22,3 @@ version: 0.0.0
 # follow Semantic Versioning. They should reflect the version the application is using.
 # It is recommended to use it with quotes.
 appVersion: "0.0.0"
-dependencies:
-  - name: sylva-library
-    version: 0.1.0
-    repository: file://../../helm-charts/sylva-library/sylva-library
