@@ -197,6 +197,13 @@ baremetal_hosts: {}
 #    credentials:
 #      username: admin1
 #      password: admin1
+#    bmh_metadata:
+#      labels:
+#        snmp-enabled: "true"                           # label used as Kyverno policy selector for computing Prometheus ConfigMap based on BMH annotations
+#      annotations:
+#        sylvaproject.org/snmp-auth: dell1              # key in sylva-units .Values.snmp.auth
+#        sylvaproject.org/snmp-hw-type: dell_idrac      # key in sylva-snmp-resources .Values.modules; can be dell_idrac or hp_cpq
+#        sylvaproject.org/snmp-endpoint: 10.10.10.10    # SNMP walk endpoint
 #    bmh_spec:
 #      description: Downstream dev clusters
 #      bmc:
