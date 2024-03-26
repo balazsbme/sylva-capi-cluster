@@ -938,11 +938,6 @@ properties:
 
       image_name:  # -------------------------------
         type: string
-        optional: true
-
-      lb_configmap_name: # -------------------------------
-        type: string
-        optional: true
 
   capo: # -------------------------------
     type: object
