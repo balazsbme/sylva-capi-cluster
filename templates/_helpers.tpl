@@ -332,7 +332,7 @@ or:
   {{- $envAll := index . 0 -}}
   {{- $context := index . 1 -}}{{/* this is just used to display useful error messages */}}
   {{- $def := index . 2 -}}
-  {{- $image_key := include "get-image-name" (tuple $envAll.Values  $def)}}
+  {{- $image_key := include "get-image-name-core" (tuple  $def $envAll.Values.k8s_version)}}
   {{- if ($image_key | default "") -}}
     imageUUID: {{ $envAll.Values.os_images
                     | dig $image_key ""
