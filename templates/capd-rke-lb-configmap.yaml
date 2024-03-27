@@ -27,9 +27,9 @@ data:
       default-server init-addr none
 
     frontend control-plane
-      bind *:{{ "{{" }} .ControlPlanePort {{ "}}" }}
+      bind *:{{ "{{" }} .FrontendControlPlanePort  {{ "}}" }}
       {{ "{{" }} if .IPv6 -{{ "}}" }}
-      bind :::{{ "{{" }} .ControlPlanePort {{ "}}" }};
+      bind :::{{ "{{" }} .FrontendControlPlanePort  {{ "}}" }};
       {{ "{{" }}- end {{ "}}" }}
       default_backend kube-apiservers
 
@@ -38,7 +38,7 @@ data:
       http-check expect status 401
       # TODO: we should be verifying (!)
       {{ "{{" }}range $server, $address := .BackendServers{{ "}}" }}
-      server {{ "{{" }} $server {{ "}}" }} {{ "{{" }} $address {{ "}}" }}:{{ "{{" }} .ControlPlanePort {{ "}}" }} check check-ssl verify none
+      server {{ "{{" }} $server {{ "}}" }} {{ "{{" }} $address {{ "}}" }}:{{ "{{" }} .FrontendControlPlanePort  {{ "}}" }} check check-ssl verify none
       {{ "{{" }}- end{{ "}}" }}
 
     frontend rke2-join
