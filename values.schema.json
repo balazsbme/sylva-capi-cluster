@@ -280,6 +280,12 @@
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
         },
+        "os_distro": {
+          "type": "string"
+        },
+        "os_hardened": {
+          "type": "boolean"
+        },
         "flavor_name": {
           "type": "string"
         },
@@ -383,6 +389,12 @@
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
         },
+        "os_distro": {
+          "type": "string"
+        },
+        "os_hardened": {
+          "type": "boolean"
+        },
         "machine_image_url": {
           "type": "string",
           "anyOf": [
@@ -475,6 +487,12 @@
         "image_key": {
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
+        },
+        "os_distro": {
+          "type": "string"
+        },
+        "os_hardened": {
+          "type": "boolean"
         },
         "machine_image_url": {
           "type": "string",
@@ -889,6 +907,12 @@
         "additional_files": {
           "$ref": "#/$defs/bootstrap-additional-files"
         },
+        "os_distro": {
+          "type": "string"
+        },
+        "os_hardened": {
+          "type": "boolean"
+        },
         "capo": {
           "type": "object",
           "properties": {
@@ -898,6 +922,12 @@
             "image_key": {
               "type": "string",
               "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
+            },
+            "os_distro": {
+              "type": "string"
+            },
+            "os_hardened": {
+              "type": "boolean"
             },
             "flavor_name": {
               "type": "string"
@@ -1064,7 +1094,13 @@
       }
     },
     "air_gapped": {
-      "type": "boolean"
+      "type": "boolean",
+      "os_distro": {
+        "type": "string"
+      },
+      "os_hardened": {
+        "type": "boolean"
+      }
     },
     "cis_profile": {
       "anyOf": [
@@ -1199,6 +1235,12 @@
         "image_key": {
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
+        },
+        "os_distro": {
+          "type": "string"
+        },
+        "os_hardened": {
+          "type": "boolean"
         },
         "flavor_name": {
           "type": "string"
@@ -1363,6 +1405,12 @@
         "image_key": {
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
+        },
+        "os_distro": {
+          "type": "string"
+        },
+        "os_hardened": {
+          "type": "boolean"
         },
         "machine_image_url": {
           "type": "string",
@@ -1866,6 +1914,12 @@
               "type": "string",
               "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
             },
+            "os_distro": {
+              "type": "string"
+            },
+            "os_hardened": {
+              "type": "boolean"
+            },
             "flavor_name": {
               "type": "string"
             },
@@ -2265,6 +2319,12 @@
                 "required": [
                   "image_key"
                 ]
+              },
+              {
+                "required": [
+                  "os_distro",
+                  "os_hardened"
+                ]
               }
             ]
           }
@@ -2348,6 +2408,12 @@
               {
                 "required": [
                   "machine_image_url"
+                ]
+              },
+              {
+                "required": [
+                  "os_distro",
+                  "os_hardened"
                 ]
               }
             ]

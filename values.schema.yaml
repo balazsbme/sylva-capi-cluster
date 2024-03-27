@@ -278,6 +278,12 @@ $defs:
         type: string  #
         pattern: "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
 
+      os_distro: # --------------------------------
+        type: string  #
+
+      os_hardened: # --------------------------------
+        type: boolean  #
+
       flavor_name:  # -------------------------------
         type: string
 
@@ -367,6 +373,12 @@ $defs:
       image_key:  # -------------------------------
         type: string
         pattern: "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
+
+      os_distro: # --------------------------------
+        type: string  #
+
+      os_hardened: # --------------------------------
+        type: boolean  #
 
       machine_image_url:  # -------------------------------
         type: string
@@ -724,6 +736,12 @@ $defs:
       additional_files: # -------------------------------
         $ref: "#/$defs/bootstrap-additional-files"
 
+      os_distro: # --------------------------------
+        type: string  #
+
+      os_hardened: # --------------------------------
+        type: boolean  #
+
       capo:  # -------------------------------
         type: object
         properties:
@@ -848,6 +866,12 @@ properties:
 
   air_gapped:  # -------------------------------
     type: boolean
+
+    os_distro: # --------------------------------
+      type: string  #
+
+    os_hardened: # --------------------------------
+      type: boolean  #
 
   cis_profile:  # -------------------------------
     anyOf:
@@ -1673,6 +1697,9 @@ allOf:
               - image_name
             - required:
               - image_key
+            - required:
+              - os_distro
+              - os_hardened
 
   ########## things we can enforce when infra_provider is capv ########
 
@@ -1731,6 +1758,9 @@ allOf:
             - image_key
           - required:
             - machine_image_url
+          - required:
+            - os_distro
+            - os_hardened
         baremetal_hosts:  # -------------------------------
           # with capm3 we need baremetal_hosts to have at least one item
           minProperties: 1
