@@ -1367,7 +1367,10 @@ properties:
 
       capd:  # -------------------------------
         type: object
-        optional: true
+        additionalProperties: false
+        properties:
+          image_name:  # -------------------------------
+            type: string
 
       kubelet_extra_args:  # -------------------------------
         type: object
