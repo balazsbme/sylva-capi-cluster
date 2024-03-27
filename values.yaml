@@ -67,7 +67,7 @@ etcd:
 
 capd:
   docker_host_socket: /var/run/docker.sock # host path extra mount for CAPD controller
-  image_name: "" # image used for CABPR (RKE2) CAPD CP & MD nodes. ex: registry.gitlab.com/sylva-projects/sylva-elements/container-images/rke2-in-docker:v1.27.10+rke2r1
+  image_name: "" # image used for CABPR (RKE2) CAPD CP & MD nodes. ex: registry.gitlab.com/sylva-projects/sylva-elements/container-images/rke2-in-docker:v1-27-10-rke2r1
 
 os_images: {}
 
