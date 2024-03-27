@@ -1077,6 +1077,9 @@
     "cluster_pods_cidrs"
   ],
   "properties": {
+    "sylva-library": {
+      "type": "object"
+    },
     "name": {
       "type": "string",
       "format": "hostname"
