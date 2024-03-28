@@ -59,6 +59,12 @@ kind: DockerCluster
 metadata:
   name: {{ .Values.name }}
   namespace: {{ .Release.Namespace }}
+{{- if eq .Values.capi_providers.bootstrap_provider "cabpr" }}
+spec:
+  loadBalancer:
+    customHAProxyConfigTemplateRef:
+      name: {{ .Values.name }}-lb-config
+{{- end }}
 {{ else if eq .Values.capi_providers.infra_provider "capo" }}
 apiVersion: {{ .Values.apiVersions.OpenStackCluster }}
 kind: OpenStackCluster
