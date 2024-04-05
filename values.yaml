@@ -798,32 +798,5 @@ node_classes:
       pre_bootstrap_commands: []
       post_bootstrap_commands: []
 
-apiVersions:
-  # capi
-  Cluster: cluster.x-k8s.io/v1beta1
-  MachineDeployment: cluster.x-k8s.io/v1beta1
-  # cabpk / kubeadm
-  KubeadmControlPlane: controlplane.cluster.x-k8s.io/v1beta1
-  KubeadmConfigTemplate: bootstrap.cluster.x-k8s.io/v1beta1
-  # cabpr / RKE2
-  RKE2ControlPlane: controlplane.cluster.x-k8s.io/v1alpha1
-  RKE2ConfigTemplate: bootstrap.cluster.x-k8s.io/v1alpha1
-  # capd
-  DockerCluster: infrastructure.cluster.x-k8s.io/v1beta1
-  DockerMachineTemplate: infrastructure.cluster.x-k8s.io/v1beta1
-  # capv
-  VSphereCluster: infrastructure.cluster.x-k8s.io/v1beta1
-  VSphereMachineTemplate: infrastructure.cluster.x-k8s.io/v1beta1
-  # capo
-  OpenStackCluster: infrastructure.cluster.x-k8s.io/v1alpha7
-  OpenStackMachineTemplate: infrastructure.cluster.x-k8s.io/v1alpha7
-  # capm3
-  Metal3Cluster: infrastructure.cluster.x-k8s.io/v1beta1
-  Metal3MachineTemplate: infrastructure.cluster.x-k8s.io/v1beta1
-  Metal3DataTemplate: infrastructure.cluster.x-k8s.io/v1beta1
-  # metal3
-  BareMetalHost: metal3.io/v1alpha1
-  IPPool: ipam.metal3.io/v1alpha1
-
 timeouts:
   cluster_delete_hook_job_timeout: 300

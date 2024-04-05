@@ -1,6 +1,6 @@
 {{- if (tuple . "cluster-resource" | include "in-resource-groups") -}}
 ---
-apiVersion: {{ .Values.apiVersions.Cluster }}
+apiVersion: {{ include "getApiVersion" "Cluster" }}
 kind: Cluster
 metadata:
   {{- if .Values.prevent_deletion }}
@@ -26,26 +26,26 @@ spec:
 {{ end }}
   controlPlaneRef:
 {{ if eq .Values.capi_providers.bootstrap_provider "cabpk" }}
-    apiVersion: {{ .Values.apiVersions.KubeadmControlPlane }}
+    apiVersion: {{ include "getApiVersion" "KubeadmControlPlane" }}
     kind: KubeadmControlPlane
 {{ else if eq .Values.capi_providers.bootstrap_provider "cabpr" }}
-    apiVersion: {{ .Values.apiVersions.RKE2ControlPlane }}
+    apiVersion: {{ include "getApiVersion" "RKE2ControlPlane" }}
     kind: RKE2ControlPlane
 {{ end }}
     name: {{ .Values.name }}-control-plane
     namespace: {{ .Release.Namespace }}
   infrastructureRef:
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
-    apiVersion: {{ .Values.apiVersions.DockerCluster }}
+    apiVersion: {{ include "getApiVersion" "DockerCluster" }}
     kind: DockerCluster
 {{ else if eq .Values.capi_providers.infra_provider "capo" }}
-    apiVersion: {{ .Values.apiVersions.OpenStackCluster }}
+    apiVersion: {{ include "getApiVersion" "OpenStackCluster" }}
     kind: OpenStackCluster
 {{ else if eq .Values.capi_providers.infra_provider "capv" }}
-    apiVersion: {{ .Values.apiVersions.VSphereCluster }}
+    apiVersion: {{ include "getApiVersion" "VSphereCluster" }}
     kind: VSphereCluster
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
-    apiVersion: {{ .Values.apiVersions.Metal3Cluster }}
+    apiVersion: {{ include "getApiVersion" "Metal3Cluster" }}
     kind: Metal3Cluster
 {{ end }}
     name: {{ .Values.name }}
@@ -54,7 +54,7 @@ spec:
 {{ if (tuple . "base" | include "in-resource-groups") }}
 ---
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
-apiVersion: {{ .Values.apiVersions.DockerCluster }}
+apiVersion: {{ include "getApiVersion" "DockerCluster" }}
 kind: DockerCluster
 metadata:
   name: {{ .Values.name }}
@@ -66,7 +66,7 @@ spec:
       name: {{ .Values.name }}-lb-config
 {{- end }}
 {{ else if eq .Values.capi_providers.infra_provider "capo" }}
-apiVersion: {{ .Values.apiVersions.OpenStackCluster }}
+apiVersion: {{ include "getApiVersion" "OpenStackCluster" }}
 kind: OpenStackCluster
 metadata:
   name: {{ .Values.name }}
@@ -89,7 +89,7 @@ spec:
   controlPlaneAvailabilityZones: {{ .Values.capo.control_plane_az | toJson }}
 {{ end }}
 {{ else if eq .Values.capi_providers.infra_provider "capv" }}
-apiVersion: {{ .Values.apiVersions.VSphereCluster }}
+apiVersion: {{ include "getApiVersion" "VSphereCluster" }}
 kind: VSphereCluster
 metadata:
   name: {{ .Values.name }}
@@ -104,7 +104,7 @@ spec:
   server: {{ .Values.capv.server }}
   thumbprint: {{ .Values.capv.tlsThumbprint }}
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
-apiVersion: {{ .Values.apiVersions.Metal3Cluster }}
+apiVersion: {{ include "getApiVersion" "Metal3Cluster" }}
 kind: Metal3Cluster
 metadata:
   name: {{ .Values.name }}

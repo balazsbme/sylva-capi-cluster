@@ -10,7 +10,7 @@ template:
 {{ end }}
 
 {{ define "Metal3DataTemplate-CP" }}
-apiVersion: {{ .Values.apiVersions.Metal3DataTemplate }}
+apiVersion: {{ include "getApiVersion" "Metal3DataTemplate" }}
 kind: Metal3DataTemplate
 metadata:
   name: {{ .Values.name }}-cp-metadata-{{ include "Metal3DataTemplateSpec-CP" . | sha1sum | trunc 10 }}
