@@ -137,7 +137,7 @@ usage: |
     {{ tuple $envAll $machine_network_interfaces $machine_provisioning_pool_interface $machine_primary_pool_interface $machine_networkData | include "Metal3DataTemplateSpec-MD" | indent 2 }}
 
 return: |
-  Renders the machine_deployments.X.network_interfaces for what's needed in CAPO only:
+  Renders the machine_deployments.X.network_interfaces for what's needed in CAPM3 only:
     apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
     kind: Metal3DataTemplate
     metadata:
@@ -151,11 +151,11 @@ return: |
           name: workload-cluster-provisioning-pool
         objectNames:
         - key: name
-          object: machine
+          object: baremetalhost
         - key: local-hostname
-          object: machine
+          object: baremetalhost
         - key: local_hostname
-          object: machine
+          object: baremetalhost
         prefixesFromIPPool:
         - key: provisioningCIDR
           name: workload-cluster-provisioning-pool
@@ -235,11 +235,11 @@ metaData:
     key: provisioningIP
   objectNames:
   - key: name
-    object: machine
+    object: baremetalhost
   - key: local-hostname
-    object: machine
+    object: baremetalhost
   - key: local_hostname
-    object: machine
+    object: baremetalhost
   prefixesFromIPPool:
   - kind: IPPool
     apiGroup: ipam.metal3.io
