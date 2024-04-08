@@ -171,7 +171,10 @@ capm3:
   provisioning_pool_interface: bond0
 #  primary_pool_interface: bond0.13
 
-baremetal_host_default: {}
+baremetal_host_default:
+  bmh_metadata:
+    labels:
+      host-type: generic
 #    credentials:
 #      username: Administrator
 #      password: admin
@@ -371,7 +374,7 @@ control_plane:
     # automatedCleaningMode: "metadata" # setting it to disabled means don’t perform [automated cleaning](https://docs.openstack.org/ironic/latest/admin/cleaning.html#automated-cleaning) for CP Machines, while metadata value enables automated cleaning
     hostSelector:  # criteria for matching labels on BareMetalHost objects; can be used to limit the set of available BareMetalHost objects chosen for this Machine type; see `kubectl explain metal3machinetemplate.spec.template.spec.hostSelector`
       matchLabels:
-        cluster-role: control-plane
+        host-type: generic
     networkData:
       provisioning_pool_interface: {}
         # routes:
@@ -488,7 +491,7 @@ machine_deployment_default: # set of default values for MachineDeployments
     # automatedCleaningMode: "metadata" # setting it to disabled means don’t perform [automated cleaning](https://docs.openstack.org/ironic/latest/admin/cleaning.html#automated-cleaning) for MD Machines, while metadata value enables automated cleaning
     hostSelector:  # criteria for matching labels on BareMetalHost objects; can be used to limit the set of available BareMetalHost objects chosen for this Machine type; see `kubectl explain metal3machinetemplate.spec.template.spec.hostSelector`
       matchLabels:
-        cluster-role: worker
+        host-type: generic
     networkData:
       provisioning_pool_interface: {}
         # routes:
