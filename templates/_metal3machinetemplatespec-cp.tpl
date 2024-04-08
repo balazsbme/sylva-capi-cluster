@@ -33,11 +33,11 @@ metaData:
     key: provisioningIP
   objectNames:
   - key: name
-    object: machine
+    object: baremetalhost
   - key: local-hostname
-    object: machine
+    object: baremetalhost
   - key: local_hostname
-    object: machine
+    object: baremetalhost
   prefixesFromIPPool:
   - kind: IPPool
     apiGroup: ipam.metal3.io
