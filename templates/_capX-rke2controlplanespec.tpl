@@ -22,6 +22,13 @@ agentConfig:
   kubelet:
     extraArgs:
       provider-id: "openstack:///{{`{{ ds.meta_data.uuid }}`}}"
+serverConfig:
+  tlsSan:
+    {{- if and .Values.cluster_public_ip (not (eq .Values.cluster_public_ip .Values.cluster_virtual_ip)) }}
+    - {{ .Values.cluster_virtual_ip }}
+    {{- else }}
+    []
+    {{- end }}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
   {{- if .Values.use_custom_rancher_dns_resolver }}
