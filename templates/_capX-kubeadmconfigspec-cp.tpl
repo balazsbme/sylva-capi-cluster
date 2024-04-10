@@ -40,8 +40,14 @@ joinConfiguration:
     kubeletExtraArgs:
       provider-id: openstack:///{{`{{ ds.meta_data.uuid }}`}}
     name: {{`'{{ ds.meta_data.name }}'`}}
-# TODO: check for CAPO why there's no clusterConfiguration
-clusterConfiguration: {}
+clusterConfiguration:
+  apiServer:
+    certSANs:
+      {{- if and .Values.cluster_public_ip (not (eq .Values.cluster_public_ip .Values.cluster_virtual_ip)) }}
+      - {{ .Values.cluster_virtual_ip }}
+      {{- else }}
+      []
+      {{- end }}
 ntp: {}
 preKubeadmCommands:
   - set -e

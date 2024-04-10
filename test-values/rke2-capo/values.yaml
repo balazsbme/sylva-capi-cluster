@@ -40,6 +40,7 @@ k8s_version: v1.26.9+rke2r1 # add "+rke2r1" for cabpr (RKE2) clusters
 control_plane_replicas: 1
 
 cluster_virtual_ip: 172.27.0.100 # use the .100 (or any other that wouldn't be assigned by Docker) IP from the local kind subnet, returned by: docker network inspect -f '{{json .}}' kind | jq -r .IPAM.Config[0].Subnet
+cluster_public_ip: 137.23.10.10 # emulate the usage of a floating ip
 
 machine_deployment_default:
   capo:
