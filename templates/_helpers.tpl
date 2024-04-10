@@ -260,12 +260,12 @@ Usage:
 {{- $dns_servers:= index . 1 -}}
 
 OS_DISTRIBUTOR=$(lsb_release -i | awk -F ' ' '{print $3}')
-if [[ "${OS_DISTRIBUTOR}" == "openSUSE" || "${OS_DISTRIBUTOR}" == "SUSE" ]]; then
+if [ "${OS_DISTRIBUTOR}" = "openSUSE" ] || [ "${OS_DISTRIBUTOR}" = "SUSE" ]; then
   ASSIGN_DNS_FROM_DHCP={{ $assign_dns_from_dhcp }}
   # for SUSE OS, the NETCONFIG_DNS_STATIC_SERVERS needs to be of form "1.1.1.1 8.8.8.8 8.8.4.4" if more IPs are to be used
   DNS_STATIC_SERVERS="{{ $dns_servers | join " " }}"
   DNS_POLICY="auto"
-  if [[ ! "${ASSIGN_DNS_FROM_DHCP}" == "true" ]]; then
+  if [ ! "${ASSIGN_DNS_FROM_DHCP}" = "true" ]; then
     DNS_POLICY="STATIC"
     sed -i "s/NETCONFIG_DNS_STATIC_SERVERS=.*/NETCONFIG_DNS_STATIC_SERVERS=${DNS_STATIC_SERVERS}/" /etc/sysconfig/network/config
   fi
