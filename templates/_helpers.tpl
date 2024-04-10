@@ -507,16 +507,30 @@ sylva_longhorn_disks="No disks can be added to CAPD node"
     {{- else if (eq $node_type "md") }}
       {{- $kubectl_command = "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig" -}}
     {{- end }}
-{{ printf "%s annotate node $(hostname) node.longhorn.io/default-disks-config=\"$sylva_longhorn_disks\"" $kubectl_command }}
   {{- else if (eq $bootstrap_provider "cabpk") }}
     {{- if (eq $node_type "cp") }}
       {{- $kubectl_command = "kubectl --kubeconfig /etc/kubernetes/admin.conf" -}}
     {{- else if (eq $node_type "md") }}
       {{- $kubectl_command = "kubectl --kubeconfig /etc/kubernetes/kubelet.conf" -}}
     {{- end }}
-{{ printf "%s annotate node $(hostname) node.longhorn.io/default-disks-config=\"$sylva_longhorn_disks\"" $kubectl_command }}
-{{ printf "%s label node $(hostname) node.longhorn.io/create-default-disk=config" $kubectl_command }}
   {{- end }}
+{{/* Wait for nodes prior to annotate them, we should use "kubectl wait --wait-for-creation" instead once https://github.com/kubernetes/kubernetes/pull/122994 will land */}}
+max_wait_secs=300
+start_time=$(date +%s)
+while true; do
+  current_time=$(date +%s)
+  if [ `expr $current_time - $start_time` -gt $max_wait_secs ]; then
+    echo "Waited for node \"$(hostname)\" to exist for $max_wait_secs seconds without luck. Returning with error."
+    exit 1
+  fi
+  if {{ $kubectl_command }} get node $(hostname) --request-timeout "5s" > /dev/null 2>&1; then
+    break
+  else
+    sleep 2
+  fi
+done
+{{ printf "%s label --overwrite node $(hostname) node.longhorn.io/create-default-disk=config" $kubectl_command }}
+{{ printf "%s annotate --overwrite node $(hostname) node.longhorn.io/default-disks-config=\"$sylva_longhorn_disks\"" $kubectl_command }}
 {{- end -}}
 
 {{/* Define "rancher_dns_resolver" to managment cluster IP if not already set. */}}
