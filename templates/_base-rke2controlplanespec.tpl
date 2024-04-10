@@ -37,6 +37,7 @@ serverConfig:
       {{ end -}}
   {{- end }}
 preRKE2Commands:
+  - set -e
   - | {{ tuple . .Values.control_plane.node_class | include "get_node_class_grub_command" | nindent 4 }}
   - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
   - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
