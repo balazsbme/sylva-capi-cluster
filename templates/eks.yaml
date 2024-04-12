@@ -4,8 +4,8 @@
 apiVersion: bootstrap.cluster.x-k8s.io/v1beta2
 kind: EKSConfig
 metadata:
-  #name: test-aws-md-0
-  name: {{ .Values.name }}-aws-md
+  name: test-aws-md-0
+  #name: {{ .Values.name }}-aws-md
   namespace: {{ .Release.Namespace }}
 spec:
   kubeletExtraArgs:
