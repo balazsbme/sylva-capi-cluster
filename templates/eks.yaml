@@ -1,0 +1,25 @@
+{{- if (tuple . "cluster-resource" | include "in-resource-groups") -}}
+{{ if eq .Values.capi_providers.infra_provider "capa" }}
+---
+apiVersion: bootstrap.cluster.x-k8s.io/v1beta2
+kind: EKSConfig
+metadata:
+  #name: test-aws-md-0
+  name: {{ .Values.name }}-aws-md
+  namespace: {{ .Release.Namespace }}
+spec:
+  kubeletExtraArgs:
+    node-labels: "rudimk.com/workload-kind=system"
+  files:
+    - append: true
+      contentFrom:
+        secret:
+          key: value
+          name: worker-private-efficient
+      path: /root/worker-private-efficient.sh
+      owner: "root:root"
+      permissions: "0770"
+  preBootstrapCommands:
+    - bash /root/worker-private-efficient.sh
+{{ end }}
+{{ end }}

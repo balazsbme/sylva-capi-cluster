@@ -45,7 +45,7 @@ spec:
     kind: AWSManagedControlPlane
 {{ end }}
 {{ if eq .Values.capi_providers.infra_provider "capa" }}
-    name: name-provided-cluster-control-plane
+    name: {{ .Values.name }}-control-plane
 {{ else }}
     name: {{ .Values.name }}-control-plane
 {{ end }}
@@ -68,7 +68,7 @@ spec:
     kind: AWSManagedCluster
 {{ end }}
 {{ if eq .Values.capi_providers.infra_provider "capa" }}
-    name: name-provided-cluster
+    name: {{ .Values.name }}
 {{ else }}
     name: {{ .Values.name }}
 {{ end }}
@@ -135,7 +135,7 @@ spec:
 apiVersion: {{ .Values.apiVersions.AWSManagedCluster }}
 kind: AWSManagedCluster
 metadata:
-  name: name-provided-cluster
+  name: {{ .Values.name }}
   namespace: {{ .Release.Namespace }}
 spec: {} 
 {{ end }}

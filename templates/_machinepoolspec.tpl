@@ -19,7 +19,6 @@ template:
         apiVersion: {{ $envAll.Values.apiVersions.EKSConfig }}
         kind: {{ $config_template_resource_kind }}
         name: {{ $config_template_resource_name }}
-      #dataSecretName: "worker-private-efficient"
     clusterName: {{ $envAll.Values.name }}
     infrastructureRef:
       apiVersion: {{ $envAll.Values.apiVersions.AWSMachinePool }}
