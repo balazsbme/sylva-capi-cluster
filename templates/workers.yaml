@@ -39,7 +39,6 @@ metadata:
   {{ $finalSpecs := mergeOverwrite $baseSpec ($machine_pool_def.machine_pool_spec | default dict) }}
   spec: {{ $finalSpecs | toYaml | nindent 2 }}
 {{ else }}
-{{ - end }}
 
 {{- range $machine_deployment_name, $machine_deployment_specs := .Values.machine_deployments }}
 
@@ -202,6 +201,7 @@ metadata:
 spec:
   template:
     spec: {{- $config_template_resource_template_spec | nindent 6 }}
+{{- end }}
 {{- end }}
 {{ end }}
 {{ end }}
