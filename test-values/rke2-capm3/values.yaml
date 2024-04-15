@@ -116,7 +116,6 @@ baremetal_hosts:
       labels:
         cluster-role: control-plane
     bmh_spec:
-      automatedCleaningMode: metadata
       bmc:
         address: redfish-virtualmedia://192.168.133.1:5000/redfish/v1/Systems/1
         disableCertificateVerification: true
@@ -137,7 +136,6 @@ baremetal_hosts:
       annotations:
         sylvaproject.org/default-longhorn-disks-config: '[ { "path":"/var/longhorn/disks/disk_by-path_pci-0000:18:00.0-scsi-0:3:111:0", "storageReserved":0, "allowScheduling":true, "tags":[ "ssd", "fast" ] }, { "path":"/var/longhorn/disks/sde", "storageReserved":0, "allowScheduling":true, "tags":[ "hdd", "slow" ] } ]'
     bmh_spec:
-      automatedCleaningMode: metadata
       bmc:
         address: redfish-virtualmedia://192.168.133.2:5000/redfish/v1/Systems/1
         disableCertificateVerification: true
