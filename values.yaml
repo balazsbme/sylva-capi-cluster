@@ -504,6 +504,10 @@ machine_deployment_default: # set of default values for MachineDeployments
     # primary_pool_interface: bond0.13
   network_interfaces: {} # set of default values for MachineDeployments network interfaces
 
+
+machine_pools:
+  replicas: 2
+
 machine_deployments: {} # set of MachineDeployments
   # md0:
   #   infra_provider: capo # capd, capo, capm3 or capv; defaults to `capi_providers.infra_provider`
