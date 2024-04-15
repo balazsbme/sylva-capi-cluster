@@ -6,7 +6,6 @@
   item by merging the machine_pool_default */}}
   {{- $machine_pool_def := dict -}}
   {{- $machine_pool_def := deepCopy ($envAll.Values.machine_pool_default | default dict) -}}
-  {{- $machine_pool_def := mergeOverwrite $machine_pool_def $machine_pool_specs -}}
 
   {{/*********** Prepare complete labels used in generated object */}}
   {{- $labels := dict -}}
