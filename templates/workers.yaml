@@ -1,7 +1,6 @@
 {{ if eq .Values.capi_providers.infra_provider "capa" }}
 {{- $envAll := . }}
 {{- if tuple . "base" | include "in-resource-groups" }}
-{{- range $machine_pool_name, $machine_pool_specs := .Values.machine_pool }}
 
   {{/*********** Finalize the definition of the machine_deployments.X
   item by merging the machine_pool_default */}}
@@ -42,7 +41,6 @@ metadata:
     {{ $baseSpec :=  tuple $envAll $machine_pool_def $config_template_resource_kind $config_template_resource_name $machine_pool_name | include "MachinePoolSpec" | indent 0 | fromYaml }}
     {{ $finalSpecs := mergeOverwrite $baseSpec ($machine_pool_def.machine_pool_spec | default dict) }}
 spec: {{ $finalSpecs | toYaml | nindent 2 }}
-{{ end }}
 {{ else }}
 {{- $envAll := . }}
 {{- if tuple . "base" | include "in-resource-groups" }}
