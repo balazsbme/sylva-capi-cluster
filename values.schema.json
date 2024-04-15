@@ -1873,12 +1873,6 @@
     },
     "machine_pools": {
       "type": "object",
-      "patternProperties": {
-        "^[a-z0-9][a-z0-9-]*[a-z0-9]$": null
-      },
-      "required": [
-        "replicas"
-      ],
       "properties": {
         "replicas": {
           "type": "integer"
