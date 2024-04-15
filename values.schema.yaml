@@ -1434,7 +1434,7 @@ properties:
 
       "^[a-z0-9][a-z0-9-]*[a-z0-9]$":  # -------------------------------
         allOf:
-          - $ref: "#/$defs/machine-deployment"
+          - $ref: "#/$defs/machine-pool"
           - required:
             - replicas
 
