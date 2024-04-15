@@ -1,27 +1,47 @@
 {{ if eq .Values.capi_providers.infra_provider "capa" }}
+{{- $envAll := . }}
+{{- if tuple . "base" | include "in-resource-groups" }}
+{{- range $machine_deployment_name, $machine_deployment_specs := .Values.machine_deployments }}
+
+  {{/*********** Finalize the definition of the machine_deployments.X
+  item by merging the machine_deployment_default */}}
+  {{- $machine_pool_def := dict -}}
+  {{- $machine_pool_def := deepCopy ($envAll.Values.machine_pool_default | default dict) -}}
+  {{- $machine_pool_def := mergeOverwrite $machine_pool_def $machine_pool_specs -}}
+
+  {{/*********** Prepare complete labels used in generated object */}}
+  {{- $labels := dict -}}
+  {{- $labels := deepCopy ($machine_pool_def | dig "metadata" "labels" dict) -}}
+  {{- $_ := mergeOverwrite $labels (include "sylva-capi-cluster.labels" $envAll | fromYaml) -}}
+
+  {{- $config_template_resource_kind := "" }}
+  {{- $config_template_helm_include := "" }}
+  {{- if eq $envAll.Values.capi_providers.bootstrap_provider "cabpr" -}}
+    {{ $config_template_resource_kind = "RKE2ConfigTemplate" -}}
+    {{ $config_template_helm_include = "RKE2ConfigTemplateSpec" -}}
+  {{- else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpk" -}}
+    {{ $config_template_resource_kind = "KubeadmConfigTemplate" -}}
+    {{ $config_template_helm_include = "KubeadmConfigTemplateSpec" -}}
+  {{- else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpe" -}}
+    {{ $config_template_resource_kind = "EKSConfigTemplate" -}}
+    {{ $config_template_helm_include = "EKSConfigTemplateSpec" -}}
+  {{- end -}}
+
+  {{- $config_template_resource_template_spec := tuple $envAll $machine_pool_def | include $config_template_helm_include }}
+  {{- $config_template_resource_name := printf "%s-%s-%s" $envAll.Values.name $machine_pool_name ($config_template_resource_template_spec | sha1sum | trunc 10) }}
 
 apiVersion: cluster.x-k8s.io/v1beta1
 kind: MachinePool
 metadata:
-  name: workload-capa-pool-0
-  namespace: workload-capa
-spec:
-  clusterName: workload-capa
-  replicas: 2
-  template:
-    spec:
-      bootstrap:
-        configRef:
-          apiVersion: bootstrap.cluster.x-k8s.io/v1beta2
-          kind: EKSConfig
-          name: test-aws-md-0
-        #dataSecretName: "worker-private-efficient"
-      clusterName: name-provided-cluster
-      infrastructureRef:
-        apiVersion: infrastructure.cluster.x-k8s.io/v1beta2
-        kind: AWSMachinePool
-        name: worker-private-efficient
-
+  name: {{ $envAll.Values.name }}-{{ $machine_pool_name }}
+  namespace: {{ $envAll.Release.Namespace }}
+  labels:
+    cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
+{{ $labels | toYaml | indent 4 }}
+    annotations: {{ $machine_pool_def | dig "metadata" "annotations" dict | toYaml | nindent 4 }}
+    {{ $baseSpec :=  tuple $envAll $machine_pool_def $config_template_resource_kind $config_template_resource_name $machine_pool_name | include "MachinePoolSpec" | indent 0 | fromYaml }}
+    {{ $finalSpecs := mergeOverwrite $baseSpec ($machine_pool_def.machine_pool_spec | default dict) }}
+spec: {{ $finalSpecs | toYaml | nindent 2 }}
 {{ else }}
 {{- $envAll := . }}
 {{- if tuple . "base" | include "in-resource-groups" }}
