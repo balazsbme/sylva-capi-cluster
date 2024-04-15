@@ -740,6 +740,30 @@ $defs:
           - $ref: "#/$defs/capv-network-interfaces"
           - $ref: "#/$defs/capo-network-interfaces"
 
+  machine-pool:
+    type: object
+    additionalProperties: false
+    properties:
+
+      machine_pool_spec:  # -------------------------------
+        type: "object"
+
+      infra_provider:  # -------------------------------
+        type: string
+
+      replicas:  # -------------------------------
+        type: integer
+
+      metadata:  # -------------------------------
+        type: object
+        properties:
+
+          labels:  # -------------------------------
+            type: object
+
+          annotations:  # -------------------------------
+            type: object
+
   node_class:
     type: object
     additionalProperties: false
@@ -1392,6 +1416,19 @@ properties:
     $ref: "#/$defs/machine-deployment"
 
   machine_deployments: # -------------------------------
+    type: object
+    patternProperties:
+
+      "^[a-z0-9][a-z0-9-]*[a-z0-9]$":  # -------------------------------
+        allOf:
+          - $ref: "#/$defs/machine-deployment"
+          - required:
+            - replicas
+
+  machine_pool_default: # -------------------------------
+    $ref: "#/$defs/machine-pool"
+
+  machine_pools: # -------------------------------
     type: object
     patternProperties:
 
