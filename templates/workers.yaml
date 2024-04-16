@@ -11,8 +11,7 @@
   {{ $config_template_resource_kind = "KubeadmConfigTemplate" -}}
   {{ $config_template_helm_include = "KubeadmConfigTemplateSpec" -}}
 {{- else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpe" -}}
-  {{ $config_template_resource_kind = "EKSConfigTemplate" -}}
-  {{ $config_template_helm_include = "EKSConfigTemplateSpec" -}}
+  {{ $config_template_resource_kind = "EKSConfig" -}}
 {{- end -}}
 
 apiVersion: cluster.x-k8s.io/v1beta1
