@@ -41,6 +41,9 @@ cluster_pods_cidrs: # network ranges (in CIDR notation) from which Pod networks 
 
 calico_wireguard_enabled: true # enable Calico encryption
 
+calico_autodetection_method: {} # autodetection method used by calico to choose on which interface to bind
+  # defaults to canReach: `cluster_virtual_ip` for management or `mgmt_cluster_ip` for workload cluster
+
 enable_longhorn: false
 
 prevent_deletion: false
