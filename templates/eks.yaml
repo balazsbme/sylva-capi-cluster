@@ -34,7 +34,7 @@ stringData:
     set -ex
     echo "Starting User Data Execution"
     export region_code="eu-west-3"
-    export cluster_name="name-provided-cluster"
+    export cluster_name="sample-workload-cluster"
     export account_id="975049989888"
     echo "${region_code}"
     echo "${cluster_name}"
