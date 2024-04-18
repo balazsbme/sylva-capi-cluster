@@ -267,7 +267,7 @@ if [ "${OS_DISTRIBUTOR}" = "openSUSE" ] || [ "${OS_DISTRIBUTOR}" = "SUSE" ]; the
   DNS_POLICY="auto"
   if [ ! "${ASSIGN_DNS_FROM_DHCP}" = "true" ]; then
     DNS_POLICY="STATIC"
-    sed -i "s/NETCONFIG_DNS_STATIC_SERVERS=.*/NETCONFIG_DNS_STATIC_SERVERS=${DNS_STATIC_SERVERS}/" /etc/sysconfig/network/config
+    sed -i "s/NETCONFIG_DNS_STATIC_SERVERS=.*/NETCONFIG_DNS_STATIC_SERVERS=\"${DNS_STATIC_SERVERS}\"/" /etc/sysconfig/network/config
   fi
     sed -i "s/NETCONFIG_DNS_POLICY=.*/NETCONFIG_DNS_POLICY=${DNS_POLICY}/" /etc/sysconfig/network/config
     netconfig update -f
