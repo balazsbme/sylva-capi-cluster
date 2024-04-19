@@ -115,7 +115,7 @@ Create the Kubernetes manifest for kubeadm VIP .yaml file
 Create the Kubernetes manifest for RKE2 MetalLB .yaml file
 */}}
 {{- define "kubernetes_rke2_metallb" -}}
-- path: /var/lib/rancher/rke2/server/manifests/metallb.yaml
+- path: /var/lib/rancher/rke2/server/sylva-manifests/metallb.yaml
   owner: "root:root"
   permissions: "0644"
   content: |
@@ -172,6 +172,10 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
               key: node-role.kubernetes.io/master
             - effect: NoSchedule
               key: node-role.kubernetes.io/control-plane
+- path: /var/lib/rancher/rke2/server/sylva-manifests/metallb-resources.yaml
+  owner: "root:root"
+  permissions: "0644"
+  content: |
       ---
       apiVersion: metallb.io/v1beta1
       kind: IPAddressPool
