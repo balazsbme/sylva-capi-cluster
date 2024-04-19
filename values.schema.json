@@ -1629,6 +1629,9 @@
     "metallb_helm_extra_ca_certs": {
       "type": "string"
     },
+    "set_loadBalancerClass": {
+      "type": "boolean"
+    },
     "loadBalancerClass": {
       "type": "string"
     },

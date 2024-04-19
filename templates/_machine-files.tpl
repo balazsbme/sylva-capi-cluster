@@ -144,7 +144,7 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         repoCA: |- {{ .Values.metallb_helm_extra_ca_certs | nindent 10 }}
         {{- end }}
         valuesContent: |-
-          {{- if .Values.loadBalancerClass }}
+          {{- if .Values.set_loadBalancerClass }}
           loadBalancerClass: {{ .Values.loadBalancerClass }}
           {{- end }}
           controller:
@@ -288,7 +288,7 @@ Create the Kubernetes manifest for RKE2 VIP .yaml file
           metallb.universe.tf/allow-shared-ip: cluster-external-ip
       spec:
         type: LoadBalancer
-        {{- if .Values.loadBalancerClass }}
+        {{- if .Values.set_loadBalancerClass }}
         loadBalancerClass: {{ .Values.loadBalancerClass }}
         {{- end }}
         loadBalancerIP: {{ .Values.cluster_virtual_ip }}
