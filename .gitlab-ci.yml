@@ -81,6 +81,7 @@ check-docs-markdown:
 helm-lint:
   extends: .lint-base
   script:
+    - helm dependencies update
     - helm lint . --values test-values/base/values.yaml
 
 helm-yamllint:

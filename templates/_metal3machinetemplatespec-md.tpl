@@ -21,7 +21,7 @@ template:
 {{- $machine_provisioning_pool_interface := index . 3 -}}
 {{- $machine_primary_pool_interface := index . 4 -}}
 {{- $machine_networkData := (index . 5).networkData -}}
-apiVersion: {{ $envAll.Values.apiVersions.Metal3DataTemplate }}
+apiVersion: {{ include "getApiVersion" "Metal3DataTemplate" }}
 kind: Metal3DataTemplate
 metadata:
   name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces $machine_provisioning_pool_interface $machine_primary_pool_interface $machine_networkData | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}

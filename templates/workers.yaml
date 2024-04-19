@@ -63,7 +63,7 @@
   {{- $config_template_resource_name := printf "%s-%s-%s" $envAll.Values.name $machine_deployment_name ($config_template_resource_template_spec | sha1sum | trunc 10) }}
 
 ---
-apiVersion: {{ $envAll.Values.apiVersions.MachineDeployment }}
+apiVersion: {{ include "getApiVersion" "MachineDeployment" }}
 kind: MachineDeployment
 metadata:
   name: {{ $envAll.Values.name }}-{{ $machine_deployment_name }}
@@ -84,7 +84,7 @@ both owned by one common Cluster.cluster.x-k8s.io resource */}}
 {{ if not (eq $machine_deployment_def.infra_provider $envAll.Values.capi_providers.infra_provider) }}
 ---
 {{ if eq $machine_deployment_def.infra_provider "capd" }}
-apiVersion: {{ $envAll.Values.apiVersions.DockerCluster }}
+apiVersion: {{ include "getApiVersion" "DockerCluster" }}
 kind: DockerCluster
 metadata:
   name: {{ $envAll.Values.name }}
@@ -94,7 +94,7 @@ spec:
     host: {{ $envAll.Values.cluster_virtual_ip }}
     port: 6443
 {{ else if eq $machine_deployment_def.infra_provider "capo" }}
-apiVersion: {{ $envAll.Values.apiVersions.OpenStackCluster }}
+apiVersion: {{ include "getApiVersion" "OpenStackCluster" }}
 kind: OpenStackCluster
 metadata:
   name: {{ $envAll.Values.name }}
@@ -117,7 +117,7 @@ spec:
   controlPlaneAvailabilityZones: {{ $envAll.Values.capo.control_plane_az | toJson }}
 {{ end }}
 {{ else if eq $machine_deployment_def.infra_provider "capv" }}
-apiVersion: {{ $envAll.Values.apiVersions.VSphereCluster }}
+apiVersion: {{ include "getApiVersion" "VSphereCluster" }}
 kind: VSphereCluster
 metadata:
   name: {{ $envAll.Values.name }}
@@ -132,7 +132,7 @@ spec:
   server: {{ $envAll.Values.capv.server }}
   thumbprint: {{ $envAll.Values.capv.tlsThumbprint }}
 {{ else if eq $machine_deployment_def.infra_provider "capm3" }}
-apiVersion: {{ $envAll.Values.apiVersions.Metal3Cluster }}
+apiVersion: {{ include "getApiVersion" "Metal3Cluster" }}
 kind: Metal3Cluster
 metadata:
   name: {{ $envAll.Values.name }}
@@ -147,7 +147,7 @@ spec:
 ---
 {{ tuple $envAll $machine_deployment_name $machine_deployment_def $labels | include "XMachineTemplate-MD" }}
 ---
-apiVersion: {{ index $envAll.Values.apiVersions $config_template_resource_kind }}
+apiVersion: {{ include "getApiVersion" $config_template_resource_kind }}
 kind: {{ $config_template_resource_kind }}
 metadata:
   name: {{ $config_template_resource_name }}

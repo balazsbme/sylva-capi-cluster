@@ -832,6 +832,9 @@ required:
 
 properties:
 
+  sylva-library:
+    type: object
+
   name:  # -------------------------------
     type: string
     format: hostname
@@ -1470,12 +1473,12 @@ properties:
                     required:
                       - address
 
-  apiVersions: # -------------------------------
-    type: object
-    additionalProperties: false
-    patternProperties:
-      ^[A-Za-z0-9]+$:
-        type: string
+  # apiVersions: # ------------------------------- handled in separated sylva-library
+  #   type: object
+  #   additionalProperties: false
+  #   patternProperties:
+  #     ^[A-Za-z0-9]+$:
+  #       type: string
 
   audit_policies: # -------------------------------
     type: object
