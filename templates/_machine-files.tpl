@@ -232,7 +232,7 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
 */}}
 {{- define "kubernetes_rke2_metallb_l3" -}}
 {{- if .Values.metallb.bgp_lbs }}
-- path: /var/lib/rancher/rke2/server/manifests/metallb-l3.yaml
+- path: /var/lib/rancher/rke2/server/sylva-manifests/metallb-l3.yaml
   owner: "root:root"
   permissions: "0644"
   content: |
@@ -275,7 +275,7 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
 Create the Kubernetes manifest for RKE2 VIP .yaml file
 */}}
 {{- define "kubernetes_rke2_vip" -}}
-- path: /var/lib/rancher/rke2/server/manifests/kubernetes-vip.yaml
+- path: /var/lib/rancher/rke2/server/sylva-manifests/kubernetes-vip.yaml
   owner: "root:root"
   permissions: "0644"
   content: |
