@@ -276,13 +276,24 @@ fi
 
 
 {{/*
-Check the air_gapped RKE2 version matches the requested one
+Check the air_gapped RKE2 version matches the requested one and the present of rke2_artifacts
 */}}
 {{- define "check-rke2-version" -}}
-tar -zxvf /opt/rke2-artifacts/rke2.linux-amd64.tar.gz bin/rke2
-rke2version=$(./bin/rke2 -v | head -1 | cut -d " " -f 3)
-if [ "$rke2version" != "{{ .Values.k8s_version }}" ]; then
-  echo "ERROR: Local RKE2 version $rke2version is different than the expected {{ .Values.k8s_version }}" && exit 1
+if [ -d /opt/rke2-artifacts ]; then
+  tar -zxvf /opt/rke2-artifacts/rke2.linux-amd64.tar.gz bin/rke2
+  rke2version=$(./bin/rke2 -v | head -1 | cut -d " " -f 3)
+  if [ "$rke2version" != "{{ .Values.k8s_version }}" ]; then
+    {{- if .Values.air_gapped  }}
+    echo "ERROR: Local RKE2 version $rke2version is different than the expected {{ .Values.k8s_version }}" && exit 1
+    {{- else }}
+    echo "WARNING: Ignoring local RKE2 artifacts because local version $rke2version is different than the expected {{ .Values.k8s_version }}"
+    mv /opt/rke2-artifacts/rke2.linux-amd64.tar.gz /opt/rke2-artifacts/rke2-wrong-version.linux-amd64.tar.gz
+    rm -rf bin/rke2
+    {{- end  }}
+  else
+    echo "exporting INSTALL_RKE2_ARTIFACT_PATH so that RKE2 installation will be done from binaries in /opt/rke2-artifacts"
+    export INSTALL_RKE2_ARTIFACT_PATH=/opt/rke2-artifacts
+  fi
 fi
 {{- end -}}
 

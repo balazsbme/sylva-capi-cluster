@@ -53,9 +53,7 @@ preRKE2Commands:
   {{/*
   Verify if the local binaries are the same version as the requested one and delete the installer if they are not
   */}}
-  {{- if .Values.air_gapped }}
-  - | {{ include "check-rke2-version" . | nindent 4 }}
-  {{- end }}
+  - | {{- include "check-rke2-version" . | nindent 4 }}
 files:
 {{ $rke2cpfiles := list }}
 {{- $rke2cpfiles = include "rke2-kubelet-config-file" (tuple . "kubelet_config_file_options" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | append $rke2cpfiles -}}
