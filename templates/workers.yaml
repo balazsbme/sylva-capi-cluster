@@ -37,6 +37,85 @@ spec:
         apiVersion: {{ $envAll.Values.apiVersions.AWSMachinePool }}
         kind: AWSMachinePool
         name: worker-private-efficient
+
+---
+apiVersion: bootstrap.cluster.x-k8s.io/v1beta2
+kind: EKSConfig
+metadata:
+  name: test-aws-md-0
+  namespace: {{ .Release.Namespace }}
+spec:
+  kubeletExtraArgs:
+    node-labels: "rudimk.com/workload-kind=system"
+  files:
+    - append: true
+      contentFrom:
+        secret:
+          key: value
+          name: worker-private-efficient
+      path: /root/worker-private-efficient.sh
+      owner: "root:root"
+      permissions: "0770"
+  preBootstrapCommands:
+    - bash /root/worker-private-efficient.sh
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: "worker-private-efficient"
+  namespace: {{ .Release.Namespace }}
+type: Opaque
+stringData:
+  value: |
+    #!/bin/bash
+    set -ex
+    echo "Starting User Data Execution"
+    export region_code="eu-west-3"
+    export cluster_name="sample-workload-cluster"
+    export account_id="975049989888"
+    echo "${region_code}"
+    echo "${cluster_name}"
+    echo "${account_id}"
+    echo "Installing AWS CLI"
+    aws --version
+
+    API_SERVER_URL=$(aws eks describe-cluster --region $region_code --name $cluster_name --query "cluster.endpoint" --output text)
+    echo $API_SERVER_URL
+    CLUSTER_CA=$(aws eks describe-cluster --region $region_code --name $cluster_name --query "cluster.certificateAuthority.data" --output text)
+    echo $CLUSTER_CA
+    #/etc/eks/bootstrap.sh $cluster_name --kubelet-extra-args '--node-labels=is_worker=true,is_cuup=true,sriov=enabled --max-pods=800 --cpu-manager-policy=static --reserved-cpus=0-1 --topology-manager-policy=single-numa-node --cpu-manager-policy=static' --b64-cluster-ca $CLUSTER_CA --apiserver-endpoint $API_SERVER_URL
+
+    ##############Attaching Network Interface#################
+    count=1
+    while [ ${count} -lt 10 ]
+    do
+       INSTANCE_ID=$(curl -s http://169.254.169.254/latest/meta-data/instance-id)
+       SUBNET_ID=$(aws ec2 describe-subnets --filters "Name=tag:Name,Values=casa-mults-N3-subnet-0" --query "Subnets[*].SubnetId" --output text)
+       SG_ID=$(aws ec2 describe-security-groups --filters "Name=tag:aws:eks:cluster-name,Values=sample-workload-cluster" --query "SecurityGroups[*].GroupId" --output text)
+       if [ -z "$SUBNET_ID" ] || [ -z "SG_ID" ]
+       then
+           echo "one of the ID is blank $SUBNET_ID and $SG_ID"
+       else
+           break
+       fi
+       count=$(( $count + 1 ))
+    done
+    echo $SUBNET_ID
+    echo $SG_ID
+
+    ENI_ID=$(aws ec2 create-network-interface --subnet-id $SUBNET_ID --description "n3 extra interface" --groups $SG_ID --query "NetworkInterface.NetworkInterfaceId" --tag-specifications ResourceType=network-interface,Tags='[{Key=node.k8s.amazonaws.com/no_manage,Value=true}]' | tr -d '"')
+    ATTACH_ID=$(aws ec2 attach-network-interface --region $region_code --instance-id $INSTANCE_ID --device-index 1 --network-interface-id $ENI_ID --query "AttachmentId" --output text)
+
+
+    aws ec2 modify-network-interface-attribute --network-interface-id ${ENI_ID} --no-source-dest-check
+    aws ec2 modify-network-interface-attribute --attachment "AttachmentId"="${ATTACH_ID}","DeleteOnTermination"="True" --network-interface-id ${ENI_ID}
+    ###########################################################
+
+    #/etc/eks/bootstrap.sh $cluster_name --kubelet-extra-args '--node-labels=is_worker=true,is_cuup=true,sriov=enabled --max-pods=800 --cpu-manager-policy=static --reserved-cpus=0-1 --topology-manager-policy=single-numa-node --cpu-manager-policy=static' --b64-cluster-ca $CLUSTER_CA --apiserver-endpoint $API_SERVER_URL
+
+
+
 {{ else }}
 {{- range $machine_deployment_name, $machine_deployment_specs := .Values.machine_deployments }}
 
