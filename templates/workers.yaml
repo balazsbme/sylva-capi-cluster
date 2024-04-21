@@ -44,6 +44,8 @@ kind: EKSConfig
 metadata:
   name: test-aws-md-0
   namespace: {{ .Release.Namespace }}
+  labels:
+    cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
 spec:
   kubeletExtraArgs:
     node-labels: "rudimk.com/workload-kind=system"
@@ -65,6 +67,8 @@ kind: Secret
 metadata:
   name: "worker-private-efficient"
   namespace: {{ .Release.Namespace }}
+  labels:
+    cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
 type: Opaque
 stringData:
   value: |
