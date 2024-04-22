@@ -3,10 +3,6 @@
 apiVersion: {{ .Values.apiVersions.AWSManagedControlPlane }}
 kind: AWSManagedControlPlane
 metadata:
-{{- if .Values.prevent_deletion }}
-  annotations:
-    "helm.sh/resource-policy": keep
-{{- end }}
   name: {{ .Values.name }}-control-plane
   namespace: {{ .Release.Namespace }}
 spec:

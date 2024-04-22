@@ -19,8 +19,6 @@ kind: MachinePool
 metadata:
   name: {{ $envAll.Values.name }}-pool-0
   namespace: {{ $envAll.Release.Namespace }}
-  labels:
-    cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
 spec:
   clusterName: {{ $envAll.Values.name }}
   replicas: {{ .Values.machine_pools.replicas }}
@@ -44,8 +42,6 @@ kind: EKSConfig
 metadata:
   name: test-aws-md-0
   namespace: {{ .Release.Namespace }}
-  labels:
-    cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
 spec:
   kubeletExtraArgs:
     node-labels: "rudimk.com/workload-kind=system"
@@ -67,8 +63,6 @@ kind: Secret
 metadata:
   name: "worker-private-efficient"
   namespace: {{ .Release.Namespace }}
-  labels:
-    cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
 type: Opaque
 stringData:
   value: |
