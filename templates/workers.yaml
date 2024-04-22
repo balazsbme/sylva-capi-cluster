@@ -14,55 +14,71 @@
   {{ $config_template_resource_kind = "EKSConfig" -}}
 {{- end -}}
 
+---
 apiVersion: cluster.x-k8s.io/v1beta1
 kind: MachinePool
 metadata:
-  name: {{ $envAll.Values.name }}-pool-0
+  name: name-provided-cluster-pool-0
   namespace: {{ $envAll.Release.Namespace }}
 spec:
-  clusterName: {{ $envAll.Values.name }}
-  replicas: {{ .Values.machine_pools.replicas }}
+  clusterName: {{ .Values.name }}
+  replicas: 2
   template:
     spec:
       bootstrap:
         configRef:
-          apiVersion: {{ $envAll.Values.apiVersions.EKSConfig }}
-          kind: {{ $config_template_resource_kind }}
+          apiVersion: bootstrap.cluster.x-k8s.io/v1beta2
+          kind: EKSConfig
           name: test-aws-md-0
         #dataSecretName: "worker-private-efficient"
-      clusterName: {{ $envAll.Values.name }}
+      clusterName: {{ .Values.name }}
       infrastructureRef:
-        apiVersion: {{ $envAll.Values.apiVersions.AWSMachinePool }}
+        apiVersion: infrastructure.cluster.x-k8s.io/v1beta2
         kind: AWSMachinePool
         name: worker-private-efficient
-
 ---
-apiVersion: bootstrap.cluster.x-k8s.io/v1beta2
-kind: EKSConfig
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta2
+kind: AWSMachinePool
 metadata:
-  name: test-aws-md-0
-  namespace: {{ .Release.Namespace }}
+  name: worker-private-efficient
+  namespace: {{ $envAll.Release.Namespace }}
 spec:
-  kubeletExtraArgs:
-    node-labels: "rudimk.com/workload-kind=system"
-  files:
-    - append: true
-      contentFrom:
-        secret:
-          key: value
-          name: worker-private-efficient
-      path: /root/worker-private-efficient.sh
-      owner: "root:root"
-      permissions: "0770"
-  preBootstrapCommands:
-    - bash /root/worker-private-efficient.sh
-
+  awsLaunchTemplate:
+    additionalSecurityGroups:
+    - filters:
+      - name: tag:aws:eks:cluster-name
+        values:
+        - {{ .Values.name }}
+    ami:
+      id: ami-099fc54196cc99176
+    iamInstanceProfile: nodes.cluster-api-provider-aws.sigs.k8s.io
+    instanceType: t3a.large
+    rootVolume:
+      deviceName: /dev/sda1
+      encrypted: true
+      iops: 16000
+      size: 100
+      throughput: 1000
+      type: gp3
+    sshKeyName: "capi-server"
+  capacityRebalance: true
+  defaultCoolDown: 5m0s
+  maxSize: 3
+  minSize: 1
+  subnets:
+  - filters:
+    - name: availability-zone-id
+      values:
+      - euw3-az1
+    - name: tag:Name
+      values:
+      - casa-wnodk1-subnet-0
 ---
 apiVersion: v1
 kind: Secret
 metadata:
   name: "worker-private-efficient"
-  namespace: {{ .Release.Namespace }}
+  namespace: {{ $envAll.Release.Namespace }}
 type: Opaque
 stringData:
   value: |
@@ -70,7 +86,7 @@ stringData:
     set -ex
     echo "Starting User Data Execution"
     export region_code="eu-west-3"
-    export cluster_name="sample-workload-cluster"
+    export cluster_name="workload-capa"
     export account_id="975049989888"
     echo "${region_code}"
     echo "${cluster_name}"
@@ -90,7 +106,7 @@ stringData:
     do
        INSTANCE_ID=$(curl -s http://169.254.169.254/latest/meta-data/instance-id)
        SUBNET_ID=$(aws ec2 describe-subnets --filters "Name=tag:Name,Values=casa-mults-N3-subnet-0" --query "Subnets[*].SubnetId" --output text)
-       SG_ID=$(aws ec2 describe-security-groups --filters "Name=tag:aws:eks:cluster-name,Values=sample-workload-cluster" --query "SecurityGroups[*].GroupId" --output text)
+       SG_ID=$(aws ec2 describe-security-groups --filters "Name=tag:aws:eks:cluster-name,Values=workload-capa" --query "SecurityGroups[*].GroupId" --output text)
        if [ -z "$SUBNET_ID" ] || [ -z "SG_ID" ]
        then
            echo "one of the ID is blank $SUBNET_ID and $SG_ID"
@@ -105,13 +121,31 @@ stringData:
     ENI_ID=$(aws ec2 create-network-interface --subnet-id $SUBNET_ID --description "n3 extra interface" --groups $SG_ID --query "NetworkInterface.NetworkInterfaceId" --tag-specifications ResourceType=network-interface,Tags='[{Key=node.k8s.amazonaws.com/no_manage,Value=true}]' | tr -d '"')
     ATTACH_ID=$(aws ec2 attach-network-interface --region $region_code --instance-id $INSTANCE_ID --device-index 1 --network-interface-id $ENI_ID --query "AttachmentId" --output text)
 
-
     aws ec2 modify-network-interface-attribute --network-interface-id ${ENI_ID} --no-source-dest-check
     aws ec2 modify-network-interface-attribute --attachment "AttachmentId"="${ATTACH_ID}","DeleteOnTermination"="True" --network-interface-id ${ENI_ID}
     ###########################################################
 
     #/etc/eks/bootstrap.sh $cluster_name --kubelet-extra-args '--node-labels=is_worker=true,is_cuup=true,sriov=enabled --max-pods=800 --cpu-manager-policy=static --reserved-cpus=0-1 --topology-manager-policy=single-numa-node --cpu-manager-policy=static' --b64-cluster-ca $CLUSTER_CA --apiserver-endpoint $API_SERVER_URL
-
+---
+apiVersion: bootstrap.cluster.x-k8s.io/v1beta2
+kind: EKSConfig
+metadata:
+  name: test-aws-md-0
+  namespace: {{ $envAll.Release.Namespace }}
+spec:
+  kubeletExtraArgs:
+    node-labels: "rudimk.com/workload-kind=system"
+  files:
+    - append: true
+      contentFrom:
+        secret:
+          key: value
+          name: worker-private-efficient
+      path: /root/worker-private-efficient.sh
+      owner: "root:root"
+      permissions: "0770"
+  preBootstrapCommands:
+    - bash /root/worker-private-efficient.sh
 
 
 {{ else }}
