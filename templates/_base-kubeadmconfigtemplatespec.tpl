@@ -40,6 +40,7 @@ files:
 {{- else }}
         []
 {{- end }}
+verbosity: 5
 postKubeadmCommands:
   - set -e
   {{- if $envAll.Values.enable_longhorn }}

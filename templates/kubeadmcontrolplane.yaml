@@ -76,6 +76,7 @@ spec:
       {{- $cp_additional_commands.pre_bootstrap_commands | toYaml | nindent 6 }}
     {{- end }}
     files: {{ concat $base.files $infra.files | default list | toYaml | nindent 6 }}
+    verbosity: 5
     postKubeadmCommands:
       {{ $base_merged_infra.postKubeadmCommands | toYaml | nindent 6 }}
     {{- if $cp_additional_commands.post_bootstrap_commands }}
