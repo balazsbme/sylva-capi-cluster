@@ -372,6 +372,19 @@ Create the proxy settings file for env vars
 {{- end }}
 
 {{/*
+Create the proxy settings file for env vars
+*/}}
+{{- define "env_proxy" }}
+- path: /etc/environment
+  owner: root:root
+  permissions: "0644"
+  content: |
+    HTTP_PROXY={{ .Values.proxies.http_proxy }}
+    HTTPS_PROXY={{ .Values.proxies.https_proxy }}
+    NO_PROXY={{ .Values.proxies.no_proxy }}
+{{- end }}
+
+{{/*
 Configure rke2-calico HelmChart to tolerate node.cloudprovider.kubernetes.io/uninitialized and enable wireguard
 */}}
 {{- define "rke2_calico_helm_chart_config" }}
