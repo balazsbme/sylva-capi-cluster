@@ -359,6 +359,19 @@ Create the RKE2-agent containerd proxy settings file
 {{- end }}
 
 {{/*
+Create the proxy settings file for env vars
+*/}}
+{{- define "rke2_env_proxy" }}
+- path: /usr/local/lib/systemd/system/rke2-server.env
+  owner: root:root
+  permissions: "0644"
+  content: |
+    HTTP_PROXY={{ .Values.proxies.http_proxy }}
+    HTTPS_PROXY={{ .Values.proxies.https_proxy }}
+    NO_PROXY={{ .Values.proxies.no_proxy }}
+{{- end }}
+
+{{/*
 Configure rke2-calico HelmChart to tolerate node.cloudprovider.kubernetes.io/uninitialized and enable wireguard
 */}}
 {{- define "rke2_calico_helm_chart_config" }}

@@ -68,6 +68,9 @@ files:
 {{- if $envAll.Values.proxies.http_proxy }}
     {{- $rke2ctfiles = include "rke2_agent_containerd_proxy" $envAll | append $rke2ctfiles -}}
 {{- end }}
+{{- if $envAll.Values.proxies.http_proxy }}
+    {{- $rke2ctfiles = include "rke2_env_proxy" $envAll | append $rke2ctfiles -}}
+{{- end }}
 {{- $rke2ctfiles = include "rke2-kubelet-config-file" (tuple $envAll "kubelet_config_file_options" $machine_node_class | include "get_node_class_argument" | fromYaml) | append $rke2ctfiles -}}
 
 {{- $additional_files := mergeOverwrite (deepCopy $envAll.Values.additional_files) $machine_additional_files }}

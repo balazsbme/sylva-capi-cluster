@@ -69,6 +69,10 @@ files:
     {{- $rke2cpfiles = include "rke2_server_containerd_proxy" . | append $rke2cpfiles -}}
     {{- $rke2cpfiles = include "rke2_agent_containerd_proxy" . | append $rke2cpfiles -}}
 {{- end }}
+{{- if .Values.proxies.http_proxy }}
+    {{- $rke2cpfiles = include "rke2_env_proxy" . | append $rke2cpfiles -}}
+    {{- $rke2cpfiles = include "rke2_env_proxy" . | append $rke2cpfiles -}}
+{{- end }}
 {{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") (eq .Values.capi_providers.infra_provider "capm3") }}
     {{- $rke2cpfiles = include "kubernetes_rke2_metallb" . | append $rke2cpfiles  -}}
     {{- $rke2cpfiles = include "kubernetes_rke2_metallb_l3" . | append $rke2cpfiles  -}}
