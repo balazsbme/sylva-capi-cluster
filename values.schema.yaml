@@ -163,17 +163,48 @@ $defs:
   kubeadm-users:
     type: object
     properties:
-
+      # Reflect the API from kubeadmconfig that differs from cloud-init one
+      # it prevents user from setting values like lock_passw that would be ignored
       users:  # -------------------------------
         type: array
         items:
           type: object
+          additionalProperties: false
           required:
             - name
-            - groups
-            - sudo
-            - shell
-            - sshAuthorizedKeys
+          properties:
+            name:  # -------------------------------
+              type: string
+            gecos:  # -------------------------------
+              type: string
+            groups:  # -------------------------------
+              type: string
+            homeDir:  # -------------------------------
+              type: string
+            inactive:  # -------------------------------
+              type: boolean
+            shell:  # -------------------------------
+              type: string
+            passwd:  # -------------------------------
+              type: string
+            passwdFrom:  # -------------------------------
+              type: object
+              additionalProperties: false
+              required:
+                - secret
+              properties:
+                secret:  # -------------------------------
+                  type: string
+            primaryGroup:  # -------------------------------
+              type: string
+            lockPassword:  # -------------------------------
+              type: boolean
+            sudo:  # -------------------------------
+              type: string
+            sshAuthorizedKeys:  # -------------------------------
+              type: array
+              items:
+                type: string
 
   bootstrap-additional-commands:
     type: object
