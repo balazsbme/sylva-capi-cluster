@@ -26,6 +26,18 @@ capo:
         verify: false
   resources_tag: my-tag
 
+kubeadm:
+  users:
+    - name: node-admin
+      passwd: '$1$pdWEicWs$9ZWQf5.CWyXccmP8Chuu01'
+      groups: users
+      sudo: ALL=(ALL) NOPASSWD:ALL
+      shell: /bin/bash
+      lockPassword: false
+      sshAuthorizedKeys:
+        - ssh-rsa AA....
+
+
 control_plane:
   capo:
     security_group_names:
