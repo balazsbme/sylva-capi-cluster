@@ -1213,6 +1213,32 @@
     "calico_wireguard_enabled": {
       "type": "boolean"
     },
+    "calico_autodetection_method": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kubernetes": {
+          "type": "string",
+          "pattern": "NodeInternalIP"
+        },
+        "cidrs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ipv4-cidr"
+          }
+        },
+        "canReach": {
+          "type": "string",
+          "format": "ipv4"
+        },
+        "interface": {
+          "type": "string"
+        },
+        "skipInterface": {
+          "type": "string"
+        }
+      }
+    },
     "capd": {
       "type": "object",
       "additionalProperties": false,
@@ -2442,6 +2468,48 @@
         "required": [
           "cis_profile"
         ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "calico_autodetection_method": {
+            "minProperties": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "calico_autodetection_method": {
+            "oneOf": [
+              {
+                "required": [
+                  "kubernetes"
+                ]
+              },
+              {
+                "required": [
+                  "cidrs"
+                ]
+              },
+              {
+                "required": [
+                  "canReach"
+                ]
+              },
+              {
+                "required": [
+                  "interface"
+                ]
+              },
+              {
+                "required": [
+                  "skipInterface"
+                ]
+              }
+            ]
+          }
+        }
       }
     }
   ]
