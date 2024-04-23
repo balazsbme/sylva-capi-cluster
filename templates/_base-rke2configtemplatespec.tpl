@@ -53,9 +53,7 @@ preRKE2Commands:
   {{/*
   Verify if the local binaries are the same version as the requested one
   */}}
-  {{- if $envAll.Values.air_gapped }}
-  - | {{ include "check-rke2-version" $envAll | nindent 4 }}
-  {{- end }}
+  - | {{- include "check-rke2-version" $envAll | nindent 4 }}
 files:
 {{ $rke2ctfiles := list }}
 {{ $rke2ctfiles = include "rke2_config_toml" $envAll | append $rke2ctfiles -}}
