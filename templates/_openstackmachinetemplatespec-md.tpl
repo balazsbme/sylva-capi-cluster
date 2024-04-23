@@ -105,6 +105,9 @@ ports:
   - network:
       id: {{ $machine_network_interface_def.network_id }}
     vnicType: {{ $machine_network_interface_def.vnic_type }}
+    allowedAddressPairs: {{ $machine_network_interface_def.allowed_address_pairs | toYaml | nindent 6 }}
+    disablePortSecurity: {{ $machine_network_interface_def.disable_port_security }}
+    securityGroupFilters: {{ $machine_network_interface_def.security_group_filters | toYaml | nindent 6 }}
     description: {{ $machine_network_interface_name }}
 {{- end }}
 {{- end }}

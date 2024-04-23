@@ -63,6 +63,11 @@ machine_deployments:
     metadata:
       labels:
         foo: bar
+    network_interfaces:
+      secondary:
+        network_id: 8c174480-57ec-4162-81fe-5487db9002f7
+        vnic_type: normal
+        disable_port_security: true
 
 metallb:
   l2_lbs:

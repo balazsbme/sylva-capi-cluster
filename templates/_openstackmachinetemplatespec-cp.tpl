@@ -58,6 +58,9 @@ ports:
   - network:
       id: {{ $cp_network_interface_def.network_id }}
     vnicType: {{ $cp_network_interface_def.vnic_type }}
+    allowedAddressPairs: {{ $cp_network_interface_def.allowed_address_pairs | toYaml | nindent 6 }}
+    disablePortSecurity: {{ $cp_network_interface_def.disable_port_security }}
+    securityGroupFilters: {{ $cp_network_interface_def.security_group_filters | toYaml | nindent 6 }}
     description: {{ $cp_network_interface_name }}
 {{- end }}
 {{- end }}

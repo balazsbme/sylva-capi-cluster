@@ -372,6 +372,59 @@
                 "accelerator-direct-physical",
                 "vdpa"
               ]
+            },
+            "allowed_address_pairs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "ipAddress": {
+                    "type": "string",
+                    "format": "ipv4"
+                  },
+                  "macAddress": {
+                    "type": "string",
+                    "format": "mac"
+                  }
+                }
+              }
+            },
+            "disable_port_security": {
+              "type": "boolean"
+            },
+            "security_group_filters": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "description": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "notTags": {
+                    "type": "string"
+                  },
+                  "notTagsAny": {
+                    "type": "string"
+                  },
+                  "projectId": {
+                    "type": "string"
+                  },
+                  "tags": {
+                    "type": "string"
+                  },
+                  "tagsAny": {
+                    "type": "string"
+                  }
+                }
+              }
             }
           }
         }
