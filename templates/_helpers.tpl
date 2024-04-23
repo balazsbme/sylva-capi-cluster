@@ -67,6 +67,7 @@ if ! grep -q "config_path *=.*/etc/containerd/registry.d" $c; then
     sed -i -e '/io.containerd.grpc.v1.cri".registry\]/ { n; s|config_path.*|config_path = "/etc/containerd/registry.d"| }' $c
   fi
 fi
+sed -i 's/max_concurrent_downloads = 3/max_concurrent_downloads = 10/g' $c
 {{ end -}}
 
 {{/*
