@@ -220,10 +220,6 @@ Usage:
 {{- $node_type := index . 0 -}}
 - echo 'alias ctr="/var/lib/rancher/rke2/bin/ctr --namespace k8s.io --address /run/k3s/containerd/containerd.sock"' >> /root/.bashrc
 - echo 'alias crictl="/var/lib/rancher/rke2/bin/crictl --runtime-endpoint /run/k3s/containerd/containerd.sock"' >> /root/.bashrc
-- echo 'export HTTP_PROXY=http://172.20.129.49:3128' >> /root/.bashrc
-- echo 'export HTTPS_PROXY=http://172.20.129.49:3128' >> /root/.bashrc
-- echo 'export HTTP_PROXY=http://172.20.129.49:3128' >> /etc/profile
-- echo 'export HTTPS_PROXY=http://172.20.129.49:3128' >> /etc/profile
 - echo 'export NO_PROXY=127.0.0.0/8,localhost,10.0.0.0/8,172.16.0.0/12,172.30.0.0/24,.sylva,172.20.129.142' >> /root/.bashrc
 {{- if (eq $node_type "md") }} {{/* NOTE: MD node kubeconfig has restricted RBAC */}}
 - echo 'alias kubectl="KUBECONFIG=/var/lib/rancher/rke2/agent/kubelet.kubeconfig /var/lib/rancher/rke2/bin/kubectl"' >> /root/.bashrc
