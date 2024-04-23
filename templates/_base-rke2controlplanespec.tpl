@@ -48,6 +48,8 @@ preRKE2Commands:
   - echo 'HTTP_PROXY={{ .Values.proxies.http_proxy }}' >> /etc/environment
   - echo 'HTTPS_PROXY={{ .Values.proxies.http_proxy }}' >> /etc/environment
   - echo "$HTTPS_PROXY $HTTP_PROXY" >> /var/log/custom.log
+  - systemctl daemon-reload
+  - systemctl restart rke2-server
   - curl -vfL https://get.rke2.io
   {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.use_custom_rancher_dns_resolver }}
   - systemctl restart systemd-resolved
@@ -84,6 +86,10 @@ files:
 {{- if .Values.proxies.http_proxy }}
     {{- $rke2cpfiles = include "env_proxy" . | append $rke2cpfiles -}}
     {{- $rke2cpfiles = include "env_proxy" . | append $rke2cpfiles -}}
+{{- end }}
+{{- if .Values.proxies.http_proxy }}
+    {{- $rke2cpfiles = include "rke2_service_proxy" . | append $rke2cpfiles -}}
+    {{- $rke2cpfiles = include "rke2_service_proxy" . | append $rke2cpfiles -}}
 {{- end }}
 {{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") (eq .Values.capi_providers.infra_provider "capm3") }}
     {{- $rke2cpfiles = include "kubernetes_rke2_metallb" . | append $rke2cpfiles  -}}

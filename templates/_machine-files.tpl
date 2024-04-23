@@ -385,6 +385,20 @@ Create the proxy settings file for env vars
 {{- end }}
 
 {{/*
+Create the rke2 server svc file for proxy
+*/}}
+{{- define "rke2_service_proxy" }}
+- path: /etc/systemd/system/rke2-server.service
+  owner: root:root
+  permissions: "0744"
+  content: |
+    [Service]
+    Environment="HTTP_PROXY={{ .Values.proxies.http_proxy }}"
+    Environment="HTTPS_PROXY={{ .Values.proxies.https_proxy }}"
+    Environment="NO_PROXY={{ .Values.proxies.no_proxy }}"
+{{- end }}
+
+{{/*
 Configure rke2-calico HelmChart to tolerate node.cloudprovider.kubernetes.io/uninitialized and enable wireguard
 */}}
 {{- define "rke2_calico_helm_chart_config" }}
