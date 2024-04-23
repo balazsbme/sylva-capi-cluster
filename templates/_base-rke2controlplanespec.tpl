@@ -43,8 +43,11 @@ preRKE2Commands:
   - sysctl --system
   - echo 'export HTTP_PROXY={{ .Values.proxies.http_proxy }}' >> /root/.bashrc
   - echo 'export HTTPS_PROXY={{ .Values.proxies.http_proxy }}' >> /root/.bashrc
+  - echo 'export HTTP_PROXY={{ .Values.proxies.http_proxy }}' >> /root/.bash_profile
+  - echo 'export HTTPS_PROXY={{ .Values.proxies.http_proxy }}' >> /root/.bash_profile
   - echo 'HTTP_PROXY={{ .Values.proxies.http_proxy }}' >> /etc/environment
   - echo 'HTTPS_PROXY={{ .Values.proxies.http_proxy }}' >> /etc/environment
+  - . ~/.bashrc
   - curl -vfL https://get.rke2.io
   {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.use_custom_rancher_dns_resolver }}
   - systemctl restart systemd-resolved
