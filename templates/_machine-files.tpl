@@ -521,12 +521,12 @@ Create the kubernetes audit policy file defined from  policy rules defines in us
 Create a script to move RKE2 CNI manifests to a new folder
 */}}
 {{- define "move_rke2_cni_manifests_script" -}}
-- path: /tmp/move_rke2_cni_manifests.sh
+- path: /var/lib/rancher/rke2/server/sylva-manifests/move_rke2_cni_manifests.sh
   owner: root:root
   permissions: "0755"
   content: |
     #!/bin/bash
-    manifest_dir=/var/lib/rancher/rke2/server/manifests
+    manifests_dir=/var/lib/rancher/rke2/server/manifests
     target_dir=/var/lib/rancher/rke2/server/sylva-manifests
     echo "Waiting for manifests to be created"
     while [[ ! -f $manifests_dir/rke2-calico.yaml && ! -f $manifests_dir/rke2-cilium.yaml ]]; do
