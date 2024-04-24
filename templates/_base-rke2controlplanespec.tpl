@@ -24,6 +24,12 @@ agentConfig:
 {{ .Values.ntp | toYaml | indent 4 }} {{/* this line needs to have no leading spaces to ensure correct rendering */}}
   {{- end }}
 serverConfig:
+  {{- if .Values.proxies }}
+  env:
+    HTTP_PROXY: {{ .Values.proxies.http_proxy }}
+    HTTPS_PROXY: {{ .Values.proxies.https_proxy }}
+    NO_PROXY: {{ .Values.proxies.no_proxy }}
+  {{- end }}
   cni: {{ .Values.default_cni }}
   disableComponents:
     pluginComponents:
@@ -41,16 +47,7 @@ preRKE2Commands:
   - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
   - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
   - sysctl --system
-  - echo 'export HTTP_PROXY={{ .Values.proxies.http_proxy }}' >> /root/.bashrc
-  - echo 'export HTTPS_PROXY={{ .Values.proxies.http_proxy }}' >> /root/.bashrc
-  - echo 'export HTTP_PROXY={{ .Values.proxies.http_proxy }}' >> /etc/profile
-  - echo 'export HTTPS_PROXY={{ .Values.proxies.http_proxy }}' >> /etc/profile
-  - echo 'HTTP_PROXY={{ .Values.proxies.http_proxy }}' >> /etc/environment
-  - echo 'HTTPS_PROXY={{ .Values.proxies.http_proxy }}' >> /etc/environment
   - echo "$HTTPS_PROXY $HTTP_PROXY" >> /var/log/custom.log
-  - systemctl daemon-reload
-  - . /root/.bashrc
-  - . /etc/profile
   - curl -vfL https://get.rke2.io
   {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.use_custom_rancher_dns_resolver }}
   - systemctl restart systemd-resolved
