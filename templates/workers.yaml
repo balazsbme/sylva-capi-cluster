@@ -14,7 +14,7 @@
 {{- end -}}
 
 ---
-apiVersion: cluster.x-k8s.io/v1beta1
+apiVersion:  {{ .Values.apiVersions.MachinePool }}
 kind: MachinePool
 metadata:
   name: {{ .Values.name }}-pool-0
@@ -26,17 +26,16 @@ spec:
     spec:
       bootstrap:
         configRef:
-          apiVersion: bootstrap.cluster.x-k8s.io/v1beta2
+          apiVersion: {{ .Values.apiVersions.EKSConfig }}
           kind: {{ $config_template_resource_kind }}
           name: {{ .Values.name }}-test-aws-md-0
-        #dataSecretName: "worker-private-efficient"
       clusterName: {{ .Values.name }}
       infrastructureRef:
-        apiVersion: infrastructure.cluster.x-k8s.io/v1beta2
+        apiVersion: {{ .Values.apiVersions.AWSMachinePool }}
         kind: AWSMachinePool
         name: {{ .Values.name }}-worker-private-efficient
 ---
-apiVersion: infrastructure.cluster.x-k8s.io/v1beta2
+apiVersion: {{ .Values.apiVersions.AWSMachinePool }}
 kind: AWSMachinePool
 metadata:
   name: {{ .Values.name }}-worker-private-efficient
@@ -126,7 +125,7 @@ stringData:
 
     #/etc/eks/bootstrap.sh $cluster_name --kubelet-extra-args '--node-labels=is_worker=true,is_cuup=true,sriov=enabled --max-pods=800 --cpu-manager-policy=static --reserved-cpus=0-1 --topology-manager-policy=single-numa-node --cpu-manager-policy=static' --b64-cluster-ca $CLUSTER_CA --apiserver-endpoint $API_SERVER_URL
 ---
-apiVersion: bootstrap.cluster.x-k8s.io/v1beta2
+apiVersion:  {{ .Values.apiVersions.EKSConfig }}
 kind: {{ $config_template_resource_kind }}
 metadata:
   name: {{ .Values.name }}-test-aws-md-0
