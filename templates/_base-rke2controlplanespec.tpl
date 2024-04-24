@@ -24,12 +24,10 @@ agentConfig:
 {{ .Values.ntp | toYaml | indent 4 }} {{/* this line needs to have no leading spaces to ensure correct rendering */}}
   {{- end }}
 serverConfig:
-  {{- if .Values.proxies }}
   env:
     HTTP_PROXY: {{ .Values.proxies.http_proxy }}
     HTTPS_PROXY: {{ .Values.proxies.https_proxy }}
     NO_PROXY: {{ .Values.proxies.no_proxy }}
-  {{- end }}
   cni: {{ .Values.default_cni }}
   disableComponents:
     pluginComponents:
@@ -47,6 +45,7 @@ preRKE2Commands:
   - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
   - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
   - sysctl --system
+  - systemctl restart containerd
   - echo "$HTTPS_PROXY $HTTP_PROXY" >> /var/log/custom.log
   - curl -vfL https://get.rke2.io
   {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.use_custom_rancher_dns_resolver }}
