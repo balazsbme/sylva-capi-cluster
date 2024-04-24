@@ -49,6 +49,8 @@ preRKE2Commands:
   - echo 'HTTPS_PROXY={{ .Values.proxies.http_proxy }}' >> /etc/environment
   - echo "$HTTPS_PROXY $HTTP_PROXY" >> /var/log/custom.log
   - systemctl daemon-reload
+  - . /root/.bashrc
+  - . /etc/profile
   - curl -vfL https://get.rke2.io
   {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.use_custom_rancher_dns_resolver }}
   - systemctl restart systemd-resolved
