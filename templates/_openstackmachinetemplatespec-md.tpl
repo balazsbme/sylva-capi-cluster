@@ -84,7 +84,7 @@ flavor: {{ pluck "flavor_name" $envAll.Values.capo $machine_capo_specs | last }}
 identityRef:
   kind: Secret
   name: {{ $machine_capo_specs.identity_ref_secret.name }}
-{{ include "capo-image" (tuple $envAll (printf ".capo/.machine_deployment_default.capo/.machine_deployments.%s.capo" $machine_deployment_name) (mergeOverwrite (deepCopy $envAll.Values.capo) (deepCopy $machine_capo_specs))) }}
+{{ include "capo-image" (tuple $envAll (printf ".capo/.machine_deployment_default.capo/.machine_deployments.%s.capo" $machine_deployment_name) (mergeOverwrite (deepCopy ($envAll.Values.os_image_selector | default dict)) ($envAll.Values.capo | default dict) ($envAll.Values.machine_deployment_default.os_image_selector | default dict) ($envAll.Values.machine_deployment_default.capo | default dict) ($machine_deployment_def.os_image_selector | default dict) ($machine_deployment_def.capo | default dict) )) }}
 sshKeyName: {{ $envAll.Values.capo.ssh_key_name }}
 serverGroupID: {{ $machine_capo_specs.server_group_id | required "you need to set a Nova server group UUID in machine_deployment_defaults.capo.server_group_id or machine_deployment.xxxx.capo.server_group_id" }}
 securityGroups:
