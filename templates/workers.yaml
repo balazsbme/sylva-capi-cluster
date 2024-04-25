@@ -64,7 +64,13 @@ spec:
   maxSize: {{ .Values.machine_pools.awsmachinepool.maxSize }}
   minSize: {{ .Values.machine_pools.awsmachinepool.minSize }}
   subnets:
-  {{ .Values.machine_pools.awsmachinepool.subnets }}
+  - filters:
+      - name: availability-zone-id
+        values:
+        - euw3-az1
+      - name: tag:Name
+        values:
+        - casa-wnodk1-subnet-0
 ---
 apiVersion: v1
 kind: Secret
