@@ -48,29 +48,23 @@ spec:
         values:
         - {{ .Values.name }}
     ami:
-      id: ami-099fc54196cc99176
-    iamInstanceProfile: nodes.cluster-api-provider-aws.sigs.k8s.io
-    instanceType: t3a.large
+      id: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.ami.id }}
+    iamInstanceProfile: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.iamInstanceProfile }}
+    instanceType: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.instanceType }}
     rootVolume:
-      deviceName: /dev/sda1
-      encrypted: true
-      iops: 16000
-      size: 100
-      throughput: 1000
-      type: gp3
-    sshKeyName: "capi-server"
-  capacityRebalance: true
-  defaultCoolDown: 5m0s
-  maxSize: 3
-  minSize: 1
+      deviceName: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.rootVolume.deviceName }}
+      encrypted: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.rootVolume.encrypted }}
+      iops: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.rootVolume.iops }}
+      size: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.rootVolume.size }}
+      throughput: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.rootVolume.throughput }}
+      type: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.rootVolume.type }}
+    sshKeyName: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.sshKeyName }}
+  capacityRebalance: {{ .Values.machine_pools.awsmachinepool.capacityRebalance }}
+  defaultCoolDown: {{ .Values.machine_pools.awsmachinepool.defaultCoolDown }}
+  maxSize: {{ .Values.machine_pools.awsmachinepool.maxSize }}
+  minSize: {{ .Values.machine_pools.awsmachinepool.minSize }}
   subnets:
-  - filters:
-    - name: availability-zone-id
-      values:
-      - euw3-az1
-    - name: tag:Name
-      values:
-      - casa-wnodk1-subnet-0
+  {{ .Values.machine_pools.awsmachinepool.subnets }}
 ---
 apiVersion: v1
 kind: Secret
@@ -84,7 +78,7 @@ stringData:
     set -ex
     echo "Starting User Data Execution"
     export region_code="eu-west-3"
-    export cluster_name="workload-capa"
+    export cluster_name="sample-workload-cluster"
     export account_id="975049989888"
     echo "${region_code}"
     echo "${cluster_name}"
@@ -104,7 +98,7 @@ stringData:
     do
        INSTANCE_ID=$(curl -s http://169.254.169.254/latest/meta-data/instance-id)
        SUBNET_ID=$(aws ec2 describe-subnets --filters "Name=tag:Name,Values=casa-mults-N3-subnet-0" --query "Subnets[*].SubnetId" --output text)
-       SG_ID=$(aws ec2 describe-security-groups --filters "Name=tag:aws:eks:cluster-name,Values=workload-capa" --query "SecurityGroups[*].GroupId" --output text)
+       SG_ID=$(aws ec2 describe-security-groups --filters "Name=tag:aws:eks:cluster-name,Values=sample-workload-cluster" --query "SecurityGroups[*].GroupId" --output text)
        if [ -z "$SUBNET_ID" ] || [ -z "SG_ID" ]
        then
            echo "one of the ID is blank $SUBNET_ID and $SG_ID"

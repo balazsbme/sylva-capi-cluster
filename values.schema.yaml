@@ -1404,8 +1404,63 @@ properties:
   machine_pools: # -------------------------------
     type: object
     properties:
-      replicas:  # -------------------------------
+      replicas:
         type: integer
+        default: 2
+      awsmachinepool:
+        type: object
+        properties:
+          awsLaunchTemplate:
+            type: object
+            properties:
+              ami:
+                type: object
+                properties:
+                  id:
+                    type: string
+                required:
+                  - id
+              iamInstanceProfile:
+                type: string
+              instanceType:
+                type: string
+              rootVolume:
+                type: object
+                properties:
+                  deviceName:
+                    type: string
+                  encrypted:
+                    type: boolean
+                  iops:
+                    type: integer
+                  size:
+                    type: integer
+                  throughput:
+                    type: integer
+                  type:
+                    type: string
+                required:
+                  - deviceName
+                  - encrypted
+                  - size
+                  - type
+              sshKeyName:
+                type: string
+            required:
+              - ami
+              - instanceType
+              - rootVolume
+              - sshKeyName
+          capacityRebalance:
+            type: boolean
+          defaultCoolDown:
+            type: string
+          maxSize:
+            type: integer
+          minSize:
+            type: integer
+          subnets:
+            type: array
 
   baremetal_host_default: # -------------------------------
     $ref: "#/$defs/baremetal-host"
