@@ -65,12 +65,12 @@ spec:
   minSize: {{ .Values.machine_pools.awsmachinepool.minSize }}
   subnets:
   - filters:
-      - name: availability-zone-id
-        values:
-        - euw3-az1
-      - name: tag:Name
-        values:
-        - casa-wnodk1-subnet-0
+    - name: availability-zone-id
+      values:
+      - euw3-az1
+    - name: tag:Name
+      values:
+      - casa-wnodk1-subnet-0
 ---
 apiVersion: v1
 kind: Secret
