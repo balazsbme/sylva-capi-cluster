@@ -67,6 +67,8 @@ if ! grep -q "config_path *=.*/etc/containerd/registry.d" $c; then
     sed -i -e '/io.containerd.grpc.v1.cri".registry\]/ { n; s|config_path.*|config_path = "/etc/containerd/registry.d"| }' $c
   fi
 fi
+systemctl daemon-reload
+systemctl restart containerd.service
 {{ end -}}
 
 {{/*

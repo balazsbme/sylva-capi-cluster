@@ -24,8 +24,6 @@ preKubeadmCommands:
   - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
   - sysctl --system
   - |{{ include "containerd-config.toml-registry-config" . | nindent 4 }}
-  - systemctl restart containerd.service
-  - systemctl daemon-reload && systemctl restart containerd.service
 files: []
 {{- end }}
 
@@ -55,8 +53,6 @@ preKubeadmCommands:
   - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
   - sysctl --system
   - |{{ include "containerd-config.toml-registry-config" . | nindent 4 }}
-  - systemctl restart containerd.service
-  - systemctl daemon-reload && systemctl restart containerd.service
 files: []
 users: []
 {{- end }}
