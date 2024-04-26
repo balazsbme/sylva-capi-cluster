@@ -48,7 +48,7 @@ spec:
         values:
         - {{ .Values.name }}
     ami:
-      id: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.ami.id | toYaml | nindent 6 }}
+      id: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.ami.id }}
     iamInstanceProfile: nodes.cluster-api-provider-aws.sigs.k8s.io
     instanceType: t3a.large
     rootVolume:
