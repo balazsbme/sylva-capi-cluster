@@ -49,8 +49,8 @@ spec:
         - {{ .Values.name }}
     ami:
       id: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.ami.id }}
-    iamInstanceProfile: nodes.cluster-api-provider-aws.sigs.k8s.io
-    instanceType: t3a.large
+    iamInstanceProfile: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.iamInstanceProfile }}
+    instanceType: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.instanceType }}
     rootVolume:
       deviceName: /dev/sda1
       encrypted: true
