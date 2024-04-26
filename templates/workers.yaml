@@ -140,6 +140,7 @@ kind: Metal3Cluster
 metadata:
   name: {{ $envAll.Values.name }}
   namespace: {{ $envAll.Release.Namespace }}
+  labels: {{ $labels | toYaml | nindent 4 }}
 spec:
   controlPlaneEndpoint:
     host: {{ $envAll.Values.cluster_virtual_ip }}
