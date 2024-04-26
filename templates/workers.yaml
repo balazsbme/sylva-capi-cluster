@@ -52,7 +52,7 @@ spec:
     iamInstanceProfile: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.iamInstanceProfile }}
     instanceType: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.instanceType }}
     rootVolume:
-      {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.rootVolume }}
+      {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.rootVolume | toYaml }}
     sshKeyName: "capi-server"
   capacityRebalance: true
   defaultCoolDown: 5m0s
