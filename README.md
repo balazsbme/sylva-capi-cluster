@@ -17,8 +17,8 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `capi_providers.infra_provider` | capd, capo, capm3 or capv | mandatory |
 | `capi_providers.bootstrap_provider` | cabpr (RKE2) or cabpk (kubeadm) | mandatory |
 | `control_plane_replicas` | nodes number for control plane | `3` |
-| `cluster_services_cidrs` | network ranges (in CIDR notation) from which Services networks are allocated | `["10.43.0.0/16"]` |
-| `cluster_pods_cidrs` | network ranges (in CIDR notation) from which Pod networks are allocated | `["10.42.0.0/16"]` |
+| `cluster_services_cidrs` | network ranges (in CIDR notation) from which Services networks are allocated | `["100.73.0.0/16"]` |
+| `cluster_pods_cidrs` | network ranges (in CIDR notation) from which Pod networks are allocated | `["100.72.0.0/16"]` |
 | `enable_longhorn` |  | `false` |
 | `cluster_virtual_ip` | address for kube-api (and other services) exposure | `"10.122.22.151"` |
 | `cluster_public_ip` | (optional) when set, the cluster apiServerFixedIP will be set to this address and CAPI will connect to the cluster via this address (typically used with CAPO when a Floating IP is bound to `cluster_virtual_ip`) | `""` |
