@@ -53,19 +53,13 @@ spec:
     instanceType: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.instanceType }}
     rootVolume: 
 {{- toYaml .Values.machine_pools.awsmachinepool.awsLaunchTemplate.rootVolume | nindent 6 }}
-    sshKeyName: "capi-server"
-  capacityRebalance: true
-  defaultCoolDown: 5m0s
-  maxSize: 3
-  minSize: 1
+    sshKeyName: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.sshKeyName }}
+  capacityRebalance: {{ .Values.machine_pools.awsmachinepool.capacityRebalance }}
+  defaultCoolDown: {{ .Values.machine_pools.awsmachinepool.defaultCoolDown }}
+  maxSize: {{ .Values.machine_pools.awsmachinepool.maxSize }}
+  minSize: {{ .Values.machine_pools.awsmachinepool.minSize }}
   subnets:
-  - filters:
-    - name: availability-zone-id
-      values:
-      - euw3-az1
-    - name: tag:Name
-      values:
-      - casa-wnodk1-subnet-0
+{{- toYaml .Values.machine_pools.awsmachinepool.subnets | nindent 2 }}
 ---
 apiVersion: v1
 kind: Secret
