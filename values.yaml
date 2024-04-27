@@ -159,7 +159,6 @@ capa:
         cidrBlock: 10.10.16.0/24
         availabilityZone: eu-west-3a
         isPublic: false
-  eksClusterName: {{ .Values.name }}
   endpointAccess:
     public: true
     private: true
