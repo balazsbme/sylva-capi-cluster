@@ -6,67 +6,25 @@ metadata:
   name: {{ .Values.name }}-control-plane
   namespace: {{ .Release.Namespace }}
 spec:
-  region: eu-west-3
-  sshKeyName: capi-server
-  version: v1.29.0
-  associateOIDCProvider: true
+  region: {{ .Values.name.capa.region }}
+  sshKeyName: {{ .Values.name.capa.sshKeyName }}
+  version: {{ .Values.name.capa.version }}
+  associateOIDCProvider: {{ .Values.name.capa.associateOIDCProvider }}
   addons:
-    - name: "vpc-cni"
-      version: "v1.16.2-eksbuild.1"
-      conflictResolution: "overwrite"
-    - name: "kube-proxy"
-      version: "v1.29.0-eksbuild.3"
-      conflictResolution: "overwrite"
-    - name: "coredns"
-      version: "v1.11.1-eksbuild.6"
-      conflictResolution: "overwrite"
-    - name: "aws-ebs-csi-driver"
-      version: "v1.27.0-eksbuild.1"
-      conflictResolution: "overwrite"
+{{- toYaml .Values.name.capa.addons | nindent 4 }}
   network:
     vpc:
-      cidrBlock: "10.10.0.0/16"
-      availabilityZoneSelection: Ordered
+      cidrBlock: {{ .Values.name.capa.network.vpc.cidrBlock }}
+      availabilityZoneSelection: {{ .Values.name.capa.network.vpc.availabilityZoneSelection }}
     subnets:
-      - id: "casa-public-subnet-0"
-        cidrBlock: 10.10.11.0/24
-        availabilityZone: eu-west-3a
-        isPublic: true
-      - id: "casa-public-subnet-1"
-        cidrBlock: 10.10.21.0/24
-        availabilityZone: eu-west-3b
-        isPublic: true
-      - id: "casa-ctrlp-subnet-0"
-        cidrBlock: 10.10.10.0/24
-        availabilityZone: eu-west-3a
-        isPublic: false
-      - id: "casa-ctrlp-subnet-1"
-        cidrBlock: 10.10.20.0/24
-        availabilityZone: eu-west-3b
-        isPublic: false
-      - id: "casa-wnodk1-subnet-0"
-        cidrBlock: 10.10.17.0/24
-        availabilityZone: eu-west-3a
-        isPublic: false
-      - id: "casa-wnodk2-subnet-0"
-        cidrBlock: 10.10.18.0/24
-        availabilityZone: eu-west-3a
-        isPublic: false
-      - id: "casa-mults-N3-subnet-0"
-        cidrBlock: 10.10.13.0/24
-        availabilityZone: eu-west-3a
-        isPublic: false
-      - id: "casa-mults-N6-subnet-0"
-        cidrBlock: 10.10.16.0/24
-        availabilityZone: eu-west-3a
-        isPublic: false
+{{- toYaml Values.name.capa.network.subnets | nindent 6 }}
   eksClusterName: {{ .Values.name }}
   endpointAccess:
-    public: true
-    private: true
+    public: {{ .Values.name.capa.endpointAccess.public }}
+    private: {{ .Values.name.capa.endpointAccess.private }}
   logging:
-    apiServer: true
-    authenticator: true
-    scheduler: true
-    controllerManager: true
+    apiServer: {{ .Values.name.capa.logging.apiServer }}
+    authenticator: {{ .Values.name.capa.logging.authenticator }}
+    scheduler: {{ .Values.name.capa.logging.scheduler }}
+    controllerManager: {{ .Values.name.capa.logging.controllerManager }}
 {{ end }}

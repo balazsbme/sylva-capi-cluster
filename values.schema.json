@@ -1230,9 +1230,101 @@
     "capa": {
       "type": "object",
       "properties": {
-        "ssh_key_name": {
-          "type": "string",
-          "pattern": "^[0-9A-Za-z@._ -]+$"
+        "region": {
+          "type": "string"
+        },
+        "sshKeyName": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "associateOIDCProvider": {
+          "type": "boolean"
+        },
+        "addons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "conflictResolution": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "network": {
+          "type": "object",
+          "properties": {
+            "vpc": {
+              "type": "object",
+              "properties": {
+                "cidrBlock": {
+                  "type": "string"
+                },
+                "availabilityZoneSelection": {
+                  "type": "string"
+                }
+              }
+            },
+            "subnets": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "cidrBlock": {
+                    "type": "string"
+                  },
+                  "availabilityZone": {
+                    "type": "string"
+                  },
+                  "isPublic": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "eksClusterName": {
+          "type": "string"
+        },
+        "endpointAccess": {
+          "type": "object",
+          "properties": {
+            "public": {
+              "type": "boolean"
+            },
+            "private": {
+              "type": "boolean"
+            }
+          }
+        },
+        "logging": {
+          "type": "object",
+          "properties": {
+            "apiServer": {
+              "type": "boolean"
+            },
+            "authenticator": {
+              "type": "boolean"
+            },
+            "scheduler": {
+              "type": "boolean"
+            },
+            "controllerManager": {
+              "type": "boolean"
+            }
+          }
         }
       }
     },
@@ -2320,8 +2412,7 @@
         "properties": {
           "capa": {
             "required": [
-              "ssh_key_name",
-              "instance_type"
+              "sshKeyName"
             ]
           }
         }

@@ -958,15 +958,72 @@ properties:
                   type: string
                   format: mac
 
-  capa: # -------------------------------
+  capa:
     type: object
-    # required:  # we don't require properties here, this is done further down this
-                 # schema under an 'if', only if capi_provider.infra_provider == capo
     properties:
-
-      ssh_key_name:  # Openstack API reference: https://docs.openstack.org/api-ref/compute/#import-or-create-keypair
+      region:
         type: string
-        pattern: ^[0-9A-Za-z@._ -]+$
+      sshKeyName:
+        type: string
+      version:
+        type: string
+      associateOIDCProvider:
+        type: boolean
+      addons:
+        type: array
+        items:
+          type: object
+          properties:
+            name:
+              type: string
+            version:
+              type: string
+            conflictResolution:
+              type: string
+      network:
+        type: object
+        properties:
+          vpc:
+            type: object
+            properties:
+              cidrBlock:
+                type: string
+              availabilityZoneSelection:
+                type: string
+          subnets:
+            type: array
+            items:
+              type: object
+              properties:
+                id:
+                  type: string
+                cidrBlock:
+                  type: string
+                availabilityZone:
+                  type: string
+                isPublic:
+                  type: boolean
+      eksClusterName:
+        type: string
+      endpointAccess:
+        type: object
+        properties:
+          public:
+            type: boolean
+          private:
+            type: boolean
+      logging:
+        type: object
+        properties:
+          apiServer:
+            type: boolean
+          authenticator:
+            type: boolean
+          scheduler:
+            type: boolean
+          controllerManager:
+            type: boolean
+
 
   capv: # -------------------------------
     type: object
@@ -1710,8 +1767,7 @@ allOf:
       properties:
         capa:  # -------------------------------
           required:
-            - ssh_key_name
-            - instance_type
+            - sshKeyName
 
   ########## things we can enforce when infra_provider is capv ########
 
