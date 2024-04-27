@@ -6,25 +6,25 @@ metadata:
   name: {{ .Values.name }}-control-plane
   namespace: {{ .Release.Namespace }}
 spec:
-  region: {{ .Values.name.capa.region }}
-  sshKeyName: {{ .Values.name.capa.sshKeyName }}
-  version: {{ .Values.name.capa.version }}
-  associateOIDCProvider: {{ .Values.name.capa.associateOIDCProvider }}
+  region: {{ .Values.capa.region }}
+  sshKeyName: {{ .Values.capa.sshKeyName }}
+  version: {{ .Values.capa.version }}
+  associateOIDCProvider: {{ .Values.capa.associateOIDCProvider }}
   addons:
-{{- toYaml .Values.name.capa.addons | nindent 4 }}
+{{- toYaml .Values.capa.addons | nindent 4 }}
   network:
     vpc:
-      cidrBlock: {{ .Values.name.capa.network.vpc.cidrBlock }}
-      availabilityZoneSelection: {{ .Values.name.capa.network.vpc.availabilityZoneSelection }}
+      cidrBlock: {{ .Values.capa.network.vpc.cidrBlock }}
+      availabilityZoneSelection: {{ .Values.capa.network.vpc.availabilityZoneSelection }}
     subnets:
-{{- toYaml .Values.name.capa.network.subnets | nindent 6 }}
+{{- toYaml .Values.capa.network.subnets | nindent 6 }}
   eksClusterName: {{ .Values.name }}
   endpointAccess:
-    public: {{ .Values.name.capa.endpointAccess.public }}
-    private: {{ .Values.name.capa.endpointAccess.private }}
+    public: {{ .Values.capa.endpointAccess.public }}
+    private: {{ .Values.capa.endpointAccess.private }}
   logging:
-    apiServer: {{ .Values.name.capa.logging.apiServer }}
-    authenticator: {{ .Values.name.capa.logging.authenticator }}
-    scheduler: {{ .Values.name.capa.logging.scheduler }}
-    controllerManager: {{ .Values.name.capa.logging.controllerManager }}
+    apiServer: {{ .Values.capa.logging.apiServer }}
+    authenticator: {{ .Values.capa.logging.authenticator }}
+    scheduler: {{ .Values.capa.logging.scheduler }}
+    controllerManager: {{ .Values.capa.logging.controllerManager }}
 {{ end }}
