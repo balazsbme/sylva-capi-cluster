@@ -17,7 +17,7 @@ spec:
       cidrBlock: {{ .Values.name.capa.network.vpc.cidrBlock }}
       availabilityZoneSelection: {{ .Values.name.capa.network.vpc.availabilityZoneSelection }}
     subnets:
-{{- toYaml Values.name.capa.network.subnets | nindent 6 }}
+{{- toYaml .Values.name.capa.network.subnets | nindent 6 }}
   eksClusterName: {{ .Values.name }}
   endpointAccess:
     public: {{ .Values.name.capa.endpointAccess.public }}
