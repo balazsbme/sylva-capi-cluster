@@ -1295,9 +1295,6 @@
             }
           }
         },
-        "eksClusterName": {
-          "type": "string"
-        },
         "endpointAccess": {
           "type": "object",
           "properties": {

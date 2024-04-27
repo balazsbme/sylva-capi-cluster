@@ -1003,8 +1003,6 @@ properties:
                   type: string
                 isPublic:
                   type: boolean
-      eksClusterName:
-        type: string
       endpointAccess:
         type: object
         properties:
