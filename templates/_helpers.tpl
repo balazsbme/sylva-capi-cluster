@@ -88,8 +88,8 @@ to avoid useless node rolling upgrade after pivot, see https://gitlab.com/sylva-
 {{- $m3mt_image_url := urlParse $m3mt_spec.template.spec.image.url -}}
 {{- $_ := set $m3mt_image_url "host" "" -}}
 {{- $m3mt_image_url = urlJoin $m3mt_image_url -}}
-{{- $m3mt_spec_replaced := mergeOverwrite $m3mt_spec (dict "template" (dict "spec" (dict "image" (dict "checksum" $m3mt_image_checksum
-                                                                                                       "url"      $m3mt_image_url))))
+{{- $m3mt_spec_replaced := mergeOverwrite (deepCopy $m3mt_spec) (dict "template" (dict "spec" (dict "image" (dict "checksum" $m3mt_image_checksum
+                                                                                                                  "url"      $m3mt_image_url))))
 -}}
 {{- $m3mt_spec_replaced | toYaml -}}
 {{- end -}}

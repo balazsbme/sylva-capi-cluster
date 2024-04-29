@@ -110,7 +110,7 @@ ports:
 {{- end }}
 {{- if (or $envAll.Values.capo.rootVolume $machine_capo_specs.rootVolume) }}
 rootVolume:
-  diskSize: {{ (mergeOverwrite $envAll.Values.capo.rootVolume ($machine_capo_specs.rootVolume | default dict)).diskSize | int }}
-  volumeType: {{ (mergeOverwrite $envAll.Values.capo.rootVolume ($machine_capo_specs.rootVolume | default dict)).volumeType }}
+  diskSize: {{ (mergeOverwrite (deepCopy $envAll.Values.capo.rootVolume) ($machine_capo_specs.rootVolume | default dict)).diskSize | int }}
+  volumeType: {{ (mergeOverwrite (deepCopy $envAll.Values.capo.rootVolume) ($machine_capo_specs.rootVolume | default dict)).volumeType }}
 {{- end }}
 {{- end -}}
