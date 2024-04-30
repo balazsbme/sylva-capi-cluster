@@ -18,12 +18,7 @@ clusterConfiguration:
     extraArgs:
       enable-hostpath-provisioner: "true"
 ntp: {}
-preKubeadmCommands:
-  - set -e
-  - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
-  - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
-  - sysctl --system
-  - |{{ include "containerd-config.toml-registry-config" . | nindent 4 }}
+preKubeadmCommands: []
 files: []
 {{- end }}
 
@@ -47,12 +42,7 @@ clusterConfiguration:
       []
       {{- end }}
 ntp: {}
-preKubeadmCommands:
-  - set -e
-  - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
-  - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
-  - sysctl --system
-  - |{{ include "containerd-config.toml-registry-config" . | nindent 4 }}
+preKubeadmCommands: []
 files: []
 users: []
 {{- end }}
