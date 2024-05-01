@@ -107,7 +107,7 @@ capo:
 capa:
   region: eu-west-3
   sshKeyName: capi-server
-  version: v1.29.0
+  version: replace_me
   associateOIDCProvider: true
   addons:
     - name: "vpc-cni"
