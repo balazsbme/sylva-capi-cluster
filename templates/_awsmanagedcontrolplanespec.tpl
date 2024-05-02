@@ -1,8 +1,7 @@
 {{ define "AWSManagedControlPlaneSpec" }}
-{{- $envAll := index . 0 -}}
 region: {{ .Values.capa.region }}
 sshKeyName: {{ .Values.capa.sshKeyName }}
-version: {{ $envAll.Values.capa.version }}
+version: {{ .Values.capa.version }}
 associateOIDCProvider: {{ .Values.capa.associateOIDCProvider }}
 addons:
 {{- toYaml .Values.capa.addons | nindent 2 }}
