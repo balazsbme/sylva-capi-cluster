@@ -54,6 +54,10 @@ spec:
       apiVersion: {{ .Values.apiVersions.Metal3MachineTemplate }}
       kind: Metal3MachineTemplate
       name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | include "Metal3MachineTemplateSpec-remove-url-hostname" | sha1sum | trunc 10 }}
+{{ else if eq .Values.capi_providers.infra_provider "capa" }}
+      kind: AWSMachineTemplate
+      apiVersion: {{ .Values.apiVersions.AWSMachineTemplate }}
+      name: {{ .Values.name }}-cluster-control-plane
 {{ end }}
   kubeadmConfigSpec:
     initConfiguration: {{ mergeOverwrite $base.initConfiguration $infra.initConfiguration | toYaml | nindent 6 }}

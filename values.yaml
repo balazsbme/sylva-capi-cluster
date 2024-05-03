@@ -876,6 +876,7 @@ apiVersions:
   Cluster: cluster.x-k8s.io/v1beta1
   MachineDeployment: cluster.x-k8s.io/v1beta1
   MachinePool: cluster.x-k8s.io/v1beta1
+  ClusterResourceSet: addons.cluster.x-k8s.io/v1beta1
   # cabpk / kubeadm
   KubeadmControlPlane: controlplane.cluster.x-k8s.io/v1beta1
   KubeadmConfigTemplate: bootstrap.cluster.x-k8s.io/v1beta1
@@ -900,6 +901,7 @@ apiVersions:
   IPPool: ipam.metal3.io/v1alpha1
   # capa
   AWSManagedCluster: infrastructure.cluster.x-k8s.io/v1beta2
+  AWSCluster: infrastructure.cluster.x-k8s.io/v1beta2
   AWSMachineTemplate: infrastructure.cluster.x-k8s.io/v1beta2
   AWSMachinePool: infrastructure.cluster.x-k8s.io/v1beta2
   #capbr / eks

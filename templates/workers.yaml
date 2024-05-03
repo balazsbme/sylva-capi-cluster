@@ -3,11 +3,8 @@
 
 {{- $config_template_resource_kind := "" }}
 {{- $config_template_helm_include := "" }}
-{{- if eq $envAll.Values.capi_providers.bootstrap_provider "cabpr" -}}
-  {{ $config_template_resource_kind = "RKE2ConfigTemplate" -}}
-  {{ $config_template_helm_include = "RKE2ConfigTemplateSpec" -}}
-{{- else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpk" -}}
-  {{ $config_template_resource_kind = "KubeadmConfigTemplate" -}}
+{{- if eq $envAll.Values.capi_providers.bootstrap_provider "cabpk" -}}
+  {{ $config_template_resource_kind = "KubeadmConfig" -}}
   {{ $config_template_helm_include = "KubeadmConfigTemplateSpec" -}}
 {{- else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpe" -}}
   {{ $config_template_resource_kind = "EKSConfig" -}}
@@ -28,34 +25,38 @@ spec:
         configRef:
           apiVersion: {{ .Values.apiVersions.EKSConfig }}
           kind: {{ $config_template_resource_kind }}
-          name: {{ .Values.name }}-test-aws-md-0
+          name: {{ .Values.name }}-test-aws-mp-0
       clusterName: {{ .Values.name }}
       infrastructureRef:
         apiVersion: {{ .Values.apiVersions.AWSMachinePool }}
         kind: AWSMachinePool
-        name: {{ .Values.name }}-worker-private-efficient
+        name: {{ .Values.name }}-mp
 ---
 apiVersion: {{ .Values.apiVersions.AWSMachinePool }}
 kind: AWSMachinePool
 metadata:
-  name: {{ .Values.name }}-worker-private-efficient
+  name: {{ .Values.name }}-mp
   namespace: {{ .Release.Namespace }}
 spec:
   awsLaunchTemplate:
+{{ if eq $envAll.Values.capi_providers.bootstrap_provider "cabpk" }}
     additionalSecurityGroups:
     - filters:
       - name: tag:aws:eks:cluster-name
         values:
         - {{ .Values.name }}
+    rootVolume: 
+{{- toYaml .Values.machine_pools.awsmachinepool.awsLaunchTemplate.rootVolume | nindent 6 }}
+{{ end }}
     ami:
       id: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.ami.id }}
     iamInstanceProfile: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.iamInstanceProfile }}
     instanceType: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.instanceType }}
-    rootVolume: 
-{{- toYaml .Values.machine_pools.awsmachinepool.awsLaunchTemplate.rootVolume | nindent 6 }}
     sshKeyName: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.sshKeyName }}
+{{ if eq $envAll.Values.capi_providers.bootstrap_provider "cabpk" }}
   capacityRebalance: {{ .Values.machine_pools.awsmachinepool.capacityRebalance }}
   defaultCoolDown: {{ .Values.machine_pools.awsmachinepool.defaultCoolDown }}
+{{ end }}
   maxSize: {{ .Values.machine_pools.awsmachinepool.maxSize }}
   minSize: {{ .Values.machine_pools.awsmachinepool.minSize }}
   subnets:
@@ -117,9 +118,10 @@ stringData:
 apiVersion:  {{ .Values.apiVersions.EKSConfig }}
 kind: {{ $config_template_resource_kind }}
 metadata:
-  name: {{ .Values.name }}-test-aws-md-0
+  name: {{ .Values.name }}-test-aws-mp-0
   namespace: {{ .Release.Namespace }}
 spec:
+{{ if eq $envAll.Values.capi_providers.bootstrap_provider "cabpe" }}
   kubeletExtraArgs:
     node-labels: "rudimk.com/workload-kind=system"
   files:
@@ -133,7 +135,11 @@ spec:
       permissions: "0770"
   preBootstrapCommands:
     - bash /root/worker-private-efficient.sh
-
+{{ else if $envAll.Values.capi_providers.bootstrap_provider "cabpk" }}
+  joinConfiguration:
+    nodeRegistration:
+      name: '{{ ds.meta_data.local_hostname }}'
+{{ end }}
 
 {{ else }}
 {{- if tuple . "base" | include "in-resource-groups" }}
