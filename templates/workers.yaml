@@ -138,7 +138,7 @@ spec:
 {{ else if $envAll.Values.capi_providers.bootstrap_provider "cabpk" }}
   joinConfiguration:
     nodeRegistration:
-      name: '{{ ds.meta_data.local_hostname }}'
+      name: '{{ "{{ ds.meta_data.local_hostname }}" }}'
 {{ end }}
 
 {{ else }}
