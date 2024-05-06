@@ -71,7 +71,7 @@ postKubeadmCommands: []
 {{- define "capa-KubeadmConfigTemplateSpec" }}
 initConfiguration:
   nodeRegistration:
-    name: '{{ ds.meta_data.local_hostname }}'
+    name: {{`'{{ ds.meta_data.local_hostname }}'`}}
 clusterConfiguration:
   apiServer:
     extraArgs:
@@ -86,5 +86,5 @@ clusterConfiguration:
     serviceSubnet: 10.96.0.0/12
 joinConfiguration:
   nodeRegistration:
-    name: '{{ ds.meta_data.local_hostname }}'
+    name: {{`'{{ ds.meta_data.local_hostname }}'`}}`
 {{- end }}
