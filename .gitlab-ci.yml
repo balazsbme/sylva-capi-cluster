@@ -18,7 +18,7 @@ variables:
 
 include:
   - project: "to-be-continuous/gitleaks"
-    ref: 2.5.1
+    ref: 2.5.2
     file: "templates/gitlab-ci-gitleaks.yml"
   - project: 'renovate-bot/renovate-runner'
     ref: v17.208.0
