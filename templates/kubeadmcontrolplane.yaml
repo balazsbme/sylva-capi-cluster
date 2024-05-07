@@ -82,12 +82,12 @@ spec:
     files: {{ concat $base.files $infra.files | default list | toYaml | nindent 6 }}
       {{- $base_merged_infra := dict }}
       {{- tuple $base_merged_infra $base $infra | include "merge-append" }}
-    {{ end }}
     postKubeadmCommands:
       {{ $base_merged_infra.postKubeadmCommands | toYaml | nindent 6 }}
     {{- if $cp_additional_commands.post_bootstrap_commands }}
       {{ $cp_additional_commands.post_bootstrap_commands | toYaml | nindent 6 }}
     {{- end }}
+    {{ end }}
     users: {{ mergeOverwrite (deepCopy .Values.kubeadm) (deepCopy .Values.control_plane.kubeadm) | dig "users" list | toYaml | nindent 6 }}
 {{ include "control-plane-rollout-strategy" . | indent 2 }}
 {{- end }}
