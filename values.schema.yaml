@@ -1504,7 +1504,6 @@ properties:
             required:
               - ami
               - instanceType
-              - rootVolume
               - sshKeyName
           capacityRebalance:
             type: boolean
