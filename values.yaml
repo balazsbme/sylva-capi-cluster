@@ -566,22 +566,23 @@ machine_deployment_default: # set of default values for MachineDeployments
 
 
 machine_pools:
-  minSize: 1
-  maxSize: 10
-  subnets:
-  - filters:
-    - name: availability-zone-id
-      values:
-      - euw3-az1
-    - name: tag:Name
-      values:
-      - kadm-wnodk1-subnet-0
-  awsLaunchTemplate:
-    iamInstanceProfile: nodes.cluster-api-provider-aws.sigs.k8s.io
-    instanceType: t3a.large
-    sshKeyName: capi-server
-    ami:
-      id: ami-05a64c4151d99b765
+  awsmachinepool:
+    minSize: 1
+    maxSize: 10
+    subnets:
+    - filters:
+      - name: availability-zone-id
+        values:
+        - euw3-az1
+      - name: tag:Name
+        values:
+        - kadm-wnodk1-subnet-0
+    awsLaunchTemplate:
+      iamInstanceProfile: nodes.cluster-api-provider-aws.sigs.k8s.io
+      instanceType: t3a.large
+      sshKeyName: capi-server
+      ami:
+        id: ami-05a64c4151d99b765
 
 machine_deployments: {} # set of MachineDeployments
   # md0:
