@@ -119,7 +119,7 @@ postKubeadmCommands: []
 users: []
 {{- end }}
 
-{{- define "capa-KubeadmConfigSpec" }}
+{{- define "capa-kubeadmConfigSpec-CP" }}
 initConfiguration:
   nodeRegistration:
     name: {{`'{{ ds.meta_data.local_hostname }}'`}}
