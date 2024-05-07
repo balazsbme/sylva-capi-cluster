@@ -5,6 +5,7 @@
   {{/*********** Initialize the components of the KubeadmControlPlane.spec.kubeadmConfigSpec fields */}}
   {{- $base := include "base-kubeadmConfigSpec-CP" . | fromYaml }}
   {{- $infra := include (printf "%s-kubeadmConfigSpec-CP" .Values.capi_providers.infra_provider) . | fromYaml }}
+  {{- printf "Type of $infra.initConfiguration: %T" $infra.initConfiguration }}
 
   {{/*********** Set the default control_plane.kubeadm to empty dict, if not specifically defined */}}
   {{ if not (.Values.control_plane.kubeadm) }}
