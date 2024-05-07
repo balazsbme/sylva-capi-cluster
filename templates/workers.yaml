@@ -39,7 +39,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   awsLaunchTemplate:
-{{ if eq $envAll.Values.capi_providers.bootstrap_provider "cabpk" }}
+{{ if eq $envAll.Values.capi_providers.bootstrap_provider "cabpe" }}
     additionalSecurityGroups:
     - filters:
       - name: tag:aws:eks:cluster-name
@@ -53,7 +53,7 @@ spec:
     iamInstanceProfile: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.iamInstanceProfile }}
     instanceType: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.instanceType }}
     sshKeyName: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.sshKeyName }}
-{{ if eq $envAll.Values.capi_providers.bootstrap_provider "cabpk" }}
+{{ if eq $envAll.Values.capi_providers.bootstrap_provider "cabpe" }}
   capacityRebalance: {{ .Values.machine_pools.awsmachinepool.capacityRebalance }}
   defaultCoolDown: {{ .Values.machine_pools.awsmachinepool.defaultCoolDown }}
 {{ end }}
