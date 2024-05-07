@@ -3,10 +3,10 @@
 
 {{- $config_template_resource_kind := "" }}
 {{- $config_template_helm_include := "" }}
-{{- if eq $envAll.Values.capi_providers.bootstrap_provider "cabpk" -}}
+{{- if eq .Values.capi_providers.bootstrap_provider "cabpk" -}}
   {{ $config_template_resource_kind = "KubeadmConfig" -}}
   {{ $config_template_helm_include = "KubeadmConfigTemplateSpec" -}}
-{{- else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpe" -}}
+{{- else if eq .Values.capi_providers.bootstrap_provider "cabpe" -}}
   {{ $config_template_resource_kind = "EKSConfig" -}}
 {{- end -}}
 
