@@ -67,7 +67,7 @@ spec:
 {{ if eq .Values.capi_providers.bootstrap_provider "cabpe" }}
     apiVersion: {{ .Values.apiVersions.AWSManagedCluster }}
     kind: AWSManagedCluster
-{{ else if .Values.capi_providers.bootstrap_provider "cabpk" }}
+{{ else if eq .Values.capi_providers.bootstrap_provider "cabpk" }}
     apiVersion: {{ .Values.apiVersions.AWSCluster }}
     kind: AWSCluster
 {{ end }}
