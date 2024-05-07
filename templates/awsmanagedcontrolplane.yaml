@@ -10,7 +10,7 @@ spec:
 {{ end }}
 
 {{- if and (tuple . "base" | include "in-resource-groups")
-           (eq .Values.capi_providers.bootstrap_provider "cabpk") }}
+           (eq .Values.capi_providers.bootstrap_provider "cabpk") (eq .Values.capi_providers.bootstrap_provider "capa")  }}
 apiVersion: {{ .Values.apiVersions.AWSCluster }}
 kind: AWSCluster
 metadata:
