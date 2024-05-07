@@ -72,13 +72,13 @@ spec:
     {{- if .Values.control_plane.additional_commands }}
       {{- tuple $cp_additional_commands .Values.control_plane.additional_commands | include "merge-append" }}
     {{- end }}
+    {{ if ne .Values.capi_providers.infra_provider "capa" }}
     preKubeadmCommands:
       {{ $infra.preKubeadmCommands | toYaml | nindent 6 }}
       {{ $base.preKubeadmCommands | toYaml | nindent 6 }}
     {{- if $cp_additional_commands.pre_bootstrap_commands }}
       {{- $cp_additional_commands.pre_bootstrap_commands | toYaml | nindent 6 }}
     {{- end }}
-    {{ if ne .Values.capi_providers.infra_provider "capa" }}
     files: {{ concat $base.files $infra.files | default list | toYaml | nindent 6 }}
       {{- $base_merged_infra := dict }}
       {{- tuple $base_merged_infra $base $infra | include "merge-append" }}
