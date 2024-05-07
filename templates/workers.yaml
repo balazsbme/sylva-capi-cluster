@@ -135,7 +135,7 @@ spec:
       permissions: "0770"
   preBootstrapCommands:
     - bash /root/worker-private-efficient.sh
-{{ else if .Values.capi_providers.bootstrap_provider "cabpk" }}
+{{ else if eq .Values.capi_providers.bootstrap_provider "cabpk" }}
   joinConfiguration:
     nodeRegistration:
       name: {{`"{{ ds.meta_data.local_hostname }}"`}}
