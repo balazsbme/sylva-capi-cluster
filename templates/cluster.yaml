@@ -140,7 +140,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec: {} 
 {{ else if and (eq .Values.capi_providers.infra_provider "capa") (eq .Values.capi_providers.bootstrap_provider "capbk") }}
-apiVersion: {{ .Values.apiVersions.AWSManagedCluster }}
+apiVersion: {{ .Values.apiVersions.AWSCluster }}
 kind: AWSCluster
 metadata:
   name: {{ .Values.name }}
