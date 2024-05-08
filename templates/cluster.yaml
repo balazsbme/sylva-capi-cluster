@@ -8,6 +8,9 @@ metadata:
     "helm.sh/resource-policy": keep
   {{- end }}
   labels:
+    {{ if eq .Values.capi_providers.infra_provider "capa" }} 
+    cni: external
+    {{ end }}
     cluster.x-k8s.io/cluster-name: {{ .Values.name }}
   name: {{ .Values.name }}
   namespace: {{ .Release.Namespace }}
