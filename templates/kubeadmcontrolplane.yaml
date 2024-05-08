@@ -29,8 +29,16 @@ metadata:
   name: {{ .Values.name }}-control-plane
   namespace: {{ .Release.Namespace }}
 spec:
+  {{ if eq .Values.capi_providers.infra_provider "capa" }}
+  replicas: {{ .Values.capa.replicas }}
+  {{ else }}
   replicas: {{ ternary "1" .Values.control_plane_replicas (eq .Values.capi_providers.infra_provider "capd") }}
+  {{ end }}
+  {{ if eq .Values.capi_providers.infra_provider "capa" }}
+  version: {{ .Values.capa.version }}
+  {{ else }}
   version: {{ .Values.k8s_version }}
+  {{ end }}
   machineTemplate:
 {{ if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") }}
     metadata:

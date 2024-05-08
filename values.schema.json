@@ -1230,6 +1230,10 @@
     "capa": {
       "type": "object",
       "properties": {
+        "replicas": {
+          "type": "integer",
+          "default": 1
+        },
         "region": {
           "type": "string"
         },

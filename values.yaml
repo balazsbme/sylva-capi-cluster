@@ -105,9 +105,10 @@ capo:
   #       mac: ab:cd:ef:01:02:03
 
 capa:
+  replicas: 1
   region: eu-west-3
   sshKeyName: capi-server
-  version: replace_me
+  version: 1.28.7-eks-1-28-19
   associateOIDCProvider: true
   addons:
     - name: "vpc-cni"
