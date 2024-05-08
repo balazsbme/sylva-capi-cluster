@@ -132,14 +132,15 @@ spec:
     host: {{ .Values.cluster_virtual_ip }}
     port: 6443
   noCloudProvider: true
-{{ else if and (eq .Values.capi_providers.infra_provider "capa") (eq .Values.capi_providers.bootstrap_provider "capbe") }}
+{{ else if eq .Values.capi_providers.infra_provider "capa" }}
+{{ if eq .Values.capi_providers.bootstrap_provider "capbe" }}
 apiVersion: {{ .Values.apiVersions.AWSManagedCluster }}
 kind: AWSManagedCluster
 metadata:
   name: {{ .Values.name }}
   namespace: {{ .Release.Namespace }}
 spec: {} 
-{{ else if and (eq .Values.capi_providers.infra_provider "capa") (eq .Values.capi_providers.bootstrap_provider "capbk") }}
+{{ else if eq .Values.capi_providers.bootstrap_provider "capbk" }}
 apiVersion: {{ .Values.apiVersions.AWSCluster }}
 kind: AWSCluster
 metadata:
@@ -223,5 +224,6 @@ spec:
   - kind: ConfigMap
     name: aws-vpc-cni-driver-addon
   strategy: ApplyOnce
+{{ end }}
 {{ end }}
 {{ end }}
