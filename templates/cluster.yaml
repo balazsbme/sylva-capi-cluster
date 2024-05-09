@@ -202,19 +202,5 @@ spec:
         Name: kadm-wnodk1-subnet-0
   region: eu-west-3
   sshKeyName: capi-server 
----
-apiVersion: addons.cluster.x-k8s.io/v1beta1
-kind: {{ .Values.apiVersions.ClusterResourceSet }}
-metadata:
-  name: crs-cni
-  namespace: {{ .Release.Namespace }}
-spec:
-  clusterSelector:
-    matchLabels:
-      cni: external
-  resources:
-  - kind: ConfigMap
-    name: aws-vpc-cni-driver-addon
-  strategy: ApplyOnce
 {{ end }}
 {{ end }}
