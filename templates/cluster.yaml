@@ -98,6 +98,7 @@ spec:
   network:
     id: {{ .Values.capo.network_id }}
   apiServerFixedIP: {{ eq .Values.cluster_public_ip "" | ternary .Values.cluster_virtual_ip .Values.cluster_public_ip }}
+  apiServerPort: 443
   identityRef:
     kind: Secret
     name: {{ .Values.name }}-capo-cloud-config
