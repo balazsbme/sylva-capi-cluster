@@ -36,10 +36,6 @@ spec:
     host: {{ .Values.cluster_virtual_ip }}
     port: 6443
 {{ end }}
-{{ if eq .Values.capi_providers.infra_provider "capo" }}
-  controlPlaneEndpoint:
-    port: 443
-{{ end }}
   controlPlaneRef:
 {{ if eq .Values.capi_providers.bootstrap_provider "cabpk" }}
     apiVersion: {{ .Values.apiVersions.KubeadmControlPlane }}
