@@ -367,7 +367,7 @@ Configure rke2-calico HelmChart to tolerate node.cloudprovider.kubernetes.io/uni
 enable wireguard, set mtu for capm3 clusters and configure the nodeAddressAutodetection
 */}}
 {{- define "rke2_calico_helm_chart_config" }}
-- path: /var/lib/rancher/rke2/server/manifests/rke2-calico-config.yaml
+- path: /var/lib/rancher/rke2/server/sylva-manifests/rke2-calico-config.yaml
   owner: root:root
   permissions: "0644"
   content: |
@@ -550,9 +550,11 @@ Create a script to install the CNI manifests and Metallb
         echo "Waiting for the helm.cattle.io CRDs"
         while ! $kubectl get helmcharts.helm.cattle.io; do sleep 2; done
         echo "Installing CNI"
+        {{- if (eq .Values.default_cni "calico") }}
         $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/rke2-{{ .Values.default_cni }}-crd.yaml
         while ! $kubectl get -n kube-system job helm-install-rke2-{{ .Values.default_cni }}-crd ; do sleep 2; done
         $kubectl -n kube-system wait job helm-install-rke2-{{ .Values.default_cni }}-crd --for=condition=Complete --timeout=300s
+        {{- end }}
         $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/rke2-{{ .Values.default_cni }}-config.yaml
         $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/rke2-{{ .Values.default_cni }}.yaml
         while ! $kubectl get -n kube-system job helm-install-rke2-{{ .Values.default_cni }} ; do sleep 2; done
