@@ -14,7 +14,7 @@ preKubeadmCommands:
   {{- end }}
   - | {{- include "kubeadm-alias-commands" (tuple "md") | nindent 2 }}
   - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
-  - | {{- include "kernel-inotify-limits" . | nindent 2 }}
+  {{- include "kernel-inotify-limits" . | nindent 2 }}
   - |{{ include "containerd-config.toml-registry-config" . | nindent 4 }}
 files:
 {{- $kubeadmctfiles := list -}}
