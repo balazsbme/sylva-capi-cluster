@@ -57,6 +57,7 @@ files:
 {{ $rke2cpfiles := list }}
 {{- $rke2cpfiles = include "rke2-kubelet-config-file" (tuple . "kubelet_config_file_options" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | append $rke2cpfiles -}}
 {{- $rke2cpfiles = include "move_rke2_cni_manifests_script" . | append $rke2cpfiles -}}
+{{- $rke2cpfiles = include "rke2_cni_install" . | append $rke2cpfiles -}}
 {{- if .Values.use_custom_rancher_dns_resolver }}
     {{- $rke2cpfiles = include "resolv_conf" . | append $rke2cpfiles -}}
 {{- end }}
@@ -96,27 +97,5 @@ postRKE2Commands:
   {{- if .Values.enable_longhorn }}
   - | {{ tuple .Values.capi_providers.infra_provider "cabpr" "cp" | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}
-  {{/*
-  If it is the first control plane node, apply calico & metallb manifests
-  */}}
-  - |
-    if ! grep -q "^server: " /etc/rancher/rke2/config.yaml; then
-        kubectl="/var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml"
-        echo "Checking that the helm CRDs exist"
-        while ! $kubectl get helmcharts.helm.cattle.io; do sleep 2; done
-        echo "Installing CNI"
-        $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/rke2-calico-crd.yaml
-        while ! $kubectl get -n kube-system job helm-install-rke2-calico-crd ; do sleep 2; done
-        $kubectl -n kube-system wait job helm-install-rke2-calico-crd --for=condition=Complete --timeout=300s
-        $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/rke2-calico-config.yaml
-        $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/rke2-calico.yaml
-        while ! $kubectl get -n kube-system job helm-install-rke2-calico ; do sleep 2; done
-        $kubectl -n kube-system wait job helm-install-rke2-calico --for=condition=Complete --timeout=600s
-        echo "Installing Metallb"
-        $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/metallb.yaml
-        while ! $kubectl get -n metallb-system service metallb-webhook-service; do sleep 2; done
-        $kubectl -n metallb-system wait deployment metallb-controller --for=jsonpath='{.status.readyReplicas}'=1 --timeout=300s
-        $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/metallb-resources.yaml
-        $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/kubernetes-vip.yaml
-    fi
+  - /var/lib/rancher/rke2/server/sylva-manifests/cni_install.sh
 {{- end }}
