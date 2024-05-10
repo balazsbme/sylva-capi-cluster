@@ -523,3 +523,39 @@ Create a script to move RKE2 CNI manifests to a new folder
     done
     mv $manifests_dir/rke2-{{ .Values.default_cni }}* $target_dir
 {{- end }}
+
+
+{{/*
+Create a script to install the CNI manifests and Metallb
+*/}}
+{{- define "rke2_cni_install" -}}
+- path: /var/lib/rancher/rke2/server/sylva-manifests/cni_install.sh
+  owner: root:root
+  permissions: "0755"
+  content: |
+    #!/bin/bash
+    if ! grep -q "^server: " /etc/rancher/rke2/config.yaml; then
+        kubectl="/var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml"
+        echo "Waiting for the helm.cattle.io CRDs"
+        while ! $kubectl get helmcharts.helm.cattle.io; do sleep 2; done
+        echo "Installing CNI"
+        $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/rke2-{{ .Values.default_cni }}-crd.yaml
+        while ! $kubectl get -n kube-system job helm-install-rke2-{{ .Values.default_cni }}-crd ; do sleep 2; done
+        $kubectl -n kube-system wait job helm-install-rke2-{{ .Values.default_cni }}-crd --for=condition=Complete --timeout=300s
+        $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/rke2-{{ .Values.default_cni }}-config.yaml
+        $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/rke2-{{ .Values.default_cni }}.yaml
+        while ! $kubectl get -n kube-system job helm-install-rke2-{{ .Values.default_cni }} ; do sleep 2; done
+        $kubectl -n kube-system wait job helm-install-rke2-{{ .Values.default_cni }} --for=condition=Complete --timeout=600s
+        echo "{{ .Values.default_cni }} is installed, installing Metallb"
+        $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/metallb.yaml
+        while ! $kubectl get -n metallb-system service metallb-webhook-service; do sleep 2; done
+        $kubectl -n metallb-system wait deployment metallb-controller --for=jsonpath='{.status.readyReplicas}'=1 --timeout=300s
+        $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/metallb-resources.yaml
+        {{- if .Values.metallb.bgp_lbs }}
+        $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/metallb-l3.yaml
+        {{- end }}
+        echo "Creating kubernetes-vip service"
+        $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/kubernetes-vip.yaml
+    fi
+{{- end }}
+
