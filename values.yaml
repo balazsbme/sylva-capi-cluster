@@ -59,7 +59,7 @@ use_custom_rancher_dns_resolver: false # boolean - if true use csutom DNS config
 rancher_domain: sylva # management cluster external domain, for defining the DNS client
 
 metallb_helm_oci_url: "" # OCI registry endpoint for MetalLB chart used in RKE2 deployments; leave it unset/empty for non-OCI based deployments (with Internet access)
-metallb_helm_version: 0.13.9
+metallb_helm_version: 0.13.9 # in practice this is overridden by sylva-core
 metallb_helm_extra_ca_certs: "" # Additional CA certs to be trusted for pulling metallb helm artifacts (one string with the content of a PEM format file)
 
 etcd:
