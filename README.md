@@ -88,9 +88,9 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `capm3.provisioning_pool_prefix` |  | `"26"` |
 | `capm3.provisioning_pool_interface` |  | `"bond0"` |
 | `capm3.dns_servers` | list of IPv4 DNS servers to be used by BM CP & MD nodes | `[1.1.1.1, 8.8.8.8]` |
-| `capm3.machine_image_url` | URL for BM CP & MD node image on a webserver | `"http://55.55.55.55/ubuntu-22.04-plain.qcow2"` |
+| `capm3.machine_image_url` | URL for BM CP & MD node image on a webserver | `"http://{{.Values.cluster_virtual_ip}}/ubuntu-22.04-plain.qcow2"` |
 | `capm3.machine_image_format` | format for BM CP & MD node image | `"qcow2"` |
-| `capm3.machine_image_checksum` | checksum for BM CP & MD node image, hosted on a webserver | `"http://55.55.55.55/ubuntu-22.04-plain.qcow2.sha256sum"` |
+| `capm3.machine_image_checksum` | checksum for BM CP & MD node image, hosted on a webserver | `"http://{{.Values.cluster_virtual_ip}}/ubuntu-22.04-plain.qcow2.sha256sum"` |
 | `capm3.machine_image_checksum_type` | checksum type for BM CP & MD node image | `"md5"` |
 | `capm3.nodeReuse` | boolean conditioning CAPM3 Machine controller to pick the same pool of BMHs' that were released during the upgrade operation, see [Metal3MachineTemplate.spec.nodeReuse](https://github.com/metal3-io/metal3-docs/blob/main/design/cluster-api-provider-metal3/node_reuse.md#node-reuse) | `true` |
 | `capm3.automatedCleaningMode` | string, value "disabled" means don’t perform [automated cleaning](https://docs.openstack.org/ironic/latest/admin/cleaning.html#automated-cleaning), while "metadata" enables automated cleaning for BM CP & MD nodes. By default, we don't set this attribute in BareMetalHosts objects, so disks will be cleaned on first inspection (it's the default behavior). We disable it in metal3MachineTemplates in order to be able to reuse nodes storage on rolling updates (metal3 controller will add this parameter to BareMetalHosts once they are provisionned) | `"disabled"` |
@@ -437,9 +437,9 @@ capo:
 capv:
   image_name: "Ubuntu 20.04 Packer"
 capm3:
-  machine_image_url: http://55.55.55.55/ubuntu-22.04-plain.qcow2 # URL for BM CP & MD node image on a webserver
+  machine_image_url: http://{{.Values.cluster_virtual_ip}}/ubuntu-22.04-plain.qcow2 # URL for BM CP & MD node image on a webserver
   machine_image_format: qcow2 # format for BM CP & MD node image
-  machine_image_checksum: http://55.55.55.55/ubuntu-22.04-plain.qcow2.sha256sum # checksum for BM CP & MD node image, hosted on a webserver
+  machine_image_checksum: http://{{.Values.cluster_virtual_ip}}/ubuntu-22.04-plain.qcow2.sha256sum # checksum for BM CP & MD node image, hosted on a webserver
   machine_image_checksum_type: md5 # checksum type for BM CP & MD node image
 
 control_plane: # Docker/OpenStack/vSphere image name for CP only

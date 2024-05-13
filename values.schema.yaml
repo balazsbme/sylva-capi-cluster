@@ -1184,8 +1184,11 @@ properties:
             max: 9000
 
   cluster_virtual_ip:  # -------------------------------
-    type: string
-    format: ipv4
+    anyOf:
+      - type: string
+        format: ipv4
+      - type: string
+        maxLength: 0
 
   cluster_public_ip:  # -------------------------------
     anyOf:
