@@ -353,20 +353,25 @@ or:
   {{- $envAll := index . 0 -}}
   {{- $context := index . 1 -}}{{/* this is just used to display useful error messages */}}
   {{- $def := index . 2 -}}
-  {{- if and ($def.image_key | default "") ($def.image_name | default "") -}}
+  {{- $image_key := include "get_image_key" (tuple  $def $envAll.Values.k8s_version)}}
+  {{- if ($image_key | default "") -}}
+    imageUUID: {{ $envAll.Values.os_images
+                    | dig $image_key ""
+                    | required (printf "%s: nothing in os_images for image_key %s: %s" $context $image_key (keys $envAll.Values.os_images | toJson))
+                    | dig "openstack_glance_uuid" ""
+                    | required (printf "%s: no openstack_glance_uuid in os_images.%s" $context $image_key) -}}
+  {{- else if and ($def.image_key | default "") ($def.image_name | default "") -}}
     {{- fail (printf "%s: both .image_key and .image_name are set or inherited, need to choose one (set the other to '')" $context) -}}
-  {{- end -}}
-  {{- if ($def.image_key | default "") -}}
+  {{- else if ($def.image_key | default "") -}}
     imageUUID: {{ $envAll.Values.os_images
                     | dig $def.image_key ""
-                    | required (printf "%s: nothing in os_images for image_key %s" $context $def.image_key)
+                    | required (printf "%s: nothing in os_images for image_key %s: %s" $context $def.image_key  (keys $envAll.Values.os_images | toJson))
                     | dig "openstack_glance_uuid" ""
                     | required (printf "%s: no openstack_glance_uuid in os_images.%s" $context $def.image_key) -}}
   {{- else -}}
-    image: {{ $def | dig "image_name" "" | required "%s: neither image_key or image_name was specified" -}}
+    image: {{ $def | dig "image_name" "" | required (printf "%s: neither image_key or os_image_selector or image_name was specified" $context) -}}
   {{- end -}}
 {{- end -}}
-
 
 {{/*
 transform_dict_to_list: Transform a dict (key: values )in a list of item (key=value)
@@ -425,25 +430,25 @@ Helper to produce the Metal3MachineTemplate.spec.template.spec.image specificati
 */}}
 
 {{- define "capm3-image" -}}
-  {{- $envAll := index . 0 -}}
-  {{- $context := index . 1 -}}{{/* this is just used to display useful error messages */}}
-  {{- $def := index . 2 -}}
-  {{- if and ($def.image_key | default "") ($def.machine_image_url | default "") -}}
-    {{- fail (printf "%s: both .image_key and .machine_image_url are set or inherited, need to choose one (set the other to '')" $context) -}}
-  {{- end -}}
-  {{- if ($def.image_key | default "") -}}
-    {{- $os_image_info := $envAll.Values.os_images | dig $def.image_key "" | required (printf "%s: nothing in os_images for image_key %s" $context $def.image_key) }}
-    {{- $base_os_image_server_url := ternary ( printf "http://os-image-server-%s.os-images.svc.cluster.local:8080" $def.image_key ) ( printf "http://%s" ($envAll.Values.capm3.image_provisioning_host | default $envAll.Values.mgmt_cluster_ip) ) $envAll.Values.capm3.use_os_image_server_service_urls -}}
-checksum: {{ $os_image_info | dig "sha256" "" | required (printf "%s: no sha256 in os_images.%s" $context $def.image_key) }}
-checksumType: sha256
-format: {{ $os_image_info | dig "image-format" "" | required (printf "%s: no image-format in os_images.%s" $context $def.image_key) }}
-url: {{ $base_os_image_server_url }}/{{ $os_image_info | dig "filename" "" | required (printf "%s: no filename in os_images.%s" $context $def.image_key) }}
+{{- $envAll := index . 0 -}}
+{{- $context := index . 1 -}}{{/* this is just used to display useful error messages */}}
+{{- $def := index . 2 -}}
+{{- $image_key := include "get_image_key" (tuple  $def $envAll.Values.k8s_version) -}}
+{{- $result := dict -}}
+  {{- if ($image_key | default "") -}}
+    {{- $os_image_info := $envAll.Values.os_images | dig $image_key "" | required (printf "%s: nothing in os_images for image_key %s" $context $image_key) -}}
+    {{- $base_os_image_server_url := ternary ( printf "http://os-image-server-%s.os-images.svc.cluster.local:8080" $image_key ) ( printf "http://%s" ($envAll.Values.capm3.image_provisioning_host | default $envAll.Values.mgmt_cluster_ip) ) $envAll.Values.capm3.use_os_image_server_service_urls -}}
+    {{- $_ := set $result "checksum" ($os_image_info | dig "sha256" "" | required (printf "%s: no sha256 in os_images.%s" $context $image_key)) -}}
+    {{- $_ := set $result "checksumType" "sha256" -}}
+    {{- $_ := set $result "format" ($os_image_info | dig "image-format" "" | required (printf "%s: no image-format in os_images.%s" $context $image_key)) -}}
+    {{- $_ := set $result "url"  (printf "%s/%s" $base_os_image_server_url  ($os_image_info | dig "filename" "" | required (printf "%s: no filename in os_images.%s" $context $image_key))) -}}
   {{- else -}}
-checksum: {{ $def.machine_image_checksum }}
-checksumType: {{ $def.machine_image_checksum_type }}
-format: {{ $def.machine_image_format }}
-url: {{ $def.machine_image_url }}
+    {{- $_ := set $result "checksum" $def.machine_image_checksum -}}
+    {{- $_ := set $result "checksumType" $def.machine_image_checksum_type -}}
+    {{- $_ := set $result "format" $def.machine_image_format -}}
+    {{- $_ := set $result "url" $def.machine_image_url -}}
   {{- end -}}
+{{$result | toJson}}
 {{- end -}}
 
 {{/*

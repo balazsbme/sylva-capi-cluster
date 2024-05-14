@@ -6,7 +6,9 @@ template:
     dataTemplate:
       name: {{ .Values.name }}-cp-metadata-{{ include "Metal3DataTemplateSpec-CP" . | sha1sum | trunc 10 }}
     hostSelector: {{ .Values.control_plane.capm3.hostSelector | required "'hostSelector' needs to be defined under capm3 or control_plane.capm3" | toYaml | nindent 6 }}
-    image: {{ include "capm3-image" (tuple . ".capm3/.control_plane.capm3" .Values.capm3 .Values.control_plane.capm3) | nindent 6 }}
+    {{- $img_details := include "capm3-image" (tuple . ".capm3/.control_plane.capm3" (mergeOverwrite (deepCopy .Values.capm3) (.Values.os_image_selector | default dict) .Values.control_plane.capm3 (.Values.control_plane.os_image_selector | default dict))) | fromJson  }}
+    image:
+{{$img_details | toYaml | indent 6}}
 {{ end }}
 
 {{ define "Metal3DataTemplate-CP" }}
