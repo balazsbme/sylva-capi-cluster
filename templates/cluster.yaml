@@ -18,12 +18,6 @@ spec:
     pods:
       cidrBlocks: {{ .Values.cluster_pods_cidrs | toYaml | nindent 8 }}
     serviceDomain: cluster.local
-# TODO: check if all infra providers need Cluster.spec.controlPlaneEndpoint
-{{ if eq .Values.capi_providers.infra_provider "capv" }}
-  controlPlaneEndpoint:
-    host: {{ .Values.cluster_virtual_ip }}
-    port: 6443
-{{ end }}
   controlPlaneRef:
 {{ if eq .Values.capi_providers.bootstrap_provider "cabpk" }}
     apiVersion: {{ .Values.apiVersions.KubeadmControlPlane }}
