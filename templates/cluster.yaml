@@ -8,11 +8,22 @@ metadata:
     "helm.sh/resource-policy": keep
   {{- end }}
   labels:
+    {{ if eq .Values.capi_providers.infra_provider "capa" }} 
+    cni: external
+    {{ end }}
     cluster.x-k8s.io/cluster-name: {{ .Values.name }}
   name: {{ .Values.name }}
   namespace: {{ .Release.Namespace }}
 spec:
   clusterNetwork:
+{{ if eq .Values.capi_providers.infra_provider "capa" }}
+    pods:
+      cidrBlocks:
+        - 192.168.0.0/16
+    services:
+      cidrBlocks: 
+        - 172.20.0.0/16
+{{ else }}
     services:
       cidrBlocks: {{ .Values.cluster_services_cidrs | toYaml | nindent 8 }}
     pods:
@@ -25,6 +36,9 @@ spec:
 {{ else if eq .Values.capi_providers.bootstrap_provider "cabpr" }}
     apiVersion: {{ .Values.apiVersions.RKE2ControlPlane }}
     kind: RKE2ControlPlane
+{{ else if eq .Values.capi_providers.bootstrap_provider "cabpe" }}
+    apiVersion: {{ .Values.apiVersions.AWSManagedControlPlane }}
+    kind: AWSManagedControlPlane
 {{ end }}
     name: {{ .Values.name }}-control-plane
     namespace: {{ .Release.Namespace }}
@@ -41,6 +55,14 @@ spec:
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
     apiVersion: {{ .Values.apiVersions.Metal3Cluster }}
     kind: Metal3Cluster
+{{ else if eq .Values.capi_providers.infra_provider "capa" }}
+{{ if eq .Values.capi_providers.bootstrap_provider "cabpe" }}
+    apiVersion: {{ .Values.apiVersions.AWSManagedCluster }}
+    kind: AWSManagedCluster
+{{ else if eq .Values.capi_providers.bootstrap_provider "cabpk" }}
+    apiVersion: {{ .Values.apiVersions.AWSCluster }}
+    kind: AWSCluster
+{{ end }}
 {{ end }}
     name: {{ .Values.name }}
     namespace: {{ .Release.Namespace }}
@@ -108,5 +130,76 @@ spec:
     host: {{ .Values.cluster_virtual_ip }}
     port: 6443
   noCloudProvider: true
+{{ else if eq .Values.capi_providers.infra_provider "capa" }}
+apiVersion: {{ .Values.apiVersions.AWSCluster }}
+kind: AWSCluster
+metadata:
+  name: {{ .Values.name }}
+  namespace: {{ .Release.Namespace }}
+spec: 
+  bastion:
+    allowedCIDRBlocks:
+    - 0.0.0.0/0
+    enabled: yes
+  controlPlaneLoadBalancer:
+    crossZoneLoadBalancing: false
+    loadBalancerType: nlb
+    scheme: internet-facing
+  network:
+    cni:
+      cniIngressRules:
+      - description: bgp (calico)
+        fromPort: 179
+        protocol: tcp
+        toPort: 179
+      - description: IP-in-IP (calico)
+        fromPort: -1
+        protocol: "4"
+        toPort: 65535
+    vpc:
+      availabilityZoneSelection: Ordered
+      availabilityZoneUsageLimit: 3
+      cidrBlock: 10.10.0.0/16
+    subnets:
+    - availabilityZone: eu-west-3a
+      cidrBlock: 10.10.11.0/24
+      id: kadm-public-subnet-0
+      isPublic: true
+      tags:
+        Name: kadm-public-subnet-0
+        kubernetes.io/cluster/kubeadm-cluster: shared
+        kubernetes.io/role/elb: "1"
+    - availabilityZone: eu-west-3b
+      cidrBlock: 10.10.21.0/24
+      id: kadm-public-subnet-1
+      isPublic: true
+      tags:
+        Name: kadm-public-subnet-1
+        kubernetes.io/cluster/kubeadm-cluster: shared
+        kubernetes.io/role/elb: "1"
+    - availabilityZone: eu-west-3a
+      cidrBlock: 10.10.10.0/24
+      id: kadm-ctrlp-subnet-0
+      isPublic: false
+      tags:
+        Name: kadm-ctrlp-subnet-0
+        kubernetes.io/cluster/kubeadm-cluster: shared
+        kubernetes.io/role/internal-elb: "1"
+    - availabilityZone: eu-west-3b
+      cidrBlock: 10.10.20.0/24
+      id: kadm-ctrlp-subnet-1
+      isPublic: false
+      tags:
+        Name: kadm-ctrlp-subnet-1
+        kubernetes.io/cluster/kubeadm-cluster: shared
+        kubernetes.io/role/internal-elb: "1"
+    - availabilityZone: eu-west-3a
+      cidrBlock: 10.10.17.0/24
+      id: kadm-wnodk1-subnet-0
+      isPublic: false
+      tags:
+        Name: kadm-wnodk1-subnet-0
+  region: eu-west-3
+  sshKeyName: capi-server 
 {{ end }}
 {{ end }}

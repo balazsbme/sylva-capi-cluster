@@ -120,3 +120,24 @@ files: []
 postKubeadmCommands: []
 users: []
 {{- end }}
+
+{{- define "capa-kubeadmConfigSpec-CP" }}
+initConfiguration:
+  nodeRegistration:
+    name: '{{ "{{ ds.meta_data.local_hostname }}" }}'
+clusterConfiguration:
+  apiServer:
+    extraArgs:
+      authorization-mode: Node,RBAC
+  etcd:
+    local:
+      dataDir: /var/lib/etcd
+  imageRepository: public.ecr.aws/eks-distro/kubernetes
+  kubernetesVersion: 1.28.7-eks-1-28-19
+  networking:
+    dnsDomain: cluster.local
+    serviceSubnet: 10.96.0.0/12
+joinConfiguration:
+  nodeRegistration:
+    name: '{{ "{{ ds.meta_data.local_hostname }}" }}'
+{{- end }}

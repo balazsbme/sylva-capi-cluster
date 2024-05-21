@@ -1,4 +1,153 @@
 {{- $envAll := . }}
+{{ if eq .Values.capi_providers.infra_provider "capa" }}
+
+{{- $config_template_resource_kind := "" }}
+{{- $config_template_helm_include := "" }}
+{{- if eq .Values.capi_providers.bootstrap_provider "cabpk" -}}
+  {{ $config_template_resource_kind = "KubeadmConfig" -}}
+{{- else if eq .Values.capi_providers.bootstrap_provider "cabpe" -}}
+  {{ $config_template_resource_kind = "EKSConfig" -}}
+{{- end -}}
+
+---
+apiVersion:  {{ .Values.apiVersions.MachinePool }}
+kind: MachinePool
+metadata:
+  name: {{ .Values.name }}-pool-0
+  namespace: {{ .Release.Namespace }}
+spec:
+  clusterName: {{ .Values.name }}
+  replicas: {{ .Values.control_plane_replicas }}
+  template:
+    spec:
+      bootstrap:
+        configRef:
+          apiVersion: {{ .Values.apiVersions.EKSConfig }}
+          kind: {{ $config_template_resource_kind }}
+          name: {{ .Values.name }}-test-aws-mp-0
+      clusterName: {{ .Values.name }}
+      infrastructureRef:
+        apiVersion: {{ .Values.apiVersions.AWSMachinePool }}
+        kind: AWSMachinePool
+        name: {{ .Values.name }}-mp
+      {{ if eq .Values.capi_providers.bootstrap_provider "cabpk" }}
+      version: 1.28.7-eks-1-28-19
+      {{ end }}
+---
+apiVersion: {{ .Values.apiVersions.AWSMachinePool }}
+kind: AWSMachinePool
+metadata:
+  name: {{ .Values.name }}-mp
+  namespace: {{ .Release.Namespace }}
+spec:
+  awsLaunchTemplate:
+{{ if eq .Values.capi_providers.bootstrap_provider "cabpe" }}
+    additionalSecurityGroups:
+    - filters:
+      - name: tag:aws:eks:cluster-name
+        values:
+        - {{ .Values.name }}
+    rootVolume: 
+{{- toYaml .Values.machine_pools.awsmachinepool.awsLaunchTemplate.rootVolume | nindent 6 }}
+{{ end }}
+    ami:
+      id: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.ami.id }}
+    iamInstanceProfile: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.iamInstanceProfile }}
+    instanceType: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.instanceType }}
+    sshKeyName: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.sshKeyName }}
+{{ if eq .Values.capi_providers.bootstrap_provider "cabpe" }}
+  capacityRebalance: {{ .Values.machine_pools.awsmachinepool.capacityRebalance }}
+  defaultCoolDown: {{ .Values.machine_pools.awsmachinepool.defaultCoolDown }}
+{{ end }}
+  maxSize: {{ .Values.machine_pools.awsmachinepool.maxSize }}
+  minSize: {{ .Values.machine_pools.awsmachinepool.minSize }}
+  subnets:
+{{- toYaml .Values.machine_pools.awsmachinepool.subnets | nindent 2 }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .Values.name }}-worker-private-efficient
+  namespace: {{ .Release.Namespace }}
+type: Opaque
+stringData:
+  value: |
+    #!/bin/bash
+    set -ex
+    echo "Starting User Data Execution"
+    export region_code="eu-west-3"
+    export cluster_name="sample-workload-cluster"
+    export account_id="975049989888"
+    echo "${region_code}"
+    echo "${cluster_name}"
+    echo "${account_id}"
+    echo "Installing AWS CLI"
+    aws --version
+
+    API_SERVER_URL=$(aws eks describe-cluster --region $region_code --name $cluster_name --query "cluster.endpoint" --output text)
+    echo $API_SERVER_URL
+    CLUSTER_CA=$(aws eks describe-cluster --region $region_code --name $cluster_name --query "cluster.certificateAuthority.data" --output text)
+    echo $CLUSTER_CA
+    #/etc/eks/bootstrap.sh $cluster_name --kubelet-extra-args '--node-labels=is_worker=true,is_cuup=true,sriov=enabled --max-pods=800 --cpu-manager-policy=static --reserved-cpus=0-1 --topology-manager-policy=single-numa-node --cpu-manager-policy=static' --b64-cluster-ca $CLUSTER_CA --apiserver-endpoint $API_SERVER_URL
+
+    ##############Attaching Network Interface#################
+    count=1
+    while [ ${count} -lt 10 ]
+    do
+       INSTANCE_ID=$(curl -s http://169.254.169.254/latest/meta-data/instance-id)
+       SUBNET_ID=$(aws ec2 describe-subnets --filters "Name=tag:Name,Values=casa-mults-N3-subnet-0" --query "Subnets[*].SubnetId" --output text)
+       SG_ID=$(aws ec2 describe-security-groups --filters "Name=tag:aws:eks:cluster-name,Values=sample-workload-cluster" --query "SecurityGroups[*].GroupId" --output text)
+       if [ -z "$SUBNET_ID" ] || [ -z "SG_ID" ]
+       then
+           echo "one of the ID is blank $SUBNET_ID and $SG_ID"
+       else
+           break
+       fi
+       count=$(( $count + 1 ))
+    done
+    echo $SUBNET_ID
+    echo $SG_ID
+
+    ENI_ID=$(aws ec2 create-network-interface --subnet-id $SUBNET_ID --description "n3 extra interface" --groups $SG_ID --query "NetworkInterface.NetworkInterfaceId" --tag-specifications ResourceType=network-interface,Tags='[{Key=node.k8s.amazonaws.com/no_manage,Value=true}]' | tr -d '"')
+    ATTACH_ID=$(aws ec2 attach-network-interface --region $region_code --instance-id $INSTANCE_ID --device-index 1 --network-interface-id $ENI_ID --query "AttachmentId" --output text)
+
+    aws ec2 modify-network-interface-attribute --network-interface-id ${ENI_ID} --no-source-dest-check
+    aws ec2 modify-network-interface-attribute --attachment "AttachmentId"="${ATTACH_ID}","DeleteOnTermination"="True" --network-interface-id ${ENI_ID}
+    ###########################################################
+
+    #/etc/eks/bootstrap.sh $cluster_name --kubelet-extra-args '--node-labels=is_worker=true,is_cuup=true,sriov=enabled --max-pods=800 --cpu-manager-policy=static --reserved-cpus=0-1 --topology-manager-policy=single-numa-node --cpu-manager-policy=static' --b64-cluster-ca $CLUSTER_CA --apiserver-endpoint $API_SERVER_URL
+---
+{{ if eq .Values.capi_providers.bootstrap_provider "cabpe" }}
+apiVersion:  {{ .Values.apiVersions.EKSConfig }}
+{{ else if eq .Values.capi_providers.bootstrap_provider "cabpk" }}
+apiVersion:  {{ .Values.apiVersions.KubeadmConfigTemplate }}
+{{ end }}
+kind: {{ $config_template_resource_kind }}
+metadata:
+  name: {{ .Values.name }}-test-aws-mp-0
+  namespace: {{ .Release.Namespace }}
+spec:
+{{ if eq .Values.capi_providers.bootstrap_provider "cabpe" }}
+  kubeletExtraArgs:
+    node-labels: "rudimk.com/workload-kind=system"
+  files:
+    - append: true
+      contentFrom:
+        secret:
+          key: value
+          name: {{ .Values.name }}-worker-private-efficient
+      path: /root/worker-private-efficient.sh
+      owner: "root:root"
+      permissions: "0770"
+  preBootstrapCommands:
+    - bash /root/worker-private-efficient.sh
+{{ else if eq .Values.capi_providers.bootstrap_provider "cabpk" }}
+  joinConfiguration:
+    nodeRegistration:
+      name: {{`"{{ ds.meta_data.local_hostname }}"`}}
+{{ end }}
+
+{{ else }}
 {{- if tuple . "base" | include "in-resource-groups" }}
 {{- range $machine_deployment_name, $machine_deployment_specs := .Values.machine_deployments }}
 
@@ -57,6 +206,9 @@
   {{- else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpk" -}}
     {{ $config_template_resource_kind = "KubeadmConfigTemplate" -}}
     {{ $config_template_helm_include = "KubeadmConfigTemplateSpec" -}}
+  {{- else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpe" -}}
+    {{ $config_template_resource_kind = "EKSConfigTemplate" -}}
+    {{ $config_template_helm_include = "EKSConfigTemplateSpec" -}}
   {{- end -}}
 
   {{- $config_template_resource_template_spec := tuple $envAll $machine_deployment_def | include $config_template_helm_include }}
@@ -163,4 +315,5 @@ spec:
   template:
     spec: {{- $config_template_resource_template_spec | nindent 6 }}
 {{- end }}
+{{ end }}
 {{ end }}
