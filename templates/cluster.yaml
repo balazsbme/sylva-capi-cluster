@@ -202,4 +202,3 @@ spec:
   region: eu-west-3
   sshKeyName: capi-server 
 {{ end }}
-{{ end }}
