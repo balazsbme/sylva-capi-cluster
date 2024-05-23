@@ -142,4 +142,7 @@ clusterConfiguration:
 joinConfiguration:
   nodeRegistration:
     name: '{{ "{{ ds.meta_data.local_hostname }}" }}'
+  controlPlane:
+    localAPIEndpoint:
+      bindPort: 443
 {{- end }}
