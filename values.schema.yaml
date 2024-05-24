@@ -887,12 +887,7 @@ properties:
           - ""
           - cis-1.6
           - cis-1.23
-  default_cni:  # -------------------------------
-    anyOf:
-      - type: string
-        enum:
-          - calico
-          - cilium
+
   capi_providers:  # -------------------------------
     type: object
     additionalProperties: false
@@ -951,27 +946,40 @@ properties:
     items:
       $ref: "#/$defs/ipv4-cidr"
 
-  calico_wireguard_enabled:  # -------------------------------
-    type: boolean
-
-  calico_autodetection_method:  # -------------------------------
+  cni:  # -------------------------------
     type: object
-    additionalProperties: false
+    additionalProperties: true
     properties:
-      kubernetes:
-        type: string
-        pattern: 'NodeInternalIP'
-      cidrs:
-        type: array
-        items:
-          $ref: "#/$defs/ipv4-cidr"
-      canReach:
-        type: string
-        format: ipv4
-      interface:
-        type: string
-      skipInterface:
-        type: string
+      default_provider:  # -------------------------------
+        anyOf:
+          - type: string
+            enum:
+              - calico
+              - cilium
+      calico:  # -------------------------------
+        type: object
+        additionalProperties: true
+        properties:
+          wireguard_enabled:  # -------------------------------
+            type: boolean
+          autodetection_method:  # -------------------------------
+            type: object
+            additionalProperties: false
+            properties:
+              kubernetes:
+                type: string
+                pattern: 'NodeInternalIP'
+              cidrs:
+                type: array
+                items:
+                  $ref: "#/$defs/ipv4-cidr"
+              canReach:
+                type: string
+                format: ipv4
+              interface:
+                type: string
+              skipInterface:
+                type: string
 
   capd:  # -------------------------------
     type: object
@@ -1814,20 +1822,28 @@ allOf:
   ########## validate calico autodetection method ########
   - if:
       properties:
-        calico_autodetection_method:
-          minProperties: 1
+        cni:
+          properties:
+            calico:
+              properties:
+                autodetection_method:
+                  minProperties: 1
     then:
       properties:
-        calico_autodetection_method:
-          oneOf:
-            - required:
-              - kubernetes
-            - required:
-              - cidrs
-            - required:
-              - canReach
-            - required:
-              - interface
-            - required:
-              - skipInterface
+        cni:
+          properties:
+            calico:
+              properties:
+                autodetection_method:
+                  oneOf:
+                    - required:
+                      - kubernetes
+                    - required:
+                      - cidrs
+                    - required:
+                      - canReach
+                    - required:
+                      - interface
+                    - required:
+                      - skipInterface
 

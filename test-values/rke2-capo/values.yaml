@@ -42,8 +42,10 @@ control_plane_replicas: 1
 cluster_virtual_ip: 172.27.0.100 # use the .100 (or any other that wouldn't be assigned by Docker) IP from the local kind subnet, returned by: docker network inspect -f '{{json .}}' kind | jq -r .IPAM.Config[0].Subnet
 cluster_public_ip: 137.23.10.10 # emulate the usage of a floating ip
 
-calico_autodetection_method:
-  canReach: 8.8.8.8
+cni:
+  calico:
+    autodetection_method:
+      canReach: 8.8.8.8
 
 machine_deployment_default:
   capo:
