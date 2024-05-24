@@ -24,8 +24,6 @@ air_gapped: false # can be set to true to do an RKE2 deployment disconnected fro
 
 cis_profile: "" # CIS profile to be used. Curently supported only for rke2 clusters. "cis-1.6" for k8s prior to 1.25, "cis-1.23" for 1.25+
 
-default_cni: calico
-
 # capi_providers: (required)
 #   infra_provider: capo # capd, capo, capm3 or capv
 #   bootstrap_provider: cabpk # cabpr (RKE2) or cabpk (kubeadm)
@@ -39,10 +37,12 @@ cluster_services_cidrs: # network ranges (in CIDR notation) from which Services 
 cluster_pods_cidrs: # network ranges (in CIDR notation) from which Pod networks are allocated
   - 100.72.0.0/16
 
-calico_wireguard_enabled: true # enable Calico encryption
-
-calico_autodetection_method: {} # autodetection method used by calico to choose on which interface to bind
-  # defaults to canReach: `cluster_virtual_ip` for management or `mgmt_cluster_ip` for workload cluster
+cni:
+  default_provider: calico
+  calico:
+    wireguard_enabled: true # enable Calico encryption
+    autodetection_method: {} # autodetection method used by calico to choose on which interface to bind
+      # defaults to canReach: `cluster_virtual_ip` for management or `mgmt_cluster_ip` for workload cluster
 
 enable_longhorn: false
 

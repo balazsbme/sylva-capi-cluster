@@ -373,7 +373,7 @@ Configure rke2-calico HelmChart to tolerate node.cloudprovider.kubernetes.io/uni
       namespace: kube-system
     spec:
       valuesContent: |-
-        {{- if .Values.calico_wireguard_enabled }}
+        {{- if .Values.cni.calico.wireguard_enabled }}
         felixConfiguration:
           wireguardEnabled: true
         {{- end }}
@@ -387,8 +387,8 @@ Configure rke2-calico HelmChart to tolerate node.cloudprovider.kubernetes.io/uni
             mtu: {{ .Values.capm3.network_interfaces.mtu }}
         {{- end }}
             nodeAddressAutodetectionV4:
-              {{- if .Values.calico_autodetection_method }}
-              {{ .Values.calico_autodetection_method | toYaml }}
+              {{- if .Values.cni.calico.autodetection_method }}
+              {{ .Values.cni.calico.autodetection_method | toYaml }}
               {{ else }}
                canReach: {{ not (empty .Values.mgmt_cluster_ip) | ternary .Values.mgmt_cluster_ip .Values.cluster_virtual_ip }}
               {{- end }}

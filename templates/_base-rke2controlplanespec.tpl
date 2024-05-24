@@ -24,7 +24,7 @@ agentConfig:
 {{ .Values.ntp | toYaml | indent 4 }} {{/* this line needs to have no leading spaces to ensure correct rendering */}}
   {{- end }}
 serverConfig:
-  cni: {{ .Values.default_cni }}
+  cni: {{ .Values.cni.default_provider }}
   disableComponents:
     pluginComponents:
       - rke2-ingress-nginx
@@ -72,7 +72,7 @@ files:
     {{- $rke2cpfiles = include "kubernetes_rke2_metallb_l3" . | append $rke2cpfiles  -}}
     {{- $rke2cpfiles = include "kubernetes_rke2_vip" . | append $rke2cpfiles  -}}
     {{- $rke2cpfiles = include "rke2_config_toml" . | append $rke2cpfiles  -}}
-{{- if (eq .Values.default_cni "calico") }}
+{{- if (eq .Values.cni.default_provider "calico") }}
     {{- $rke2cpfiles = include "rke2_calico_helm_chart_config" . | append $rke2cpfiles -}}
 {{- end }}
     {{- $rke2cpfiles = include "rke2_coredns_helm_chart_config" . | append $rke2cpfiles -}}
