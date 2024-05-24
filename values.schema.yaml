@@ -825,10 +825,10 @@ $defs:
             properties:
               enabled:  # -------------------------------
                 type: boolean
-              2M_percentage_total:  # -------------------------------
-                type: string
-              1G_percentage_total:  # -------------------------------
-                type: string
+              hugepagesz_2M:  # -------------------------------
+                type: integer
+              hugepagesz_1G:  # -------------------------------
+                type: integer
               default_size:  # -------------------------------
                 type: string
                 enum: ["2M","1G"]

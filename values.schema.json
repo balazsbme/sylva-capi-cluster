@@ -1043,11 +1043,11 @@
                 "enabled": {
                   "type": "boolean"
                 },
-                "2M_percentage_total": {
-                  "type": "string"
+                "hugepagesz_2M": {
+                  "type": "integer"
                 },
-                "1G_percentage_total": {
-                  "type": "string"
+                "hugepagesz_1G": {
+                  "type": "integer"
                 },
                 "default_size": {
                   "type": "string",

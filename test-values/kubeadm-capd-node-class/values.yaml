@@ -25,8 +25,8 @@ node_classes:
     kernel_cmdline:
       hugepages:
         enabled: true
-        2M_percentage_total: "0.1"
-        1G_percentage_total: "0.6"
+        hugepagesz_2M: 1024
+        hugepagesz_1G: 32
         default_size: 2M
       extra_options: ""
     kubelet_extra_args:
