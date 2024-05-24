@@ -1160,6 +1160,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "non_hugepages_minimum_memory_gb",
         "kernel_cmdline",
         "kubelet_extra_args",
         "kubelet_config_file_options",
@@ -1169,6 +1170,9 @@
         "additional_commands"
       ],
       "properties": {
+        "non_hugepages_minimum_memory_gb": {
+          "type": "integer"
+        },
         "kernel_cmdline": {
           "type": "object",
           "additionalProperties": false,
@@ -1180,11 +1184,11 @@
                 "enabled": {
                   "type": "boolean"
                 },
-                "2M_percentage_total": {
-                  "type": "string"
+                "hugepagesz_2M": {
+                  "type": "integer"
                 },
-                "1G_percentage_total": {
-                  "type": "string"
+                "hugepagesz_1G": {
+                  "type": "integer"
                 },
                 "default_size": {
                   "type": "string",
@@ -1217,6 +1221,26 @@
         },
         "additional_commands": {
           "$ref": "#/$defs/bootstrap-additional-commands"
+        }
+      },
+      "if": {
+        "properties": {
+          "kernel_cmdline": {
+            "properties": {
+              "hugepages": {
+                "enabled": {
+                  "const": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "non_hugepages_minimum_memory_gb": {
+            "minimum": 2
+          }
         }
       }
     }
