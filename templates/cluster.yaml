@@ -16,18 +16,12 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   clusterNetwork:
-{{ if eq .Values.capi_providers.infra_provider "capa" }}
-    pods:
-      cidrBlocks:
-        - 192.168.0.0/16
-    services:
-      cidrBlocks: 
-        - 172.20.0.0/16
-{{ else }}
+{{ if ne .Values.capi_providers.infra_provider "capa" }}
     services:
       cidrBlocks: {{ .Values.cluster_services_cidrs | toYaml | nindent 8 }}
     pods:
       cidrBlocks: {{ .Values.cluster_pods_cidrs | toYaml | nindent 8 }}
+{{ end }}
     serviceDomain: cluster.local
   controlPlaneRef:
 {{ if eq .Values.capi_providers.bootstrap_provider "cabpk" }}
@@ -201,6 +195,5 @@ spec:
         Name: kadm-wnodk1-subnet-0
   region: eu-west-3
   sshKeyName: capi-server 
-{{ end }}
 {{ end }}
 {{ end }}
