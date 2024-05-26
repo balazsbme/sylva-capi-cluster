@@ -126,7 +126,7 @@ initConfiguration:
   nodeRegistration:
     name: '{{ "{{ ds.meta_data.local_hostname }}" }}'
   localAPIEndpoint:
-    bindPort: "443"
+    bindPort: 443
 clusterConfiguration:
   apiServer:
     extraArgs:
@@ -144,5 +144,5 @@ joinConfiguration:
     name: '{{ "{{ ds.meta_data.local_hostname }}" }}'
   controlPlane:
     localAPIEndpoint:
-      bindPort: "443"
+      bindPort: 443
 {{- end }}

@@ -140,7 +140,7 @@ spec:
   bastion:
     allowedCIDRBlocks:
     - 0.0.0.0/0
-    enabled: yes
+    enabled: true
   controlPlaneLoadBalancer:
     crossZoneLoadBalancing: false
     loadBalancerType: nlb
