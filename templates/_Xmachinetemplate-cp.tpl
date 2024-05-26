@@ -26,7 +26,7 @@ spec:
   template:
     spec:
 {{ include "OpenStackMachineTemplateSpec-CP" . | indent 6 }}
-{{ else if and (eq .Values.capi_providers.infra_provider "capa") (eq .Values.capi_providers.bootstrap_provider "capbk") }}
+{{ else if eq .Values.capi_providers.infra_provider "capa" }}
 apiVersion: {{ .Values.apiVersions.AWSMachineTemplate }}
 kind: AWSMachineTemplate
 metadata:
