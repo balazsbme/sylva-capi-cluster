@@ -17,7 +17,8 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   clusterName: {{ .Values.name }}
-  replicas: {{ .Values.capa.replicas }}
+  #replicas: {{ .Values.capa.replicas }}
+  replicas: 0
   template:
     spec:
       bootstrap:
