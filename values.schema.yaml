@@ -1572,7 +1572,7 @@ properties:
     properties:
       replicas:
         type: integer
-        default: 2
+        default: 1
       awsmachinepool:
         type: object
         properties:
