@@ -579,7 +579,7 @@ machine_deployment_default: # set of default values for MachineDeployments
 
 
 machine_pools:
-  replicas : 1
+  #replicas : 1
   awsmachinepool:
     minSize: 1
     maxSize: 10

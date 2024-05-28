@@ -17,7 +17,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   clusterName: {{ .Values.name }}
-  replicas: {{ .Values.machine_pools.replicas }}
+  replicas: {{ $envAll.Values.machine_pools.replicas }}
   template:
     spec:
       bootstrap:
