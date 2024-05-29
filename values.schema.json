@@ -354,12 +354,61 @@
       "patternProperties": {
         ".*": {
           "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "network_id": {
-              "$ref": "#/$defs/openstack-uuid"
+          "additionalProperties": true,
+          "allOf": [
+            {
+              "required": [
+                "network"
+              ]
             },
-            "vnic_type": {
+            {
+              "not": {
+                "required": [
+                  "description"
+                ]
+              }
+            }
+          ],
+          "properties": {
+            "network": {
+              "type": "object",
+              "anyOf": [
+                {
+                  "required": [
+                    "id"
+                  ]
+                },
+                {
+                  "required": [
+                    "name"
+                  ]
+                },
+                {
+                  "required": [
+                    "tags"
+                  ]
+                },
+                {
+                  "required": [
+                    "tagsAny"
+                  ]
+                }
+              ],
+              "if": {
+                "required": [
+                  "id"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/openstack-uuid"
+                  }
+                }
+              }
+            },
+            "vnicType": {
+              "type": "string",
               "enum": [
                 "normal",
                 "macvtap",

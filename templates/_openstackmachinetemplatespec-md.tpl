@@ -101,12 +101,8 @@ ports:
       id: {{ $machine_capo_specs.network_id | default $envAll.Values.capo.network_id }}
     description: primary
 {{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
-{{- if $machine_network_interface_def.network_id }}
-  - network:
-      id: {{ $machine_network_interface_def.network_id }}
-    vnicType: {{ $machine_network_interface_def.vnic_type }}
-    description: {{ $machine_network_interface_name }}
-{{- end }}
+{{- $_ := set $machine_network_interface_def "description" $machine_network_interface_name }}
+  - {{ $machine_network_interface_def | toYaml | nindent 4 }}
 {{- end }}
 {{- if (or $envAll.Values.capo.rootVolume $machine_capo_specs.rootVolume) }}
 rootVolume:
