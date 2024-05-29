@@ -1001,6 +1001,7 @@ properties:
     type: object
     # required:  # we don't require properties here, this is done further down this
                  # schema under an 'if', only if capi_provider.infra_provider == capo
+    additionalProperties: false
     properties:
       <<: *capo-common-properties
 
@@ -1050,6 +1051,7 @@ properties:
     type: object
     # required:  # we don't require properties here, this is done further down this
                  # schema under an 'if', only if capi_provider.infra_provider == capv
+    additionalProperties: false
     properties:
       <<: *capv-common-properties
 
