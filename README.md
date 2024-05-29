@@ -246,12 +246,7 @@ Definition format differs according to target infra provider:
 <details markdown=1>
 <summary> For CAPO: </summary>
 
-`network_interfaces` are mapped to `OpenStackMachineTemplate.spec.template.spec.ports`, additionally to the primary network port created for the OpenStack Network defined by `.capo.network_id`.
-
-| Parameter                | Description             |
-| ------------------------ | ----------------------- |
-| `<if_name>.network_id` | Network ID connected to interface <if_name> |
-| `<if_name>.vnic_type` | Interface type |
+`network_interfaces` are mapped to `OpenStackMachineTemplate.spec.template.spec.ports`, additionally to the primary network port created for the OpenStack Network defined by `.capo.network_id`. Supported values are available using `kubectl explain OpenStackMachineTemplate.spec.template.spec.ports`
 
 </details>
 <details markdown=1>

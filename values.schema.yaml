@@ -331,11 +331,29 @@ $defs:
     patternProperties:
       '.*':   # -------------------------------
         type: object
-        additionalProperties: false
+        additionalProperties: true
+        allOf:
+          - required:
+            - network
+          - not:
+              required:
+              - description # prevent people from setting description, because we use the network_interfaces key as the description
         properties:
-          network_id:  # -------------------------------
-            $ref: "#/$defs/openstack-uuid"
-          vnic_type:  # -------------------------------
+          network:  # -------------------------------
+            type: object
+            anyOf:
+            - required: [id]
+            - required: [name]
+            - required: [tags]
+            - required: [tagsAny]
+            if:
+              required: [id]
+            then:
+              properties:
+                id:
+                  $ref: "#/$defs/openstack-uuid"
+          vnicType:  # -------------------------------
+            type: string
             # kubectl explain openstackmachinetemplate.spec.template.spec.ports.vnicType
             # https://github.com/openstack/neutron-lib/blob/bdebe1de3c9e4032a7a40785846065b676b45b64/neutron_lib/api/definitions/portbindings.py#L132
             enum:

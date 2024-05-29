@@ -54,12 +54,8 @@ ports:
       {{- end }}
     {{- end }}
 {{- range $cp_network_interface_name, $cp_network_interface_def := .Values.control_plane.network_interfaces }}
-{{- if $cp_network_interface_def.network_id }}
-  - network:
-      id: {{ $cp_network_interface_def.network_id }}
-    vnicType: {{ $cp_network_interface_def.vnic_type }}
-    description: {{ $cp_network_interface_name }}
-{{- end }}
+{{- $_ := set $cp_network_interface_def "description" $cp_network_interface_name }}
+  - {{ $cp_network_interface_def | toYaml | nindent 4 }}
 {{- end }}
 {{ if (or .Values.capo.rootVolume .Values.control_plane.capo.rootVolume) }}
 rootVolume:
