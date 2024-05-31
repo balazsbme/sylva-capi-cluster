@@ -107,6 +107,71 @@ capo:
   #     - ip: "42.42.42.0/24"    # example with a CIDR/MAC pair
   #       mac: ab:cd:ef:01:02:03
 
+capa:
+  replicas: 1
+  region: eu-west-3
+  sshKeyName: capi-server
+  version: 1.28.7-eks-1-28-19
+  associateOIDCProvider: true
+  addons:
+    - name: "vpc-cni"
+      version: "v1.16.2-eksbuild.1"
+      conflictResolution: "overwrite"
+    - name: "kube-proxy"
+      version: "v1.29.0-eksbuild.3"
+      conflictResolution: "overwrite"
+    - name: "coredns"
+      version: "v1.11.1-eksbuild.6"
+      conflictResolution: "overwrite"
+    - name: "aws-ebs-csi-driver"
+      version: "v1.27.0-eksbuild.1"
+      conflictResolution: "overwrite"
+  network:
+    vpc:
+      cidrBlock: "10.10.0.0/16"
+      availabilityZoneSelection: Ordered
+    subnets:
+      - id: "casa-public-subnet-0"
+        cidrBlock: 10.10.11.0/24
+        availabilityZone: eu-west-3a
+        isPublic: true
+      - id: "casa-public-subnet-1"
+        cidrBlock: 10.10.21.0/24
+        availabilityZone: eu-west-3b
+        isPublic: true
+      - id: "casa-ctrlp-subnet-0"
+        cidrBlock: 10.10.10.0/24
+        availabilityZone: eu-west-3a
+        isPublic: false
+      - id: "casa-ctrlp-subnet-1"
+        cidrBlock: 10.10.20.0/24
+        availabilityZone: eu-west-3b
+        isPublic: false
+      - id: "casa-wnodk1-subnet-0"
+        cidrBlock: 10.10.17.0/24
+        availabilityZone: eu-west-3a
+        isPublic: false
+      - id: "casa-wnodk2-subnet-0"
+        cidrBlock: 10.10.18.0/24
+        availabilityZone: eu-west-3a
+        isPublic: false
+      - id: "casa-mults-N3-subnet-0"
+        cidrBlock: 10.10.13.0/24
+        availabilityZone: eu-west-3a
+        isPublic: false
+      - id: "casa-mults-N6-subnet-0"
+        cidrBlock: 10.10.16.0/24
+        availabilityZone: eu-west-3a
+        isPublic: false
+  endpointAccess:
+    public: true
+    private: true
+  logging:
+    apiServer: true
+    authenticator: true
+    scheduler: true
+    controllerManager: true
+
 capv:
   username: replace_me # vSphere username
   password: replace_me # vSphere password
@@ -512,6 +577,27 @@ machine_deployment_default: # set of default values for MachineDeployments
     # primary_pool_interface: bond0.13
   network_interfaces: {} # set of default values for MachineDeployments network interfaces
 
+
+machine_pools:
+  #replicas : 1
+  awsmachinepool:
+    minSize: 1
+    maxSize: 10
+    subnets:
+    - filters:
+      - name: availability-zone-id
+        values:
+        - euw3-az1
+      - name: tag:Name
+        values:
+        - kadm-wnodk1-subnet-0
+    awsLaunchTemplate:
+      iamInstanceProfile: nodes.cluster-api-provider-aws.sigs.k8s.io
+      instanceType: t3a.large
+      sshKeyName: capi-server
+      ami:
+        id: ami-05a64c4151d99b765
+
 machine_deployments: {} # set of MachineDeployments
   # md0:
   #   infra_provider: capo # capd, capo, capm3 or capv; defaults to `capi_providers.infra_provider`
@@ -808,6 +894,8 @@ apiVersions:
   # capi
   Cluster: cluster.x-k8s.io/v1beta1
   MachineDeployment: cluster.x-k8s.io/v1beta1
+  MachinePool: cluster.x-k8s.io/v1beta1
+  ClusterResourceSet: addons.cluster.x-k8s.io/v1beta1
   # cabpk / kubeadm
   KubeadmControlPlane: controlplane.cluster.x-k8s.io/v1beta1
   KubeadmConfigTemplate: bootstrap.cluster.x-k8s.io/v1beta1
@@ -830,6 +918,15 @@ apiVersions:
   # metal3
   BareMetalHost: metal3.io/v1alpha1
   IPPool: ipam.metal3.io/v1alpha1
+  # capa
+  AWSManagedCluster: infrastructure.cluster.x-k8s.io/v1beta2
+  AWSCluster: infrastructure.cluster.x-k8s.io/v1beta2
+  AWSMachineTemplate: infrastructure.cluster.x-k8s.io/v1beta2
+  AWSMachinePool: infrastructure.cluster.x-k8s.io/v1beta2
+  #capbr / eks
+  EKSConfig: bootstrap.cluster.x-k8s.io/v1beta2
+  AWSManagedControlPlane: controlplane.cluster.x-k8s.io/v1beta2
+
 
 timeouts:
   cluster_delete_hook_job_timeout: 300

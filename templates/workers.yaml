@@ -1,4 +1,100 @@
 {{- $envAll := . }}
+{{ if eq .Values.capi_providers.infra_provider "capa" }}
+
+{{- $config_template_resource_kind := "" }}
+{{- $config_template_helm_include := "" }}
+{{- if eq .Values.capi_providers.bootstrap_provider "cabpk" -}}
+  {{ $config_template_resource_kind = "KubeadmConfig" -}}
+{{- else if eq .Values.capi_providers.bootstrap_provider "cabpe" -}}
+  {{ $config_template_resource_kind = "EKSConfig" -}}
+{{- end -}}
+
+---
+apiVersion:  {{ .Values.apiVersions.MachinePool }}
+kind: MachinePool
+metadata:
+  name: {{ .Values.name }}-pool-0
+  namespace: {{ .Release.Namespace }}
+spec:
+  clusterName: {{ .Values.name }}
+  replicas: {{ .Values.machine_pools.replicas }}
+  template:
+    spec:
+      bootstrap:
+        configRef:
+          apiVersion: {{ .Values.apiVersions.EKSConfig }}
+          kind: {{ $config_template_resource_kind }}
+          name: {{ .Values.name }}-test-aws-mp-0
+      clusterName: {{ .Values.name }}
+      infrastructureRef:
+        apiVersion: {{ .Values.apiVersions.AWSMachinePool }}
+        kind: AWSMachinePool
+        name: {{ .Values.name }}-mp
+      {{ if eq .Values.capi_providers.bootstrap_provider "cabpk" }}
+      version: 1.28.7-eks-1-28-19
+      {{ end }}
+---
+apiVersion: {{ .Values.apiVersions.AWSMachinePool }}
+kind: AWSMachinePool
+metadata:
+  name: {{ .Values.name }}-mp
+  namespace: {{ .Release.Namespace }}
+spec:
+  awsLaunchTemplate:
+{{ if eq .Values.capi_providers.bootstrap_provider "cabpe" }}
+    additionalSecurityGroups:
+    - filters:
+      - name: tag:aws:eks:cluster-name
+        values:
+        - {{ .Values.name }}
+    rootVolume: 
+{{- toYaml .Values.machine_pools.awsmachinepool.awsLaunchTemplate.rootVolume | nindent 6 }}
+{{ end }}
+    ami:
+      id: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.ami.id }}
+    iamInstanceProfile: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.iamInstanceProfile }}
+    instanceType: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.instanceType }}
+    sshKeyName: {{ .Values.machine_pools.awsmachinepool.awsLaunchTemplate.sshKeyName }}
+{{ if eq .Values.capi_providers.bootstrap_provider "cabpe" }}
+  capacityRebalance: {{ .Values.machine_pools.awsmachinepool.capacityRebalance }}
+  defaultCoolDown: {{ .Values.machine_pools.awsmachinepool.defaultCoolDown }}
+{{ end }}
+  maxSize: {{ .Values.machine_pools.awsmachinepool.maxSize }}
+  minSize: {{ .Values.machine_pools.awsmachinepool.minSize }}
+  subnets:
+{{- toYaml .Values.machine_pools.awsmachinepool.subnets | nindent 2 }}
+---
+{{ if eq .Values.capi_providers.bootstrap_provider "cabpe" }}
+apiVersion:  {{ .Values.apiVersions.EKSConfig }}
+{{ else if eq .Values.capi_providers.bootstrap_provider "cabpk" }}
+apiVersion:  {{ .Values.apiVersions.KubeadmConfigTemplate }}
+{{ end }}
+kind: {{ $config_template_resource_kind }}
+metadata:
+  name: {{ .Values.name }}-test-aws-mp-0
+  namespace: {{ .Release.Namespace }}
+spec:
+{{ if eq .Values.capi_providers.bootstrap_provider "cabpe" }}
+  kubeletExtraArgs:
+    node-labels: "rudimk.com/workload-kind=system"
+  files:
+    - append: true
+      contentFrom:
+        secret:
+          key: value
+          name: {{ .Values.name }}-worker-private-efficient
+      path: /root/worker-private-efficient.sh
+      owner: "root:root"
+      permissions: "0770"
+  preBootstrapCommands:
+    - bash /root/worker-private-efficient.sh
+{{ else if eq .Values.capi_providers.bootstrap_provider "cabpk" }}
+  joinConfiguration:
+    nodeRegistration:
+      name: {{`"{{ ds.meta_data.local_hostname }}"`}}
+{{ end }}
+
+{{ else }}
 {{- if tuple . "base" | include "in-resource-groups" }}
 {{- range $machine_deployment_name, $machine_deployment_specs := .Values.machine_deployments }}
 
@@ -57,6 +153,9 @@
   {{- else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpk" -}}
     {{ $config_template_resource_kind = "KubeadmConfigTemplate" -}}
     {{ $config_template_helm_include = "KubeadmConfigTemplateSpec" -}}
+  {{- else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpe" -}}
+    {{ $config_template_resource_kind = "EKSConfigTemplate" -}}
+    {{ $config_template_helm_include = "EKSConfigTemplateSpec" -}}
   {{- end -}}
 
   {{- $config_template_resource_template_spec := tuple $envAll $machine_deployment_def | include $config_template_helm_include }}
@@ -163,4 +262,5 @@ spec:
   template:
     spec: {{- $config_template_resource_template_spec | nindent 6 }}
 {{- end }}
+{{ end }}
 {{ end }}

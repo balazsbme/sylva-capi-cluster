@@ -26,6 +26,20 @@ spec:
   template:
     spec:
 {{ include "OpenStackMachineTemplateSpec-CP" . | indent 6 }}
+{{ else if eq .Values.capi_providers.infra_provider "capa" }}
+apiVersion: {{ .Values.apiVersions.AWSMachineTemplate }}
+kind: AWSMachineTemplate
+metadata:
+  name: {{ .Values.name }}-cluster-control-plane
+  namespace: {{ .Release.Namespace }}
+  labels:
+    role: control-plane
+  annotations:
+    "helm.sh/resource-policy": keep
+spec:
+  template:
+    spec:
+{{ include "AWSMachineTemplateSpec-CP" . | indent 6 }}
 {{ else if eq .Values.capi_providers.infra_provider "capv" }}
 apiVersion: {{ .Values.apiVersions.VSphereMachineTemplate }}
 kind: VSphereMachineTemplate

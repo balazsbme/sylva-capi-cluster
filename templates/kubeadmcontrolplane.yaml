@@ -29,8 +29,16 @@ metadata:
   name: {{ .Values.name }}-control-plane
   namespace: {{ .Release.Namespace }}
 spec:
+  {{ if eq .Values.capi_providers.infra_provider "capa" }}
+  replicas: {{ .Values.capa.replicas }}
+  {{ else }}
   replicas: {{ ternary "1" .Values.control_plane_replicas (eq .Values.capi_providers.infra_provider "capd") }}
+  {{ end }}
+  {{ if eq .Values.capi_providers.infra_provider "capa" }}
+  version: {{ .Values.capa.version }}
+  {{ else }}
   version: {{ .Values.k8s_version }}
+  {{ end }}
   machineTemplate:
 {{ if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") }}
     metadata:
@@ -54,12 +62,16 @@ spec:
       apiVersion: {{ .Values.apiVersions.Metal3MachineTemplate }}
       kind: Metal3MachineTemplate
       name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | include "Metal3MachineTemplateSpec-remove-url-hostname" | sha1sum | trunc 10 }}
+{{ else if eq .Values.capi_providers.infra_provider "capa" }}
+      kind: AWSMachineTemplate
+      apiVersion: {{ .Values.apiVersions.AWSMachineTemplate }}
+      name: {{ .Values.name }}-cluster-control-plane
 {{ end }}
   kubeadmConfigSpec:
     initConfiguration: {{ mergeOverwrite (deepCopy $base.initConfiguration) $infra.initConfiguration | toYaml | nindent 6 }}
     joinConfiguration: {{ mergeOverwrite (deepCopy $base.joinConfiguration) $infra.joinConfiguration | toYaml | nindent 6 }}
     clusterConfiguration: {{ mergeOverwrite (deepCopy $base.clusterConfiguration) (deepCopy $infra.clusterConfiguration) (dict "apiServer" (dict "certSANs" $APICertSANs )) | toYaml | nindent 6 }}
-    {{- if and .Values.ntp (not (eq .Values.capi_providers.infra_provider "capd")) }} {{/* CAPD infra provider does not support NTP configuration for KubeadmControlPlane.spec.kubeadmConfigSpec */}}
+    {{- if and .Values.ntp (not (or (eq .Values.capi_providers.infra_provider "capd") (eq .Values.capi_providers.infra_provider "capa"))) }} {{/* CAPD infra provider does not support NTP configuration for KubeadmControlPlane.spec.kubeadmConfigSpec */}}
     ntp: {{ mergeOverwrite (deepCopy $base.ntp) $infra.ntp | toYaml | nindent 6 }}
     {{- end }}
     # TODO: check if all infra providers can agree on same set of KubeadmControlPlane.spec.kubeadmConfigSpec.preKubeadmCommands
@@ -70,6 +82,7 @@ spec:
     {{- end }}
       {{- $base_merged_infra := dict }}
       {{- tuple $base_merged_infra $base $infra | include "merge-append" }}
+    {{ if ne .Values.capi_providers.infra_provider "capa" }}
     preKubeadmCommands:
       {{ $base_merged_infra.preKubeadmCommands | toYaml | nindent 6 }}
     {{- if $cp_additional_commands.pre_bootstrap_commands }}
@@ -81,6 +94,7 @@ spec:
     {{- if $cp_additional_commands.post_bootstrap_commands }}
       {{ $cp_additional_commands.post_bootstrap_commands | toYaml | nindent 6 }}
     {{- end }}
+    {{ end }}
     users: {{ mergeOverwrite (deepCopy .Values.kubeadm) (deepCopy .Values.control_plane.kubeadm) | dig "users" list | toYaml | nindent 6 }}
 {{ include "control-plane-rollout-strategy" . | indent 2 }}
 {{- end }}
