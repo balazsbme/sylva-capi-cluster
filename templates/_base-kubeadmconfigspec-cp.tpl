@@ -54,6 +54,7 @@ files:
 {{- else }}
     []
 {{- end }}
+{{ include "kubeadm-kubelet-patch-file" . | indent 2 }}
 postKubeadmCommands:
   - set -e
   {{- if .Values.enable_longhorn }}

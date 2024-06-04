@@ -431,6 +431,104 @@ Configure rke2-kubelet-config-file
     {{ end }}
 {{- end }}
 
+{{/*
+Configure kubeadm-kubelet-patch-file
+*/}}
+{{- define "kubeadm-kubelet-patch-file" }}
+- path: /etc/kubernetes/patches/kubeletconfiguration0+merge.json
+  owner: root:root
+  permissions: "0644"
+  content: |
+    {
+      "apiVersion": "kubelet.config.k8s.io/v1beta1",
+      "kind": "KubeletConfiguration",
+      "authentication": {
+        "anonymous": {
+          "enabled": true
+        }
+      }
+    }
+  initConfiguration:
+    nodeRegistration:
+      criSocket: unix:///var/run/containerd/containerd.sock
+    # Here we specify the directory that contains the patch files
+    patches:
+      directory: /etc/kubernetes/patches
+  joinConfiguration:
+    nodeRegistration:
+      criSocket: unix:///var/run/containerd/containerd.sock
+    # Here we specify the directory that contains the patch files
+    patches:
+      directory: /etc/kubernetes/patches
+{{- end }}
+
+
+{{/*
+Configure kubeadm-kubelet-config-file
+*/}}
+{{- define "kubeadm-kubelet-config-file" }}
+- path: /etc/kubernetes/kubelet/config.yaml
+  owner: root:root
+  permissions: "0644"
+  content: |
+    ---
+    apiVersion: kubelet.config.k8s.io/v1beta1
+    kind: KubeletConfiguration
+    kubeReserved:
+      cpu: "1"
+      memory: "2Gi"
+      ephemeral-storage: "1Gi"
+    systemReserved:
+      cpu: "500m"
+      memory: "1Gi"
+      ephemeral-storage: "1Gi"
+    evictionHard:
+      memory.available: "500Mi"
+      nodefs.available: "10%"
+    authentication:
+      anonymous:
+        enabled: false
+      webhook:
+        cacheTTL: 0s
+        enabled: true
+      x509:
+        clientCAFile: /etc/kubernetes/pki/ca.crt
+    authorization:
+      mode: Webhook
+      webhook:
+        cacheAuthorizedTTL: 0s
+        cacheUnauthorizedTTL: 0s
+    cgroupDriver: systemd
+    clusterDNS:
+    - 10.128.0.10
+    clusterDomain: cluster.local
+    containerRuntimeEndpoint: ""
+    cpuManagerReconcilePeriod: 0s
+    evictionPressureTransitionPeriod: 0s
+    fileCheckFrequency: 0s
+    healthzBindAddress: 127.0.0.1
+    healthzPort: 10248
+    httpCheckFrequency: 0s
+    imageMinimumGCAge: 0s
+    logging:
+      flushFrequency: 0
+      options:
+        json:
+          infoBufferSize: "0"
+      verbosity: 0
+    memorySwap: {}
+    nodeStatusReportFrequency: 0s
+    nodeStatusUpdateFrequency: 0s
+    rotateCertificates: true
+    runtimeRequestTimeout: 0s
+    shutdownGracePeriod: 0s
+    shutdownGracePeriodCriticalPods: 0s
+    staticPodPath: /etc/kubernetes/manifests
+    streamingConnectionIdleTimeout: 0s
+    syncFrequency: 0s
+    volumeStatsAggPeriod: 0s
+{{- end }}
+
 
 {{/*
 Create the machine files defined from external files through chart values .additional_files
