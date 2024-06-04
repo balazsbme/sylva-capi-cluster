@@ -287,9 +287,9 @@ networkData:
     vlans:
     {{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
     {{- if eq $machine_network_interface_def.type "bond" }}
-{{ tuple $ $machine_network_interface_name $machine_network_interface_def | include "listOfVlansPerBond" | indent 4}}
+{{ tuple $envAll $machine_network_interface_name $machine_network_interface_def | include "listOfVlansPerBond" | indent 4}}
     {{- else }}
-{{ tuple $ $machine_network_interface_name $machine_network_interface_def | include "listOfVlansPerInterface" | indent 4}}
+{{ tuple $envAll $machine_network_interface_name $machine_network_interface_def | include "listOfVlansPerInterface" | indent 4}}
     {{- end }}
     {{- end }}
   networks:
