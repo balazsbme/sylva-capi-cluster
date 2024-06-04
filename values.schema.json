@@ -1226,7 +1226,12 @@
           "type": "object"
         },
         "nodeTaints": {
-          "type": "object"
+          "type": "object",
+          "patternProperties": {
+            "^[a-zA-Z0-9][a-zA-Z0-9_.-]*[a-zA-Z0-9]$": null,
+            "type": "string",
+            "pattern": "^[^:]+:(PreferNoSchedule|NoSchedule|NoExecute)$"
+          }
         },
         "nodeLabels": {
           "$ref": "#/$defs/dict-with-strings"
