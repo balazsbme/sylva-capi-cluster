@@ -860,8 +860,8 @@ $defs:
         type: object
         patternProperties:
           '^[a-zA-Z0-9][a-zA-Z0-9_.-]*[a-zA-Z0-9]$':
-          type: string
-          pattern: '^[^:]+:(PreferNoSchedule|NoSchedule|NoExecute)$'
+            type: string
+            pattern: '^[^:]+:(PreferNoSchedule|NoSchedule|NoExecute)$'
         additionalProperties: false
       nodeLabels:  # -------------------------------
         $ref: "#/$defs/dict-with-strings"
