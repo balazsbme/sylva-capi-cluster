@@ -1125,8 +1125,7 @@
               "type": "string",
               "pattern": "^[^:]+:(PreferNoSchedule|NoSchedule|NoExecute)$"
             }
-          },
-          "additionalProperties": false
+          }
         },
         "nodeLabels": {
           "$ref": "#/$defs/dict-with-strings"
