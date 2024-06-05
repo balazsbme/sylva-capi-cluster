@@ -1121,8 +1121,10 @@
         "nodeTaints": {
           "type": "object",
           "properties": {
-            "type": "string",
-            "pattern": "^[a-zA-Z0-9]+:\\s\"([a-zA-Z0-9_\\-\\.]+):(NoSchedule|PreferNoSchedule|NoExecute)\"$"
+            "items": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9]+:\\s\"([a-zA-Z0-9_\\-\\.]+):(NoSchedule|PreferNoSchedule|NoExecute)\"$"
+            }
           }
         },
         "nodeLabels": {
