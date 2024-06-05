@@ -861,7 +861,7 @@ $defs:
         properties:
           items:
             type: string
-            pattern: ^[a-zA-Z0-9]+:\s"([a-zA-Z0-9_\-\.]+):(NoSchedule|PreferNoSchedule|NoExecute)"$ 
+            pattern: ^[a-zA-Z0-9]+:\s"([a-zA-Z0-9_\-\.]+):(NoSchedule|PreferNoSchedule|NoExecute)"$
       nodeLabels:  # -------------------------------
         $ref: "#/$defs/dict-with-strings"
       nodeAnnotations:  # -------------------------------
