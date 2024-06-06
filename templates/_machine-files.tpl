@@ -115,7 +115,7 @@ Create the Kubernetes manifest for kubeadm VIP .yaml file
 Create the Kubernetes manifest for RKE2 MetalLB .yaml file
 */}}
 {{- define "kubernetes_rke2_metallb" -}}
-- path: /var/lib/rancher/rke2/server/sylva-manifests/metallb.yaml
+- path: /opt/rke2/sylva-manifests/metallb.yaml
   owner: "root:root"
   permissions: "0644"
   content: |
@@ -172,7 +172,7 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
               key: node-role.kubernetes.io/master
             - effect: NoSchedule
               key: node-role.kubernetes.io/control-plane
-- path: /var/lib/rancher/rke2/server/sylva-manifests/metallb-resources.yaml
+- path: /opt/rke2/sylva-manifests/metallb-resources.yaml
   owner: "root:root"
   permissions: "0644"
   content: |
@@ -232,7 +232,7 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
 */}}
 {{- define "kubernetes_rke2_metallb_l3" -}}
 {{- if .Values.metallb.bgp_lbs }}
-- path: /var/lib/rancher/rke2/server/sylva-manifests/metallb-l3.yaml
+- path: /opt/rke2/sylva-manifests/metallb-l3.yaml
   owner: "root:root"
   permissions: "0644"
   content: |
@@ -275,7 +275,7 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
 Create the Kubernetes manifest for RKE2 VIP .yaml file
 */}}
 {{- define "kubernetes_rke2_vip" -}}
-- path: /var/lib/rancher/rke2/server/sylva-manifests/kubernetes-vip.yaml
+- path: /opt/rke2/sylva-manifests/kubernetes-vip.yaml
   owner: "root:root"
   permissions: "0644"
   content: |
@@ -367,7 +367,7 @@ Configure rke2-calico HelmChart to tolerate node.cloudprovider.kubernetes.io/uni
 enable wireguard, set mtu for capm3 clusters and configure the nodeAddressAutodetection
 */}}
 {{- define "rke2_calico_helm_chart_config" }}
-- path: /var/lib/rancher/rke2/server/sylva-manifests/rke2-calico-config.yaml
+- path: /var/lib/rancher/rke2/server/manifests/rke2-calico-config.yaml
   owner: root:root
   permissions: "0644"
   content: |
@@ -520,49 +520,40 @@ Create the kubernetes audit policy file defined from  policy rules defines in us
 {{/*
 Create a script to move RKE2 CNI manifests to a new folder
 */}}
-{{- define "move_rke2_cni_manifests_script" -}}
-- path: /var/lib/rancher/rke2/server/sylva-manifests/move_rke2_cni_manifests.sh
+{{- define "move-rke2-cni-manifests-script" -}}
+- path: /opt/rke2/sylva-manifests/move_rke2_cni_manifests.sh
   owner: root:root
   permissions: "0755"
   content: |
     #!/bin/bash
+    kubectl="/var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml"
     manifests_dir=/var/lib/rancher/rke2/server/manifests
-    target_dir=/var/lib/rancher/rke2/server/sylva-manifests
-    echo "Waiting for manifests to be created"
-    while [[ ! -f $manifests_dir/rke2-calico.yaml && ! -f $manifests_dir/rke2-cilium.yaml ]]; do
-      sleep 2
-    done
-    mv $manifests_dir/rke2-{{ .Values.default_cni }}* $target_dir
+    target_dir=/opt/rke2/sylva-manifests
+    echo "Waiting for the cni to be installed"
+    $kubectl -n kube-system wait job helm-install-rke2-{{ .Values.cni.default_provider }} --for=condition=Complete --timeout=600s
+    echo "Helm install job completed, moving cni manifests"
+    mv $manifests_dir/rke2-{{ .Values.cni.default_provider }}* $target_dir
+    echo "rke2-{{ .Values.cni.default_provider }} manifests moved to /opt/rke2/sylva-manifests"
 {{- end }}
 
 
 {{/*
 Create a script to install the CNI manifests and Metallb
 */}}
-{{- define "rke2_cni_install" -}}
-- path: /var/lib/rancher/rke2/server/sylva-manifests/cni_install.sh
+{{- define "rke2-metallb-install" -}}
+- path: /var/lib/rancher/rke2/server/sylva-manifests/metallb_install.sh
   owner: root:root
   permissions: "0755"
   content: |
     #!/bin/bash
     if ! grep -q "^server: " /etc/rancher/rke2/config.yaml; then
         kubectl="/var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml"
-        echo "Waiting for the helm.cattle.io CRDs"
-        while ! $kubectl get helmcharts.helm.cattle.io; do sleep 2; done
-        echo "Installing CNI"
-        {{- if (eq .Values.default_cni "calico") }}
-        $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/rke2-{{ .Values.default_cni }}-crd.yaml
-        while ! $kubectl get -n kube-system job helm-install-rke2-{{ .Values.default_cni }}-crd ; do sleep 2; done
-        $kubectl -n kube-system wait job helm-install-rke2-{{ .Values.default_cni }}-crd --for=condition=Complete --timeout=300s
-        {{- end }}
-        $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/rke2-{{ .Values.default_cni }}-config.yaml
-        $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/rke2-{{ .Values.default_cni }}.yaml
-        while ! $kubectl get -n kube-system job helm-install-rke2-{{ .Values.default_cni }} ; do sleep 2; done
-        $kubectl -n kube-system wait job helm-install-rke2-{{ .Values.default_cni }} --for=condition=Complete --timeout=600s
-        echo "{{ .Values.default_cni }} is installed, installing Metallb"
-        $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/metallb.yaml
-        while ! $kubectl get -n metallb-system service metallb-webhook-service; do sleep 2; done
+        echo "Installing Metallb"
+        $kubectl apply -f /opt/rke2/sylva-manifests/metallb.yaml
+        echo "Waiting for Metallb to be ready..."
+        while ! $kubectl get -n metallb-system service metallb-webhook-service; do sleep 5; done
         $kubectl -n metallb-system wait deployment metallb-controller --for=jsonpath='{.status.readyReplicas}'=1 --timeout=300s
+        echo "Applying Metallb resources"
         $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/metallb-resources.yaml
         {{- if .Values.metallb.bgp_lbs }}
         $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/metallb-l3.yaml

@@ -52,12 +52,11 @@ preRKE2Commands:
   Verify if the local binaries are the same version as the requested one and delete the installer if they are not
   */}}
   - | {{- include "check-rke2-version" . | nindent 4 }}
-  - "/var/lib/rancher/rke2/server/sylva-manifests/move_rke2_cni_manifests.sh &"
 files:
 {{ $rke2cpfiles := list }}
 {{- $rke2cpfiles = include "rke2-kubelet-config-file" (tuple . "kubelet_config_file_options" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | append $rke2cpfiles -}}
-{{- $rke2cpfiles = include "move_rke2_cni_manifests_script" . | append $rke2cpfiles -}}
-{{- $rke2cpfiles = include "rke2_cni_install" . | append $rke2cpfiles -}}
+{{- $rke2cpfiles = include "move-rke2-cni-manifests-script" . | append $rke2cpfiles -}}
+{{- $rke2cpfiles = include "rke2-metallb-install" . | append $rke2cpfiles -}}
 {{- if .Values.use_custom_rancher_dns_resolver }}
     {{- $rke2cpfiles = include "resolv_conf" . | append $rke2cpfiles -}}
 {{- end }}
@@ -97,5 +96,6 @@ postRKE2Commands:
   {{- if .Values.enable_longhorn }}
   - | {{ tuple .Values.capi_providers.infra_provider "cabpr" "cp" | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}
-  - /var/lib/rancher/rke2/server/sylva-manifests/cni_install.sh
+  - /var/lib/rancher/rke2/server/sylva-manifests/move_rke2_cni_manifests.sh
+  - /var/lib/rancher/rke2/server/sylva-manifests/metallb_install.sh
 {{- end }}
