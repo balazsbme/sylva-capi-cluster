@@ -96,6 +96,6 @@ postRKE2Commands:
   {{- if .Values.enable_longhorn }}
   - | {{ tuple .Values.capi_providers.infra_provider "cabpr" "cp" | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}
-  - /var/lib/rancher/rke2/server/sylva-manifests/move_rke2_cni_manifests.sh
-  - /var/lib/rancher/rke2/server/sylva-manifests/metallb_install.sh
+  - /opt/rke2/sylva-manifests/move_rke2_cni_manifests.sh
+  - /opt/rke2/sylva-manifests/metallb_install.sh
 {{- end }}
