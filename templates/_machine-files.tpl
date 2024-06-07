@@ -541,7 +541,7 @@ Create a script to move RKE2 CNI manifests to a new folder
 Create a script to install the CNI manifests and Metallb
 */}}
 {{- define "rke2-metallb-install" -}}
-- path: /var/lib/rancher/rke2/server/sylva-manifests/metallb_install.sh
+- path: /opt/rke2/sylva-manifests/metallb_install.sh
   owner: root:root
   permissions: "0755"
   content: |
@@ -554,12 +554,12 @@ Create a script to install the CNI manifests and Metallb
         while ! $kubectl get -n metallb-system service metallb-webhook-service; do sleep 5; done
         $kubectl -n metallb-system wait deployment metallb-controller --for=jsonpath='{.status.readyReplicas}'=1 --timeout=300s
         echo "Applying Metallb resources"
-        $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/metallb-resources.yaml
+        $kubectl apply -f /opt/rke2/sylva-manifests/metallb-resources.yaml
         {{- if .Values.metallb.bgp_lbs }}
-        $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/metallb-l3.yaml
+        $kubectl apply -f /opt/rke2/sylva-manifests/metallb-l3.yaml
         {{- end }}
         echo "Creating kubernetes-vip service"
-        $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/kubernetes-vip.yaml
+        $kubectl apply -f /opt/rke2/sylva-manifests/kubernetes-vip.yaml
     fi
 {{- end }}
 
