@@ -934,7 +934,7 @@ $defs:
         patternProperties:
           "^[a-zA-Z0-9]([a-zA-Z0-9.-]*)?[A-Za-z0-9]$":
             type: string
-            pattern: "^[a-zA-Z0-9]([a-zA-Z0-9.-]*)?[a-zA-Z0-9]:(NoExecute|NoSchedule)$"
+            pattern: "^[a-zA-Z0-9]([a-zA-Z0-9.-]*)?[a-zA-Z0-9]:(NoExecute|NoSchedule|PreferNoSchedule)$"
         additionalProperties: false
       nodeLabels:  # -------------------------------
         $ref: "#/$defs/dict-with-strings"
