@@ -856,12 +856,12 @@ $defs:
         type: object
       kubelet_config_file_options:  # -------------------------------
         type: object
-      nodeTaints:
+      nodeTaints: # -------------------------------
         type: object 
         patternProperties:
           "^[a-zA-Z0-9]([a-zA-Z0-9.-]*)?[A-Za-z0-9]$":
             type: string
-            pattern: "^[a-zA-Z0-9]([a-zA-Z0-9.-]*)?[a-zA-Z0-9]:(NoExecute|NoSchedule)$" 
+            pattern: "^[a-zA-Z0-9]([a-zA-Z0-9.-]*)?[a-zA-Z0-9]:(NoExecute|NoSchedule)$"
         additionalProperties: false
       nodeLabels:  # -------------------------------
         $ref: "#/$defs/dict-with-strings"
