@@ -857,11 +857,12 @@ $defs:
       kubelet_config_file_options:  # -------------------------------
         type: object
       nodeTaints:
-        type: object
-        properties:
-          items:
+        type: object 
+        patternProperties:
+          "^[a-zA-Z0-9]([a-zA-Z0-9.-]*)?[A-Za-z0-9]$":
             type: string
-            pattern: '^[a-zA-Z0-9]+:\s"([a-zA-Z0-9_\-\.]+):(NoSchedule|PreferNoSchedule|NoExecute)"$'
+            pattern: "^[a-zA-Z0-9]([a-zA-Z0-9.-]*)?[a-zA-Z0-9]:(NoExecute|NoSchedule)$" 
+        additionalProperties: false
       nodeLabels:  # -------------------------------
         $ref: "#/$defs/dict-with-strings"
       nodeAnnotations:  # -------------------------------
