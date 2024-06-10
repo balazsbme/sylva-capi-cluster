@@ -38,9 +38,7 @@ agentConfig:
   {{- end }}
 preRKE2Commands:
   - | {{ tuple $envAll $machine_node_class | include "get_node_class_grub_command" | nindent 4 }}
-  - echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
-  - echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
-  - sysctl --system
+  - | {{ include "kernel-inotify-limits" $envAll | nindent 4 }}
   {{- if and (not (eq $machine_infra_provider "capd")) $envAll.Values.use_custom_rancher_dns_resolver }}
   - systemctl restart systemd-resolved
   {{- end }}
