@@ -50,6 +50,14 @@ app.kubernetes.io/name: {{ include "sylva-capi-cluster.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
+{{/*
+Kernel inotify limits for node
+*/}}
+{{- define "kernel-inotify-limits" -}}
+echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
+echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
+sysctl --system
+{{- end }}
 
 {{- define "containerd-config.toml-registry-config" }}
 c=/etc/containerd/config.toml
