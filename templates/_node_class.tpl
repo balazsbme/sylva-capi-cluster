@@ -42,9 +42,11 @@ Update grub to configure hugepage and add extra option to GRUB_CMDLINE_LINUX
 {{- $grub_extra_options := $current_grub.extra_options -}}
 {{- $hugepagesz_2M := 0 -}}
 {{- $hugepagesz_1G := 0 -}}
+{{- $system_reserved_memory_gb := 0 -}}
 {{- if $hugepages_enabled -}}
 {{- $hugepagesz_2M = get (get $current_grub "hugepages") "hugepagesz_2M" -}}
 {{- $hugepagesz_1G = get (get $current_grub "hugepages") "hugepagesz_1G" -}}
+{{- $system_reserved_memory_gb := get $current_grub "system_reserved_memory_gb" -}}
 {{- end -}}
 {{/*  Only reboot if HugePages is enabled or Kernel has extra options */}}
 {{- if or (eq $hugepages_enabled true) (ne $grub_extra_options "") -}}
