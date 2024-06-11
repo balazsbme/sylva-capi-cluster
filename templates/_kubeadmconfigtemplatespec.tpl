@@ -6,13 +6,16 @@
   {{- $machine_kubeadm := $machine_deployment_def.kubeadm -}}
   {{- $machine_additional_commands := $machine_deployment_def.additional_commands -}}
   {{- $machine_additional_files := $machine_deployment_def.additional_files -}}
+  {{- $machine_node_class := $machine_deployment_def.node_class -}}
   {{- $machine_infra_provider := $machine_deployment_def.infra_provider -}}
 
   {{/*********** Initialize the components of the KubeadmConfigTemplate.spec.template.spec fields */}}
-  {{- $base := tuple $envAll $machine_kubelet_extra_args $machine_additional_files $machine_infra_provider | include "base-KubeadmConfigTemplateSpec" | fromYaml }}
+  {{- $base := tuple $envAll $machine_deployment_def| include "base-KubeadmConfigTemplateSpec" | fromYaml }}
   {{- $infra := include (printf "%s-KubeadmConfigTemplateSpec" $machine_infra_provider) $envAll | fromYaml }}
 
-joinConfiguration: {{ mergeOverwrite (deepCopy $base.joinConfiguration) $infra.joinConfiguration | toYaml | nindent 2 }}
+  {{- $node_class_nodeLabels := deepCopy (tuple $envAll "nodeLabels" $machine_node_class | include "get_node_class_argument" | fromYaml) }}
+
+joinConfiguration: {{ mergeOverwrite $base.joinConfiguration $infra.joinConfiguration | toYaml | nindent 2 }}
 {{- if $envAll.Values.ntp }}
 ntp: {{ mergeOverwrite (deepCopy $base.ntp) $infra.ntp | toYaml | nindent 2 }}
 {{- end }}

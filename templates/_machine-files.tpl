@@ -445,6 +445,22 @@ Configure rke2-coredns HelmChart to tolerate node.cloudprovider.kubernetes.io/un
 {{- end }}
 
 {{/*
+Configure kubelet-config-file
+*/}}
+{{- define "kubelet-config-file" }}
+- path: /etc/kubernetes/kubelet-configuration-file.yaml
+  owner: root:root
+  permissions: "0644"
+  content: |
+    ---
+    apiVersion: kubelet.config.k8s.io/v1beta1
+    kind: KubeletConfiguration
+    {{ if . }}
+    {{ . | toYaml | nindent 4 }}
+    {{ end }}
+{{- end }}
+
+{{/*
 Configure rke2-kubelet-config-file
 */}}
 {{- define "rke2-kubelet-config-file" }}

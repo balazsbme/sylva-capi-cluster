@@ -1,12 +1,18 @@
 {{- define "base-kubeadmConfigSpec-CP" }}
+
+{{- $node_labels := dict "node-labels" (join "," (deepCopy (tuple . "nodeLabels" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | include "transform_dict_to_list" | fromYamlArray)) -}}
+{{- $node_taints := dict "register-with-taints" (join "," (deepCopy (tuple . "nodeTaints" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | include "transform_dict_to_list" | fromYamlArray)) -}}
+{{- $kubelet_extra_args := mergeOverwrite (deepCopy .Values.kubelet_extra_args | default dict) (dict "config" "/etc/kubernetes/kubelet-configuration-file.yaml") (deepCopy (tuple . "kubelet_extra_args" .Values.control_plane.node_class| include "get_node_class_argument" | fromYaml)) (deepCopy .Values.control_plane.kubelet_extra_args) -}}
+{{- $kubelet_extra_args := mergeOverwrite $kubelet_extra_args $node_labels $node_taints -}}
+
 initConfiguration:
   nodeRegistration:
     taints: {{ .Values.control_plane.kubeadm.nodeRegistration.taints | toYaml | nindent 6 }}
-    kubeletExtraArgs: {{ mergeOverwrite (deepCopy .Values.kubelet_extra_args) (deepCopy .Values.control_plane.kubelet_extra_args) | include "quote-dict-values" |  nindent 6 }}
+    kubeletExtraArgs: {{ $kubelet_extra_args | toYaml | nindent 6 }}
 joinConfiguration:
   nodeRegistration:
     taints: {{ .Values.control_plane.kubeadm.nodeRegistration.taints | toYaml | nindent 6 }}
-    kubeletExtraArgs: {{ mergeOverwrite (deepCopy .Values.kubelet_extra_args) (deepCopy .Values.control_plane.kubelet_extra_args) | include "quote-dict-values" | nindent 6 }}
+    kubeletExtraArgs: {{ $kubelet_extra_args | toYaml | nindent 6 }}
   {{- if .Values.etcd }}
 clusterConfiguration:
   etcd:
@@ -20,6 +26,9 @@ clusterConfiguration: {}
   {{- end }}
 ntp: {{ .Values.ntp | toYaml | nindent 2 }}
 preKubeadmCommands:
+  {{- if not (eq .Values.capi_providers.infra_provider "capd") }}
+  - | {{ tuple . .Values.control_plane.node_class | include "get_node_class_grub_command" | nindent 4 }}
+  {{- end }}
   {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.use_custom_rancher_dns_resolver }}
   - | {{ include "shell-ubuntu-dns" . | nindent 4 }}
   {{- end }}
@@ -29,6 +38,7 @@ preKubeadmCommands:
   - | {{ include "containerd-config.toml-registry-config" . | nindent 4 }}
 files:
 {{ $kubeadmcpfiles := list }}
+{{- $kubeadmcpfiles = include "kubelet-config-file" (tuple . "kubelet_config_file_options" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | append $kubeadmcpfiles -}}
 {{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") (eq .Values.capi_providers.infra_provider "capm3") }}
     {{- $kubeadmcpfiles = include "kubernetes_kubeadm_vip" . | append $kubeadmcpfiles }}
 {{- end }}

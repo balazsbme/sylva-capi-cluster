@@ -25,8 +25,13 @@ capo:
         region_name: RegionOne
         verify: false
   resources_tag: my-tag
+  managed_sg: true
+  managed_network: true
+
+cluster_virtual_port: 443
 
 control_plane:
+  node_class: test_capo_kubeadm_cp
   capo:
     security_group_names:
     - capo-cluster-security-group-ctrl-plane
@@ -63,6 +68,37 @@ machine_deployments:
 
 default_node_class: test_capo_kubeadm
 node_classes:
+  test_capo_kubeadm_cp:
+    kernel_cmdline:
+      hugepages:
+        enabled: true
+        2M_percentage_total: "0.2"
+        1G_percentage_total: "0.5"
+        default_size: 1M
+      extra_options: ""
+    kubelet_extra_args:
+      topology-manager-policy: none
+      topology-manager-scope: container
+    # kubelet_config_file_options: {}
+    kubelet_config_file_options:
+      kubeReserved:
+        cpu: "300m"
+        memory: "600Mi"
+      systemReserved:
+        cpu: "300m"
+        memory: "600Mi"
+    nodeTaints:
+      dedicated: "system:NoSchedule"
+      bar: "baz:NoSchedule"
+    nodeLabels:
+      sylva.org/annotate-node-label-sriov: true
+      bar: baz
+    nodeAnnotations: {}
+    additional_commands:
+      pre_bootstrap_commands:
+        - echo 'pre' > /pre
+      post_bootstrap_commands:
+        - echo 'post' > /post
   test_capo_kubeadm:
     kernel_cmdline:
       hugepages:
@@ -82,9 +118,12 @@ node_classes:
       systemReserved:
         cpu: "200m"
         memory: "500Mi"
-    nodeTaints: {}
+    nodeTaints:
+      dedicated: "worker:NoSchedule"
+      foo: "bar:NoSchedule"
     nodeLabels:
       sylva.org/annotate-node-label-sriov: true
+      foo: bar
     nodeAnnotations: {}
     additional_commands:
       pre_bootstrap_commands:
