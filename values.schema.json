@@ -32,7 +32,7 @@
       "type": "object",
       "patternProperties": {
         ".*": {
-          "type":"string"
+          "type": "string"
         }
       }
     },
@@ -829,25 +829,35 @@
       }
     },
     "longhorn-validation": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "path": {
-                "type" : "string",
-                  "if": {
-                    "pattern": ".*by.*path.*"
-                  },
-                  "then": {
-                    "pattern": ".*/disk_by-path_pci-.*"
-                  }
-              },
-              "storageReserved": { "type": "integer", "minimum": 0 },
-              "allowScheduling": { "type" : "boolean" },
-              "tags": { "type": "array", "items": { "type": "string" } }
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "if": {
+              "pattern": ".*by.*path.*"
+            },
+            "then": {
+              "pattern": ".*/disk_by-path_pci-.*"
             }
-         }
+          },
+          "storageReserved": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "allowScheduling": {
+            "type": "boolean"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
     },
     "baremetal-host": {
       "type": "object",
@@ -872,22 +882,22 @@
               "$ref": "#/$defs/dict-with-strings"
             },
             "annotations": {
-              "oneOf":[
+              "oneOf": [
                 {
-                  "$ref":"#/$defs/dict-with-strings"
+                  "$ref": "#/$defs/dict-with-strings"
                 },
                 {
-                  "type":"object",
-                    "properties": {
-                      "sylvaproject.org/default-longhorn-disks-config":{
-                        "$ref":"#/$defs/longhorn-validation"
+                  "type": "object",
+                  "properties": {
+                    "sylvaproject.org/default-longhorn-disks-config": {
+                      "$ref": "#/$defs/longhorn-validation"
                     }
                   }
                 }
               ],
               "if": {
                 "properties": {
-                  "sylvaproject.org/default-longhorn-disks-config": {}
+                  "sylvaproject.org/default-longhorn-disks-config": "{}"
                 }
               },
               "then": {
