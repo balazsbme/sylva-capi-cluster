@@ -794,6 +794,7 @@ node_classes:
         hugepagesz_2M: 0
         hugepagesz_1G: 0
         default_size: 2M
+      system_reserved_memory_gb: 2
       extra_options: ""
     kubelet_extra_args: {}
     kubelet_config_file_options: {}

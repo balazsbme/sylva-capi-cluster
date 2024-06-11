@@ -51,9 +51,11 @@ Update grub to configure hugepage and add extra option to GRUB_CMDLINE_LINUX
 if [ ! -f "/var/lib/grub-init" ]; then
   touch "/var/lib/grub-init"
   total_ram=$(awk '/MemTotal/ { printf "%.0f", $2/1024 }' /proc/meminfo)
-  allocated_mem_percentage=$(( (2 * {{ $hugepagesz_2M }} + 1024 * {{ $hugepagesz_1G }}) * 100 / $total_ram ))
-  if [ $allocated_mem_percentage -gt 90 ]; then
-    echo "ERROR: The combined hugepages memory exceeds 90% of total memory!" && exit 1
+  hugepages_mem=$(( 2 * {{ $hugepagesz_2M }} + 1024 * {{ $hugepagesz_1G }} ))
+  system_mem=$(( 1024 * {{ $system_reserved_memory_gb }} ))
+  
+  if [ $((hugepages_mem + system_mem)) -gt $total_ram ]; then 
+    echo "ERROR: The combined hugepages and reserved memory exceeds total memory!" && exit 1
   fi
   next_grub="{{ $grub_extra_options }} hugepagesz=1G hugepages={{ $hugepagesz_1G }} hugepagesz=2M hugepages={{ $hugepagesz_2M }} default_hugepagesz={{ $hugepages_default_size }} transparent_hugepage=never"
 

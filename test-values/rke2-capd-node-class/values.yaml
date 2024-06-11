@@ -38,6 +38,7 @@ node_classes:
         hugepagesz_2M: 1024
         hugepagesz_1G: 32
         default_size: 2M
+      system_reserved_memory_gb: 2
       extra_options: ""
     kubelet_extra_args:
       topology-manager-policy: none
