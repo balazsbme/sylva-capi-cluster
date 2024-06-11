@@ -531,9 +531,10 @@ Create a script to move RKE2 CNI manifests to a new folder
     target_dir=/opt/rke2/sylva-manifests
     echo "Waiting for the cni to be installed"
     $kubectl -n kube-system wait job helm-install-rke2-{{ .Values.cni.default_provider }} --for=condition=Complete --timeout=600s
-    echo "Helm install job completed, moving cni manifests"
+    echo "Helm install job completed, moving cni manifests and setting cni to none"
     mv $manifests_dir/rke2-{{ .Values.cni.default_provider }}* $target_dir
     echo "rke2-{{ .Values.cni.default_provider }} manifests moved to /opt/rke2/sylva-manifests"
+    sed -i 's/- {{ .Values.cni.default_provider }}/- none/g' /etc/rancher/rke2/config.yaml
 {{- end }}
 
 
