@@ -12,6 +12,9 @@ serverConfig:
   tlsSan:
     - localhost
     - 127.0.0.1
+  disableComponents:
+    kubernetesComponents:
+      - cloudController
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
 files: []
