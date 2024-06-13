@@ -807,6 +807,7 @@ $defs:
     type: object
     additionalProperties: false
     required:
+      - non_hugepages_minimum_memory_gb
       - kernel_cmdline
       - kubelet_extra_args
       - kubelet_config_file_options
@@ -815,6 +816,8 @@ $defs:
       - nodeAnnotations
       - additional_commands
     properties:
+      non_hugepages_minimum_memory_gb:  # -------------------------------
+        type: integer
       kernel_cmdline:  # -------------------------------
         type: object
         additionalProperties: false
@@ -832,8 +835,6 @@ $defs:
               default_size:  # -------------------------------
                 type: string
                 enum: ["2M","1G"]
-          system_reserved_memory_gb: # -------------------------------
-            type: integer
           extra_options:  # -------------------------------
             type: string
       kubelet_extra_args:  # -------------------------------
@@ -848,6 +849,18 @@ $defs:
         $ref: "#/$defs/dict-with-strings"
       additional_commands:  # -------------------------------
         $ref: "#/$defs/bootstrap-additional-commands"
+    if:
+      properties:
+        kernel_cmdline:
+          properties:
+            hugepages:
+              enabled:
+                const: true
+    then:
+      properties:
+        non_hugepages_minimum_memory_gb:
+          minimum: 2
+
 
 
 additionalProperties: false

@@ -64,13 +64,13 @@ machine_deployments:
 default_node_class: test_capo_kubeadm
 node_classes:
   test_capo_kubeadm:
+    non_hugepages_minimum_memory_gb: 2
     kernel_cmdline:
       hugepages:
         enabled: true
         hugepagesz_2M: 1024
         hugepagesz_1G: 32
         default_size: 1G
-      system_reserved_memory_gb: 2
       extra_options: ""
     kubelet_extra_args:
       topology-manager-policy: none
