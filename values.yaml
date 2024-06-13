@@ -793,7 +793,7 @@ node_classes:
         enabled: false
         hugepagesz_2M: 0
         hugepagesz_1G: 0
-        default_size: 2M
+        default_size: 1G
       system_reserved_memory_gb: 2
       extra_options: ""
     kubelet_extra_args: {}
