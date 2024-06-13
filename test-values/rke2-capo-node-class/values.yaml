@@ -118,7 +118,7 @@ node_classes:
         enabled: true
         hugepagesz_2M: 1024
         hugepagesz_1G: 32
-        default_size: 2M
+        default_size: 1G
       extra_options: ""
     kubelet_extra_args:
       topology-manager-policy: none
