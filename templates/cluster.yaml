@@ -21,6 +21,13 @@ spec:
       cidrBlocks: {{ .Values.cluster_services_cidrs | toYaml | nindent 8 }}
     pods:
       cidrBlocks: {{ .Values.cluster_pods_cidrs | toYaml | nindent 8 }}
+{{ else if eq .Values.capi_providers.bootstrap_provider "cabpe" }}
+    pods:
+      cidrBlocks:
+        - 192.168.0.0/16
+    services:
+      cidrBlocks: 
+        - 172.20.0.0/16
 {{ end }}
     serviceDomain: cluster.local
   controlPlaneRef:
