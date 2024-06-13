@@ -108,18 +108,8 @@ machine_deployments:
             - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC7cJ3mClKB18E2LwtxrBwLC0myd6ZKW2vP2GtcWvJ4VveKwEIx9OfNxkPgj1qbi8UgPGD7C0fzcJX3yGdp/8G8KQP8ayJAOFYoJHxtbKobPCktILy5tRvAE5ApbSaM3KiX+O5Z4o6gMYSBm6tn0QtcDrh4RsvDHrnwewKdU61Hveiq/BoP29VCNgLGbXNISqxRtWxYC5OLDIJBxAHOklROlR8bk3+FyaenwkwCF7j9xwhoZr5vjm+uTs4tsNiQYWtCAV/i8NuC0yHhvtXuDu7PKRLNy1Jdr5L/n7REQIxS8p6jquYdiT7469bN1VOha6/RTMqbDEdicIRWDGn+jBoaqo+qXKxESw9o+lnOGx+QjvZ5OlcML0ivxjC1IwXhyg6b59LOmVv6m3K5sc+MCt0Oa/8DPZ/dKgXawIISOSgvkvGd1EdOpP5+4RRixHy9wJDPyQzxWP/ADXxSI8Wd5soW4267wnmQ9NYgUozSm+iFlSeV+8ihFQHFLFAKN86hWVE=
               root@BM-35
             sudo: ALL=(ALL) NOPASSWD:ALL
-baremetal_host_default:
-  bmh_metadata:
-    labels:
-      cluster-role: worker
-    annotations:
-      sylvaproject.org/default-longhorn-disks-config:
-        - path: "/var/longhorn/disks/disk_by-path_pci-0000:00:0b.0"
-          storageReserved: 0
-          allowScheduling: true
-          tags:
-            - ssd
-            - fast
+
+baremetal_host_default: null
 baremetal_hosts:
   server1:
     bmh_metadata:
@@ -146,6 +136,12 @@ baremetal_hosts:
       annotations:
         sylvaproject.org/default-longhorn-disks-config:
           - path: "/var/longhorn/disks/disk_by-path_pci-0000:00:0b.0"
+            storageReserved: 0
+            allowScheduling: true
+            tags:
+              - ssd
+              - fast
+          - path: "/var/longhorn/sde"
             storageReserved: 0
             allowScheduling: true
             tags:
