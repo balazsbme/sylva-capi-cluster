@@ -49,6 +49,7 @@ capm3:
   provisioning_pool_prefix: "24"
   dns_servers:
   - 192.168.130.1
+baremetal_host_default:
 baremetal_hosts:
   server1:
     credentials:
@@ -77,7 +78,13 @@ baremetal_hosts:
       labels:
         cluster-role: worker
       annotations:
-        sylvaproject.org/default-longhorn-disks-config: '[ { "path":"/var/longhorn/disks/disk_by-path_pci-0000:18:00.0-scsi-0:3:111:0", "storageReserved":0, "allowScheduling":true, "tags":[ "ssd", "fast" ] }, { "path":"/var/longhorn/disks/sde", "storageReserved":0, "allowScheduling":true, "tags":[ "hdd", "slow" ] } ]'
+        sylvaproject.org/default-longhorn-disks-config:
+          - path: "/var/longhorn/disks/disk_by-path_pci-0000:00:0a.0"
+            allowScheduling: true
+            storageReserved: 0
+            tags:
+              - ssd
+              - fast
     bmh_spec:
       description: Mgmt worker
       online: true

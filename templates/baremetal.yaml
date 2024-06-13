@@ -32,7 +32,7 @@
 
   {{/*********** Base64 encode the BMH annotation key "sylvaproject.org/default-longhorn-disks-config" value */}}
   {{- if $envAll.Values.enable_longhorn }}
-    {{- $sylva_longhorn_annotation := get $annotations "sylvaproject.org/default-longhorn-disks-config" -}}
+    {{- $sylva_longhorn_annotation := get $annotations "sylvaproject.org/default-longhorn-disks-config" | toJson -}}
     {{- if $sylva_longhorn_annotation -}}
       {{- $_ := set $annotations "sylvaproject.org/default-longhorn-disks-config" ($sylva_longhorn_annotation | b64enc) -}}
     {{- else }}
