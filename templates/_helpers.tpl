@@ -54,8 +54,8 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 Kernel inotify limits for node
 */}}
 {{- define "kernel-inotify-limits" -}}
-echo "fs.inotify.max_user_watches = 524288" >> /etc/sysctl.conf
-echo "fs.inotify.max_user_instances = 512" >> /etc/sysctl.conf
+echo "fs.inotify.max_user_watches = 1048576" >> /etc/sysctl.conf
+echo "fs.inotify.max_user_instances = 1024" >> /etc/sysctl.conf
 sysctl --system
 {{- end }}
 
