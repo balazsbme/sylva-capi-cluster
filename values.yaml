@@ -644,36 +644,37 @@ machine_deployment_default: # set of default values for MachineDeployments
 
 machine_pools:
   replicas: 1
-  awsLaunchTemplate:
-    additionalSecurityGroups:
+  awsmachinepool:
+    awsLaunchTemplate:
+      additionalSecurityGroups:
+      - filters:
+        - name: tag:aws:eks:cluster-name
+          values:
+          - name-provided-cluster
+      ami:
+        id: ami-099fc54196cc99176
+      iamInstanceProfile: nodes.cluster-api-provider-aws.sigs.k8s.io
+      instanceType: t3a.large
+      rootVolume:
+        deviceName: /dev/sda1
+        encrypted: true
+        iops: 16000
+        size: 100
+        throughput: 1000
+        type: gp3
+      sshKeyName: "capi-server"
+    capacityRebalance: true
+    defaultCoolDown: 5m0s
+    maxSize: 3
+    minSize: 1
+    subnets:
     - filters:
-      - name: tag:aws:eks:cluster-name
+      - name: availability-zone-id
         values:
-        - name-provided-cluster
-    ami:
-      id: ami-099fc54196cc99176
-    iamInstanceProfile: nodes.cluster-api-provider-aws.sigs.k8s.io
-    instanceType: t3a.large
-    rootVolume:
-      deviceName: /dev/sda1
-      encrypted: true
-      iops: 16000
-      size: 100
-      throughput: 1000
-      type: gp3
-    sshKeyName: "capi-server"
-  capacityRebalance: true
-  defaultCoolDown: 5m0s
-  maxSize: 3
-  minSize: 1
-  subnets:
-  - filters:
-    - name: availability-zone-id
-      values:
-      - euw3-az1
-    - name: tag:Name
-      values:
-      - casa-wnodk1-subnet-0
+        - euw3-az1
+      - name: tag:Name
+        values:
+        - casa-wnodk1-subnet-0
 #  for eks-d
 #  replicas : 1
 #  awsmachinepool:
