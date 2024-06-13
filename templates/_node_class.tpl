@@ -57,7 +57,7 @@ if [ ! -f "/var/lib/grub-init" ]; then
   system_mem=$(( 1024 * {{ $system_reserved_memory_gb }} ))
   
   if [ $((hugepages_mem + system_mem)) -gt $total_ram ]; then 
-    echo "ERROR: The combined hugepages and reserved memory exceeds total memory!" && exit 1
+    echo "ERROR: The combined hugepages and reserved memory exceeds total memory! ($hugepages_mem hugepages + $system_mem system > $total_ram total)" && exit 1
   fi
   next_grub="{{ $grub_extra_options }} hugepagesz=1G hugepages={{ $hugepagesz_1G }} hugepagesz=2M hugepages={{ $hugepagesz_2M }} default_hugepagesz={{ $hugepages_default_size }} transparent_hugepage=never"
 
