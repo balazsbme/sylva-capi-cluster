@@ -13,15 +13,23 @@
 
 initConfiguration:
   nodeRegistration:
-  {{- if not .Values.control_plane.kubeadm.default_taints -}}
+{{- if not .Values.control_plane.kubeadm.default_taints }}
     taints: {{ $node_taints | toYaml | nindent 6 }}
-  {{ end -}}
+{{- else -}}
+{{- if $node_taints }}
+    taints: {{ $node_taints | toYaml | nindent 6 }}
+{{- end -}}
+{{- end }}
     kubeletExtraArgs: {{ $kubelet_extra_args | toYaml | nindent 6 }}
 joinConfiguration:
   nodeRegistration:
-  {{- if not .Values.control_plane.kubeadm.default_taints -}}
+{{- if not .Values.control_plane.kubeadm.default_taints }}
     taints: {{ $node_taints | toYaml | nindent 6 }}
-  {{ end -}}
+{{- else -}}
+{{- if $node_taints }}
+    taints: {{ $node_taints | toYaml | nindent 6 }}
+{{- end -}}
+{{- end }}
     kubeletExtraArgs: {{ $kubelet_extra_args | toYaml | nindent 6 }}
   {{- if .Values.etcd }}
 clusterConfiguration:

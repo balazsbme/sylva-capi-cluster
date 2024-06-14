@@ -28,17 +28,13 @@ capo:
 
 control_plane:
   node_class: test_capo_kubeadm_cp
+  kubeadm:
+    default_taints: true # for test, kubeadm default tainted CP (taints: nil), default false to have untainted CP (taints: [])
   capo:
     security_group_names:
     - capo-cluster-security-group-ctrl-plane
     - common_security_group_name
     server_group_id: 2af435f0-e4a4-4584-af7f-1034ae87b008
-  kubeadm:
-    nodeRegistration:
-      taints:
-        - key: node-role.kubernetes.io/control-plane # TODO: manage default tainted CP boolean
-          value: ""
-          effect: NoSchedule
 
 # kubernetes version to be used
 k8s_version: v1.24.12 # add "+rke2r1" for cabpr (RKE2) clusters
@@ -74,7 +70,6 @@ machine_deployments:
           value: "true"
           effect: "NoSchedule"
 
-default_node_class: test_capo_kubeadm
 node_classes:
   test_capo_kubeadm_cp:
     kernel_cmdline:
@@ -117,7 +112,6 @@ node_classes:
     kubelet_extra_args:
       topology-manager-policy: none
       topology-manager-scope: container
-    # kubelet_config_file_options: {}
     kubelet_config_file_options:
       kubeReserved:
         cpu: "200m"
