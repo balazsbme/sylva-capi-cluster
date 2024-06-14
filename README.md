@@ -140,7 +140,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `control_plane.rke2.additionalUserData` | mapped to `RKE2ControlPlane.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
 | `control_plane.rke2.nodeLabels` | dict specifying labels for CP nodes | `{}` |
 | `control_plane.rke2.nodeAnnotations` | dict specifying annotations for CP nodes | `{}` |
-| `control_plane.kubeadm.default_taints` | use Kubeadm default taints for CP nodes, default `false` (empty list, no taints by default on CP nodes) | `{}` |
+| `control_plane.kubeadm.default_taints` | boolean conditioning the use of Kubeadm default taints for CP nodes, default `false` (with empty list `.control_plane.nodeRegistration.taints: []`, no taints on CP nodes) | `false` |
 | `control_plane.kubeadm` | mapped to `KubeadmControlPlane.spec.kubeadmConfigSpec` | `{}` |
 | `control_plane.additional_commands.pre_bootstrap_commands` | set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider) | `[]` |
 | `control_plane.additional_commands.post_bootstrap_commands` | set additional postKubeadmCommands (for cabpk bootstrap_provider) or postRKE2Commands (for cabpr bootstrap_provider) | `[]` |
