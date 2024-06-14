@@ -1,17 +1,27 @@
 {{- define "base-kubeadmConfigSpec-CP" }}
 
 {{- $node_labels := dict "node-labels" (join "," (deepCopy (tuple . "nodeLabels" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | include "transform_dict_to_list" | fromYamlArray)) -}}
-{{- $node_taints := dict "register-with-taints" (join "," (deepCopy (tuple . "nodeTaints" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | include "transform_dict_to_list" | fromYamlArray)) -}}
-{{- $kubelet_extra_args := mergeOverwrite (deepCopy .Values.kubelet_extra_args | default dict) (dict "config" "/etc/kubernetes/kubelet-configuration-file.yaml") (deepCopy (tuple . "kubelet_extra_args" .Values.control_plane.node_class| include "get_node_class_argument" | fromYaml)) (deepCopy .Values.control_plane.kubelet_extra_args) -}}
-{{- $kubelet_extra_args := mergeOverwrite $kubelet_extra_args $node_labels $node_taints -}}
+{{- $node_taints := concat .Values.control_plane.kubeadm.nodeRegistration.taints (tuple (tuple . "nodeTaints" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | include "format_taints_kubeadm" | fromYamlArray) -}}
+{{- $node_annotations := deepCopy (tuple . "nodeAnnotations" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) }}
+
+{{- $kubelet_config_file_options := tuple . "kubelet_config_file_options" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml }}
+{{- $kubelet_extra_args := mergeOverwrite (deepCopy .Values.kubelet_extra_args | default dict) (deepCopy (tuple . "kubelet_extra_args" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml)) (deepCopy .Values.control_plane.kubelet_extra_args) -}}
+{{- if $kubelet_config_file_options }}
+{{- $kubelet_extra_args := mergeOverwrite $kubelet_extra_args (dict "config" "/etc/kubernetes/kubelet-configuration-file.yaml") -}}
+{{- end }}
+{{- $kubelet_extra_args := mergeOverwrite $kubelet_extra_args $node_labels -}}
 
 initConfiguration:
   nodeRegistration:
-    taints: {{ .Values.control_plane.kubeadm.nodeRegistration.taints | toYaml | nindent 6 }}
+  {{- if not .Values.control_plane.kubeadm.default_taints -}}
+    taints: {{ $node_taints | toYaml | nindent 6 }}
+  {{ end -}}
     kubeletExtraArgs: {{ $kubelet_extra_args | toYaml | nindent 6 }}
 joinConfiguration:
   nodeRegistration:
-    taints: {{ .Values.control_plane.kubeadm.nodeRegistration.taints | toYaml | nindent 6 }}
+  {{- if not .Values.control_plane.kubeadm.default_taints -}}
+    taints: {{ $node_taints | toYaml | nindent 6 }}
+  {{ end -}}
     kubeletExtraArgs: {{ $kubelet_extra_args | toYaml | nindent 6 }}
   {{- if .Values.etcd }}
 clusterConfiguration:
@@ -38,7 +48,9 @@ preKubeadmCommands:
   - | {{ include "containerd-config.toml-registry-config" . | nindent 4 }}
 files:
 {{ $kubeadmcpfiles := list }}
+{{- if $kubelet_config_file_options }}
 {{- $kubeadmcpfiles = include "kubelet-config-file" (tuple . "kubelet_config_file_options" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | append $kubeadmcpfiles -}}
+{{- end }}
 {{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") (eq .Values.capi_providers.infra_provider "capm3") }}
     {{- $kubeadmcpfiles = include "kubernetes_kubeadm_vip" . | append $kubeadmcpfiles }}
 {{- end }}
@@ -64,7 +76,12 @@ files:
 {{- end }}
 postKubeadmCommands:
   - set -e
-  {{- if .Values.enable_longhorn }}
+{{- if $node_annotations -}}
+  {{ range $node_annotation_key, $node_annotation_value := $node_annotations }}
+  - kubectl --kubeconfig /etc/kubernetes/admin.conf annotate node $(hostname) {{ printf "%s=\"%s\"" $node_annotation_key $node_annotation_value }}
+  {{- end -}}
+{{- end }}
+{{- if .Values.enable_longhorn }}
   - | {{ tuple .Values.capi_providers.infra_provider "cabpk" "cp" | include "shell-longhorn-node-metadata" | nindent 4 }}
-  {{- end }}
+{{- end }}
 {{- end }}

@@ -25,10 +25,6 @@ capo:
         region_name: RegionOne
         verify: false
   resources_tag: my-tag
-  managed_sg: true
-  managed_network: true
-
-cluster_virtual_port: 443
 
 control_plane:
   node_class: test_capo_kubeadm_cp
@@ -37,6 +33,12 @@ control_plane:
     - capo-cluster-security-group-ctrl-plane
     - common_security_group_name
     server_group_id: 2af435f0-e4a4-4584-af7f-1034ae87b008
+  kubeadm:
+    nodeRegistration:
+      taints:
+        - key: node-role.kubernetes.io/control-plane # TODO: manage default tainted CP boolean
+          value: ""
+          effect: NoSchedule
 
 # kubernetes version to be used
 k8s_version: v1.24.12 # add "+rke2r1" for cabpr (RKE2) clusters
@@ -65,6 +67,12 @@ machine_deployments:
     metadata:
       labels:
         foo: bar
+    kubeadm:
+      nodeRegistration:
+        taints:
+        - key: "md0"
+          value: "true"
+          effect: "NoSchedule"
 
 default_node_class: test_capo_kubeadm
 node_classes:
@@ -79,7 +87,6 @@ node_classes:
     kubelet_extra_args:
       topology-manager-policy: none
       topology-manager-scope: container
-    # kubelet_config_file_options: {}
     kubelet_config_file_options:
       kubeReserved:
         cpu: "300m"
@@ -88,17 +95,17 @@ node_classes:
         cpu: "300m"
         memory: "600Mi"
     nodeTaints:
-      dedicated: "system:NoSchedule"
-      bar: "baz:NoSchedule"
+      test-capo-kubeadm-cp: "true:NoSchedule"
     nodeLabels:
       sylva.org/annotate-node-label-sriov: true
-      bar: baz
-    nodeAnnotations: {}
+      foo: bar
+    nodeAnnotations:
+      test_annotation_cp: true
     additional_commands:
       pre_bootstrap_commands:
-        - echo 'pre' > /pre
+        - echo 'pre_cp' > /pre
       post_bootstrap_commands:
-        - echo 'post' > /post
+        - echo 'post_cp' > /post
   test_capo_kubeadm:
     kernel_cmdline:
       hugepages:
@@ -119,12 +126,12 @@ node_classes:
         cpu: "200m"
         memory: "500Mi"
     nodeTaints:
-      dedicated: "worker:NoSchedule"
-      foo: "bar:NoSchedule"
+      test-capo-kubeadm: "true:NoSchedule"
     nodeLabels:
       sylva.org/annotate-node-label-sriov: true
       foo: bar
-    nodeAnnotations: {}
+    nodeAnnotations:
+      test_annotation: true
     additional_commands:
       pre_bootstrap_commands:
         - echo 'pre' > /pre

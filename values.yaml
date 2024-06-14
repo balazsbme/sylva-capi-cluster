@@ -342,6 +342,7 @@ control_plane:
     # nodeLabels: {} # dict specifying labels for CP nodes
     # nodeAnnotations: {} # dict specifying annotations for CP nodes
   kubeadm:
+    default_taints: false # false to set taints: [] (untainted CP), true for kubeadm behavior (taints: null --> kubeadm tainted CP). 
     nodeRegistration:
       taints: []
   #   users:
@@ -460,7 +461,9 @@ machine_deployment_default: # set of default values for MachineDeployments
       #            XPL6yIQySw=="
     # nodeLabels: {} # dict specifying labels for MD nodes
     # nodeAnnotations: {} # dict specifying annotations for MD nodes
-  #kubeadm:
+  kubeadm:
+    nodeRegistration:
+      taints: []
   #  users:
   #    - name: ubuntu
   #      groups: users
@@ -643,6 +646,8 @@ machine_deployments: {} # set of MachineDeployments
   #                  NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
   #                  XPL6yIQySw=="
   #   kubeadm:
+  #     nodeRegistration:
+  #       taints: []
   #     users:
   #       - name: ubuntu
   #         groups: users

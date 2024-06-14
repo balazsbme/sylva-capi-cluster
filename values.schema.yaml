@@ -788,7 +788,37 @@ $defs:
         $ref: "#/$defs/rke2"
 
       kubeadm:  # -------------------------------
-        $ref: "#/$defs/kubeadm-users"
+        allOf:
+          - $ref: "#/$defs/kubeadm-users"
+          - type: object
+            additionalProperties: false
+            properties:
+              nodeRegistration:
+                type: object
+                additionalProperties: false
+                properties:
+                  taints:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      properties:
+                        key:
+                          type: string
+                        value:
+                          type: string
+                        effect:
+                          type: string
+                          enum:
+                            - "NoSchedule"
+                            - "PreferNoSchedule"
+                            - "NoExecute"
+                        timeAdded:
+                          type: string
+                      required:
+                        - key
+                        - value
+                        - effect
 
       additional_commands:  # -------------------------------
         $ref: "#/$defs/bootstrap-additional-commands"
@@ -1506,6 +1536,8 @@ properties:
           - type: object
             additionalProperties: false
             properties:
+              default_taints:
+                type: boolean
               nodeRegistration:
                 type: object
                 additionalProperties: false

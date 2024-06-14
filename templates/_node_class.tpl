@@ -26,6 +26,19 @@ Output arguments's definition as a YAML dict of the named node class
 {{- end }}
 
 {{/*
+format_taints_kubeadm
+Format taints dict-strings to kubeadm list of key-value-effect
+*/}}
+{{- define "format_taints_kubeadm" -}}
+{{- $node_taints := index . 0 -}}
+{{- $target_node_taints := list -}}
+{{- range $k, $v := $node_taints -}}
+{{- $target_node_taints = append $target_node_taints (dict "key" $k "value" (split ":" $v)._0 "effect" (split ":" $v)._1) -}}
+{{- end -}}
+{{- $target_node_taints | toYaml -}}
+{{- end -}}
+
+{{/*
 get_node_class_grub_command
 Update grub to configure hugepage and add extra option to GRUB_CMDLINE_LINUX
 */}}
