@@ -334,7 +334,9 @@ control_plane:
       #            XPL6yIQySw=="
     # nodeLabels: {} # dict specifying labels for CP nodes
     # nodeAnnotations: {} # dict specifying annotations for CP nodes
-  #kubeadm:
+  kubeadm:
+    nodeRegistration:
+      taints: []
   #   users:
   #     - name: ubuntu
   #       groups: users
