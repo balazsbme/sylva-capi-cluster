@@ -342,7 +342,7 @@ control_plane:
     # nodeLabels: {} # dict specifying labels for CP nodes
     # nodeAnnotations: {} # dict specifying annotations for CP nodes
   kubeadm:
-    default_taints: false # false to set taints: [] (untainted CP), true for kubeadm behavior (taints: null --> kubeadm tainted CP). 
+    default_taints: false # false to set taints: [] (untainted CP), true for kubeadm behavior (taints: null --> kubeadm tainted CP).
     nodeRegistration:
       taints: []
   #   users:
