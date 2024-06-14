@@ -30,6 +30,11 @@ control_plane:
   node_class: test_capo_kubeadm_cp
   kubeadm:
     default_taints: true # for test, kubeadm default tainted CP (taints: nil), default false to have untainted CP (taints: [])
+    nodeRegistration:
+      taints:
+        - key: test-taint-cp
+          value: "true"
+          effect: NoSchedule
   capo:
     security_group_names:
     - capo-cluster-security-group-ctrl-plane
@@ -66,9 +71,9 @@ machine_deployments:
     kubeadm:
       nodeRegistration:
         taints:
-        - key: "md0"
+        - key: md0
           value: "true"
-          effect: "NoSchedule"
+          effect: NoSchedule
 
 node_classes:
   test_capo_kubeadm_cp:
