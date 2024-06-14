@@ -687,6 +687,13 @@ $defs:
                 properties:
                   sylvaproject.org/default-longhorn-disks-config:
                     $ref: "#/$defs/longhorn-validation"
+            if:
+              properties:
+                sylvaproject.org/default-longhorn-disks-config: {}
+            then:
+              properties:
+                sylvaproject.org/default-longhorn-disks-config:
+                  type: array
 
       bmh_spec:  # -------------------------------
         type: object

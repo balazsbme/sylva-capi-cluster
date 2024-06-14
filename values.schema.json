@@ -897,7 +897,19 @@
                     }
                   }
                 }
-              ]
+              ],
+              "if": {
+                "properties": {
+                  "sylvaproject.org/default-longhorn-disks-config": {}
+                }
+              },
+              "then": {
+                "properties": {
+                  "sylvaproject.org/default-longhorn-disks-config": {
+                    "type": "array"
+                  }
+                }
+              }
             }
           }
         },
