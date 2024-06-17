@@ -42,11 +42,11 @@ Update grub to configure hugepage and add extra option to GRUB_CMDLINE_LINUX
 {{- $grub_extra_options := $current_grub.extra_options -}}
 {{- $hugepagesz_2M := 0 -}}
 {{- $hugepagesz_1G := 0 -}}
-{{- $system_reserved_memory_gb := 0 -}}
+{{- $non_hugepages_minimum_memory_gb := 0 -}}
 {{- if $hugepages_enabled -}}
 {{- $hugepagesz_2M = get (get $current_grub "hugepages") "hugepagesz_2M" -}}
 {{- $hugepagesz_1G = get (get $current_grub "hugepages") "hugepagesz_1G" -}}
-{{- $system_reserved_memory_gb := get $current_grub "system_reserved_memory_gb" -}}
+{{- $non_hugepages_minimum_memory_gb := get $current_grub "non_hugepages_minimum_memory_gb" -}}
 {{- end -}}
 {{/*  Only reboot if HugePages is enabled or Kernel has extra options */}}
 {{- if or (eq $hugepages_enabled true) (ne $grub_extra_options "") -}}
@@ -54,7 +54,7 @@ if [ ! -f "/var/lib/grub-init" ]; then
   touch "/var/lib/grub-init"
   total_ram=$(awk '/MemTotal/ { printf "%.0f", $2/1024 }' /proc/meminfo)
   hugepages_mem=$(( 2 * {{ $hugepagesz_2M }} + 1024 * {{ $hugepagesz_1G }} ))
-  system_mem=$(( 1024 * {{ $system_reserved_memory_gb }} ))
+  system_mem=$(( 1024 * {{ $non_hugepages_minimum_memory_gb }} ))
   
   if [ $((hugepages_mem + system_mem)) -gt $total_ram ]; then 
     echo "ERROR: The combined hugepages and reserved memory exceeds total memory! ($hugepages_mem hugepages + $system_mem system > $total_ram total)" && exit 1
