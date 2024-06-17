@@ -518,7 +518,8 @@ Create the kubernetes audit policy file defined from  policy rules defines in us
 {{- end }}
 
 {{/*
-Create a script to move RKE2 CNI manifests to a new folder
+Create a script to move RKE2 CNI manifests to a different folder and set cni to none in RKE2 config.
+This makes RKE2 stop reconciling the helmchart, alowing for a GitOps controller to take over the lifecyle later.
 */}}
 {{- define "move-rke2-cni-manifests-script" -}}
 - path: /opt/rke2/sylva-manifests/move_rke2_cni_manifests.sh
