@@ -642,9 +642,11 @@ $defs:
         path:
           type: string
           if:
-            pattern: ".*by.*path.*"
+            pattern: ".*/disk.*by.*"
           then:
-            pattern: ".*/disk_by-path_pci-.*"
+            pattern: "/var/longhorn/disks/disk_by-(uuid_|path_pci-).*"
+          else:
+            pattern: "/var/longhorn/disks/(sd|vd)[a-z]"
         storageReserved:
           type: integer
           minimum: 0
@@ -661,6 +663,8 @@ $defs:
     type: object
     additionalProperties: false
     properties:
+      longhorn_disk_config:
+        $ref: "#/$defs/longhorn-validation"
 
       credentials:  # -------------------------------
         type: object
@@ -681,19 +685,7 @@ $defs:
             $ref: "#/$defs/dict-with-strings"
 
           annotations:  # -------------------------------
-            oneOf:
-              - $ref: "#/$defs/dict-with-strings"
-              - type: object
-                properties:
-                  sylvaproject.org/default-longhorn-disks-config:
-                    $ref: "#/$defs/longhorn-validation"
-            if:
-              properties:
-                sylvaproject.org/default-longhorn-disks-config: {}
-            then:
-              properties:
-                sylvaproject.org/default-longhorn-disks-config:
-                  type: array
+            $ref: "#/$defs/dict-with-strings"
 
       bmh_spec:  # -------------------------------
         type: object

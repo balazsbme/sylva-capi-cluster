@@ -14,7 +14,7 @@
 
       {{/*********** For each BMH having the longhorn specific annotation check its value is
       a valid JSON array and includes the path key and save all those that pass in a list */}}
-      {{- $sylva_longhorn_annotation := get $annotations "sylvaproject.org/default-longhorn-disks-config" -}}
+      {{- $sylva_longhorn_annotation := $bmh_def.longhorn_disk_config -}}
       {{- if $sylva_longhorn_annotation -}}
         {{- $sylva_longhorn_annotation_json_array_value := $sylva_longhorn_annotation | toJson | fromJsonArray -}}
         {{- range $index, $disk_json := $sylva_longhorn_annotation_json_array_value }}

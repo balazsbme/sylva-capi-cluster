@@ -20,7 +20,7 @@
   {{- $_ := set $annotations "sylvaproject.org/baremetal-host-name" $bmh_name -}}
   {{- $_ := set $annotations "sylvaproject.org/cluster-name" $envAll.Values.name -}}
   {{- if (hasKey $annotations "disk") -}}
-    {{- fail (printf "baremetal_hosts.%s.bmh_metadata.annotations.disk is not accepted, as the Longhorn defaultDataPath configuration is now obsolete. Please use annotation sylvaproject.org/default-longhorn-disks-config" $bmh_name) -}}
+    {{- fail (printf "baremetal_hosts.%s.bmh_metadata.annotations.disk is not accepted, as the Longhorn defaultDataPath configuration is now obsolete. Please use baremetal_hosts.x.longhorn_disk_config for specifying Longhorn disks config" $bmh_name) -}}
   {{- end -}}
 
   {{/*********** Check if the required annotations are set when snmp is enabled */}}
@@ -32,7 +32,7 @@
 
   {{/*********** Base64 encode the BMH annotation key "sylvaproject.org/default-longhorn-disks-config" value */}}
   {{- if $envAll.Values.enable_longhorn }}
-    {{- $sylva_longhorn_annotation := get $annotations "sylvaproject.org/default-longhorn-disks-config" | toJson -}}
+    {{- $sylva_longhorn_annotation := $bmh_def.longhorn_disk_config | toJson -}}
     {{- if $sylva_longhorn_annotation -}}
       {{- $_ := set $annotations "sylvaproject.org/default-longhorn-disks-config" ($sylva_longhorn_annotation | b64enc) -}}
     {{- else }}
