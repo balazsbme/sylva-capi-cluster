@@ -36,6 +36,16 @@
         }
       }
     },
+    "nodeTaints": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-zA-Z0-9]([a-zA-Z0-9.-]*)?[A-Za-z0-9]$": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9]([a-zA-Z0-9.-]*)?[a-zA-Z0-9]:(NoExecute|NoSchedule|PreferNoSchedule)$"
+        },
+        "additionalProperties": false
+      }
+    },
     "openstack-uuid": {
       "type": "string",
       "pattern": "[a-z0-9]{8}-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{12}"
@@ -1226,14 +1236,7 @@
           "type": "object"
         },
         "nodeTaints": {
-          "type": "object",
-          "patternProperties": {
-            "^[a-zA-Z0-9]([a-zA-Z0-9.-]*)?[A-Za-z0-9]$": {
-              "type": "string",
-              "pattern": "^[a-zA-Z0-9]([a-zA-Z0-9.-]*)?[a-zA-Z0-9]:(NoExecute|NoSchedule|PreferNoSchedule)$"
-            }
-          },
-          "additionalProperties": false
+          "$ref": "#/$defs/nodeTaints"
         },
         "nodeLabels": {
           "$ref": "#/$defs/dict-with-strings"
