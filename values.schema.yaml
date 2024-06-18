@@ -912,6 +912,10 @@ properties:
           - cis-1.6
           - cis-1.23
 
+  agent_config_format:  # -------------------------------
+    anyOf:
+      - type: string
+
   capi_providers:  # -------------------------------
     type: object
     additionalProperties: false

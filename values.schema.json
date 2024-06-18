@@ -1180,6 +1180,13 @@
         }
       ]
     },
+    "agent_config_format": {
+      "anyOf": [
+        {
+          "type": "string"
+        }
+      ]
+    },
     "capi_providers": {
       "type": "object",
       "additionalProperties": false,

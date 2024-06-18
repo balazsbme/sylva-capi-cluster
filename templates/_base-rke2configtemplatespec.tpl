@@ -13,6 +13,9 @@
 {{- $machine_infra_provider := $machine_deployment_def.infra_provider -}}
 
 agentConfig:
+{{- if $envAll.Values.agent_config_format }}
+  format: {{ $envAll.Values.agent_config_format }}
+{{- end }}
 {{- if $envAll.Values.cis_profile }}
   cisProfile: {{ $envAll.Values.cis_profile }}
 {{- end }}
