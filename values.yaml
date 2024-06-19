@@ -314,8 +314,8 @@ additional_files: {}
 
 control_plane:
   # node_class: generic
-  kubelet_extra_args:
-    anonymous-auth: "false"
+  # kubelet_extra_args:
+  #   anonymous-auth: "false"
   # rolloutStrategy:  # maps to (kubeadmcontrolplane|rke2controlplane).spec.rolloutStrategy
     #type: rollingUpdate
     #rollingUpdate:
