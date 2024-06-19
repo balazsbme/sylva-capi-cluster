@@ -230,9 +230,13 @@ baremetal_hosts: {}
 #    ip_preallocations:
 #      primary: 10.122.22.141
 #      provisioning: 10.91.91.214
-
-kubelet_extra_args:
-  anonymous-auth: "false"
+kubelet:
+  config:
+    authentication:
+      anonymous:
+        enabled: true  
+# kubelet_extra_args:
+#   anonymous-auth: "false"
 rke2:
   additionalUserData:
     # strict: true # if true, warnings are treated as error when parsing config section

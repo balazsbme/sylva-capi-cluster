@@ -1941,6 +1941,15 @@
     "kubelet_extra_args": {
       "type": "object"
     },
+    "kubelet": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "config": {
+          "type": "object"
+        }
+      }
+    },
     "additional_commands": {
       "$ref": "#/$defs/bootstrap-additional-commands"
     },
