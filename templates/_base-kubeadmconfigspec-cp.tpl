@@ -2,11 +2,11 @@
 initConfiguration:
   nodeRegistration:
     taints: {{ .Values.control_plane.kubeadm.nodeRegistration.taints | toYaml | nindent 6 }}
-    kubeletExtraArgs: {{ mergeOverwrite (deepCopy .Values.kubelet_extra_args) (deepCopy .Values.control_plane.kubelet_extra_args) | toYaml | nindent 6 }}
+{{/*     kubeletExtraArgs: {{ mergeOverwrite (deepCopy .Values.kubelet_extra_args) (deepCopy .Values.control_plane.kubelet_extra_args) | toYaml | nindent 6 }}  */}}
 joinConfiguration:
   nodeRegistration:
     taints: {{ .Values.control_plane.kubeadm.nodeRegistration.taints | toYaml | nindent 6 }}
-    kubeletExtraArgs: {{ mergeOverwrite (deepCopy .Values.kubelet_extra_args) (deepCopy .Values.control_plane.kubelet_extra_args) | toYaml | nindent 6 }}
+{{/*     kubeletExtraArgs: {{ mergeOverwrite (deepCopy .Values.kubelet_extra_args) (deepCopy .Values.control_plane.kubelet_extra_args) | toYaml | nindent 6 }} */}}
   {{- if .Values.etcd }}
 clusterConfiguration:
   etcd:
@@ -52,6 +52,7 @@ files:
 {{- else }}
     []
 {{- end }}
+{{ include "kubeadm-kubelet-patch-file" . | indent 2 }}
 postKubeadmCommands:
   - set -e
   {{- if .Values.enable_longhorn }}

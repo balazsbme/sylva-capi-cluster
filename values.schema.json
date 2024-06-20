@@ -1953,6 +1953,15 @@
     "kubeadm": {
       "$ref": "#/$defs/kubeadm-users"
     },
+    "kubelet": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "config": {
+          "type": "object"
+        }
+      }
+    },
     "control_plane": {
       "type": "object",
       "additionalProperties": false,
@@ -1995,6 +2004,15 @@
           "$ref": "#/$defs/rke2"
         },
         "kubeadm": {
+          "kubelet": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "config": {
+                "type": "object"
+              }
+            }
+          },
           "allOf": [
             {
               "$ref": "#/$defs/kubeadm-users"
