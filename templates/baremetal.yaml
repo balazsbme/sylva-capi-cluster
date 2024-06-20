@@ -32,9 +32,9 @@
 
   {{/*********** Base64 encode the BMH annotation key "sylvaproject.org/default-longhorn-disks-config" value */}}
   {{- if $envAll.Values.enable_longhorn }}
-    {{- $sylva_longhorn_annotation := $bmh_def.longhorn_disk_config | toJson -}}
-    {{- if $sylva_longhorn_annotation -}}
-      {{- $_ := set $annotations "sylvaproject.org/default-longhorn-disks-config" ($sylva_longhorn_annotation | b64enc) -}}
+    {{- $sylva_longhorn_disk_config := $bmh_def.longhorn_disk_config | toJson -}}
+    {{- if $sylva_longhorn_disk_config -}}
+      {{- $_ := set $annotations "sylvaproject.org/default-longhorn-disks-config" ($sylva_longhorn_disk_config | b64enc) -}}
     {{- else }}
       {{/* we add empty longhorn annotation value for the BMH missing it, so that:
          - the Metal3DataTemplate.spec.metaData.fromAnnotations that looks up this annotation key is able to find it

@@ -828,7 +828,7 @@
         }
       }
     },
-    "longhorn-validation": {
+    "longhorn-disk-config": {
       "type": "array",
       "items": {
         "type": "object",
@@ -843,7 +843,7 @@
               "pattern": "/var/longhorn/disks/disk_by-(uuid_|path_pci-).*"
             },
             "else": {
-              "pattern": "/var/longhorn/disks/(sd|vd)[a-z]"
+              "pattern": "/var/longhorn/disks/((sd|vd)[a-z]|nvme0n[0-9])"
             }
           },
           "storageReserved": {
@@ -870,7 +870,7 @@
       "additionalProperties": false,
       "properties": {
         "longhorn_disk_config": {
-          "$ref": "#/$defs/longhorn-validation"
+          "$ref": "#/$defs/longhorn-disk-config"
         },
         "credentials": {
           "type": "object",
