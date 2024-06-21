@@ -6,14 +6,12 @@
     {{- range $bmh_name, $bmh_data := .Values.baremetal_hosts }}
 
       {{/*********** Finalize the definition of the baremetal_host.X
-      item by merging the baremetal_host_default to extract its bmh_metadata.annotations*/}}
+      item by merging the baremetal_host_default to extract its longhorn disk specifications */}}
       {{- $bmh_def := dict -}}
       {{- $bmh_def := deepCopy ($envAll.Values.baremetal_host_default | default dict) -}}
       {{- $bmh_def := mergeOverwrite $bmh_def $bmh_data -}}
-      {{- $annotations := deepCopy ($bmh_def | dig "bmh_metadata" "annotations" dict) -}}
 
-      {{/*********** For each BMH having the longhorn specific annotation check its value is
-      a valid JSON array and includes the path key and save all those that pass in a list */}}
+      {{/*********** For each BMH having the longhorn disk specifications , check if its value is a valid JSON array  */}}
       {{- $sylva_longhorn_disk_config := $bmh_def.longhorn_disk_config -}}
       {{- if $sylva_longhorn_disk_config -}}
         {{- $longhorn_disk_bmh_list = append $longhorn_disk_bmh_list $bmh_name -}}
