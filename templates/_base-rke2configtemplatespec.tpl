@@ -13,6 +13,7 @@
 {{- $machine_infra_provider := $machine_deployment_def.infra_provider -}}
 
 agentConfig:
+  format: ignition
 {{- if $envAll.Values.cis_profile }}
   cisProfile: {{ $envAll.Values.cis_profile }}
 {{- end }}

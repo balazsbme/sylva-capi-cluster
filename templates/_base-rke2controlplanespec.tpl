@@ -3,6 +3,7 @@
 registrationMethod: address
 registrationAddress: {{ .Values.cluster_virtual_ip }}
 agentConfig:
+  format: ignition
 {{- if .Values.cis_profile }}
   cisProfile: {{ .Values.cis_profile }}
 {{- end }}

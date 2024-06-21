@@ -22,6 +22,7 @@ files: []
 
 {{- define "capo-RKE2ControlPlaneSpec" }}
 agentConfig:
+  format: ignition
   kubelet:
     extraArgs:
       provider-id: "openstack:///{{`{{ ds.meta_data.uuid }}`}}"
@@ -66,6 +67,7 @@ files: []
 
 {{- define "capm3-RKE2ControlPlaneSpec" }}
 agentConfig:
+  format: ignition
   kubelet:
     extraArgs:
       provider-id: "metal3://{{`{{ ds.meta_data.providerid }}`}}"

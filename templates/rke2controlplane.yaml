@@ -10,6 +10,7 @@
   {{- $kubelet_extra_args := mergeOverwrite (deepCopy ($base.agentConfig.kubelet.extraArgs| default dict)) (deepCopy ($infra.agentConfig.kubelet.extraArgs| default dict))  | include "transform_dict_to_list" | fromYamlArray }}
   {{- $node_labels := mergeOverwrite (deepCopy ($base.agentConfig.nodeLabels| default dict)) (deepCopy ($infra.agentConfig.nodeLabels | default dict))  | include "transform_dict_to_list" | fromYamlArray  }}
   {{- $node_taints := mergeOverwrite (deepCopy ($base.agentConfig.nodeTaints| default dict)) (deepCopy ($infra.agentConfig.nodeTaints| default dict))  | include "transform_dict_to_list" | fromYamlArray }}
+  {{- $format := mergeOverwrite (deepCopy ($base.agentConfig.format| default dict)) (deepCopy ($infra.agentConfig.format| default dict))  | include "transform_dict_to_list" | fromYamlArray }}
 
   {{- $controlPlane_additional_commands := deepCopy (tuple . "additional_commands" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) -}}
 
@@ -47,7 +48,7 @@ spec:
     kind: Metal3MachineTemplate
     name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | include "Metal3MachineTemplateSpec-remove-url-hostname" | sha1sum | trunc 10 }}
 {{ end }}
-  agentConfig: {{ mergeOverwrite (omit (deepCopy $base.agentConfig) "kubelet" "nodeLabels" "nodeTaints") ( omit (deepCopy $infra.agentConfig) "kubelet" "nodeLabels" "nodeTaints") (dict "kubelet" (dict "extraArgs" $kubelet_extra_args)) (dict "nodeLabels" $node_labels) (dict "nodeTaints" $node_taints) | toYaml | nindent 4 }}
+  agentConfig: {{ mergeOverwrite (omit (deepCopy $base.agentConfig) "kubelet" "nodeLabels" "nodeTaints") ( omit (deepCopy $infra.agentConfig) "kubelet" "nodeLabels" "nodeTaints") (dict "kubelet" (dict "extraArgs" $kubelet_extra_args)) (dict "nodeLabels" $node_labels) (dict "nodeTaints" $node_taints) (dict "format" $format) | toYaml | nindent 4 }}
   serverConfig: {{ mergeOverwrite (deepCopy ($base.serverConfig | default dict)) (deepCopy ($infra.serverConfig | default dict)) (dict "tlsSan" $APICertSANs) | toYaml | nindent 4 }}
 {{- $cp_additional_commands := deepCopy (.Values.additional_commands | default dict) -}}
 {{- if .Values.control_plane.additional_commands }}
