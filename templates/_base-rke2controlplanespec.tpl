@@ -52,6 +52,8 @@ preRKE2Commands:
   Verify if the local binaries are the same version as the requested one and delete the installer if they are not
   */}}
   - | {{- include "check-rke2-version" . | nindent 4 }}
+  - "/opt/rke2/sylva-manifests/move_rke2_cni_manifests.sh &"
+
 files:
 {{ $rke2cpfiles := list }}
 {{- $rke2cpfiles = include "rke2-kubelet-config-file" (tuple . "kubelet_config_file_options" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | append $rke2cpfiles -}}
@@ -96,6 +98,5 @@ postRKE2Commands:
   {{- if .Values.enable_longhorn }}
   - | {{ tuple .Values.capi_providers.infra_provider "cabpr" "cp" | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}
-  - /opt/rke2/sylva-manifests/move_rke2_cni_manifests.sh
-  - /opt/rke2/sylva-manifests/metallb_install.sh
+  - /opt/rke2/sylva-manifests/cni-install.sh
 {{- end }}

@@ -377,6 +377,14 @@ Configure rke2-calico HelmChart to tolerate node.cloudprovider.kubernetes.io/uni
       namespace: kube-system
     spec:
       valuesContent: |-
+        global:
+          clusterCIDR: {{ .Values.cni.calico.clusterCIDR }}
+          clusterCIDRv4: {{ .Values.cni.calico.clusterCIDRv4 }}
+          serviceCIDR: {{ .Values.cni.calico.serviceCIDR }}
+          clusterDNS: {{ .Values.cni.calico.clusterDNS }} 
+          clusterDomain: cluster.local
+          rke2DataDir: /var/lib/rancher/rke2
+
         {{- if .Values.cni.calico.wireguard_enabled }}
         felixConfiguration:
           wireguardEnabled: true
@@ -519,12 +527,12 @@ This makes RKE2 stop reconciling the helmchart, alowing for a GitOps controller 
     kubectl="/var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml"
     manifests_dir=/var/lib/rancher/rke2/server/manifests
     target_dir=/opt/rke2/sylva-manifests
-    echo "Waiting for the cni to be installed"
-    $kubectl -n kube-system wait job helm-install-rke2-{{ .Values.cni.default_provider }} --for=condition=Complete --timeout=600s
-    echo "Helm install job completed, moving cni manifests and setting cni to none"
-    mv $manifests_dir/rke2-{{ .Values.cni.default_provider }}* $target_dir
-    echo "rke2-{{ .Values.cni.default_provider }} manifests moved to /opt/rke2/sylva-manifests"
-    sed -i 's/- {{ .Values.cni.default_provider }}/- none/g' /etc/rancher/rke2/config.yaml
+    echo "Waiting for manifests to be created"
+    while [[ ! -f $manifests_dir/rke2-{{ .Values.cni.default_provider }}.yaml ]]; do
+      sleep 2
+    done
+    echo "Moving CNI manifests to $target_dir"
+    mv $manifests_dir/rke2-{{ .Values.default_cni }}* $target_dir
 {{- end }}
 
 
@@ -532,13 +540,23 @@ This makes RKE2 stop reconciling the helmchart, alowing for a GitOps controller 
 Create a script to install the CNI manifests and Metallb
 */}}
 {{- define "rke2-metallb-install" -}}
-- path: /opt/rke2/sylva-manifests/metallb_install.sh
+- path: /opt/rke2/sylva-manifests/cni_install.sh
   owner: root:root
   permissions: "0755"
   content: |
     #!/bin/bash
     if ! grep -q "^server: " /etc/rancher/rke2/config.yaml; then
         kubectl="/var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml"
+        echo "Installing CNI"
+        {{- if (eq .Values.cni.default_provider "calico") }}
+        $kubectl apply -f /opt/rke2/sylva-manifests/rke2-calico-crd.yaml
+        while ! $kubectl get -n kube-system job helm-install-rke2-calico-crd ; do sleep 5; done
+        $kubectl -n kube-system wait job helm-install-rke2-calico-crd --for=condition=Complete --timeout=300s
+        {{- end }}
+        $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/rke2-{{ .Values.default_cni }}-config.yaml
+        $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/rke2-{{ .Values.default_cni }}.yaml
+        while ! $kubectl get -n kube-system job helm-install-rke2-{{ .Values.default_cni }} ; do sleep 5; done
+        $kubectl -n kube-system wait job helm-install-rke2-{{ .Values.default_cni }} --for=condition=Complete --timeout=600s
         echo "Installing Metallb"
         $kubectl apply -f /opt/rke2/sylva-manifests/metallb.yaml
         echo "Waiting for Metallb to be ready..."
