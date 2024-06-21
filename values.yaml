@@ -43,6 +43,11 @@ cni:
     wireguard_enabled: true # enable Calico encryption
     autodetection_method: {} # autodetection method used by calico to choose on which interface to bind
       # defaults to canReach: `cluster_virtual_ip` for management or `mgmt_cluster_ip` for workload cluster
+    clusterCIDR: 100.72.0.0/16
+    clusterCIDRv4: 100.72.0.0/16
+    serviceCIDR: 100.73.0.0/16
+    clusterDNS: 100.73.0.10
+
 
 enable_longhorn: false
 
