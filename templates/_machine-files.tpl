@@ -363,11 +363,53 @@ Create the RKE2-agent containerd proxy settings file
 {{- end }}
 
 {{/*
+Create Calico helm charts
+*/}}
+{{- define "rke2_calico_helm_charts" }}
+- path: /opt/rke2/sylva-manifests/rke2-calico-crd.yaml
+  owner: root:root
+  permissions: "0644"
+  content: |
+    apiVersion: helm.cattle.io/v1
+    kind: HelmChart
+    metadata:
+      name: rke2-calico-crd
+      namespace: kube-system
+    spec:
+      bootstrap: true
+      chart: {{ .Values.calico_crd_helm_oci_url | default "rke2-calico-crd" }}
+      repo: {{ empty .Values.calico_crd_helm_oci_url | ternary "https://rke2-charts.rancher.io" "" }}
+      version: {{ .Values.calico_helm_version }}
+      targetNamespace: kube-system
+      {{- if .Values.calico_helm_extra_ca_certs }}
+      repoCA: |- {{ .Values.calico_helm_extra_ca_certs | nindent 10 }}
+      {{- end }}
+- path: /opt/rke2/sylva-manifests/rke2-calico.yaml
+  owner: root:root
+  permissions: "0644"
+  content: |
+    apiVersion: helm.cattle.io/v1
+    kind: HelmChart
+    metadata:
+      name: rke2-calico
+      namespace: kube-system
+    spec:
+      bootstrap: true
+      chart: {{ .Values.calico_helm_oci_url | default "rke2-calico" }}
+      repo: {{ empty .Values.calico_helm_oci_url | ternary "https://rke2-charts.rancher.io" "" }}
+      version: {{ .Values.calico_helm_version }}
+      targetNamespace: kube-system
+      {{- if .Values.calico_helm_extra_ca_certs }}
+      repoCA: |- {{ .Values.calico_helm_extra_ca_certs | nindent 10 }}
+      {{- end }}
+{{- end }}
+
+{{/*
 Configure rke2-calico HelmChart to tolerate node.cloudprovider.kubernetes.io/uninitialized and node.kubernetes.io/not-ready,
 enable wireguard, set mtu for capm3 clusters and configure the nodeAddressAutodetection
 */}}
 {{- define "rke2_calico_helm_chart_config" }}
-- path: /var/lib/rancher/rke2/server/manifests/rke2-calico-config.yaml
+- path: /opt/rke2/sylva-manifests/rke2-calico-config.yaml
   owner: root:root
   permissions: "0644"
   content: |
@@ -526,32 +568,10 @@ Create the kubernetes audit policy file defined from  policy rules defines in us
 {{- end }}
 
 {{/*
-Create a script to move RKE2 CNI manifests to a different folder and set cni to none in RKE2 config.
-This makes RKE2 stop reconciling the helmchart, alowing for a GitOps controller to take over the lifecyle later.
-*/}}
-{{- define "move-rke2-cni-manifests-script" -}}
-- path: /opt/rke2/sylva-manifests/move_rke2_cni_manifests.sh
-  owner: root:root
-  permissions: "0755"
-  content: |
-    #!/bin/bash
-    kubectl="/var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml"
-    manifests_dir=/var/lib/rancher/rke2/server/manifests
-    target_dir=/opt/rke2/sylva-manifests
-    echo "Waiting for manifests to be created"
-    while [[ ! -f $manifests_dir/rke2-{{ .Values.cni.default_provider }}.yaml ]]; do
-      sleep 2
-    done
-    echo "Moving CNI manifests to $target_dir"
-    mv $manifests_dir/rke2-{{ .Values.default_cni }}* $target_dir
-{{- end }}
-
-
-{{/*
 Create a script to install the CNI manifests and Metallb
 */}}
-{{- define "rke2-metallb-install" -}}
-- path: /opt/rke2/sylva-manifests/cni_install.sh
+{{- define "rke2-cni-install" -}}
+- path: /opt/rke2/sylva-manifests/cni-install.sh
   owner: root:root
   permissions: "0755"
   content: |
@@ -564,10 +584,10 @@ Create a script to install the CNI manifests and Metallb
         while ! $kubectl get -n kube-system job helm-install-rke2-calico-crd ; do sleep 5; done
         $kubectl -n kube-system wait job helm-install-rke2-calico-crd --for=condition=Complete --timeout=300s
         {{- end }}
-        $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/rke2-{{ .Values.default_cni }}-config.yaml
-        $kubectl apply -f /var/lib/rancher/rke2/server/sylva-manifests/rke2-{{ .Values.default_cni }}.yaml
-        while ! $kubectl get -n kube-system job helm-install-rke2-{{ .Values.default_cni }} ; do sleep 5; done
-        $kubectl -n kube-system wait job helm-install-rke2-{{ .Values.default_cni }} --for=condition=Complete --timeout=600s
+        $kubectl apply -f /opt/rke2/sylva-manifests/rke2-{{ .Values.cni.default_provider}}-config.yaml
+        $kubectl apply -f /opt/rke2/sylva-manifests/rke2-{{ .Values.cni.default_provider }}.yaml
+        while ! $kubectl get -n kube-system job helm-install-rke2-{{ .Values.cni.default_provider }} ; do sleep 5; done
+        $kubectl -n kube-system wait job helm-install-rke2-{{ .Values.cni.default_provider }} --for=condition=Complete --timeout=600s
         echo "Installing Metallb"
         $kubectl apply -f /opt/rke2/sylva-manifests/metallb.yaml
         echo "Waiting for Metallb to be ready..."
