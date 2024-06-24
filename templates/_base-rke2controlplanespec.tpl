@@ -24,7 +24,7 @@ agentConfig:
 {{ .Values.ntp | toYaml | indent 4 }} {{/* this line needs to have no leading spaces to ensure correct rendering */}}
   {{- end }}
 serverConfig:
-  cni: {{ .Values.cni.default_provider }}
+  cni: none
   disableComponents:
     pluginComponents:
       - rke2-ingress-nginx
@@ -52,13 +52,11 @@ preRKE2Commands:
   Verify if the local binaries are the same version as the requested one and delete the installer if they are not
   */}}
   - | {{- include "check-rke2-version" . | nindent 4 }}
-  - "/opt/rke2/sylva-manifests/move_rke2_cni_manifests.sh &"
 
 files:
 {{ $rke2cpfiles := list }}
 {{- $rke2cpfiles = include "rke2-kubelet-config-file" (tuple . "kubelet_config_file_options" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | append $rke2cpfiles -}}
-{{- $rke2cpfiles = include "move-rke2-cni-manifests-script" . | append $rke2cpfiles -}}
-{{- $rke2cpfiles = include "rke2-metallb-install" . | append $rke2cpfiles -}}
+{{- $rke2cpfiles = include "rke2-cni-install" . | append $rke2cpfiles -}}
 {{- if .Values.use_custom_rancher_dns_resolver }}
     {{- $rke2cpfiles = include "resolv_conf" . | append $rke2cpfiles -}}
 {{- end }}
@@ -75,6 +73,7 @@ files:
     {{- $rke2cpfiles = include "kubernetes_rke2_vip" . | append $rke2cpfiles  -}}
     {{- $rke2cpfiles = include "rke2_config_toml" . | append $rke2cpfiles  -}}
 {{- if (eq .Values.cni.default_provider "calico") }}
+    {{- $rke2cpfiles = include "rke2_calico_helm_charts" . | append $rke2cpfiles -}}
     {{- $rke2cpfiles = include "rke2_calico_helm_chart_config" . | append $rke2cpfiles -}}
 {{- end }}
     {{- $rke2cpfiles = include "rke2_coredns_helm_chart_config" . | append $rke2cpfiles -}}
