@@ -14,7 +14,7 @@
 {{- $node_annotations := deepCopy (tuple $envAll "nodeAnnotations" $machine_node_class | include "get_node_class_argument" | fromYaml) -}}
 
 {{- $kubelet_config_file_options := tuple $envAll  "kubelet_config_file_options" $machine_node_class  | include "get_node_class_argument" | fromYaml -}}
-{{- $kubelet_extra_args := mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) (dict "config" "/etc/kubernetes/kubelet-configuration-file.yaml") (deepCopy (tuple $envAll "kubelet_extra_args" $machine_node_class | include "get_node_class_argument" | fromYaml)) $machine_kubelet_extra_args -}}
+{{- $kubelet_extra_args := mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) (deepCopy (tuple $envAll "kubelet_extra_args" $machine_node_class | include "get_node_class_argument" | fromYaml)) $machine_kubelet_extra_args -}}
 {{- if $kubelet_config_file_options -}}
 {{- $kubelet_extra_args := mergeOverwrite $kubelet_extra_args (dict "config" "/etc/kubernetes/kubelet-configuration-file.yaml") -}}
 {{- end -}}
