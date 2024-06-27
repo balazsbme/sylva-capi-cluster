@@ -19,7 +19,7 @@
     {{- end }}
 
     {{- if empty $longhorn_disk_bmh_list -}}
-      {{- fail (printf "'enable_longhorn: true' is used, but none of the baremetal_hosts entries is configured with 'longhorn_disk_config' in 'baremetal_hosts.x' for specifying Longhorn disks config. Please refer to Longhorn docs in sylva-core") -}}
+      {{- fail (printf "'enable_longhorn: true' is used, but none of the baremetal_hosts entries is configured with 'longhorn_disk_config' for specifying Longhorn disks config. Please refer to Longhorn docs in sylva-core") -}}
     {{- end -}}
   {{ end }}
 {{- end }}
