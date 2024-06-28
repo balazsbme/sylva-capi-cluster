@@ -77,7 +77,7 @@ os_images: {}
 capo:
   # image_name: replace_me # image used for CAPO CP & MD nodes
   # image_key: replace_me # image used for CAPO CP & MD nodes (key of .Values.os_images)
-  flavor_name: m1.large
+  flavor_name: m1.xlarge
   # rootVolume: {} # Let this parameter empty if you don't intend to use root volume for CAPO CP & MD nodes
   # otherwise, provide following values
   # diskSize: 20 # Size of the VMs root disk
