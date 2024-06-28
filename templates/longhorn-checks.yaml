@@ -11,7 +11,7 @@
       {{- $bmh_def := deepCopy ($envAll.Values.baremetal_host_default | default dict) -}}
       {{- $bmh_def := mergeOverwrite $bmh_def $bmh_data -}}
 
-      {{/*********** For each BMH having the longhorn disk specifications , check if its value is a valid JSON array  */}}
+      {{/*********** Add each BMH having the 'longhorn_disk_config' specification in a list and check it's not an empty one if 'enable_longhorn: true' */}}
       {{- $sylva_longhorn_disk_config := $bmh_def.longhorn_disk_config -}}
       {{- if $sylva_longhorn_disk_config -}}
         {{- $longhorn_disk_bmh_list = append $longhorn_disk_bmh_list $bmh_name -}}
