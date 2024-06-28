@@ -26,7 +26,6 @@ Output arguments's definition as a YAML dict of the named node class
 {{- end }}
 
 {{/*
-format_taints_kubeadm
 Format taints dict-strings to kubeadm list of key-value-effect
 */}}
 {{- define "format_taints_kubeadm" -}}

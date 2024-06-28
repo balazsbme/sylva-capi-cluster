@@ -1,6 +1,5 @@
 {{- define "base-KubeadmConfigTemplateSpec" }}
 {{- $envAll := index . 0 -}}
-
 {{- $machine_deployment_def := index . 1 -}}
 
 {{- $machine_kubelet_extra_args := $machine_deployment_def.kubelet_extra_args -}}
