@@ -136,12 +136,12 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         namespace: metallb-system
       spec:
         bootstrap: true
-        chart: {{ .Values.metallb_helm_oci_url | default "metallb" }}
-        repo: {{ empty .Values.metallb_helm_oci_url | ternary "https://metallb.github.io/metallb" "" }}
-        version: {{ .Values.metallb_helm_version }}
+        chart: {{ .Values.helm_oci_url.metallb | default "metallb" }}
+        repo: {{ empty .Values.helm_oci_url.metallb | ternary "https://metallb.github.io/metallb" "" }}
+        version: {{ .Values.helm_version.metallb }}
         targetNamespace: metallb-system
-        {{- if .Values.metallb_helm_extra_ca_certs }}
-        repoCA: |- {{ .Values.metallb_helm_extra_ca_certs | nindent 10 }}
+        {{- if (or .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.metallb)  }}
+        repoCA: |- {{ empty .Values.helm_extra_ca_certs.metallb | ternary .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.metallb | nindent 10 }}
         {{- end }}
         valuesContent: |-
           controller:
@@ -377,12 +377,12 @@ Create Calico helm charts
       namespace: kube-system
     spec:
       bootstrap: true
-      chart: {{ .Values.calico_crd_helm_oci_url | default "rke2-calico-crd" }}
-      repo: {{ empty .Values.calico_crd_helm_oci_url | ternary "https://rke2-charts.rancher.io" "" }}
-      version: {{ .Values.calico_helm_version }}
+      chart: {{ index .Values.helm_oci_url "calico-crd" | default "rke2-calico-crd" }}
+      repo: {{ empty (index .Values.helm_oci_url "calico-crd") | ternary "https://rke2-charts.rancher.io" "" }}
+      version: {{ index .Values.helm_version "calico-crd" }}
       targetNamespace: kube-system
-      {{- if .Values.calico_helm_extra_ca_certs }}
-      repoCA: |- {{ .Values.calico_helm_extra_ca_certs | nindent 10 }}
+      {{- if (or .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.calico) }}
+      repoCA: |- {{ empty .Values.helm_extra_ca_certs.calico | ternary .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.calico | nindent 10 }}
       {{- end }}
 - path: /opt/rke2/sylva-manifests/rke2-calico.yaml
   owner: root:root
@@ -395,12 +395,12 @@ Create Calico helm charts
       namespace: kube-system
     spec:
       bootstrap: true
-      chart: {{ .Values.calico_helm_oci_url | default "rke2-calico" }}
-      repo: {{ empty .Values.calico_helm_oci_url | ternary "https://rke2-charts.rancher.io" "" }}
-      version: {{ .Values.calico_helm_version }}
+      chart: {{ .Values.helm_oci_url.calico | default "rke2-calico" }}
+      repo: {{ empty .Values.helm_oci_url.calico | ternary "https://rke2-charts.rancher.io" "" }}
+      version: {{ .Values.helm_version.calico }}
       targetNamespace: kube-system
-      {{- if .Values.calico_helm_extra_ca_certs }}
-      repoCA: |- {{ .Values.calico_helm_extra_ca_certs | nindent 10 }}
+      {{- if (or .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.calico) }}
+      repoCA: |- {{ empty .Values.helm_extra_ca_certs.calico | ternary .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.calico | nindent 10 }}
       {{- end }}
 {{- end }}
 

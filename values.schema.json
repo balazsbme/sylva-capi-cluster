@@ -1681,34 +1681,74 @@
         "$ref": "#/$defs/linux-ifname"
       }
     },
-    "metallb_helm_oci_url": {
-      "type": "string",
-      "anyOf": [
-        {
-          "pattern": "^oci://.*"
+    "helm_oci_url": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "metallb": {
+          "type": "string",
+          "anyOf": [
+            {
+              "pattern": "^oci://.*"
+            },
+            {
+              "const": ""
+            }
+          ]
         },
-        {
-          "const": ""
+        "calico-crd": {
+          "type": "string",
+          "anyOf": [
+            {
+              "pattern": "^oci://.*"
+            },
+            {
+              "const": ""
+            }
+          ]
+        },
+        "calico": {
+          "type": "string",
+          "anyOf": [
+            {
+              "pattern": "^oci://.*"
+            },
+            {
+              "const": ""
+            }
+          ]
         }
-      ]
+      }
     },
-    "metallb_helm_version": {
-      "type": "string"
+    "helm_version": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "metallb": {
+          "type": "string"
+        },
+        "calico-crd": {
+          "type": "string"
+        },
+        "calico": {
+          "type": "string"
+        }
+      }
     },
-    "metallb_helm_extra_ca_certs": {
-      "type": "string"
-    },
-    "calico_crd_helm_oci_url": {
-      "type": "string"
-    },
-    "calico_helm_oci_url": {
-      "type": "string"
-    },
-    "calico_helm_version": {
-      "type": "string"
-    },
-    "calico_helm_extra_ca_certs": {
-      "type": "string"
+    "helm_extra_ca_certs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "type": "string"
+        },
+        "metallb": {
+          "type": "string"
+        },
+        "calico": {
+          "type": "string"
+        }
+      }
     },
     "enable_longhorn": {
       "type": "boolean"
