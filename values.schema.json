@@ -1181,11 +1181,7 @@
       ]
     },
     "agent_config_format": {
-      "anyOf": [
-        {
-          "type": "string"
-        }
-      ]
+      "type": "string"
     },
     "capi_providers": {
       "type": "object",
