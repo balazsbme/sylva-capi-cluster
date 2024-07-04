@@ -121,16 +121,35 @@
       "additionalProperties": false,
       "properties": {
         "additionalUserData": {
-          "type": "object"
-          // "additionalProperties": false,
-          // "properties": {
-          //   "strict": {
-          //     "type": "boolean"
-          //   },
-          //   "config": {
-          //     "type": "object"
-          //   }
-          // }
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "strict": {
+              "type": "boolean"
+            },
+            "config": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "variant": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "passwd": {
+                    "type": "object",
+                    "properties": {
+                      "users": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         },
         "nodeLabels": {
           "$ref": "#/$defs/dict-with-strings"

@@ -145,14 +145,28 @@ $defs:
 
       additionalUserData:  # -------------------------------
         type: object
-        # additionalProperties: false
-        # properties:
+        additionalProperties: false
+        properties:
 
-        #   strict:  # -------------------------------
-        #     type: boolean
+          strict:  # -------------------------------
+            type: boolean
 
-        #   config:  # -------------------------------
-        #     type: object
+          # config:  # -------------------------------
+          #   type: object
+          config:  # -------------------------------
+            type: array
+            items:
+              type: object
+              properties:
+                variant:  # -------------------------------
+                  type: string
+                version:  # -------------------------------
+                  type: string
+                passwd:  # -------------------------------
+                  type: object
+                  properties:
+                    users:
+                      type: object
 
       nodeLabels:  # -------------------------------
         $ref: "#/$defs/dict-with-strings"
