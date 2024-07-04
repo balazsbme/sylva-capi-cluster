@@ -373,6 +373,13 @@ Configure rke2-calico HelmChart to tolerate node.cloudprovider.kubernetes.io/uni
       namespace: kube-system
     spec:
       valuesContent: |-
+        tolerations:
+        - effect: NoExecute
+          key: node.kubernetes.io/not-ready
+          operator: Exists
+        - effect: NoSchedule
+          key: node.kubernetes.io/not-ready
+          operator: Exists
         {{- if .Values.cni.calico.wireguard_enabled }}
         felixConfiguration:
           wireguardEnabled: true
