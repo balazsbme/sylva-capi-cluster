@@ -21,7 +21,6 @@
   {{- $node_taints := mergeOverwrite (deepCopy ($base.agentConfig.nodeTaints| default dict)) (deepCopy ($infra.agentConfig.nodeTaints| default dict))  | include "transform_dict_to_list" | fromYamlArray }}
   {{- $node_class_additional_commands := deepCopy (tuple $envAll "additional_commands" $machine_node_class | include "get_node_class_argument" | fromYaml) }}
   {{- $node_class_nodeAnnotations := deepCopy (tuple $envAll "nodeAnnotations" $machine_node_class | include "get_node_class_argument" | fromYaml) }}
-  {% comment %} {{- $format := mergeOverwrite (deepCopy ($base.agentConfig.format| default dict)) (deepCopy ($infra.agentConfig.format | default dict))  | include "transform_dict_to_list" | fromYamlArray }} {% endcomment %}
 
 
   {{- $md_additional_commands := deepCopy ($envAll.Values.additional_commands | default dict) -}}
@@ -29,7 +28,6 @@
     {{- $base_merged_infra := dict }}
     {{- tuple $base_merged_infra $base $infra | include "merge-append" }}
 
-{% comment %} agentConfig: {{ mergeOverwrite (omit (deepCopy $base.agentConfig) "kubelet" "nodeLabels" "nodeTaints") ( omit (deepCopy $infra.agentConfig) "kubelet" "nodeLabels" "nodeTaints") (dict "kubelet" (dict "extraArgs" $kubelet_extra_args)) (dict "nodeLabels" $node_labels) (dict "nodeTaints" $node_taints) (dict "format" $format) | toYaml | nindent 2 }} {% endcomment %}
 agentConfig: {{ mergeOverwrite (omit (deepCopy $base.agentConfig) "kubelet" "nodeLabels" "nodeTaints") ( omit (deepCopy $infra.agentConfig) "kubelet" "nodeLabels" "nodeTaints") (dict "kubelet" (dict "extraArgs" $kubelet_extra_args)) (dict "nodeLabels" $node_labels) (dict "nodeTaints" $node_taints) | toYaml | nindent 2 }}
 preRKE2Commands:
   {{ $base_merged_infra.preRKE2Commands | toYaml | nindent 2 }}
