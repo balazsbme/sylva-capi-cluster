@@ -16,7 +16,9 @@ agentConfig:
   # nodeName: {}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
+  {{- if not (eq .Values.agent_config_format "ignition" ) }}
   - 'echo "node-ip: {{`"{{ ds.ec2_metadata.local_ipv4  }}"`}}" >> /etc/rancher/rke2/config.yaml'
+  {{- end }}
   {{- if .Values.use_custom_rancher_dns_resolver }}
   - | {{ tuple "false" (include "rancher_dns_resolver" .) | include "shell-opensuse-dns" | nindent 4 }}
   {{- else }}

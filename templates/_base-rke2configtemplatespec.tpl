@@ -41,7 +41,6 @@ agentConfig:
   {{- end }}
 preRKE2Commands:
   - | {{ tuple $envAll $machine_node_class | include "get_node_class_grub_command" | nindent 4 }}
-  - | {{ include "kernel-inotify-limits" $envAll | nindent 4 }}
   {{- if and (not (eq $machine_infra_provider "capd")) $envAll.Values.use_custom_rancher_dns_resolver }}
   - systemctl restart systemd-resolved
   {{- end }}
@@ -50,7 +49,10 @@ preRKE2Commands:
   - export HTTPS_PROXY={{ $envAll.Values.proxies.https_proxy }}
   - export NO_PROXY={{ $envAll.Values.proxies.no_proxy }}
   {{- end }}
+  {{- if not (eq $envAll.Values.agent_config_format "ignition") }}
   {{- include "rke2-alias-commands" (tuple "md") | nindent 2 }}
+  - | {{ include "kernel-inotify-limits" $envAll | nindent 4 }}
+  {{- end }}
   {{/*
   Verify if the local binaries are the same version as the requested one
   */}}
