@@ -129,6 +129,7 @@ return: |
      {{- $machine_interface_vlan_dict := dict "id" $vland_id  -}}
      {{- $_ := set $machine_interface_vlan_dict "vlanID" $vlan.id -}}
      {{- $_ := set $machine_interface_vlan_dict "vlanLink" $machine_network_interface_name -}}
+     {{- $_ := set $machine_interface_vlan_dict "mtu" $envAll.Values.capm3.network_interfaces.mtu -}}
      {{- $_ := set $machine_interface_vlan_dict  "macAddress" (dict "fromHostInterface" $machine_network_interface_name) -}}
      {{- $machine_interface_vlan_list = append $machine_interface_vlan_list $machine_interface_vlan_dict -}}
   {{- end -}}
