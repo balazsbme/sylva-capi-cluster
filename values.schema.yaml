@@ -145,14 +145,14 @@ $defs:
 
       additionalUserData:  # -------------------------------
         type: object
-        additionalProperties: false
-        properties:
+        # additionalProperties: false
+        # properties:
 
-          strict:  # -------------------------------
-            type: boolean
+        #   strict:  # -------------------------------
+        #     type: boolean
 
-          config:  # -------------------------------
-            type: object
+        #   config:  # -------------------------------
+        #     type: object
 
       nodeLabels:  # -------------------------------
         $ref: "#/$defs/dict-with-strings"

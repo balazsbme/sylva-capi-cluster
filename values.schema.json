@@ -121,16 +121,16 @@
       "additionalProperties": false,
       "properties": {
         "additionalUserData": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "strict": {
-              "type": "boolean"
-            },
-            "config": {
-              "type": "object"
-            }
-          }
+          "type": "object"
+          // "additionalProperties": false,
+          // "properties": {
+          //   "strict": {
+          //     "type": "boolean"
+          //   },
+          //   "config": {
+          //     "type": "object"
+          //   }
+          // }
         },
         "nodeLabels": {
           "$ref": "#/$defs/dict-with-strings"
