@@ -154,7 +154,7 @@ $defs:
           # config:  # -------------------------------
           #   type: object
           config:  # -------------------------------
-            type: array
+            type: object
             items:
               type: object
               properties:

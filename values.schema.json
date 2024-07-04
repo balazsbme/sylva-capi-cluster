@@ -128,7 +128,7 @@
               "type": "boolean"
             },
             "config": {
-              "type": "array",
+              "type": "object",
               "items": {
                 "type": "object",
                 "properties": {
