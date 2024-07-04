@@ -21,7 +21,7 @@
   {{- $node_taints := mergeOverwrite (deepCopy ($base.agentConfig.nodeTaints| default dict)) (deepCopy ($infra.agentConfig.nodeTaints| default dict))  | include "transform_dict_to_list" | fromYamlArray }}
   {{- $node_class_additional_commands := deepCopy (tuple $envAll "additional_commands" $machine_node_class | include "get_node_class_argument" | fromYaml) }}
   {{- $node_class_nodeAnnotations := deepCopy (tuple $envAll "nodeAnnotations" $machine_node_class | include "get_node_class_argument" | fromYaml) }}
-  {{/*- $format := mergeOverwrite (deepCopy ($base.agentConfig.format| default dict)) (deepCopy ($infra.agentConfig.format | default dict))  | include "transform_dict_to_list" | fromYamlArray  */}}
+  {% comment %} {{- $format := mergeOverwrite (deepCopy ($base.agentConfig.format| default dict)) (deepCopy ($infra.agentConfig.format | default dict))  | include "transform_dict_to_list" | fromYamlArray }} {% endcomment %}
 
 
   {{- $md_additional_commands := deepCopy ($envAll.Values.additional_commands | default dict) -}}
