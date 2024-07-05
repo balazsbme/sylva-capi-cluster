@@ -11,7 +11,7 @@ files: []
 agentConfig:
   kubelet:
     extraArgs:
-      provider-id: "openstack:///{{`{{ ds.meta_data.uuid }}`}}"
+      provider-id: 'openstack:///${ curl -s -x "" http://169.254.169.254/openstack/latest/meta_data.json | grep -oP "(?<=\"uuid\": \")[a-z0-9\-]*(?=\")" }'
   # TODO: confirm agentConfig.nodeName for CAPO
   # nodeName: {}
 preRKE2Commands:

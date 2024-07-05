@@ -24,7 +24,7 @@ files: []
 agentConfig:
   kubelet:
     extraArgs:
-      provider-id: "openstack:///{{`{{ ds.meta_data.uuid }}`}}"
+      provider-id: 'openstack:///${ curl -s -x "" http://169.254.169.254/openstack/latest/meta_data.json | grep -oP "(?<=\"uuid\": \")[a-z0-9\-]*(?=\")" }'
 serverConfig:
   tlsSan:
     {{- if and .Values.cluster_public_ip (not (eq .Values.cluster_public_ip .Values.cluster_virtual_ip)) }}
