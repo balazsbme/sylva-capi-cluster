@@ -14,6 +14,7 @@ template:
     labels:
       cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
   spec:
+    nodeDeletionTimeout: {{ $envAll.Values.nodeDeletionTimeout }}
     version: {{ $envAll.Values.k8s_version }}
     clusterName: {{ $envAll.Values.name }}
 {{ if and (eq $machine_deployment_def.infra_provider "capo") $machine_deployment_def.capo.failure_domain }}

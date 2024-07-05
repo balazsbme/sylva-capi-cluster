@@ -806,6 +806,8 @@ node_classes:
       pre_bootstrap_commands: []
       post_bootstrap_commands: []
 
+nodeDeletionTimeout: 0s
+
 apiVersions:
   # capi
   Cluster: cluster.x-k8s.io/v1beta1
