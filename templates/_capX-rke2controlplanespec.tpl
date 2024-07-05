@@ -24,7 +24,7 @@ files: []
 agentConfig:
   kubelet:
     extraArgs:
-      provider-id: 'openstack:///${ curl -s -x "" http://169.254.169.254/openstack/latest/meta_data.json | grep -oP "(?<=\"uuid\": \")[a-z0-9\-]*(?=\")" }'
+      provider-id: "openstack:///{{`{{ ds.meta_data.uuid }}`}}"
 serverConfig:
   tlsSan:
     {{- if and .Values.cluster_public_ip (not (eq .Values.cluster_public_ip .Values.cluster_virtual_ip)) }}
@@ -34,6 +34,11 @@ serverConfig:
     {{- end }}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
+  {{- if eq .Values.agent_config_format "ignition" }}
+  - |
+    export PROVIDER_ID=$(curl -s -x "" http://169.254.169.254/openstack/latest/meta_data.json| grep -oP "(?<=\"uuid\": \")[a-z0-9\-]*(?=\")")
+  - 'sed -i "s/{{`{{ ds.meta_data.uuid }}`}}/$PROVIDER_ID/g" /etc/rancher/rke2/config.yaml'
+  {{- end }}
   {{- if .Values.use_custom_rancher_dns_resolver }}
   - | {{ tuple "false" (include "rancher_dns_resolver" .) | include "shell-opensuse-dns" | nindent 4 }}
   {{- else }}
