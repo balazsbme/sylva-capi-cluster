@@ -359,7 +359,8 @@ Create the RKE2-agent containerd proxy settings file
 {{- end }}
 
 {{/*
-Configure rke2-calico HelmChart to tolerate node.cloudprovider.kubernetes.io/uninitialized and enable wireguard
+Configure rke2-calico HelmChart to tolerate node.cloudprovider.kubernetes.io/uninitialized and node.kubernetes.io/not-ready,
+enable wireguard, set mtu for capm3 clusters and configure the nodeAddressAutodetection
 */}}
 {{- define "rke2_calico_helm_chart_config" }}
 - path: /var/lib/rancher/rke2/server/manifests/rke2-calico-config.yaml
@@ -379,6 +380,9 @@ Configure rke2-calico HelmChart to tolerate node.cloudprovider.kubernetes.io/uni
           operator: Exists
         - effect: NoSchedule
           key: node.kubernetes.io/not-ready
+          operator: Exists
+        - effect: NoSchedule
+          key: node.cloudprovider.kubernetes.io/uninitialized
           operator: Exists
         {{- if .Values.cni.calico.wireguard_enabled }}
         felixConfiguration:
