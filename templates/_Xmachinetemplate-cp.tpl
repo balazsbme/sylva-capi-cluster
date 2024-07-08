@@ -52,6 +52,9 @@ spec:
 {{ include "Metal3MachineTemplateSpec-CP" . | indent 2 }}
 ---
 {{ include "Metal3DataTemplate-CP" . }}
+{{- if eq .Values.agent_config_format "ignition" }}
+{{ tuple . .Values.control_plane | include "ignitionNetworkDataSecrets" }}
+{{- end }}
 ---
 # NOTE: API explained at https://github.com/metal3-io/ip-address-manager/blob/main/docs/api.md#ippool
 # TODO: review templating
@@ -75,7 +78,7 @@ spec:
   {{- range $bmh_name, $_ := $envAll.Values.baremetal_hosts }}
     {{- with index $envAll.Values.baremetal_hosts $bmh_name "ip_preallocations" }}
       {{- if .provisioning }}
-        {{- $ip := .provisioning }}
+        {{- $ip := .provisioning.ip }}
         {{- $checkIP := split "." $ip }}
         {{- if and (eq $startIP._0 $checkIP._0) (eq $startIP._1 $checkIP._1) (eq $startIP._2 $checkIP._2) (and (ge (int $checkIP._3) (int $startIP._3)) (le (int $checkIP._3) (int $endIP._3))) }}
           {{- if not $preAllocationsExist }}
@@ -108,7 +111,7 @@ spec:
   {{- range $bmh_name, $_ := $envAll.Values.baremetal_hosts }}
     {{- with index $envAll.Values.baremetal_hosts $bmh_name "ip_preallocations" }}
       {{- if .primary }}
-        {{- $ip := .primary }}
+        {{- $ip := .primary.ip }}
         {{- $checkIP := split "." $ip }}
         {{- if and (eq $startIP._0 $checkIP._0) (eq $startIP._1 $checkIP._1) (eq $startIP._2 $checkIP._2) (and (ge (int $checkIP._3) (int $startIP._3)) (le (int $checkIP._3) (int $endIP._3))) }}
           {{- if not $preAllocationsExist }}

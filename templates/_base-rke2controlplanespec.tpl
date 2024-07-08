@@ -49,7 +49,7 @@ preRKE2Commands:
   - export HTTPS_PROXY={{ .Values.proxies.https_proxy }}
   - export NO_PROXY={{ .Values.proxies.no_proxy }}
   {{- end }}
-  {{- if not (eq .Values.agent_config_format "ignition") }}
+  {{- if ne .Values.agent_config_format "ignition" }}
   - | {{ include "kernel-inotify-limits" . | nindent 4 }}
   {{- include "rke2-alias-commands" (tuple "cp") | nindent 2 }}
   {{- end }}

@@ -64,5 +64,8 @@ spec:
 {{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.capm3 | include "Metal3MachineTemplateSpec-MD" | indent 2 }}
 ---
 {{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.capm3.provisioning_pool_interface $machine_deployment_def.capm3.primary_pool_interface $machine_deployment_def.capm3 $labels | include "Metal3DataTemplate-MD" }}
+{{- if eq $envAll.Values.agent_config_format "ignition" }}
+{{ tuple $envAll $machine_deployment_def | include "ignitionNetworkDataSecrets" }}
+{{- end }}
 {{ end }}
 {{- end }}

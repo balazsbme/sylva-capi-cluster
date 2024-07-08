@@ -53,6 +53,7 @@ metaData:
     object: baremetalhost
     annotation: sylvaproject.org/default-longhorn-disks-config
   {{- end }}
+{{- if ne .Values.agent_config_format "ignition" }}
 networkData:
   links:
     ethernets:
@@ -108,4 +109,7 @@ networkData:
       {{- end }}
   services:
     dns: {{ .Values.capm3.dns_servers | toYaml | nindent 4 }}
+{{- else }}
+
 {{ end }}
+{{- end }}

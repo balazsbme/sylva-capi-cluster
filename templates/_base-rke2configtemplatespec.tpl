@@ -49,7 +49,7 @@ preRKE2Commands:
   - export HTTPS_PROXY={{ $envAll.Values.proxies.https_proxy }}
   - export NO_PROXY={{ $envAll.Values.proxies.no_proxy }}
   {{- end }}
-  {{- if not (eq $envAll.Values.agent_config_format "ignition") }}
+  {{- if ne $envAll.Values.agent_config_format "ignition" }}
   {{- include "rke2-alias-commands" (tuple "md") | nindent 2 }}
   - | {{ include "kernel-inotify-limits" $envAll | nindent 4 }}
   {{- end }}

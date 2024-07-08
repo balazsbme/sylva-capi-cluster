@@ -931,16 +931,35 @@
             }
           }
         },
+        "ethernets": {
+          "type": "object"
+        },
         "ip_preallocations": {
           "type": "object",
           "properties": {
             "primary": {
-              "type": "string",
-              "format": "ipv4"
+              "type": "object",
+              "properties": {
+                "ip": {
+                  "type": "string",
+                  "format": "ipv4"
+                },
+                "prefix": {
+                  "type": "string"
+                }
+              }
             },
             "provisioning": {
-              "type": "string",
-              "format": "ipv4"
+              "type": "object",
+              "properties": {
+                "ip": {
+                  "type": "string",
+                  "format": "ipv4"
+                },
+                "prefix": {
+                  "type": "string"
+                }
+              }
             }
           }
         }

@@ -105,7 +105,11 @@ to avoid useless node rolling upgrade after pivot, see https://gitlab.com/sylva-
 
 {{- define "shell-longhorn-mounts" -}}
 # handle longhorn disk mounts defined via Metal3DataTemplate based on BareMetalHost annotations
+{{- if eq .Values.agent_config_format "ignition" }}
+sylva_longhorn_disks_base64e=$(grep -oP "(?<=\"sylva_longhorn_disks\": \")[a-zA-Z0-9=]*(?=\")" /mnt/openstack/latest/meta_data.json)
+{{- else }}
 sylva_longhorn_disks_base64e="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"
+{{- end }}
 sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
 
 if [ -n "$sylva_longhorn_disks" ] ; then
@@ -125,7 +129,7 @@ if [ -n "$sylva_longhorn_disks" ] ; then
     fi
 
     mkdir -p $mnt
-    echo "$dev $mnt ext4 defaults 0 0" >> /etc/fstab
+    echo "$dev $mnt ext4 defaults 0 0" | tee -a /etc/fstab
     mount --target $mnt
   done
 fi
@@ -279,7 +283,7 @@ Usage:
 {{- define "shell-opensuse-dns" -}}
 {{- $assign_dns_from_dhcp := index . 0 -}}
 {{- $dns_servers:= index . 1 -}}
-
+if command -v lsb_release; then
 OS_DISTRIBUTOR=$(lsb_release -i | awk -F ' ' '{print $3}')
 if [ "${OS_DISTRIBUTOR}" = "openSUSE" ] || [ "${OS_DISTRIBUTOR}" = "SUSE" ]; then
   ASSIGN_DNS_FROM_DHCP={{ $assign_dns_from_dhcp }}
@@ -292,6 +296,7 @@ if [ "${OS_DISTRIBUTOR}" = "openSUSE" ] || [ "${OS_DISTRIBUTOR}" = "SUSE" ]; the
   fi
     sed -i "s/NETCONFIG_DNS_POLICY=.*/NETCONFIG_DNS_POLICY=${DNS_POLICY}/" /etc/sysconfig/network/config
     netconfig update -f
+fi
 fi
 {{- end -}}
 
