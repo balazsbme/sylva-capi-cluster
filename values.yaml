@@ -112,9 +112,9 @@ capv:
   password: replace_me # vSphere password
   dataCenter: "*" # Datacenter to use
   image_name: replace_me # image used for CAPV CP & MD nodes
-  diskGiB: 25 # disk size for CP & MD vSphereMachineTemplate
+  diskGiB: 50 # disk size for CP & MD vSphereMachineTemplate
   memoryMiB: 8192  # memory size for CP & MD vSphereMachineTemplate
-  numCPUs: 2 # CPUs for CP & MD vSphereMachineTemplate
+  numCPUs: 4 # CPUs for CP & MD vSphereMachineTemplate
   networks: # vSphere network for all VMs and CSI
     default:
       networkName: "replace_me"
@@ -366,9 +366,9 @@ control_plane:
     # security_group_name: capo-cluster-security-group-ctrl-plane # OpenStack SG for control plane nodes
   capv: {}
     # image_name: replace_me # image used for CAPV CP nodes
-    # diskGiB: 25 # disk size for vSphereMachineTemplate of CAPV CP nodes
+    # diskGiB: 50 # disk size for vSphereMachineTemplate of CAPV CP nodes
     # memoryMiB: 8192  # memory size for vSphereMachineTemplate of CAPV CP nodes
-    # numCPUs: 2 # CPUs for vSphereMachineTemplate
+    # numCPUs: 4 # CPUs for vSphereMachineTemplate
   capm3:
     # image_key: replace_me # image used for CAPM3 CP nodes (key of .Values.os_images)
     # machine_image_url: # URL for BM CP image on a webserver
@@ -482,9 +482,9 @@ machine_deployment_default: # set of default values for MachineDeployments
     # server_group_id: 7fb8d72f-f25c-4ada-ab49-9a4fba4b6d91 # the OpenStack server group ID where nodes belong to
     # security_group_name: 1876a1b1-488c-44ea-835c-055a7a17c0e7 # the OpenStack security group name assigned to nodes
   capv: {} # hardware profile for CAPV MD nodes
-    # diskGiB: 25 # disk size for vSphereMachineTemplate
+    # diskGiB: 50 # disk size for vSphereMachineTemplate
     # memoryMiB: 8192  # memory size for vSphereMachineTemplate
-    # numCPUs: 2 # CPUs for vSphereMachineTemplate
+    # numCPUs: 4 # CPUs for vSphereMachineTemplate
     # image_name: "" # image for all CAPV MD nodes
   capm3:
     # image_key: replace_me # image used for CAPM3 MD nodes (key of .Values.os_images)
@@ -599,7 +599,7 @@ machine_deployments: {} # set of MachineDeployments
   #   capv: # hardware profile for CAPV MD nodes
   #     numCPUs: 4
   #     memoryMiB: 8192
-  #     diskGiB: 40
+  #     diskGiB: 50
   #   rke2:
   #     additionalUserData:
   #       strict: true # if true, warnings are treated as error when parsing config section
