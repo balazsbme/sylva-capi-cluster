@@ -79,6 +79,7 @@ files:
 {{- end }}
 postRKE2Commands:
   - set -e
+  - | {{ tuple $envAll $machine_node_class | include "kubelet_reserved_system_cpus" | nindent 4 }}
   {{- if $envAll.Values.enable_longhorn }}
   - | {{ tuple $machine_infra_provider "cabpr" "md" | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}

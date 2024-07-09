@@ -27,11 +27,11 @@ machine_deployment_default:
 machine_deployments:
   md0:
     replicas: 2
-    node_class: test_capd_rke2
+    node_class: test-capd-rke2
 
-default_node_class: test_capd_rke2
+default_node_class: test-capd-rke2
 node_classes:
-  test_capd_rke2:
+  test-capd-rke2:
     kernel_cmdline:
       hugepages:
         enabled: true
@@ -52,7 +52,7 @@ node_classes:
         memory: "500Mi"
     nodeTaints: {}
     nodeLabels:
-      sylva.org/annotate-node-label-sriov: true
+      sylva.org/annotate-node-label-sriov: "true"
     nodeAnnotations: {}
     additional_commands:
       pre_bootstrap_commands:
