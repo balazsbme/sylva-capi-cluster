@@ -42,6 +42,7 @@ Update grub to configure hugepage and add extra option to GRUB_CMDLINE_LINUX
 {{- $hugepages_default_size := get (get $current_grub "hugepages") "default_size" -}}
 {{- $hugepages_enabled := get (get $current_grub "hugepages") "enabled" -}}
 {{- $grub_extra_options := $current_grub.extra_options -}}
+{{- $grub_housekeeping_cpus := ($current_grub.total_housekeeping_cpus | int) | default 0 -}}
 {{/* Make sure that 10% of memory is not hugepage and enabled*/}}
 {{- if $hugepages_enabled -}}
   {{- if gt (addf $hugepages_2M_percentage_total $hugepages_1G_percentage_total) 0.9 -}}
@@ -52,8 +53,11 @@ Update grub to configure hugepage and add extra option to GRUB_CMDLINE_LINUX
 {{- $hugepages_1G_percentage_total = 0 -}}
 {{- end -}}
 {{/*  Only reboot if HugePages is enabled or Kernel has extra options */}}
-{{- if or (eq $hugepages_enabled true) (ne $grub_extra_options "") -}}
+{{- if or (or (eq $hugepages_enabled true) (ne $grub_extra_options "")) (ne $grub_housekeeping_cpus 0) -}}
 if [ ! -f "/var/lib/grub-init" ]; then
+  {{- if (ne $grub_housekeeping_cpus 0) }}
+  /var/lib/python/sylva_caas_hwloc.py --total-housekeeping-cpus {{ $grub_housekeeping_cpus }}  --output-file /var/lib/misc/isolcpus
+  {{- end }}
   touch "/var/lib/grub-init"
   total_ram=$(awk '/MemTotal/ { printf "%.0f", $2/1024 }' /proc/meminfo)
 
@@ -65,7 +69,18 @@ if [ ! -f "/var/lib/grub-init" ]; then
   current_grub_cmdline_linux_default=$(grep '^GRUB_CMDLINE_LINUX_DEFAULT=' /etc/default/grub | tail -1 | sed -e "s/^[^=]*=[\"']\\?//" -e "s/['\"]$//")
   sed -i -e '/^GRUB_CMDLINE_LINUX_DEFAULT=/ d' /etc/default/grub
   echo "GRUB_RECORDFAIL_TIMEOUT=1" >> /etc/default/grub
-  echo "GRUB_CMDLINE_LINUX_DEFAULT=\"$current_grub_cmdline_linux_default $next_grub\"" >> /etc/default/grub
+  if [ -f "/var/lib/misc/isolcpus" ]; then
+    isolcpus=$(grep cmdline /var/lib/misc/isolcpus | cut -d":" -f 2 | sed 's/^ //')
+    status=$(grep status /var/lib/misc/isolcpus | cut -d":" -f 2 | sed 's/^ //')
+    if echo "$status" | grep -q "error" ; then
+      echo "CPU isolation error "$status
+      echo "Cloud init error"
+      exit 1
+    fi
+    echo "GRUB_CMDLINE_LINUX_DEFAULT=\"$current_grub_cmdline_linux_default $next_grub $isolcpus\"" >> /etc/default/grub
+  else
+    echo "GRUB_CMDLINE_LINUX_DEFAULT=\"$current_grub_cmdline_linux_default $next_grub\"" >> /etc/default/grub
+  fi
 
   if type grub2-mkconfig >/dev/null; then
     GRUB_MKCONFIG="grub2-mkconfig"
@@ -87,3 +102,29 @@ fi
 echo "No update" > /var/lib/grub-init
 {{- end -}}
 {{- end }}
+
+{{- define "kubelet_reserved_system_cpus" -}}
+{{- $envAll := index . 0 }}
+{{- $node_class_name := index . 1 }}
+{{- $grub := tuple $envAll "kernel_cmdline" $node_class_name | include "get_node_class_argument" | fromYaml }}
+{{- $grub_housekeeping_cpus := ($grub.total_housekeeping_cpus | int) | default 0 }}
+{{- if (ne $grub_housekeeping_cpus 0) }}
+if [ -f "/var/lib/misc/isolcpus" ]; then
+  kernel_cpus=$(grep kernel_cpus /var/lib/misc/isolcpus | cut -d":" -f 2 | sed 's/^ //')
+  status=$(grep status /var/lib/misc/isolcpus | cut -d":" -f 2 | sed 's/^ //')
+  if echo "$status" | grep -q "error" ; then
+    echo "CPU isolation error "$status
+    echo "Cloud init error"
+    exit 1
+  else
+    echo "reservedSystemCPUs: \"$kernel_cpus\"" >> /var/lib/rancher/rke2/server/kubelet-configuration-file.yaml
+    systemctl restart rke2-agent
+  fi
+else
+  echo "no kubelet config CPU pinning"
+fi
+{{- else }}
+echo "no kubelet config CPU pinning"
+{{- end }}
+{{- end -}}
+

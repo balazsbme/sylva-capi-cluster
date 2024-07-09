@@ -78,11 +78,11 @@ proxies: # add your proxy settings if required
 machine_deployments:
   md0:
     replicas: 1
-    node_class: test_cap0_rke2_worker
+    node_class: test-cap0-rke2-worker
 
-default_node_class: test_cap0_rke2
+default_node_class: test-cap0-rke2
 node_classes:
-  test_cap0_rke2_worker:
+  test-cap0-rke2-worker:
     kernel_cmdline:
       hugepages:
         enabled: true
@@ -103,7 +103,7 @@ node_classes:
         memory: "500Mi"
     nodeTaints: {}
     nodeLabels:
-      sylva.org/annotate-node-label-sriov: true
+      sylva.org/annotate-node-label-sriov: "true"
     nodeAnnotations:
       sylva.org/annotation-worker: "true"
     additional_commands:
@@ -111,12 +111,12 @@ node_classes:
         - echo 'pre' > /pre
       post_bootstrap_commands:
         - echo 'post' > /post
-  test_cap0_rke2:
+  test-cap0-rke2:
     kernel_cmdline:
       hugepages:
         enabled: true
-        2M_percentage_total: 0.1
-        1G_percentage_total: 0.6
+        2M_percentage_total: "0.1"
+        1G_percentage_total: "0.6"
         default_size: 2M
       extra_options: ""
     kubelet_extra_args:
