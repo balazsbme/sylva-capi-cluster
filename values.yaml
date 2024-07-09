@@ -488,7 +488,13 @@ machine_deployment_default: # set of default values for MachineDeployments
   additional_commands:
     pre_bootstrap_commands: [] # set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider)
     post_bootstrap_commands: [] # set additional postKubeadmCommands (for cabpk bootstrap_provider) or postRKE2Commands (for cabpr bootstrap_provider)
-  additional_files: {} # set of additional file declarations for machines, where contents can be injected from an external file
+  additional_files:  # set of additional file declarations for machines, where contents can be injected from an external file
+    isolcpus:  # uploaded on all machines but used only if its node_class has .kernel_cmdline.reserved_system_cpu set
+      content_file: "files/define_isolated_cpus.py"
+      owner: "root:root"
+      path: "/var/lib/python/define_isolated_cpus.py"
+      permissions: "0740"
+
   capo: {}
     # network_id: 6bc87ec1-821b-4ee5-bd88-01151a45f3b3 # the OpenStack VN to attach MD nodes to, defaults to .capo.network_id
     # failure_domain: region0 # the AZ for CAPO MD nodes
@@ -802,6 +808,7 @@ node_classes:
         hugepagesz_1G: 0
         default_size: 1G
       extra_options: ""
+      # reserved_system_cores: 2 # number of CPUs to dedicate to kernel, systemd and irq;
     kubelet_extra_args: {}
     kubelet_config_file_options: {}
     nodeTaints: {}

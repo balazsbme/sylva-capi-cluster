@@ -124,7 +124,7 @@ machine_deployments:
       ens4:
         type: phy
 
-default_node_class: test_capm3_rke2
+default_node_class: test-capm3-rke2
 node_classes:
   test_capm3_rke2:
     non_hugepages_minimum_memory_gb: 2
@@ -148,7 +148,7 @@ node_classes:
         memory: "500Mi"
     nodeTaints: {}
     nodeLabels:
-      sylva.org/annotate-node-label-sriov: true
+      sylva.org/annotate-node-label-sriov: "true"
     nodeAnnotations: {}
     additional_commands:
       pre_bootstrap_commands:
