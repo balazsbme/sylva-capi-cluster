@@ -545,7 +545,7 @@ sylva_longhorn_disks="No disks can be added to CAPD node"
       {{- $kubectl_command = "kubectl --kubeconfig /etc/kubernetes/kubelet.conf" -}}
     {{- end }}
   {{- end }}
-{{/* Wait for nodes prior to annotate them, we should use "kubectl wait --wait-for-creation" instead once https://github.com/kubernetes/kubernetes/pull/122994 will land */}}
+{{/* Wait for nodes prior to annotate them, TODO: we should use "kubectl wait --for=create --timeout 5s" instead, once k8s v1.31 is used or https://github.com/kubernetes/kubernetes/pull/125868 gets backported */}}
 max_wait_secs=300
 start_time=$(date +%s)
 
