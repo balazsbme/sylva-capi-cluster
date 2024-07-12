@@ -545,23 +545,43 @@ sylva_longhorn_disks="No disks can be added to CAPD node"
       {{- $kubectl_command = "kubectl --kubeconfig /etc/kubernetes/kubelet.conf" -}}
     {{- end }}
   {{- end }}
-{{/* Wait for nodes prior to annotate them, we should use "kubectl wait --wait-for-creation" instead once https://github.com/kubernetes/kubernetes/pull/122994 will land */}}
+{{/* Wait for nodes prior to annotate them, TODO: we should use "kubectl wait --for=create --timeout 5s" instead, once k8s v1.31 is used or https://github.com/kubernetes/kubernetes/pull/125868 gets backported */}}
 max_wait_secs=300
 start_time=$(date +%s)
+
 while true; do
   current_time=$(date +%s)
   if [ `expr $current_time - $start_time` -gt $max_wait_secs ]; then
-    echo "Waited for node \"$(hostname)\" to exist for $max_wait_secs seconds without luck. Returning with error."
+    echo "$(date -Iseconds) Waited for node \"$(hostname)\" to exist for $max_wait_secs seconds without luck. Exiting loop to set Longhorn disks label/annotation. Returning with error."
     exit 1
   fi
-  if {{ $kubectl_command }} get node $(hostname) --request-timeout "5s" > /dev/null 2>&1; then
+  echo "$(date -Iseconds) trying to get current Node"
+  if timeout 5s {{ $kubectl_command }} get node $(hostname) --request-timeout "5s" > /dev/null ; then
+    echo "$(date -Iseconds) trying to label local node"
+    if timeout 5s {{ $kubectl_command }} label --overwrite node $(hostname) node.longhorn.io/create-default-disk=config ; then
+      echo "$(date -Iseconds) kubectl label ok"
+    else
+      echo "$(date -Iseconds) kubectl label nok, retrying..."
+      sleep 2
+      continue
+    fi
+
+    echo "$(date -Iseconds) trying to annotate local node"
+    if timeout 5s {{ $kubectl_command }} annotate --overwrite node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks" ; then
+      echo "$(date -Iseconds) kubectl annotate ok"
+    else
+      echo "$(date -Iseconds) kubectl annotate nok, retrying..."
+      sleep 2
+      continue
+    fi
     break
   else
+    echo "$(date -Iseconds) failed to list nodes, retrying..."
     sleep 2
   fi
 done
-{{ printf "%s label --overwrite node $(hostname) node.longhorn.io/create-default-disk=config" $kubectl_command }}
-{{ printf "%s annotate --overwrite node $(hostname) node.longhorn.io/default-disks-config=\"$sylva_longhorn_disks\"" $kubectl_command }}
+echo "successfully ensured Longhorn disks label and annotation"
+
 {{- end -}}
 
 {{/* Define "rancher_dns_resolver" to managment cluster IP if not already set. */}}
