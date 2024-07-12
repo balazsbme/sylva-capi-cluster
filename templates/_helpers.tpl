@@ -548,20 +548,38 @@ sylva_longhorn_disks="No disks can be added to CAPD node"
 {{/* Wait for nodes prior to annotate them, we should use "kubectl wait --wait-for-creation" instead once https://github.com/kubernetes/kubernetes/pull/122994 will land */}}
 max_wait_secs=300
 start_time=$(date +%s)
+
 while true; do
   current_time=$(date +%s)
   if [ `expr $current_time - $start_time` -gt $max_wait_secs ]; then
-    echo "Waited for node \"$(hostname)\" to exist for $max_wait_secs seconds without luck. Returning with error."
+    echo "$(date -Iseconds) Waited for node \"$(hostname)\" to exist for $max_wait_secs seconds without luck. Exiting loop to set Longhorn disks label/annotation. Returning with error."
     exit 1
   fi
-  if {{ $kubectl_command }} get node $(hostname) --request-timeout "5s" > /dev/null 2>&1; then
+  echo "$(date -Iseconds) trying to get current Node"
+  if timeout 5s {{ $kubectl_command }} get node $(hostname) --request-timeout "5s" > /dev/null ; then
+    echo "$(date -Iseconds) trying to label local node"
+    if timeout 5s {{ $kubectl_command }} label --overwrite node $(hostname) node.longhorn.io/create-default-disk=config
+      echo "$(date -Iseconds) kubectl label ok"
+    else
+      echo "$(date -Iseconds) kubectl label nok, retrying..."
+      continue
+    fi
+
+    echo "$(date -Iseconds) trying to annotate local node"
+    if timeout 5s {{ $kubectl_command }} annotate --overwrite node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"
+      echo "$(date -Iseconds) kubectl annotate ok"
+    else
+      echo "$(date -Iseconds) kubectl annotate nok, retrying..."
+      continue
+    fi
     break
   else
-    sleep 2
+    echo "$(date -Iseconds) failed to list nodes, retrying..."
   fi
+  sleep 2
 done
-{{ printf "%s label --overwrite node $(hostname) node.longhorn.io/create-default-disk=config" $kubectl_command }}
-{{ printf "%s annotate --overwrite node $(hostname) node.longhorn.io/default-disks-config=\"$sylva_longhorn_disks\"" $kubectl_command }}
+echo "successfully ensured Longhorn disks label and annotation"
+
 {{- end -}}
 
 {{/* Define "rancher_dns_resolver" to managment cluster IP if not already set. */}}
