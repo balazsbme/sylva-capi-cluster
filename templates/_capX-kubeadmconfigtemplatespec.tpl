@@ -6,8 +6,7 @@ joinConfiguration:
       eviction-hard: nodefs.available<0%,nodefs.inodesFree<0%,imagefs.available<0%
     name: {{`'{{ ds.meta_data.name }}'`}}
 ntp: {}
-preKubeadmCommands:
-  - set -e
+preKubeadmCommands: []
 files: []
 {{- end }}
 
@@ -18,8 +17,7 @@ joinConfiguration:
       provider-id: 'openstack:///{{`{{ ds.meta_data.uuid }}`}}'
     name: {{`'{{ ds.meta_data.name }}'`}}
 ntp: {}
-preKubeadmCommands:
-  - set -e
+preKubeadmCommands: []
 files: []
 {{- end }}
 
@@ -32,7 +30,6 @@ joinConfiguration:
     criSocket: /var/run/containerd/containerd.sock
 ntp: {}
 preKubeadmCommands:
-  - set -e
   - hostname {{`"{{ ds.meta_data.hostname }}"`}}
   - echo "::1         ipv6-localhost ipv6-loopback" >/etc/hosts
   - echo "127.0.0.1   localhost" >>/etc/hosts
@@ -50,8 +47,6 @@ joinConfiguration:
     name: {{`'{{ ds.meta_data.name }}'`}}
 ntp: {}
 preKubeadmCommands:
-  - set -e
-  # dummy; added to cover for the case of empty list of commands
   - hostname {{`"{{ ds.meta_data.local_hostname }}"`}}
   {{- if .Values.enable_longhorn }}
   - | {{ include "shell-longhorn-mounts" . | nindent 4 }}

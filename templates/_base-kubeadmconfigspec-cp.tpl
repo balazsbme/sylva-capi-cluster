@@ -20,6 +20,7 @@ clusterConfiguration: {}
   {{- end }}
 ntp: {{ .Values.ntp | toYaml | nindent 2 }}
 preKubeadmCommands:
+  - set -e
   {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.use_custom_rancher_dns_resolver }}
   - systemctl restart systemd-resolved
   {{- end }}

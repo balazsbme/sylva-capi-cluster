@@ -37,6 +37,7 @@ agentConfig:
 {{ $envAll.Values.ntp | toYaml | indent 4 }} {{/* this line needs to have no leading spaces to ensure correct rendering */}}
   {{- end }}
 preRKE2Commands:
+  - set -e
   - | {{ tuple $envAll $machine_node_class | include "get_node_class_grub_command" | nindent 4 }}
   - | {{ include "kernel-inotify-limits" $envAll | nindent 4 }}
   {{- if and (not (eq $machine_infra_provider "capd")) $envAll.Values.use_custom_rancher_dns_resolver }}

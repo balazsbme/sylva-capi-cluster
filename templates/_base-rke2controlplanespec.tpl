@@ -37,6 +37,7 @@ serverConfig:
       {{ end -}}
   {{- end }}
 preRKE2Commands:
+  - set -e
   - | {{ tuple . .Values.control_plane.node_class | include "get_node_class_grub_command" | nindent 4 }}
   - | {{ include "kernel-inotify-limits" . | nindent 4 }}
   {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.use_custom_rancher_dns_resolver }}
