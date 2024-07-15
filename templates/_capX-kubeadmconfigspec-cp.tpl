@@ -18,8 +18,7 @@ clusterConfiguration:
     extraArgs:
       enable-hostpath-provisioner: "true"
 ntp: {}
-preKubeadmCommands:
-  - set -e
+preKubeadmCommands: []
 files: []
 {{- end }}
 
@@ -43,8 +42,7 @@ clusterConfiguration:
       []
       {{- end }}
 ntp: {}
-preKubeadmCommands:
-  - set -e
+preKubeadmCommands: []
 files: []
 users: []
 {{- end }}
@@ -73,7 +71,6 @@ clusterConfiguration:
       cloud-provider: external
 ntp: {}
 preKubeadmCommands:
-  - set -e
   - hostname {{`"{{ ds.meta_data.hostname }}"`}}
   - echo "::1         ipv6-localhost ipv6-loopback" >/etc/hosts
   - echo "127.0.0.1   localhost" >>/etc/hosts
@@ -102,8 +99,6 @@ joinConfiguration:
 clusterConfiguration: {}
 ntp: {}
 preKubeadmCommands:
-  - set -e
-  # dummy; added to cover for the case of empty list of commands
   - hostname {{`"{{ ds.meta_data.local_hostname }}"`}}
   {{- if .Values.enable_longhorn }}
   - | {{ include "shell-longhorn-mounts" . | nindent 4 }}
