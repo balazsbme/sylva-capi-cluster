@@ -86,7 +86,6 @@ preRKE2Commands:
     else
       echo "No network backend found"
     fi
-  - sleep 30 # fix to give OS time to become ready
   {{- if .Values.use_custom_rancher_dns_resolver }}
   - | {{ tuple "false" (include "rancher_dns_resolver" .) | include "shell-opensuse-dns" | nindent 4 }}
   {{- else }}
