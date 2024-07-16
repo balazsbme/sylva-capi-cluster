@@ -51,9 +51,12 @@ preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
   - |
     if command -v netplan >/dev/null; then
+      systemctl start systemd-networkd-wait-online.service || true
+      systemctl start NetworkManager-wait-online.service || true
       netplan apply
     elif command -v wicked  >/dev/null; then
       wicked ifreload all
+      wicked ifup all --timeout 30 # additional waiting timeout
     else
       echo "No network backend found"
     fi
