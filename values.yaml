@@ -471,9 +471,9 @@ machine_deployment_default: # set of default values for MachineDeployments
     post_bootstrap_commands: [] # set additional postKubeadmCommands (for cabpk bootstrap_provider) or postRKE2Commands (for cabpr bootstrap_provider)
   additional_files:  # set of additional file declarations for machines, where contents can be injected from an external file
     isolcpus:  # uploaded on all machines but used only if its node_class has .kernel_cmdline.total_housekeeping_cpu set
-      content_file: "files/sylva_caas_hwloc.py"
+      content_file: "files/define_isolated_cpus.py"
       owner: "root:root"
-      path: "/var/lib/python/sylva_caas_hwloc.py"
+      path: "/var/lib/python/define_isolated_cpus.py"
       permissions: "0740"
 
   capo: {}
@@ -803,6 +803,7 @@ node_classes:
         1G_percentage_total: ""
         default_size: 2M
       extra_options: ""
+      # total_housekeeping_cpus: 2 # number of CPUs to dedicate to kernel, systemd and irq; multiple of 2
     kubelet_extra_args: {}
     kubelet_config_file_options: {}
     nodeTaints: {}

@@ -56,7 +56,7 @@ Update grub to configure hugepage and add extra option to GRUB_CMDLINE_LINUX
 {{- if or (or (eq $hugepages_enabled true) (ne $grub_extra_options "")) (ne $grub_housekeeping_cpus 0) -}}
 if [ ! -f "/var/lib/grub-init" ]; then
   {{- if (ne $grub_housekeeping_cpus 0) }}
-  /var/lib/python/sylva_caas_hwloc.py --total-housekeeping-cpus {{ $grub_housekeeping_cpus }}  --output-file /var/lib/misc/isolcpus
+  /var/lib/python/define_isolated_cpus.py --total-housekeeping-cpus {{ $grub_housekeeping_cpus }}  --output-file /var/lib/misc/isolcpus
   {{- end }}
   touch "/var/lib/grub-init"
   total_ram=$(awk '/MemTotal/ { printf "%.0f", $2/1024 }' /proc/meminfo)
