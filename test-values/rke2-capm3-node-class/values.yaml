@@ -1,5 +1,5 @@
 k8s_version: v1.26.9+rke2r1
-cluster_virtual_ip: 1.1.1.1
+cluster_virtual_ip: 192.168.130.10
 
 cis_profile: "cis-1.23"
 air_gapped: false

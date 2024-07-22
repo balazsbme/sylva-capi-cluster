@@ -1,0 +1,5 @@
+{{- if and (tuple . "base" | include "in-resource-groups")
+           (eq .Values.capi_providers.infra_provider "capm3") -}}
+{{- $envAll := . }}
+  {{ tuple $envAll.Values | include "capm3NetworkValidation" }}
+{{- end }}
