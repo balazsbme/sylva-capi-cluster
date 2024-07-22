@@ -470,7 +470,7 @@ machine_deployment_default: # set of default values for MachineDeployments
     pre_bootstrap_commands: [] # set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider)
     post_bootstrap_commands: [] # set additional postKubeadmCommands (for cabpk bootstrap_provider) or postRKE2Commands (for cabpr bootstrap_provider)
   additional_files:  # set of additional file declarations for machines, where contents can be injected from an external file
-    isolcpus:  # uploaded on all machines deployment but used only if total_housekeeping_cpu set
+    isolcpus:  # uploaded on all machines but used only if its node_class has .kernel_cmdline.total_housekeeping_cpu set
       content_file: "files/sylva_caas_hwloc.py"
       owner: "root:root"
       path: "/var/lib/python/sylva_caas_hwloc.py"
