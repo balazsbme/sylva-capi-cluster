@@ -30,10 +30,15 @@
   {{- $_ := required (printf "(baremetal_hosts.%s|baremetal_hosts_default).bmh_metadata.annotations.sylvaproject.org/snmp-endpoint must be set since snmp-enabled is true" $bmh_name) (get $annotations "sylvaproject.org/snmp-endpoint") -}}
   {{- end -}}
 
-  {{/*********** Base64 encode the BMH annotation key "sylvaproject.org/default-longhorn-disks-config" value */}}
+  {{/*********** set the Base64 BMH annotation key "sylvaproject.org/default-longhorn-disks-config" value */}}
+  {{- $sylva_longhorn_annotation := get $annotations "sylvaproject.org/default-longhorn-disks-config" -}}
+  {{- $sylva_longhorn_disk_config := $bmh_def.longhorn_disk_config | toJson -}}
   {{- if $envAll.Values.enable_longhorn }}
-    {{- $sylva_longhorn_disk_config := $bmh_def.longhorn_disk_config | toJson -}}
-    {{- if $sylva_longhorn_disk_config -}}
+    {{- if and $sylva_longhorn_annotation (ne $sylva_longhorn_disk_config "null") $sylva_longhorn_disk_config -}}
+      {{- fail (printf "baremetal_hosts.%s.bmh_metadata.annotations.sylvaproject.org/default-longhorn-disks-config is not accepted, as the Longhorn defaultDataPath configuration is now obsolete. Please use 'longhorn_disk_config' for specifying Longhorn disks config" $bmh_name) -}}
+    {{- else if $sylva_longhorn_annotation -}}
+      {{- $_ := set $annotations "sylvaproject.org/default-longhorn-disks-config" ($sylva_longhorn_annotation | b64enc) -}}
+    {{- else if $sylva_longhorn_disk_config -}}
       {{- $_ := set $annotations "sylvaproject.org/default-longhorn-disks-config" ($sylva_longhorn_disk_config | b64enc) -}}
     {{- else }}
       {{/* we add empty longhorn annotation value for the BMH missing it, so that:
