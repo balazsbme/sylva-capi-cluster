@@ -10,10 +10,14 @@
       {{- $bmh_def := dict -}}
       {{- $bmh_def := deepCopy ($envAll.Values.baremetal_host_default | default dict) -}}
       {{- $bmh_def := mergeOverwrite $bmh_def $bmh_data -}}
+      {{- $annotations := deepCopy ($bmh_def | dig "bmh_metadata" "annotations" dict) -}}
 
       {{/*********** Add each BMH having the 'longhorn_disk_config' specification in a list and check it's not an empty one if 'enable_longhorn: true' */}}
+      {{- $sylva_longhorn_annotation := get $annotations "sylvaproject.org/default-longhorn-disks-config" -}}
       {{- $sylva_longhorn_disk_config := $bmh_def.longhorn_disk_config -}}
       {{- if $sylva_longhorn_disk_config -}}
+        {{- $longhorn_disk_bmh_list = append $longhorn_disk_bmh_list $bmh_name -}}
+      {{- else if $sylva_longhorn_annotation -}}
         {{- $longhorn_disk_bmh_list = append $longhorn_disk_bmh_list $bmh_name -}}
       {{- end -}}
     {{- end }}
