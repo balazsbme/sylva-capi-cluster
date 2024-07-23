@@ -1536,6 +1536,9 @@ properties:
             items:
               type: string
 
+      capa:  # -------------------------------
+        type: object
+
       capv:  # -------------------------------
         $ref: "#/$defs/capv-common"
 
