@@ -1020,6 +1020,9 @@ properties:
       image_name:  # -------------------------------
         type: string
 
+  capa:  # -------------------------------
+    type: object
+
   capo: # -------------------------------
     type: object
     # required:  # we don't require properties here, this is done further down this
@@ -1535,9 +1538,6 @@ properties:
             type: array
             items:
               type: string
-
-      capa:  # -------------------------------
-        type: object
 
       capv:  # -------------------------------
         $ref: "#/$defs/capv-common"
