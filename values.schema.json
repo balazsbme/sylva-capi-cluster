@@ -1329,6 +1329,9 @@
         }
       }
     },
+    "capa": {
+      "type": "object"
+    },
     "capo": {
       "type": "object",
       "additionalProperties": false,
@@ -2095,9 +2098,6 @@
               }
             }
           }
-        },
-        "capa": {
-          "type": "object"
         },
         "capv": {
           "$ref": "#/$defs/capv-common"
