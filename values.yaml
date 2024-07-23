@@ -131,7 +131,7 @@ capv:
   template_clone_mode: "fullClone" # possible values: "fullClone", "linkedClone"
   storagePolicyName: "" # vSphere storage policy name
 
-capa:
+capa: {}
   # no values yet
 capm3:
   primary_pool_name: "primary-pool"
