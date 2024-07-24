@@ -24,7 +24,7 @@ preKubeadmCommands:
   {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.use_custom_rancher_dns_resolver }}
   - systemctl restart systemd-resolved
   {{- end }}
-  - | {{- include "kubeadm-alias-commands" (tuple "cp") | nindent 2 }}
+  {{- include "kubeadm-alias-commands" (tuple "cp") | nindent 2 }}
   - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
   - | {{ include "kernel-inotify-limits" . | nindent 4 }}
   - | {{ include "containerd-config.toml-registry-config" . | nindent 4 }}
