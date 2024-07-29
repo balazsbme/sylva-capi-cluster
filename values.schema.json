@@ -946,6 +946,29 @@
         }
       }
     },
+    "machine-pool": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "replicas": {
+          "type": "integer"
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "labels": {
+              "$ref": "#/$defs/dict-with-strings"
+            },
+            "annotations": {
+              "$ref": "#/$defs/dict-with-strings"
+            }
+          }
+        },
+        "capg": {
+          "type": "object"
+        }
+      }
+    },
     "machine-deployment": {
       "type": "object",
       "additionalProperties": false,
@@ -1177,6 +1200,34 @@
         }
       ]
     },
+    "default_cni": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "calico",
+            "cilium"
+          ]
+        }
+      ]
+    },
+    "capg": {
+      "type": "object",
+      "properties": {
+        "project": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "credentials": {
+          "type": "string"
+        },
+        "clusterType": {
+          "type": "string"
+        }
+      }
+    },
     "capi_providers": {
       "type": "object",
       "additionalProperties": false,
@@ -1190,13 +1241,15 @@
             "capd",
             "capo",
             "capv",
-            "capm3"
+            "capm3",
+            "capg"
           ]
         },
         "bootstrap_provider": {
           "enum": [
             "cabpk",
-            "cabpr"
+            "cabpr",
+            "capg"
           ]
         }
       }
@@ -2105,6 +2158,27 @@
         }
       }
     },
+    "machine_pool_default": {
+      "$ref": "#/$defs/machine-pool"
+    },
+    "machine_pools": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z0-9][a-z0-9-]*[a-z0-9]$": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/machine-pool"
+            },
+            {
+              "required": [
+                "replicas"
+              ]
+            }
+          ]
+        }
+      }
+    },
     "machine_deployment_default": {
       "$ref": "#/$defs/machine-deployment"
     },
@@ -2641,6 +2715,32 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "capi_providers": {
+            "properties": {
+              "infra_provider": {
+                "const": "capg"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "capg": {
+            "required": [
+              "project",
+              "region",
+              "credentials",
+              "clusterType"
+            ],
+            "type": "object"
           }
         }
       }

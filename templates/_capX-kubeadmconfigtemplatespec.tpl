@@ -54,3 +54,18 @@ preKubeadmCommands:
 files: []
 postKubeadmCommands: []
 {{- end }}
+
+{{- define "capg-KubeadmConfigTemplateSpec" }}
+joinConfiguration:
+  nodeRegistration:
+    kubeletExtraArgs: {}
+    name: {{`'{{ ds.meta_data.local_hostname.split(".")[0] }}'`}}
+ntp: {}
+preKubeadmCommands:
+  - set -e
+  {{- if .Values.enable_longhorn }}
+  - | {{ include "shell-longhorn-mounts" . | nindent 4 }}
+  {{- end }}
+files: []
+postKubeadmCommands: []
+{{- end }}

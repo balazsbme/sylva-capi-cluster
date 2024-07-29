@@ -1,0 +1,84 @@
+capi_providers:
+  infra_provider: capg
+  bootstrap_provider: cabpr
+
+name: workload-cluster
+
+cluster_virtual_ip: 10.200.0.26
+
+cis_profile: ""  # until https://gitlab.com/sylva-projects/sylva-core/-/issues/391 is fully solved (item (C))
+
+control_plane_replicas: 1
+
+# kubelet_extra_args:
+#   anonymous-auth: "true"
+
+# control_plane:
+#   kubelet_extra_args:
+#     anonymous-auth: "true"
+
+# machine_deployment_default: # set of default values for MachineDeployments
+#   kubelet_extra_args:
+#     anonymous-auth: "true"
+
+machine_deployments:
+  md:
+    replicas: 5
+
+air_gapped: true # can be set to true to do an RKE2 deployment disconnected from the Internet
+
+default_cni: calico
+
+k8s_version: v1.26.7
+
+capg:
+  clusterType: "GCE"
+  project: "sbx-31371-ymikjj42uxmy6zknw6dr"
+  region: "europe-west9"
+  credentials: |
+    {
+      "type": "service_account",
+      "project_id": "sbx-31371-ymikjj42uxmy6zknw6dr",
+      "private_key_id": "***REMOVED***",
+      "private_key": "***REMOVED***",
+      "client_email": "capi-sa@sbx-31371-ymikjj42uxmy6zknw6dr.iam.gserviceaccount.com",
+      "client_id": "117466197469205912653",
+      "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+      "token_uri": "https://oauth2.googleapis.com/token",
+      "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+      "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/capi-sa%40sbx-31371-ymikjj42uxmy6zknw6dr.iam.gserviceaccount.com",
+      "universe_domain": "googleapis.com"
+    }
+  network:
+    name: "default"
+    autoCreateSubnetworks: false
+    subnets:
+      name: "test2"
+      cidrBlock: "10.201.0.0/20"
+      description: "CIDR for cluster"
+      secondaryCidrBlocks: []
+      region: "europe-west9"
+      privateGoogleAccess: true
+      enableFlowLogs: false
+  additionalLabels: {}
+  resourceManagerTags: {}
+  machineSpec:
+    instanceType: e2-standard-4
+    image: projects/sbx-31371-ymikjj42uxmy6zknw6dr/global/images/cluster-api-ubuntu-2204-v1-26-7-1708616418
+    subnet: "test2"
+    publicIP: false
+    ipForwarding: Disabled
+    onHostMaintenance: Migrate
+    additionalLabels: []
+    resourceManagerTags: {}
+    additionalNetworkTags: []
+    rootDeviceSize: 30
+    rootDeviceType: "pd-standard"
+    additionalDisks: []
+    serviceAccounts: {}
+    preemptible: false
+    confidentialCompute: false
+    shieldedInstanceConfig:
+      secureBoot: Disabled
+      virtualizedTrustedPlatformModule: Disabled
+      integrityMonitoring: Disabled

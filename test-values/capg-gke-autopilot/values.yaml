@@ -1,0 +1,83 @@
+capi_providers:
+  infra_provider: capg
+  bootstrap_provider: capg
+
+cluster_virtual_ip: 10.200.0.26
+
+cis_profile: ""  # until https://gitlab.com/sylva-projects/sylva-core/-/issues/391 is fully solved (item (C))
+
+
+cluster_services_cidrs: # network ranges (in CIDR notation) from which Services networks are allocated
+  - 100.73.0.0/16
+cluster_pods_cidrs: # network ranges (in CIDR notation) from which Pod networks are allocated
+  - 192.168.0.0/16
+
+
+# kubelet_extra_args:
+#   anonymous-auth: "true"
+
+# control_plane:
+#   kubelet_extra_args:
+#     anonymous-auth: "true"
+
+# machine_deployment_default: # set of default values for MachineDeployments
+#   kubelet_extra_args:
+#     anonymous-auth: "true"
+
+machine_deployments:
+  md:
+    replicas: 3
+
+air_gapped: true # can be set to true to do an RKE2 deployment disconnected from the Internet
+
+default_cni: calico
+
+k8s_version: v1.26.7
+
+apiVersions:
+  GCPManagedControlPlane: infrastructure.cluster.x-k8s.io/v1beta1
+  GCPManagedCluster: infrastructure.cluster.x-k8s.io/v1beta1
+  GCPMachineTemplate: infrastructure.cluster.x-k8s.io/v1beta1  
+
+capg:
+  clusterType: "GKE-AUTOPILOT"
+  project: "sbx-31371-vrijhkanmprh2eam7a6z"
+  region: "europe-west9"
+  releaseChannel: stable
+  network: 
+    name: "default"
+    subnets:
+      - name: "test-gke"
+        cidrBlock: "10.201.0.0/20"
+        region: "europe-west9"
+  additionalLabels: {}
+  resourceManagerTags: {}
+  credentials: |
+    {
+      "type": "service_account",
+      "project_id": "sbx-31371-vrijhkanmprh2eam7a6z",
+      "private_key_id": "***REMOVED***",
+      "private_key": "***REMOVED***",
+      "client_email": "capi-management@sbx-31371-vrijhkanmprh2eam7a6z.iam.gserviceaccount.com",
+      "client_id": "102728115534029476421",
+      "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+      "token_uri": "https://oauth2.googleapis.com/token",
+      "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+      "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/capi-management%40sbx-31371-vrijhkanmprh2eam7a6z.iam.gserviceaccount.com",
+      "universe_domain": "googleapis.com"
+    }
+
+  controlPlaneSpec:
+    clusterNetwork: 
+      master_authorized_networks_config:
+        gcp_public_cidrs_access_enabled: false
+        cidr_blocks:
+          - display_name: all west9
+            cidr_block: 10.200.0.0/20
+          - display_name: all
+            cidr_block: 0.0.0.0/0
+
+control_plane:
+  additional_commands:
+    pre_bootstrap_commands: [] # set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider)
+    post_bootstrap_commands: [] # set additional postKubeadmCommands (for cabpk bootstrap_provider) or postRKE2Commands (for cabpr bootstrap_provider)

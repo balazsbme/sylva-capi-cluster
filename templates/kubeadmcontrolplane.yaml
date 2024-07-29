@@ -55,6 +55,10 @@ spec:
       apiVersion: {{ .Values.apiVersions.Metal3MachineTemplate }}
       kind: Metal3MachineTemplate
       name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | include "Metal3MachineTemplateSpec-remove-url-hostname" | sha1sum | trunc 10 }}
+{{ else if and (eq .Values.capi_providers.infra_provider "capg") ( eq .Values.capg.clusterType "GCE") }}
+      apiVersion: {{ .Values.apiVersions.GCPMachineTemplate }}
+      kind: GCPMachineTemplate
+      name: {{ .Values.name }}-cp-{{ include "GCPMachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
 {{ end }}
   kubeadmConfigSpec:
     initConfiguration: {{ mergeOverwrite (deepCopy $base.initConfiguration) $infra.initConfiguration | toYaml | nindent 6 }}

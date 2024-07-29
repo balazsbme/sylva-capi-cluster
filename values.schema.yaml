@@ -734,6 +734,28 @@ $defs:
             type: string
             format: ipv4
 
+  machine-pool:
+    type: object
+    additionalProperties: false
+    properties:
+
+      replicas:  # -------------------------------
+        type: integer
+
+      metadata:  # -------------------------------
+        type: object
+        properties:
+          labels:  # -------------------------------
+            $ref: "#/$defs/dict-with-strings"
+
+          annotations:  # -------------------------------
+            $ref: "#/$defs/dict-with-strings"
+
+      capg:  # -------------------------------
+        type: "object"
+
+
+
   machine-deployment:
     type: object
     additionalProperties: false
@@ -908,7 +930,23 @@ properties:
           - ""
           - cis-1.6
           - cis-1.23
-
+  default_cni:  # -------------------------------
+    anyOf:
+      - type: string
+        enum:
+          - calico
+          - cilium
+  capg:  # -------------------------------
+    type: object
+    properties:
+      project:
+        type: string
+      region:
+        type: string
+      credentials:
+        type: string
+      clusterType:
+        type: string
   capi_providers:  # -------------------------------
     type: object
     additionalProperties: false
@@ -922,10 +960,13 @@ properties:
           - capo
           - capv
           - capm3
+          - capg
       bootstrap_provider:  # -------------------------------
         enum:
           - cabpk
           - cabpr
+          - capg
+
 
   k8s_version:  # -------------------------------
     type: string
@@ -1545,6 +1586,21 @@ properties:
         # the content of this object is constrained in another place of the schema
         # depending on the value of capi_providers.infra_provider
 
+  machine_pool_default: # -------------------------------
+    $ref: "#/$defs/machine-pool"
+
+  machine_pools:
+    type: object
+    additionalProperties: false
+    patternProperties:
+
+      "^[a-z0-9][a-z0-9-]*[a-z0-9]$":  # -------------------------------
+        allOf:
+          - $ref: "#/$defs/machine-pool"
+          - required:
+            - replicas
+
+
   machine_deployment_default: # -------------------------------
     $ref: "#/$defs/machine-deployment"
 
@@ -1903,4 +1959,20 @@ allOf:
                       - interface
                     - required:
                       - skipInterface
+
+  - if:
+      properties:
+        capi_providers:
+          properties:
+            infra_provider:
+              const: capg
+    then:
+      properties:
+        capg:
+          required:
+          - project
+          - region
+          - credentials
+          - clusterType
+          type: object
 

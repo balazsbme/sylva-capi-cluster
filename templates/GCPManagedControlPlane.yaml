@@ -1,0 +1,39 @@
+{{- if ( eq .Values.capi_providers.bootstrap_provider "capg" )  }}
+{{ include "XMachineTemplate-CP" . }}
+
+---
+kind: GCPManagedControlPlane
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+metadata:
+  {{- if .Values.prevent_deletion }}
+  annotations:
+    "helm.sh/resource-policy": keep
+  {{- end }}
+  name: {{ .Values.name }}-control-plane
+  namespace: {{ .Release.Namespace }}
+spec:
+  clusterName: {{ .Values.name }}
+  {{- if eq .Values.capg.clusterType "GKE-AUTOPILOT" }}
+  enableAutopilot: true
+  {{- else if eq .Values.capg.clusterType "GKE-STD" }}
+  enableAutopilot: false
+  {{ end }}
+  project: "{{ .Values.capg.project}}"
+  location: "{{ .Values.capg.region }}"
+  releaseChannel: {{ .Values.capg.releaseChannel }}
+  clusterNetwork:
+    privateCluster:
+      enablePrivateEndpoint: false
+      enablePrivateNodes: true
+      controlPlaneGlobalAccess: true
+      # disableDefaultSNAT
+    useIPAliases: true
+
+  master_authorized_networks_config:
+    gcp_public_cidrs_access_enabled: {{ .Values.capg.controlPlaneSpec.clusterNetwork.master_authorized_networks_config.gcp_public_cidrs_access_enabled }}
+    cidr_blocks:
+      {{- toYaml .Values.capg.controlPlaneSpec.clusterNetwork.master_authorized_networks_config.cidr_blocks | nindent 6 }}
+
+{{ include "control-plane-rollout-strategy" . | indent 2 }}
+{{- end }}
+

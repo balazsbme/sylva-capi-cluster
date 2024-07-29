@@ -95,3 +95,44 @@ preRKE2Commands:
 files: []
 postRKE2Commands: []
 {{- end }}
+
+{{- define "capg-RKE2ControlPlaneSpec" }}
+registrationMethod: internal-first
+agentConfig:
+  kubelet:
+    extraArgs:
+      cloud-provider: gce
+      anonymous-auth: "true"
+      provider-id: "gce://{{`{{ ds.meta_data.local_hostname.split('.')[3] }}/{{ ds.meta_data.local_hostname.split('.')[1] }}/{{ ds.meta_data.local_hostname.split('.')[0] }}`}}"
+  nodeName: {{`'{{ ds.meta_data.local_hostname }}'`}}
+  {{- if .Values.enable_longhorn }}
+  nodeLabels:
+    node.longhorn.io/create-default-disk: "config"
+  {{- end }}
+serverConfig:
+  cloudProviderName: gce
+  cloudProviderConfigMap: 
+    kind: ConfigMap
+    namespace: {{ .Release.Namespace }}
+    name: {{ .Values.name }}-cloud-provider
+  kubeControllerManager:
+    extraArgs:
+      - configure-cloud-routes=true
+  kubeAPIServer:
+    extraArgs:
+      - anonymous-auth=true
+preRKE2Commands:
+  - netplan apply
+  - sleep 30 # fix to give OS time to become ready
+  {{- if .Values.use_custom_rancher_dns_resolver }}
+  - | {{ tuple "false" (include "rancher_dns_resolver" .) | include "shell-opensuse-dns" | nindent 4 }}
+  {{- else }}
+  - | {{ tuple "false" .Values.capm3.dns_servers | include "shell-opensuse-dns" | nindent 4 }}
+  {{- end }}
+  {{- if .Values.enable_longhorn }}
+  - | {{ include "shell-longhorn-mounts" . | nindent 4 }}
+  {{- end }}
+files: []
+postRKE2Commands: []
+{{- end }}
+

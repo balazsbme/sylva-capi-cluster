@@ -1,0 +1,14 @@
+{{ if and ( eq .Values.capi_providers.infra_provider "capg") (eq .Values.capg.clusterType "GCE" ) }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.name }}-cloud-provider
+  namespace: {{ .Release.Namespace }}
+data:
+  cloud-config: |-
+    [Global]
+    project-id={{ .Values.capg.project }}
+    network-name={{ .Values.capg.network.name }}
+    regional=true
+    multizone=true
+{{ end }}

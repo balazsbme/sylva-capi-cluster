@@ -1,0 +1,63 @@
+{{- if and (eq .Values.capi_providers.bootstrap_provider "capg") (eq .Values.capg.clusterType "GKE-STD") -}}
+{{- $envAll := . }}
+{{- if tuple . "base" | include "in-resource-groups" }}
+{{- range $machine_pool_name, $machine_pool_specs := .Values.machine_pools }} 
+
+{{/*********** Finalize the definition of the machine_poolss.X
+  item by merging the machine_pool_default */}}
+  {{- $machine_pool_def := dict -}}
+  {{- $machine_pool_def := deepCopy ($envAll.Values.machine_pool_default | default dict) -}}
+  {{- $machine_pool_def := mergeOverwrite $machine_pool_def $machine_pool_specs -}}
+
+
+  {{/*********** Prepare complete labels used in generated object */}}
+  {{- $labels := dict "sylva/mp-name" $machine_pool_name -}}
+  {{- $_ := mergeOverwrite $labels (deepCopy ($machine_pool_def | dig "metadata" "labels" dict)) -}}
+  {{- $_ := mergeOverwrite $labels (include "sylva-capi-cluster.labels" $envAll | fromYaml) -}}
+
+  {{/*********** Set the default machine_pools.X.infra_provider, if not specifically defined */}}
+  {{ if not ($machine_pool_def.infra_provider) }}
+  {{- $_ := set $machine_pool_def "infra_provider" $envAll.Values.capi_providers.infra_provider -}}
+  {{ end }}
+
+  {{- $config_template_resource_kind := "" }}
+  {{- $config_template_helm_include := "" }}
+  {{- if eq $envAll.Values.capi_providers.bootstrap_provider "capg" -}}
+    {{ $config_template_resource_kind = "GCPManagedMachinePool" -}}
+    {{ $config_template_helm_include = "GCPManagedMachinePoolTemplateSpec" -}}
+  {{- end -}}
+  {{- $config_template_resource_template_spec := tuple $envAll $machine_pool_def | include $config_template_helm_include }}
+  {{- $config_template_resource_name := printf "%s-%s-%s" $envAll.Values.name $machine_pool_name ($config_template_resource_template_spec | sha1sum | trunc 10) }}
+
+
+
+---
+apiVersion: {{ $envAll.Values.apiVersions.GCPMachinePool }}
+kind: MachinePool 
+metadata:
+  name: {{$envAll.Values.name}}-{{ $machine_pool_name }}
+  namespace: {{ $envAll.Release.Namespace }}
+  labels:
+    cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
+{{ $labels | toYaml | indent 4 }}
+  annotations: {{ $machine_pool_def | dig "metadata" "annotations" dict | toYaml | nindent 4 }}
+  {{ $baseSpec :=  tuple $envAll $machine_pool_def $config_template_resource_kind $config_template_resource_name $machine_pool_name | include "MachinePoolSpec" | indent 0 | fromYaml }}
+  {{ $finalSpecs := mergeOverwrite $baseSpec ($machine_pool_def.machine_pool_spec | default dict) }}
+spec: {{ $finalSpecs | toYaml | nindent 2 }}
+---
+{{/* tuple $envAll $machine_deployment_name $machine_deployment_def $labels | include "XMachineTemplate-MD" 
+*/}}
+---
+apiVersion: {{ index $envAll.Values.apiVersions $config_template_resource_kind }}
+kind: {{ $config_template_resource_kind }}
+metadata:
+  labels:
+    cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
+{{ $labels | toYaml | indent 4 }}
+  name: {{ $config_template_resource_name }}
+  namespace: {{ $envAll.Release.Namespace }}
+spec: 
+{{ $config_template_resource_template_spec | indent 2 }}
+{{ end }} {{/* range mp*/}}
+{{ end }}
+{{ end }}

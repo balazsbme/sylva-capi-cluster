@@ -1,3 +1,4 @@
+{{- if not ( eq .Values.capi_providers.bootstrap_provider "capg") -}}
 {{- $envAll := . }}
 {{- if tuple . "base" | include "in-resource-groups" }}
 {{- range $machine_deployment_name, $machine_deployment_specs := .Values.machine_deployments }}
@@ -58,10 +59,8 @@
     {{ $config_template_resource_kind = "KubeadmConfigTemplate" -}}
     {{ $config_template_helm_include = "KubeadmConfigTemplateSpec" -}}
   {{- end -}}
-
   {{- $config_template_resource_template_spec := tuple $envAll $machine_deployment_def | include $config_template_helm_include }}
   {{- $config_template_resource_name := printf "%s-%s-%s" $envAll.Values.name $machine_deployment_name ($config_template_resource_template_spec | sha1sum | trunc 10) }}
-
 ---
 apiVersion: {{ $envAll.Values.apiVersions.MachineDeployment }}
 kind: MachineDeployment
@@ -75,7 +74,6 @@ metadata:
   {{ $baseSpec :=  tuple $envAll $machine_deployment_def $config_template_resource_kind $config_template_resource_name $machine_deployment_name | include "MachineDeploymentSpec" | indent 0 | fromYaml }}
   {{ $finalSpecs := mergeOverwrite $baseSpec ($machine_deployment_def.machine_deployment_spec | default dict) }}
 spec: {{ $finalSpecs | toYaml | nindent 2 }}
-
 
 {{/*********** Implement mixed CP & MD infra providers trick, if the two differ, by creating
 another XCluster of the $machine_deployment_def.infra_provider type (DockerCluster/OpenStackCluster/VSphereCluster/Metal3Cluster)
@@ -163,4 +161,5 @@ spec:
   template:
     spec: {{- $config_template_resource_template_spec | nindent 6 }}
 {{- end }}
+{{ end }}
 {{ end }}

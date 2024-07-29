@@ -13,11 +13,18 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   clusterNetwork:
+{{ if not (and (eq .Values.capi_providers.infra_provider "capg" ) ( or ( eq .Values.capg.clusterType "GKE-STD") ( eq .Values.capg.clusterType  "GKE-AUTOPILOT") ))  }}
+    serviceDomain: cluster.local
     services:
       cidrBlocks: {{ .Values.cluster_services_cidrs | toYaml | nindent 8 }}
+{{ end }}
     pods:
       cidrBlocks: {{ .Values.cluster_pods_cidrs | toYaml | nindent 8 }}
-    serviceDomain: cluster.local
+{{ if eq .Values.capi_providers.infra_provider "capv" }}
+  controlPlaneEndpoint:
+    host: {{ .Values.cluster_virtual_ip }}
+    port: 6443
+{{ end }}
   controlPlaneRef:
 {{ if eq .Values.capi_providers.bootstrap_provider "cabpk" }}
     apiVersion: {{ .Values.apiVersions.KubeadmControlPlane }}
@@ -25,6 +32,9 @@ spec:
 {{ else if eq .Values.capi_providers.bootstrap_provider "cabpr" }}
     apiVersion: {{ .Values.apiVersions.RKE2ControlPlane }}
     kind: RKE2ControlPlane
+{{ else if ( eq .Values.capi_providers.bootstrap_provider "capg") }}
+    apiVersion: {{ .Values.apiVersions.GCPManagedControlPlane }}
+    kind: GCPManagedControlPlane
 {{ end }}
     name: {{ .Values.name }}-control-plane
     namespace: {{ .Release.Namespace }}
@@ -41,6 +51,12 @@ spec:
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
     apiVersion: {{ .Values.apiVersions.Metal3Cluster }}
     kind: Metal3Cluster
+{{ else if and ( eq .Values.capi_providers.infra_provider "capg")  (eq .Values.capg.clusterType "GCE" )  }}
+    apiVersion: {{ .Values.apiVersions.GCPCluster }}
+    kind: GCPCluster
+{{ else if and ( eq .Values.capi_providers.infra_provider "capg" ) (or (eq .Values.capg.clusterType "GKE-STD") (eq .Values.capg.clusterType "GKE-AUTOPILOT")) }}
+    apiVersion: {{ .Values.apiVersions.GCPManagedCluster }}
+    kind: GCPManagedCluster
 {{ end }}
     name: {{ .Values.name }}
     namespace: {{ .Release.Namespace }}
@@ -108,5 +124,35 @@ spec:
     host: {{ .Values.cluster_virtual_ip }}
     port: 6443
   noCloudProvider: true
+{{ else if and (eq .Values.capi_providers.infra_provider "capg" ) (eq .Values.capg.clusterType "GCE" ) }}
+apiVersion: {{ .Values.apiVersions.GCPCluster }}
+kind: GCPCluster
+metadata:
+  name: {{ .Values.name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  credentialsRef:
+    namespace: {{ .Release.Namespace }}
+    name: {{ .Values.name }}
+  project: {{ .Values.capg.project }}
+  region: {{ .Values.capg.region }}
+  network: {{ .Values.capg.network | toYaml | nindent 4 }}
+{{ else if and (eq .Values.capi_providers.infra_provider "capg" ) ( or ( eq .Values.capg.clusterType "GKE-STD") ( eq .Values.capg.clusterType  "GKE-AUTOPILOT") ) }}
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: GCPManagedCluster
+metadata:
+  {{- if .Values.prevent_deletion }}
+  annotations:
+    "helm.sh/resource-policy": keep
+  {{- end }}
+  name: {{ .Values.name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  project: "{{ .Values.capg.project}}"
+  region: "{{ .Values.capg.region }}"
+  network: {{ .Values.capg.network | toYaml | nindent 4 }}
+  credentialsRef:
+    namespace: {{ .Release.Namespace }}
+    name: {{ .Values.name }}
 {{ end }}
 {{ end }}

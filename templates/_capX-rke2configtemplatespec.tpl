@@ -69,3 +69,30 @@ preRKE2Commands:
 files: []
 postRKE2Commands: []
 {{- end }}
+
+{{- define "capg-RKE2ConfigTemplateSpec" }}
+agentConfig:
+  kubelet:
+    extraArgs: 
+      provider-id: "gce://{{`{{ ds.meta_data.local_hostname.split('.')[3] }}/{{ ds.meta_data.local_hostname.split('.')[1] }}/{{ ds.meta_data.local_hostname.split('.')[0] }}`}}"
+  nodeName: {{`"{{ ds.meta_data.local_hostname }}"`}}
+  {{- if .Values.enable_longhorn }}
+  nodeLabels:
+    node.longhorn.io/create-default-disk: "config"
+  {{- end }}
+preRKE2Commands:
+  - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
+  - netplan apply
+  - sleep 30 # fix to give OS time to become ready, per https://github.com/rancher-sandbox/cluster-api-provider-rke2/blob/main/samples/metal3/sample-cluster.yaml
+  {{- if .Values.use_custom_rancher_dns_resolver }}
+  - | {{ tuple "false" (include "rancher_dns_resolver" .) | include "shell-opensuse-dns" | nindent 4 }}
+  {{- else }}
+  - | {{ tuple "false" .Values.capm3.dns_servers | include "shell-opensuse-dns" | nindent 4 }}
+  {{- end }}
+  {{- if .Values.enable_longhorn }}
+  - | {{ include "shell-longhorn-mounts" . | nindent 4 }}
+  {{- end }}
+files: []
+postRKE2Commands: []
+{{- end }}
+

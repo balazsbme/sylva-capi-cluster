@@ -50,5 +50,9 @@ template:
       apiVersion: {{ $envAll.Values.apiVersions.Metal3MachineTemplate }}
       kind: Metal3MachineTemplate
       name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.capm3 | include "Metal3MachineTemplateSpec-MD" | include "Metal3MachineTemplateSpec-remove-url-hostname" | sha1sum | trunc 10 }}
+{{ else if and (eq $machine_deployment_def.infra_provider "capg") (eq $envAll.Values.capg.clusterType "GCE" ) }}
+      apiVersion: {{ $envAll.Values.apiVersions.GCPMachineTemplate }}
+      kind: GCPMachineTemplate
+      name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def | include "GCPMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
 {{ end }}
 {{ end }}

@@ -107,3 +107,36 @@ files: []
 postKubeadmCommands: []
 users: []
 {{- end }}
+
+{{- define "capg-kubeadmConfigSpec-CP" }}
+initConfiguration:
+  nodeRegistration:
+    kubeletExtraArgs:
+      cloud-provider: external
+      anonymous-auth: "true"
+    name: {{`'{{ ds.meta_data.local_hostname.split(".")[0] }}'`}}
+joinConfiguration:
+  nodeRegistration:
+    kubeletExtraArgs:
+      cloud-provider: external
+      anonymous-auth: "true"
+    name: {{`'{{ ds.meta_data.local_hostname.split(".")[0] }}'`}}
+clusterConfiguration:
+  apiServer:
+    timeoutForControlPlane: 20m
+    extraArgs:
+      cloud-provider: external
+  controllerManager:
+    extraArgs:
+      cloud-provider: external
+      allocate-node-cidrs: "false"
+ntp: {}
+preKubeadmCommands:
+  - set -e
+  {{- if .Values.enable_longhorn }}
+  - | {{ include "shell-longhorn-mounts" . | nindent 4 }}
+  {{- end }}
+files: []
+postKubeadmCommands: []
+users: []
+{{- end }}

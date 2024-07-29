@@ -25,8 +25,8 @@ air_gapped: false # can be set to true to do an RKE2 deployment disconnected fro
 cis_profile: "" # CIS profile to be used. Curently supported only for rke2 clusters. "cis-1.6" for k8s prior to 1.25, "cis-1.23" for 1.25+
 
 # capi_providers: (required)
-#   infra_provider: capo # capd, capo, capm3 or capv
-#   bootstrap_provider: cabpk # cabpr (RKE2) or cabpk (kubeadm)
+#   infra_provider: capo # capd, capo, capm3, capv, capg (GCE, GKE std & GKE autopilot)
+#   bootstrap_provider: cabpk # cabpr (RKE2) or cabpk (kubeadm), capg (GKE std & autopilot)
 
 k8s_version: v1.24.12 # kubernetes version to be used; add "+rke2r1" for cabpr (RKE2) clusters
 
@@ -230,6 +230,46 @@ baremetal_hosts: {}
 #    ip_preallocations:
 #      primary: 10.122.22.141
 #      provisioning: 10.91.91.214
+
+capg:
+  credentials: "replace_me" # json with creditials of SA
+  project: "replace_me"
+  region: "replace_me"
+  clusterType: "replace_me" # GCE / GKE-STD / GKE-AUTOPILOT
+  network:
+    name: "replace_me"
+    # autoCreateSubnetworks: false
+    # subnets:
+    #   - name: "replace_me"
+    #     cidrBlock: "replace_me"
+    #     description: "replace_me"
+    #     secondaryCidrBlocks: []
+    #     region: "replace_me"
+    #     privateGoogleAccess: true
+    #     enableFlowLogs: false
+  failureDomains: "replace_me"
+  additionalLabels: {}
+  resourceManagerTags: {}
+  machineSpec:
+    instanceType: e2-standard-4
+    image: replace_me
+    # subnet: "replace_me"
+    publicIP: false
+    ipForwarding: Disabled
+    onHostMaintenance: Migrate
+    additionalLabels: []
+    resourceManagerTags: {}
+    additionalNetworkTags: []
+    rootDeviceSize: 30
+    rootDeviceType: "pd-standard"
+    additionalDisks: []
+    serviceAccounts: {}
+    preemptible: false
+    confidentialCompute: Disabled
+    shieldedInstanceConfig:
+      secureBoot: Disabled
+      virtualizedTrustedPlatformModule: Disabled
+      integrityMonitoring: Disabled
 
 kubelet_extra_args:
   anonymous-auth: "false"
@@ -834,6 +874,15 @@ apiVersions:
   # metal3
   BareMetalHost: metal3.io/v1alpha1
   IPPool: ipam.metal3.io/v1alpha1
+  # GCE
+  GCPCluster: infrastructure.cluster.x-k8s.io/v1beta1
+  GCPMachineTemplate: infrastructure.cluster.x-k8s.io/v1beta1
+  # GKE-AUTOPILOT / GKE-STD
+  GCPManagedControlPlane: infrastructure.cluster.x-k8s.io/v1beta1
+  GCPManagedCluster: infrastructure.cluster.x-k8s.io/v1beta1
+  # GKE-STD
+  GCPMachinePool: cluster.x-k8s.io/v1beta1
+  GCPManagedMachinePool: infrastructure.cluster.x-k8s.io/v1beta1
 
 timeouts:
   cluster_delete_hook_job_timeout: 300

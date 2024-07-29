@@ -120,5 +120,20 @@ spec:
       {{- end }}
     {{- end }}
   {{- end }}
-{{ end }}
+{{ else if and (eq .Values.capi_providers.infra_provider "capg" ) (eq .Values.capg.clusterType "GCE" )  }}
+apiVersion: {{ .Values.apiVersions.GCPMachineTemplate }}
+kind: GCPMachineTemplate
+metadata:
+  name: {{ .Values.name }}-cp-{{ include "GCPMachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    role: control-plane
+  annotations:
+    "helm.sh/resource-policy": keep
+spec:
+  template:
+    spec:
+{{ include "GCPMachineTemplateSpec-CP" . | indent 6 }}
 {{- end }}
+{{- end }}
+
