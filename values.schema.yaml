@@ -314,7 +314,6 @@ $defs:
 
       os-release:
         type: string
-        pattern: "[jammy|15-5]"
 
       hardened:
         type: boolean

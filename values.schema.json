@@ -334,8 +334,7 @@
           "pattern": "[ubuntu|opensuse]"
         },
         "os-release": {
-          "type": "string",
-          "pattern": "[jammy|15-5]"
+          "type": "string"
         },
         "hardened": {
           "type": "boolean"
