@@ -259,7 +259,7 @@ metaData:
     object: baremetalhost
     annotation: sylvaproject.org/default-longhorn-disks-config
   {{- end }}
-{{- if ne $envAll.Values.agent_config_format "ignition" -}}
+{{ if ne $envAll.Values.agent_config_format "ignition" -}}
 networkData:
   links:
     ethernets:
