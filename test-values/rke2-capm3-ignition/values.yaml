@@ -102,7 +102,7 @@ machine_deployments:
       bond0:
         type: bond
         bond_mode: balance-tlb
-        interfaces: 
+        interfaces:
           - ens3
           - ens4
         vlans:
