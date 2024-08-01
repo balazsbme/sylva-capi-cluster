@@ -41,8 +41,12 @@ serverConfig:
   {{- end }}
 preRKE2Commands:
   - | {{ tuple . .Values.control_plane.node_class | include "get_node_class_grub_command" | nindent 4 }}
-  {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.use_custom_rancher_dns_resolver (ne .Values.agent_config_format "ignition") }}
+  {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.use_custom_rancher_dns_resolver }}
+  {{- if (ne .Values.agent_config_format "ignition") }}
   - systemctl restart systemd-resolved
+  {{ else }}
+  - 'echo "{{ .Values.mgmt_cluster_ip }} rancher.{{ .Values.rancher_domain }}" | tee -a /etc/hosts'
+  {{- end }}
   {{- end }}
   {{- if .Values.proxies.http_proxy }}
   - export HTTP_PROXY={{ .Values.proxies.http_proxy }}

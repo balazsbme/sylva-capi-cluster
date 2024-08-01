@@ -1,7 +1,8 @@
 name: management-cluster
 agent_config_format: ignition
 cluster_virtual_ip: 192.168.130.30
-
+use_custom_rancher_dns_resolver: true
+mgmt_cluster_ip: 1.2.3.4
 cluster_pods_cidrs:
 - 100.72.0.0/16
 cluster_services_cidrs:
@@ -28,7 +29,6 @@ capi_providers:
   infra_provider: capm3
 
 control_plane_replicas: 1
-use_custom_rancher_dns_resolver: false
 enable_longhorn: true
 
 capm3:
