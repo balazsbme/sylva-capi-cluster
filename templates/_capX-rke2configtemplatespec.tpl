@@ -78,7 +78,7 @@ preRKE2Commands:
     /bin/sh -c "mount -L config-2 /mnt"
     fi
   - |
-    export PROVIDER_ID=$(grep -oP "(?<=\"providerid\": \")[a-z0-9\-/]*(?=\")" /mnt/openstack/latest/meta_data.json)
+    export PROVIDER_ID=$(grep -oP "(?<=\"uuid\": \")[a-z0-9\-/]*(?=\")" /mnt/openstack/latest/meta_data.json)
   - |
     export NODENAME==$(grep -oP "(?<=\"name\": \")[a-z0-9\-/]*(?=\")" /mnt/openstack/latest/meta_data.json)
   - |
