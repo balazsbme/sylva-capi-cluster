@@ -100,7 +100,7 @@ preRKE2Commands:
     /bin/sh -c "mount -L config-2 /mnt"
     fi
   - |
-    export PROVIDER_ID=$(grep -oP "(?<=\"uuid\": \")[a-z0-9\-/]*(?=\")" /mnt/openstack/latest/meta_data.json)
+    export PROVIDER_ID=$(grep -oP "(?<=\"providerid\": \")[a-z0-9\-/]*(?=\")" /mnt/openstack/latest/meta_data.json)
     export NODENAME=$(grep -oP "(?<=\"name\": \")[a-zA-Z0-9\-/]*(?=\")" /mnt/openstack/latest/meta_data.json)
     export DNS_SERVERS=$(cat /mnt/openstack/latest/network_data.json | tr '{}' '\n'| grep '\"server\"'| sed 's/.*\"server\": \(.*\)\"/\1/' | tr -d '[]"')
   - 'sed -i "s|{{`{{ ds.meta_data.providerid }}`}}|$PROVIDER_ID|g" /etc/rancher/rke2/config.yaml'
