@@ -1,0 +1,77 @@
+cluster_virtual_ip: 192.168.222.31
+
+agent_config_format: ignition-unspecified
+name: okd 
+capi_providers:
+  infra_provider: capm3
+  bootstrap_provider: cabpob
+
+okd:
+  version: v4.14.0
+  releaseImage: quay.io/okd/scos-release:4.14.0-0.okd-scos-2024-01-30-032525
+  baseDomain: lab.home
+  sshAuthorizedKey: ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCZZuWx3a8cqLikpLIGBCggBvCvSemiv+vYIqL4ceEkDDQsGn/T+5Boc/XtSolrDmz0tUS/3sLZF/KjHQehQWTOlYRzwAJAUFLmNzByUpfSj3ko5bdLjTliMFL1txH6JVnsW5x9noUX04mJErCxjg8Oq985/jBbkADNHuCoTF2RRRBHXI4ReLV64LTwqOcLB1dVVtWBydvpYqwBtHd2WlthB9zRmHmv1xKoJBvEm4irQTpjv6BfzK+1fZVG3Xxunv7EowpAQ07i/BifPhnFgedDPlKeYNc7FJp56WdVoxiI/6OjdGjZ5Ik1tfRJPTZkPSoQAYOCrfObTVjCI8Cpv2PueL+qkvJo0oAyL4I514/YfXbjRBNTh4QzfJuvrPK/q2lgWtq5tQ6Mv5PVrdhLAVFj4RVJcVgYhCmUJxmefd1DQL7nZt7nY/4vQn5zD/IjTfs4ySjZBkMn1wsX3PG6O3FuJDgfC4Ol/hcg+d94DtU6Rb7CfeYxIAJVwgzdIz4dzPU= root@dut
+  pullSecret: eyJhdXRocyI6eyJmYWtlIjp7ImF1dGgiOiJhV1E2Y0dGemN3bz0ifX19
+control_plane_replicas: 1
+cluster_services_cidrs:
+  - 100.73.0.0/16
+cluster_pods_cidrs:
+  - 100.72.0.0/16
+
+capm3:
+  machine_image_checksum: https://abcde
+  machine_image_checksum_type: sha256
+  machine_image_format: live-iso
+  machine_image_url: https://abcde
+
+control_plane:  # tweak network configuration as needed
+
+  capm3:
+    hostSelector:  # criteria for matching labels on BareMetalHost objects defined by baremetal_hosts value
+      matchLabels:
+        cluster-role: control-plane
+
+baremetal_host_default:
+  bmh_spec:
+    online: true
+    externallyProvisioned: false
+    bmc:
+      disableCertificateVerification: true
+    bootMode: legacy
+    rootDeviceHints:  # https://github.com/metal3-io/baremetal-operator/blob/main/docs/api.md#rootdevicehints
+      deviceName: /dev/sda
+
+baremetal_hosts:  # corresponding credentials need to be set in secrets.yaml
+  sylva-mgmt-control:
+    credentials:
+      username: admin
+      password: admin
+    bmh_metadata:
+      labels:
+        cluster-role: control-plane
+    bmh_spec:
+      description: mgmt control plane node
+      bmc:
+        address: redfish-virtualmedia+http://192.168.222.1:8000/redfish/v1/Systems/28487fc8-bf86-4da2-adb6-1d002e7e5628
+        disableCertificateVerification: true
+      bootMACAddress: 00:60:2f:31:81:01
+
+proxies:
+  # put your own proxy settings here if you need
+  http_proxy: ""
+  https_proxy: ""
+  no_proxy: ""
+
+# configure containerd registry mirrors following https://github.com/containerd/containerd/blob/main/docs/hosts.md
+# see charts/syla-units/values.yaml for a more detailled example
+registry_mirrors:
+  hosts_config:
+    docker.io:
+    - mirror_url: http://192.168.39.55:5000
+
+# add ntp servers if you need
+ntp:
+  enabled: false
+  servers: []
+  # - 1.2.3.4
+  # - 1.2.3.5
