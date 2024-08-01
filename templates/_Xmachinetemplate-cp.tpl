@@ -52,6 +52,7 @@ spec:
 {{ include "Metal3MachineTemplateSpec-CP" . | indent 2 }}
 ---
 {{ include "Metal3DataTemplate-CP" . }}
+{{- if ne .Values.agent_config_format "ignition-unspecified" }}
 ---
 # NOTE: API explained at https://github.com/metal3-io/ip-address-manager/blob/main/docs/api.md#ippool
 # TODO: review templating
@@ -124,5 +125,6 @@ spec:
       {{- end }}
     {{- end }}
   {{- end }}
+{{ end }} {{- /* if ne .Values.agent_config_format "ignition-unspecified" */ -}}
 {{ end }}
 {{- end }}
