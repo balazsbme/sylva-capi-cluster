@@ -912,6 +912,20 @@ properties:
           - cis-1.6
           - cis-1.23
 
+  agent_config_format:  # -------------------------------
+    type: string
+
+  okd: # -------------------------------
+    type: object
+    additionalProperties: true
+    properties:
+      version: # -------------------------------
+        type: string
+      releaseImage: # -------------------------------
+        type: string
+      sshAuthorizedKey: # -------------------------------
+        type: string
+
   capi_providers:  # -------------------------------
     type: object
     additionalProperties: false
@@ -929,6 +943,7 @@ properties:
         enum:
           - cabpk
           - cabpr
+          - cabpob
 
   k8s_version:  # -------------------------------
     type: string
@@ -1837,35 +1852,48 @@ allOf:
             infra_provider:
               const: capm3
     then:
-      properties:
-        capm3:
-          required:
-            - primary_pool_network
-            - primary_pool_gateway
-            - primary_pool_end
-            - primary_pool_start
-            - primary_pool_prefix
-            - provisioning_pool_network
-            - provisioning_pool_gateway
-            - provisioning_pool_end
-            - provisioning_pool_start
-            - provisioning_pool_prefix
-            - dns_servers
-          oneOf:
-          - required:
-            - image_key
-          - required:
-            - machine_image_url
-        baremetal_hosts:  # -------------------------------
-          # with capm3 we need baremetal_hosts to have at least one item
-          minProperties: 1
-        control_plane:  # -------------------------------
-          properties:
-            network_interfaces:  # -------------------------------
-              $ref: "#/$defs/capm3-network-interfaces"
+      if:
+        properties:
+          agent_config_format:
+            const: "ignition-unspecified"
+      then:
+        properties:
+          baremetal_hosts:  # -------------------------------
+            minProperties: 1
+          control_plane: # -------------------------------
             properties:
               capm3:  # -------------------------------
                 $ref: "#/$defs/capm3-machine"
+      else:
+        properties:
+          capm3:
+            required:
+              - primary_pool_network
+              - primary_pool_gateway
+              - primary_pool_end
+              - primary_pool_start
+              - primary_pool_prefix
+              - provisioning_pool_network
+              - provisioning_pool_gateway
+              - provisioning_pool_end
+              - provisioning_pool_start
+              - provisioning_pool_prefix
+              - dns_servers
+            oneOf:
+            - required:
+              - image_key
+            - required:
+              - machine_image_url
+          baremetal_hosts:  # -------------------------------
+            # with capm3 we need baremetal_hosts to have at least one item
+            minProperties: 1
+          control_plane:  # -------------------------------
+            properties:
+              network_interfaces:  # -------------------------------
+                $ref: "#/$defs/capm3-network-interfaces"
+              properties:
+                capm3:  # -------------------------------
+                  $ref: "#/$defs/capm3-machine"
 
   ########## things we can enforce when bootstrap provider is cabpr (RKE2) ########
 
