@@ -1,0 +1,167 @@
+cluster_virtual_ip: 10.138.36.100
+
+agent_config_format: ignition
+name: okd-workload
+capi_providers:
+  infra_provider: capm3
+  bootstrap_provider: cabpoa
+
+openshift:
+  ingressVIP: 10.138.36.101
+  version: 4.17.0
+  releaseImage: quay.io/okd/scos-release:4.17.0-0.okd-scos-2024-09-24-104828
+  baseDomain: lab.home
+  sshAuthorizedKey: "replace_me"
+  #pullSecret: "replace_me"
+  # For OKD install, the pullSecret can be omitted and a dummy default will be used by the templates.
+  # For OCP install, a real image pull secret is required and can be aquired from: https://console.redhat.com/openshift/install/pull-secret
+control_plane_replicas: 3
+cluster_services_cidrs:
+  - 100.73.0.0/16
+cluster_pods_cidrs:
+  - 100.72.0.0/16
+
+capm3:
+  machine_image_checksum_type: sha256
+  machine_image_format: live-iso
+  # for live-iso, the "machine_image_checksum" and "machine_image_url" serve no functional purpose and are merely placeholders
+  machine_image_checksum: https://foo/bar.sha256sum
+  machine_image_url: https://foo/bar
+  primary_pool_network: 10.188.36.128
+  primary_pool_gateway: 10.188.36.129
+  primary_pool_start: 10.188.36.148
+  primary_pool_end: 10.188.36.148
+  primary_pool_prefix: "26"
+  provisioning_pool_end: 192.168.133.120
+  provisioning_pool_gateway: 192.168.133.1
+  provisioning_pool_name: provisioning-pool
+  provisioning_pool_network: 192.168.133.0
+  provisioning_pool_prefix: "24"
+  provisioning_pool_start: 192.168.133.100
+
+control_plane:  # tweak network configuration as needed
+  capm3:
+    hostSelector:  # criteria for matching labels on BareMetalHost objects defined by baremetal_hosts value
+      matchLabels:
+        cluster-role: control-plane
+    primary_pool_interface: ens3
+  network_interfaces:
+    ens3:
+      type: phy
+
+machine_deployment_default:  # tweak as needed
+  capm3:
+    hostSelector:
+      matchLabels:
+        cluster-role: workers
+    primary_pool_interface: eth0
+
+machine_deployments:
+  md0:
+    replicas: 1
+    network_interfaces:
+      eth0:
+        type: phy
+
+baremetal_host_default:
+  bmh_spec:
+    online: true
+    externallyProvisioned: false
+    bmc:
+      disableCertificateVerification: true
+    bootMode: legacy
+    rootDeviceHints:  # https://github.com/metal3-io/baremetal-operator/blob/main/docs/api.md#rootdevicehints
+      deviceName: /dev/sda
+
+baremetal_hosts:  # corresponding credentials need to be set in secrets.yaml
+  node1:
+    credentials:
+      username: admin
+      password: admin
+    bmh_metadata:
+      labels:
+        cluster-role: control-plane
+    bmh_spec:
+      description: mgmt control plane node
+      bmc:
+        address: redfish-virtualmedia+http://192.168.222.1:8000/redfish/v1/Systems/28487fc8-bf86-4da2-adb6-1d002e7e5601
+        disableCertificateVerification: true
+      bootMACAddress: 00:60:2f:31:81:01
+    interface_mappings:
+      ens3:
+        mac_address: 00:60:2f:31:81:01
+    ip_preallocations:
+      primary: 10.138.36.161
+  node2:
+    credentials:
+      username: admin
+      password: admin
+    bmh_metadata:
+      labels:
+        cluster-role: control-plane
+    bmh_spec:
+      description: mgmt control plane node
+      bmc:
+        address: redfish-virtualmedia+http://192.168.222.1:8000/redfish/v1/Systems/28487fc8-bf86-4da2-adb6-1d002e7e5602
+        disableCertificateVerification: true
+      bootMACAddress: 00:60:2f:31:81:02
+    interface_mappings:
+      ens3:
+        mac_address: 00:60:2f:31:81:02
+    ip_preallocations:
+      primary: 10.138.36.162
+  node3:
+    credentials:
+      username: admin
+      password: admin
+    bmh_metadata:
+      labels:
+        cluster-role: control-plane
+    bmh_spec:
+      description: mgmt control plane node
+      bmc:
+        address: redfish-virtualmedia+http://192.168.222.1:8000/redfish/v1/Systems/28487fc8-bf86-4da2-adb6-1d002e7e5603
+        disableCertificateVerification: true
+      bootMACAddress: 00:60:2f:31:81:03
+    interface_mappings:
+      ens3:
+        mac_address: 00:60:2f:31:81:03
+    ip_preallocations:
+      primary: 10.138.36.163
+  worker1:
+    credentials:
+      username: admin
+      password: admin
+    bmh_metadata:
+      labels:
+        cluster-role: workers
+    bmh_spec:
+      description: worker node 1
+      bmc:
+        address: redfish-virtualmedia+http://192.168.222.1:8000/redfish/v1/Systems/28487fc8-bf86-4da2-adb6-1d002e7e5601
+        disableCertificateVerification: true
+      bootMACAddress: 00:60:2f:31:81:71
+    interface_mappings:
+      eth0:
+        mac_address: 00:60:2f:31:81:71
+    ip_preallocations:
+      primary: 10.138.36.171
+
+proxies:
+  # put your own proxy settings here if you need
+  http_proxy: "http://abc.com:3128"
+  https_proxy: "http://abc.com:3128"
+  no_proxy: "localhost,127.0.0.1"
+
+# configure containerd registry mirrors following https://github.com/containerd/containerd/blob/main/docs/hosts.md
+# see charts/syla-units/values.yaml for a more detailled example
+registry_mirrors:
+  hosts_config:
+    docker.io:
+    - mirror_url: http://192.168.39.55:5000
+
+# add ntp servers if you need
+ntp:
+  enabled: true
+  servers:
+    - 1.1.1.1
