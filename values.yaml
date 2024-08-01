@@ -4,6 +4,9 @@
 
 name: workload-cluster # name of the CAPI cluster
 
+# agent_config_format can be either ignition or cloud-config
+agent_config_format: cloud-config
+
 # resource_groups is used to select which resources are produced
 # more than one can be specified
 #
@@ -421,6 +424,13 @@ control_plane:
     #   type: phy
     # ens1f1:
     #   type: phy
+    #   macAddress:
+    #     fromHostInterface: "eth1"   # optionally provide interface name from BareMetalHost hardware details to use MAC from
+openshift:
+  version: 4.17.0
+  releaseImage: quay.io/okd/scos-release:4.17.0-0.okd-scos-2024-09-24-104828
+  baseDomain: "sylva"
+  sshAuthorizedKey: ""
 
 machine_deployment_default: # set of default values for MachineDeployments
   replicas: 0 # default number of worker nodes for each MachineDeployment
