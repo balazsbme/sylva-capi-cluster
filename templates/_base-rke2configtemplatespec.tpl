@@ -41,7 +41,7 @@ agentConfig:
   {{- end }}
 preRKE2Commands:
   - | {{ tuple $envAll $machine_node_class | include "get_node_class_grub_command" | nindent 4 }}
-  {{- if and (not (eq $machine_infra_provider "capd")) $envAll.Values.use_custom_rancher_dns_resolver }}
+  {{- if and (not (eq $machine_infra_provider "capd")) $envAll.Values.use_custom_rancher_dns_resolver (ne .Values.agent_config_format "ignition") }}
   - systemctl restart systemd-resolved
   {{- end }}
   {{- if $envAll.Values.proxies.http_proxy }}
