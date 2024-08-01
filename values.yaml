@@ -108,7 +108,7 @@ capo:
   #       mac: ab:cd:ef:01:02:03
 
 capa:
-   For eks
+  #For eks
   region: eu-west-3
   sshKeyName: capi-server
   version: v1.29.0
