@@ -19,7 +19,7 @@
   {{/*********** Append user-provided API Cert SANs over infra ones */}}
   {{- $APICertSANs := concat (dig "clusterConfiguration" "apiServer" "certSANs" list $infra) (.Values.cluster_api_cert_extra_SANs | default list) }}
 ---
-apiVersion: {{ .Values.apiVersions.KubeadmControlPlane }}
+apiVersion: {{ include "getApiVersion" "KubeadmControlPlane" }}
 kind: KubeadmControlPlane
 metadata:
   {{- if .Values.prevent_deletion }}
@@ -40,19 +40,19 @@ spec:
 {{ end }}
     infrastructureRef:
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
-      apiVersion: {{ .Values.apiVersions.DockerMachineTemplate }}
+      apiVersion: {{ include "getApiVersion" "DockerMachineTemplate" }}
       kind: DockerMachineTemplate
       name: {{ .Values.name }}-cp-{{ include "DockerMachineTemplateSpec" . | sha1sum | trunc 10 }}
 {{ else if eq .Values.capi_providers.infra_provider "capo" }}
-      apiVersion: {{ .Values.apiVersions.OpenStackMachineTemplate }}
+      apiVersion: {{ include "getApiVersion" "OpenStackMachineTemplate" }}
       kind: OpenStackMachineTemplate
       name: {{ .Values.name }}-cp-{{ include "OpenStackMachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
 {{ else if eq .Values.capi_providers.infra_provider "capv" }}
-      apiVersion: {{ .Values.apiVersions.VSphereMachineTemplate }}
+      apiVersion: {{ include "getApiVersion" "VSphereMachineTemplate" }}
       kind: VSphereMachineTemplate
       name: {{ .Values.name }}-cp-{{ include "VSphereMachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
-      apiVersion: {{ .Values.apiVersions.Metal3MachineTemplate }}
+      apiVersion: {{ include "getApiVersion" "Metal3MachineTemplate" }}
       kind: Metal3MachineTemplate
       name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | include "Metal3MachineTemplateSpec-remove-url-hostname" | sha1sum | trunc 10 }}
 {{ end }}
