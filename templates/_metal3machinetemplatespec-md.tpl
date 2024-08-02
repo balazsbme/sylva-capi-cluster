@@ -10,7 +10,9 @@ template:
     dataTemplate:
       name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces $machine_capm3_specs.provisioning_pool_interface $machine_capm3_specs.primary_pool_interface $machine_capm3_specs.networkData | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}
     hostSelector: {{ $machine_capm3_specs.hostSelector | required "'hostSelector' needs to be defined under capm3, machine_deployment_defaults.capm3, or machine_deployments.xxxx.capmp3" | toYaml | nindent 6 }}
-    image: {{ include "capm3-image" (tuple $envAll (printf ".capm3/.machine_deployment_default.capm3/.machine_deployments.%s.capm3" $machine_deployment_name) (mergeOverwrite (deepCopy $envAll.Values.capm3) $machine_capm3_specs)) | nindent 6 }}
+    {{- $img_details := include "capm3-image" (tuple $envAll (printf ".capm3/.machine_deployment_default.capm3/.machine_deployments.%s.capm3" $machine_deployment_name) (mergeOverwrite (deepCopy $envAll.Values.capm3) ($envAll.Values.os_image_selector | default dict) ($envAll.Values.os_image_selector | default dict) ($envAll.Values.machine_deployment_default.os_image_selector | default dict) ($envAll.Values.machine_deployment_default.capm3 | default dict) $machine_capm3_specs)) | fromJson  }}
+    image:
+{{$img_details | toYaml | indent 6}}
 {{ end }}
 
 

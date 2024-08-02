@@ -320,6 +320,27 @@
         }
       }
     },
+    "os_image_selector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "os",
+        "os-release",
+        "hardened"
+      ],
+      "properties": {
+        "os": {
+          "type": "string",
+          "pattern": "[ubuntu|opensuse]"
+        },
+        "os-release": {
+          "type": "string"
+        },
+        "hardened": {
+          "type": "boolean"
+        }
+      }
+    },
     "capo-common": {
       "type": "object",
       "properties": {
@@ -950,6 +971,9 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "os_image_selector": {
+          "$ref": "#/$defs/os_image_selector"
+        },
         "machine_deployment_spec": {
           "type": "object"
         },
@@ -1152,6 +1176,9 @@
     "name": {
       "type": "string",
       "format": "hostname"
+    },
+    "os_image_selector": {
+      "$ref": "#/$defs/os_image_selector"
     },
     "resource_groups": {
       "type": "array",
@@ -1969,6 +1996,9 @@
             }
           }
         },
+        "os_image_selector": {
+          "$ref": "#/$defs/os_image_selector"
+        },
         "kubelet_extra_args": {
           "type": "object"
         },
@@ -2342,6 +2372,10 @@
               "type": "string",
               "pattern": "[plain|hardened]"
             },
+            "hardened": {
+              "type": "string",
+              "pattern": "[true|false]"
+            },
             "image-format": {
               "type": "string",
               "pattern": "[raw|qcow2]"
@@ -2447,18 +2481,6 @@
               "network_id",
               "clouds_yaml",
               "resources_tag"
-            ],
-            "oneOf": [
-              {
-                "required": [
-                  "image_name"
-                ]
-              },
-              {
-                "required": [
-                  "image_key"
-                ]
-              }
             ]
           }
         }
@@ -2531,18 +2553,6 @@
               "provisioning_pool_start",
               "provisioning_pool_prefix",
               "dns_servers"
-            ],
-            "oneOf": [
-              {
-                "required": [
-                  "image_key"
-                ]
-              },
-              {
-                "required": [
-                  "machine_image_url"
-                ]
-              }
             ]
           },
           "baremetal_hosts": {
