@@ -29,25 +29,25 @@ template:
 {{ end }}
     bootstrap:
       configRef:
-        apiVersion: {{ index $envAll.Values.apiVersions $config_template_resource_kind }}
+        apiVersion: {{ include "getApiVersion" $config_template_resource_kind }}
         kind: {{ $config_template_resource_kind }}
         name: {{ $config_template_resource_name }}
     infrastructureRef:
 {{ if eq $machine_deployment_def.infra_provider "capd" }}
         # https://github.com/kubernetes-sigs/cluster-api/blob/main/test/infrastructure/docker/examples/simple-cluster.yaml
-      apiVersion: {{ $envAll.Values.apiVersions.DockerMachineTemplate }}
+      apiVersion: {{ include "getApiVersion" "DockerMachineTemplate" }}
       kind: DockerMachineTemplate
       name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ include "DockerMachineTemplateSpec" $envAll | sha1sum | trunc 10 }}
 {{ else if eq $machine_deployment_def.infra_provider "capo" }}
-      apiVersion: {{ $envAll.Values.apiVersions.OpenStackMachineTemplate }}
+      apiVersion: {{ include "getApiVersion" "OpenStackMachineTemplate" }}
       kind: OpenStackMachineTemplate
       name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def | include "OpenStackMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
 {{ else if eq $machine_deployment_def.infra_provider "capv" }}
-      apiVersion: {{ $envAll.Values.apiVersions.VSphereMachineTemplate }}
+      apiVersion: {{ include "getApiVersion" "VSphereMachineTemplate" }}
       kind: VSphereMachineTemplate
       name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.capv | include "VSphereMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
 {{ else if eq $machine_deployment_def.infra_provider "capm3" }}
-      apiVersion: {{ $envAll.Values.apiVersions.Metal3MachineTemplate }}
+      apiVersion: {{ include "getApiVersion" "Metal3MachineTemplate" }}
       kind: Metal3MachineTemplate
       name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.capm3 | include "Metal3MachineTemplateSpec-MD" | include "Metal3MachineTemplateSpec-remove-url-hostname" | sha1sum | trunc 10 }}
 {{ end }}

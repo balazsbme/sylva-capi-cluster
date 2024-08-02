@@ -333,6 +333,18 @@ For this reason, the chart structure does come with a certain level of complexit
 ![sylva-capi-cluster chart cp](docs/img/sylva-capi-cluster-cp.drawio.png)
 ![sylva-capi-cluster chart md](docs/img/sylva-capi-cluster-md.drawio.png)
 
+### Library dependency
+
+This chart depends of Sylva library where some Sylva generic named templates are stored.
+
+To be able to run local helm template command, you need to update dependencies with
+
+```
+helm dependencies update .
+```
+
+For details information about sylva-library please refer to [Readme.md](https://gitlab.com/sylva-projects/sylva-elements/helm-charts/sylva-library/-/blob/main/README.md?ref_type=heads)
+
 ### The values override structure
 
 When writing this chart we had in mind the ability to override at multiple levels and thus we ended up with the following types of values:
