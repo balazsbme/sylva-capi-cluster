@@ -529,7 +529,10 @@ Notes:
 {{- $bootstrap_provider := index . 1 -}}
 {{- $node_type := index . 2 -}}
 
-  {{- if (eq $infra_provider "capm3") }}
+  {{- if and (eq $infra_provider "capm3") (eq .Values.agent_config_format "ignition") }}
+sylva_longhorn_disks_base64e=$(grep -oP "(?<=\"sylva_longhorn_disks\": \")[a-zA-Z0-9=]*(?=\")" /mnt/openstack/latest/meta_data.json)
+sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
+  {{- else if (eq $infra_provider "capm3")}}
 sylva_longhorn_disks_base64e="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"
 sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
   {{- else if (not (eq $infra_provider "capd")) }}
