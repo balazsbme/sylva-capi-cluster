@@ -80,7 +80,7 @@ preRKE2Commands:
   - |
     export PROVIDER_ID=$(grep -oP "(?<=\"providerid\": \")[a-z0-9\-/]*(?=\")" /mnt/openstack/latest/meta_data.json)
   - |
-    export NODENAME==$(grep -oP "(?<=\"name\": \")[a-z0-9\-/]*(?=\")" /mnt/openstack/latest/meta_data.json)
+    export NODENAME=$(grep -oP "(?<=\"name\": \")[a-z0-9\-/]*(?=\")" /mnt/openstack/latest/meta_data.json)
   - |
     export DNS_SERVERS=$(cat /mnt/openstack/latest/network_data.json | tr '{}' '\n'| grep '\"server\"'| sed 's/.*\"server\": \(.*\)\"/\1/' | tr -d '[]"')
   - 'sed -i "s/NETCONFIG_DNS_STATIC_SERVERS=.*/NETCONFIG_DNS_STATIC_SERVERS=\"${DNS_SERVERS}\"/" /etc/sysconfig/network/config'
