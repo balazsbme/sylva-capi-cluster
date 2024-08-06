@@ -29,7 +29,7 @@ data:
     {{- end }}
 {{- end }}
 ---
-apiVersion: {{ .Values.apiVersions.AgentControlPlane }}
+apiVersion: {{ include "getApiVersion" "AgentControlPlane" }}
 kind: AgentControlPlane
 metadata:
   {{- if .Values.prevent_deletion }}

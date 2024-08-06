@@ -28,7 +28,7 @@ spec:
     apiVersion: {{ include "getApiVersion" "RKE2ControlPlane" }}
     kind: RKE2ControlPlane
 {{ else if eq .Values.capi_providers.bootstrap_provider "cabpob" }}
-    apiVersion: {{ .Values.apiVersions.AgentControlPlane }}
+    apiVersion: {{ include "getApiVersion" "AgentControlPlane" }}
     kind: AgentControlPlane
 {{ end }}
     name: {{ .Values.name }}-control-plane
