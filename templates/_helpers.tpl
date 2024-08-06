@@ -640,7 +640,7 @@ usage:
 {{- $args := . | default dict -}}
 {{- $quotedArgs := dict -}}
 {{- range $key, $value := $args }}
-  {{- if or (kindIs "int" $value) (kindIs "bool" $value) }}
+  {{- if or (kindIs "float64" $value) (kindIs "int64" $value) (kindIs "bool" $value) }}
     {{- $quotedArgs = set $quotedArgs $key (quote $value) }}
   {{- else if kindIs "string" $value }}
     {{- $quotedArgs = set $quotedArgs $key $value }}
@@ -648,7 +648,7 @@ usage:
     {{- $joinedList := join "," $value }}
     {{- $quotedArgs = set $quotedArgs $key $joinedList }}
   {{- else }}
-    {{- fail "Nested dictionaries or unsupported types are not allowed" }}
+    {{- fail (printf "Type '%s' of the value in key '%s' is not allowed" (typeOf $value) $key) }}
   {{- end }}
 {{- end }}
 {{- $quotedArgs | toYaml }}
