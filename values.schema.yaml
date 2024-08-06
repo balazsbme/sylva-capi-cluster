@@ -1861,9 +1861,9 @@ allOf:
           baremetal_hosts:  # -------------------------------
             minProperties: 1
           control_plane: # -------------------------------
-             properties:
-               capm3:  # -------------------------------
-                 $ref: "#/$defs/capm3-machine"
+            properties:
+              capm3:  # -------------------------------
+                $ref: "#/$defs/capm3-machine"
       else:
         properties:
           capm3:
