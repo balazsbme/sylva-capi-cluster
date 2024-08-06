@@ -28,7 +28,6 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   replicas: {{ ternary "1" .Values.control_plane_replicas (eq .Values.capi_providers.infra_provider "capd") }}
-  nodeDrainTimeout: 5m
   infrastructureRef:
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
     apiVersion: {{ include "getApiVersion" "DockerMachineTemplate" }}
