@@ -27,7 +27,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `cluster_primary_interfaces` | list, (only for capm3) will default to [control_plane.capm3.primary_pool_interface] | `[]` |
 | `cluster_api_cert_extra_SANs` | (optional) list of extra subjectAltNames to be added to cluster api endpoint certificate, useful if you want to access the api through a NAT or reverse-proxy | `[]` |
 | `mgmt_cluster_ip` | management cluster external IP | `"11.11.11.11"` |
-| `use_custom_rancher_dns_resolver` | boolean - if true use csutom DNS config for Rancher domain (see `rancher_dns_resolver` and `rancher_domain`) | `false` |
+| `use_custom_rancher_dns_resolver` | boolean - if true use custom DNS config for Rancher domain (see `rancher_dns_resolver` and `rancher_domain`) | `false` |
 | `rancher_dns_resolver` | DNS resolver which should be used to resolve Rancher FQDN if `use_custom_rancher_dns_resolver`. Default to `mgmt_cluster_ip` | `""` |
 | `rancher_domain` | management cluster external domain, for defining the DNS client | `"sylva"` |
 | `metallb_helm_oci_url` | OCI registry endpoint for MetalLB chart used in RKE2 deployments; leave it unset/empty for non-OCI based deployments (with Internet access) | `"oci://replace_me"` |
