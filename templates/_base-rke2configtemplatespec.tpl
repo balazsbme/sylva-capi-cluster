@@ -56,6 +56,8 @@ preRKE2Commands:
   {{- if ne $envAll.Values.agent_config_format "ignition" }}
   {{- include "rke2-alias-commands" (tuple "md") | nindent 2 }}
   - | {{ include "kernel-inotify-limits" $envAll | nindent 4 }}
+  {{- else }}
+  - alias kubectl="KUBECONFIG=/var/lib/rancher/rke2/agent/kubelet.kubeconfig /var/lib/rancher/rke2/bin/kubectl"
   {{- end }}
   {{/*
   Verify if the local binaries are the same version as the requested one

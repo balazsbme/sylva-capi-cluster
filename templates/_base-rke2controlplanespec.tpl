@@ -56,6 +56,8 @@ preRKE2Commands:
   {{- if ne .Values.agent_config_format "ignition" }}
   - | {{ include "kernel-inotify-limits" . | nindent 4 }}
   {{- include "rke2-alias-commands" (tuple "cp") | nindent 2 }}
+  {{- else }}
+  - alias kubectl="KUBECONFIG=/etc/rancher/rke2/rke2.yaml /var/lib/rancher/rke2/bin/kubectl"
   {{- end }}
   {{/*
   Verify if the local binaries are the same version as the requested one and delete the installer if they are not
