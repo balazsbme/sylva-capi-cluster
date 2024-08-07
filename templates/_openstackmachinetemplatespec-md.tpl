@@ -113,4 +113,8 @@ rootVolume:
   sizeGiB: {{ (mergeOverwrite (deepCopy $envAll.Values.capo.rootVolume) ($machine_capo_specs.rootVolume | default dict)).diskSize | int }}
   type: {{ (mergeOverwrite (deepCopy $envAll.Values.capo.rootVolume) ($machine_capo_specs.rootVolume | default dict)).volumeType }}
 {{- end }}
+{{- if (or $envAll.Values.capo.additionalBlockDevices $machine_capo_specs.additionalBlockDevices) }}
+additionalBlockDevices:
+{{- concat ($envAll.Values.capo.additionalBlockDevices | default list) ($machine_capo_specs.additionalBlockDevices | default list) | toYaml | nindent 2 }}
+{{- end }}
 {{- end -}}

@@ -3,6 +3,7 @@
 {{- $machine_kubelet_extra_args := index . 1 -}}
 {{- $machine_additional_files := index . 2 -}}
 {{- $machine_infra_provider := index . 3 -}}
+{{- $machine_deployment_def := index . 4 -}}
 
 joinConfiguration:
   nodeRegistration:
@@ -16,6 +17,9 @@ preKubeadmCommands:
   - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
   - | {{ include "kernel-inotify-limits" $envAll | nindent 4 }}
   - | {{ include "containerd-config.toml-registry-config" $envAll | nindent 4 }}
+  {{- if $envAll.Values.enable_longhorn }}
+  - | {{ tuple $machine_infra_provider (mergeOverwrite (deepCopy $envAll.Values.capo) (deepCopy $machine_deployment_def.capo)) | include "shell-longhorn-mounts" | nindent 4 }}
+  {{- end }}
 files:
 {{- $kubeadmctfiles := list -}}
 {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") -}}
@@ -38,6 +42,6 @@ files:
 postKubeadmCommands:
   - set -e
   {{- if $envAll.Values.enable_longhorn }}
-  - | {{ tuple $machine_infra_provider "cabpk" "md" | include "shell-longhorn-node-metadata" | nindent 4 }}
+  - | {{ tuple $machine_infra_provider "cabpk" "md" (mergeOverwrite (deepCopy $envAll.Values.capo) (deepCopy $machine_deployment_def.capo)) | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}
 {{- end }}

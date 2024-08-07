@@ -101,8 +101,6 @@ ntp: {}
 preKubeadmCommands:
   - hostname {{`"{{ ds.meta_data.local_hostname }}"`}}
   - | {{ tuple "false" .Values.capm3.dns_servers | include "shell-opensuse-dns" | nindent 4 }}
-  {{- if .Values.enable_longhorn }}
-  - | {{ include "shell-longhorn-mounts" . | nindent 4 }}
   {{- end }}
 files: []
 postKubeadmCommands: []

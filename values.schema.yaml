@@ -343,6 +343,12 @@ $defs:
           volumeType:  # -------------------------------
             type: string
 
+      additionalBlockDevices:  # -------------------------------
+        type: array
+
+      default_longhorn_disks_config:  # -------------------------------
+        type: string
+
   capo-network-interfaces:
     type: object
     additionalProperties: false

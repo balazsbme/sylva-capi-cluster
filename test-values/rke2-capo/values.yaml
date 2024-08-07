@@ -25,6 +25,16 @@ capo:
         region_name: RegionOne
         verify: false
   resources_tag: my-tag
+  additionalBlockDevices:
+  - name: storage1
+    sizeGiB: 20
+    storage:
+      type: Volume
+      volume:
+        availabilityZone:
+          name: az0
+        type: ssd
+  default_longhorn_disks_config: '[{ "path":"/var/longhorn/disks/disk_by-path_pci-0000:00:05.0", "allowScheduling":true, "tags":[ "ssd", "fast" ]}, { "path":"/var/longhorn/disks/disk_by-path_pci-0000:00:06.0", "allowScheduling":true, "tags":[ "ssd", "fast" ]}]'
 
 control_plane:
   capo:
@@ -32,6 +42,17 @@ control_plane:
     - capo-cluster-security-group-ctrl-plane
     - common_security_group_name
     server_group_id: 2af435f0-e4a4-4584-af7f-1034ae87b008
+    additionalBlockDevices:
+    - name: storage2
+      sizeGiB: 30
+      storage:
+        type: Volume
+        volume:
+          availabilityZone:
+            name: az0
+          type: ssd
+
+enable_longhorn: true
 
 # kubernetes version to be used
 k8s_version: v1.26.9+rke2r1 # add "+rke2r1" for cabpr (RKE2) clusters
@@ -53,6 +74,15 @@ machine_deployment_default:
     - capo-cluster-security-group-workers
     - common_security_group_name
     server_group_id: 7fb8d72f-f25c-4ada-ab49-9a4fba4b6d91
+    additionalBlockDevices:
+    - name: storage3
+      sizeGiB: 40
+      storage:
+        type: Volume
+        volume:
+          availabilityZone:
+            name: az0
+          type: ssd
 
 machine_deployments:
   md0:

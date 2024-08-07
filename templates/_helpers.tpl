@@ -104,10 +104,15 @@ to avoid useless node rolling upgrade after pivot, see https://gitlab.com/sylva-
 
 
 {{- define "shell-longhorn-mounts" -}}
+{{- $infra_provider := index . 0 -}}
+{{- $def := index . 1 -}}
+{{- if (eq $infra_provider "capm3") }}
 # handle longhorn disk mounts defined via Metal3DataTemplate based on BareMetalHost annotations
 sylva_longhorn_disks_base64e="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"
 sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
-
+{{- else if (eq $infra_provider "capo") }}
+sylva_longhorn_disks='{{$def.default_longhorn_disks_config}}'
+{{- end }}
 if [ -n "$sylva_longhorn_disks" ] ; then
   echo "processing Longhorn disk mounts defined by sylvaproject.org/default-longhorn-disks-config BMH annotation"
   disk_mount_paths=$(echo "$sylva_longhorn_disks" | jq -r '.[].path')
@@ -531,11 +536,12 @@ Result:
 
     sylva_longhorn_disks_base64e="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"  # only for capm3
     sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)    # only for capm3
+    sylva_longhorn_disks='{{$def.default_longhorn_disks_config}}'  # only for capo 
     kubectl annotate node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"
     kubectl label node $(hostname) node.longhorn.io/create-default-disk=config  # only for cabpk
 
 Notes:
-- the $sylva_longhorn_disks contents varies depending on the infra_provider, at this time it's only implemented for CAPM3
+- the $sylva_longhorn_disks contents varies depending on the infra_provider, at this time it's only implemented for CAPM3 and CAPO
 
 - for CABPR CP nodes to run `kubectl` during cloud-init (/var/lib/cloud/instance/scripts/runcmd) we use:
     /var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml annotate node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"
@@ -554,10 +560,13 @@ Notes:
 {{- $infra_provider := index . 0 -}}
 {{- $bootstrap_provider := index . 1 -}}
 {{- $node_type := index . 2 -}}
+{{- $def := index . 3 -}}
 
   {{- if (eq $infra_provider "capm3") }}
 sylva_longhorn_disks_base64e="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"
 sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
+  {{- else if (eq $infra_provider "capo") }}
+sylva_longhorn_disks='{{$def.default_longhorn_disks_config}}'
   {{- else if (not (eq $infra_provider "capd")) }}
 sylva_longhorn_disks="{{ printf "Not implemented for %s, please add storage devices, mount them and annotate node manually" (upper $infra_provider) }}"
   {{- else if (eq $infra_provider "capd") }}

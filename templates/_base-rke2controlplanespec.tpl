@@ -43,6 +43,9 @@ preRKE2Commands:
   - export HTTPS_PROXY={{ .Values.proxies.https_proxy }}
   - export NO_PROXY={{ .Values.proxies.no_proxy }}
   {{- end }}
+  {{- if .Values.enable_longhorn }}
+  - | {{ tuple .Values.capi_providers.infra_provider (mergeOverwrite (deepCopy .Values.capo) (deepCopy .Values.control_plane.capo)) | include "shell-longhorn-mounts" | nindent 4 }}
+  {{- end }}
   {{- include "rke2-alias-commands" (tuple "cp") | nindent 2 }}
   {{/*
   Verify if the local binaries are the same version as the requested one and delete the installer if they are not
@@ -85,6 +88,6 @@ files:
 postRKE2Commands:
   - set -e
   {{- if .Values.enable_longhorn }}
-  - | {{ tuple .Values.capi_providers.infra_provider "cabpr" "cp" | include "shell-longhorn-node-metadata" | nindent 4 }}
+  - | {{ tuple .Values.capi_providers.infra_provider "cabpr" "cp" (mergeOverwrite (deepCopy .Values.capo) (deepCopy .Values.control_plane.capo)) | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}
 {{- end }}
