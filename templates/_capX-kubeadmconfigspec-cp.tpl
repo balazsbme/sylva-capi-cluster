@@ -42,7 +42,12 @@ clusterConfiguration:
       []
       {{- end }}
 ntp: {}
-preKubeadmCommands: []
+preKubeadmCommands:
+  {{- if .Values.use_custom_rancher_dns_resolver }}
+  - | {{ tuple "false" (include "rancher_dns_resolver" .) | include "shell-opensuse-dns" | nindent 4 }}
+  {{- else }}
+  - | {{ tuple "true" "_unused_" | include "shell-opensuse-dns" | nindent 4 }}
+  {{- end }}
 files: []
 users: []
 {{- end }}
@@ -104,6 +109,11 @@ preKubeadmCommands:
   - | {{ include "shell-longhorn-mounts" . | nindent 4 }}
   {{- end }}
 files: []
-postKubeadmCommands: []
+postKubeadmCommands:
+  {{- if .Values.use_custom_rancher_dns_resolver }}
+  - | {{ tuple "false" (include "rancher_dns_resolver" .) | include "shell-opensuse-dns" | nindent 4 }}
+  {{- else }}
+  - | {{ tuple "false" .Values.capm3.dns_servers | include "shell-opensuse-dns" | nindent 4 }}
+  {{- end }}
 users: []
 {{- end }}
