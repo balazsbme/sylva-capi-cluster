@@ -525,12 +525,17 @@ Notes:
 
 */}}
 {{- define "shell-longhorn-node-metadata" -}}
-{{- $infra_provider := index . 0 -}}
-{{- $bootstrap_provider := index . 1 -}}
-{{- $node_type := index . 2 -}}
+{{- $envAll := index . 0 }}
+{{- $infra_provider := index . 1 -}}
+{{- $bootstrap_provider := index . 2 -}}
+{{- $node_type := index . 3 -}}
 
   {{- if (eq $infra_provider "capm3") }}
+    {{- if eq $envAll.Values.agent_config_format "ignition" }}
+sylva_longhorn_disks_base64e=$(grep -oP "(?<=\"sylva_longhorn_disks\": \")[a-zA-Z0-9=]*(?=\")" /mnt/openstack/latest/meta_data.json)
+    {{- else }}
 sylva_longhorn_disks_base64e="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"
+    {{- end }}
 sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
   {{- else if (not (eq $infra_provider "capd")) }}
 sylva_longhorn_disks="{{ printf "Not implemented for %s, please add storage devices, mount them and annotate node manually" (upper $infra_provider) }}"

@@ -57,6 +57,7 @@ preRKE2Commands:
   - | {{ include "kernel-inotify-limits" . | nindent 4 }}
   {{- include "rke2-alias-commands" (tuple "cp") | nindent 2 }}
   {{- else }}
+  - shopt -s expand_aliases
   - alias kubectl="KUBECONFIG=/etc/rancher/rke2/rke2.yaml /var/lib/rancher/rke2/bin/kubectl"
   {{- end }}
   {{/*
@@ -103,6 +104,6 @@ files:
 postRKE2Commands:
   - set -e
   {{- if .Values.enable_longhorn }}
-  - | {{ tuple .Values.capi_providers.infra_provider "cabpr" "cp" | include "shell-longhorn-node-metadata" | nindent 4 }}
+  - | {{ tuple . .Values.capi_providers.infra_provider "cabpr" "cp" | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}
 {{- end }}
