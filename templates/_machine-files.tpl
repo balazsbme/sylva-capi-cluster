@@ -299,9 +299,10 @@ Create the Kubernetes manifest for RKE2 VIP .yaml file
 {{- end }}
 
 {{/*
-Create the resolv.conf file
+Create the resolv.conf/dnsmasq config files
 */}}
 {{- define "resolv_conf" -}}
+{{- if ne .Values.agent_config_format "ignition" }}
 {{- if eq .Values.capi_providers.infra_provider "capd" }}
 - path: /etc/resolv.conf
   owner: root
@@ -314,6 +315,18 @@ Create the resolv.conf file
     [Resolve]
     DNS={{ include "rancher_dns_resolver" . }}
     Domains=~{{ .Values.rancher_domain }}
+{{- end }}
+{{- else }}
+- path: /etc/NetworkManager/conf.d/00-use-dnsmasq.conf
+  content: |
+    [main]
+    dns=dnsmasq
+- path: /etc/NetworkManager/dnsmasq.d/00-{{ .Values.rancher_domain }}.conf
+  content: |
+    server=/{{ .Values.rancher_domain }}/{{ include "rancher_dns_resolver" . }}
+- path: /etc/NetworkManager/dnsmasq.d/01-hosts.conf
+  content: |
+    addn-hosts=/etc/hosts
 {{- end }}
 {{- end }}
 
