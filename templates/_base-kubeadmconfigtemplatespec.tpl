@@ -11,7 +11,7 @@ ntp: {{ $envAll.Values.ntp | toYaml | nindent 2 }}
 preKubeadmCommands:
   - set -e
   {{- if and (not (eq $machine_infra_provider "capd")) $envAll.Values.use_custom_rancher_dns_resolver }}
-  - systemctl restart systemd-resolved
+  - | {{ include "shell-ubuntu-dns" $envAll | nindent 4 }}
   {{- end }}
   - | {{- include "kubeadm-alias-commands" (tuple "md") | nindent 2 }}
   - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
