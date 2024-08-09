@@ -41,7 +41,7 @@ preRKE2Commands:
   - | {{ tuple $envAll $machine_node_class | include "get_node_class_grub_command" | nindent 4 }}
   - | {{ include "kernel-inotify-limits" $envAll | nindent 4 }}
   {{- if and (not (eq $machine_infra_provider "capd")) $envAll.Values.use_custom_rancher_dns_resolver }}
-  - systemctl restart systemd-resolved
+  - | {{ include "shell-ubuntu-dns" $envAll | nindent 4 }}
   {{- end }}
   {{- if $envAll.Values.proxies.http_proxy }}
   - export HTTP_PROXY={{ $envAll.Values.proxies.http_proxy }}
