@@ -32,7 +32,7 @@ usage: |
 
   Inside XMachineTemplate-MD named template:
     {{- range $machine_deployment_name, $machine_deployment_def := $envAll.Values.machine_deployments }}
-    apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
+    apiVersion: infrastructure.cluster.x-k8s.io/...
     kind: OpenStackMachineTemplate
     metadata:
       name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def | include "OpenStackMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
@@ -44,7 +44,7 @@ usage: |
 
 return: |
   Renders the machine_deployments.X.network_interfaces for what's needed in CAPO only:
-    apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
+    apiVersion: infrastructure.cluster.x-k8s.io/...
     kind: OpenStackMachineTemplate
     metadata:
       name: workload-cluster-md-md0-b042ca2f6f
