@@ -310,6 +310,9 @@ Create the resolv.conf/dnsmasq config files
     nameserver {{ include "rancher_dns_resolver" . }}
 {{- else }}
 - path: /etc/systemd/resolved.conf
+{{- if eq .Values.agent_config_format "ignition" }}
+  overwrite: true
+{{- end }}
   content: |
     [Resolve]
     DNS={{ include "rancher_dns_resolver" . }}
