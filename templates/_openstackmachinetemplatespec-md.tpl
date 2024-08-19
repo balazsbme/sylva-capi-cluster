@@ -52,10 +52,9 @@ return: |
     spec:
       template:
         spec:
-          cloudName: capo_cloud
           flavor: m1.large
           identityRef:
-            kind: Secret
+            cloudName: capo_cloud
             name: workload-cluster-capo-cloud-config
           image: Ubuntu 20.04 Pack
           sshKeyName: sylva
@@ -79,10 +78,9 @@ return: |
 {{- $machine_deployment_def := index . 2 -}}
 {{- $machine_network_interfaces := $machine_deployment_def.network_interfaces -}}
 {{- $machine_capo_specs := $machine_deployment_def.capo -}}
-cloudName: capo_cloud
 flavor: {{ pluck "flavor_name" $envAll.Values.capo $machine_capo_specs | last }}
 identityRef:
-  kind: Secret
+  cloudName: capo_cloud
   name: {{ $machine_capo_specs.identity_ref_secret.name }}
 {{ include "capo-image" (tuple $envAll (printf ".capo/.machine_deployment_default.capo/.machine_deployments.%s.capo" $machine_deployment_name) (mergeOverwrite (deepCopy $envAll.Values.capo) (deepCopy $machine_capo_specs))) }}
 sshKeyName: {{ $envAll.Values.capo.ssh_key_name }}

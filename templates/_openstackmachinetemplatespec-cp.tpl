@@ -1,8 +1,7 @@
 {{ define "OpenStackMachineTemplateSpec-CP" }}
-cloudName: capo_cloud
 flavor: {{ pluck "flavor_name" .Values.capo (.Values.control_plane.capo | default dict) | last }}
 identityRef:
-  kind: Secret
+  cloudName: capo_cloud
   name: {{ .Values.name }}-capo-cloud-config
 {{ include "capo-image" (tuple . ".capo/.control_plane.capo" (mergeOverwrite (deepCopy .Values.capo) (deepCopy .Values.control_plane.capo))) }}
 sshKeyName: {{ .Values.capo.ssh_key_name }}

@@ -66,13 +66,12 @@ metadata:
   name: {{ .Values.name }}
   namespace: {{ .Release.Namespace }}
 spec:
-  cloudName: capo_cloud
   externalNetworkId: {{ .Values.capo.network_id }}
   network:
     id: {{ .Values.capo.network_id }}
   apiServerFixedIP: {{ eq .Values.cluster_public_ip "" | ternary .Values.cluster_virtual_ip .Values.cluster_public_ip }}
   identityRef:
-    kind: Secret
+    cloudName: capo_cloud
     name: {{ .Values.name }}-capo-cloud-config
   managedSecurityGroups: true
   disableAPIServerFloatingIP: true
