@@ -984,26 +984,8 @@ properties:
         type: object
         additionalProperties: true
         properties:
-          wireguard_enabled:  # -------------------------------
-            type: boolean
-          autodetection_method:  # -------------------------------
+          helm_values:  # -------------------------------
             type: object
-            additionalProperties: false
-            properties:
-              kubernetes:
-                type: string
-                pattern: 'NodeInternalIP'
-              cidrs:
-                type: array
-                items:
-                  $ref: "#/$defs/ipv4-cidr"
-              canReach:
-                type: string
-                format: ipv4
-              interface:
-                type: string
-              skipInterface:
-                type: string
 
   capd:  # -------------------------------
     type: object

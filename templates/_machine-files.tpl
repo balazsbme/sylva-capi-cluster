@@ -420,43 +420,7 @@ enable wireguard, set mtu for capm3 clusters and configure the nodeAddressAutode
       namespace: kube-system
     spec:
       valuesContent: |-
-        tolerations:
-        - effect: NoExecute
-          key: node.kubernetes.io/not-ready
-          operator: Exists
-        - effect: NoSchedule
-          key: node.kubernetes.io/not-ready
-          operator: Exists
-        - effect: NoSchedule
-          key: node.cloudprovider.kubernetes.io/uninitialized
-          operator: Exists
-        global:
-          clusterCIDR: {{ .Values.cni.calico.clusterCIDR }}
-          clusterCIDRv4: {{ .Values.cni.calico.clusterCIDRv4 }}
-          serviceCIDR: {{ .Values.cni.calico.serviceCIDR }}
-          clusterDNS: {{ .Values.cni.calico.clusterDNS }} 
-          clusterDomain: cluster.local
-          rke2DataDir: /var/lib/rancher/rke2
-
-        {{- if .Values.cni.calico.wireguard_enabled }}
-        felixConfiguration:
-          wireguardEnabled: true
-        {{- end }}
-        installation:
-          controlPlaneTolerations:
-            - key: "node.cloudprovider.kubernetes.io/uninitialized"
-              effect: "NoSchedule"
-              value: "true"
-          calicoNetwork:
-        {{- if .Values.capi_providers.infra_provider | eq "capm3" }}
-            mtu: {{ .Values.capm3.network_interfaces.mtu }}
-        {{- end }}
-            nodeAddressAutodetectionV4:
-              {{- if .Values.cni.calico.autodetection_method }}
-              {{ .Values.cni.calico.autodetection_method | toYaml }}
-              {{ else }}
-               canReach: {{ not (empty .Values.mgmt_cluster_ip) | ternary .Values.mgmt_cluster_ip .Values.cluster_virtual_ip }}
-              {{- end }}
+        {{ .Values.cni.calico.helm_values | toYaml | nindent 8 }}
 {{- end }}
 
 {{/*
