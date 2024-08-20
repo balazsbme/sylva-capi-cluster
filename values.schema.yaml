@@ -208,6 +208,22 @@ $defs:
               type: array
               items:
                 type: string
+  update-strategy:  # -------------------------------
+    type: object
+    additionalProperties: false
+    properties:
+      type:  # -------------------------------
+        type: string
+        enum:
+          - RollingUpdate
+          - Recreate
+      rollingUpdate:  # -------------------------------
+        type: object
+        properties:
+          maxSurge:  # -------------------------------
+            type: integer
+            enum: [0, 1]
+
 
   bootstrap-additional-commands:
     type: object
@@ -741,6 +757,10 @@ $defs:
 
       machine_deployment_spec:  # -------------------------------
         type: "object"
+        properties:
+          strategy:  # -------------------------------
+            $ref: "#/$defs/update-strategy"
+
 
       node_class:  # -------------------------------
         type: string
@@ -1460,18 +1480,7 @@ properties:
         type: object
 
       rolloutStrategy:  # -------------------------------
-        type: object
-        additionalProperties: false
-        properties:
-          type:  # -------------------------------
-            type: string
-          rollingUpdate:  # -------------------------------
-            type: object
-            properties:
-              maxSurge:  # -------------------------------
-                type: integer
-                minimum: 0
-                maximum: 1
+        $ref: "#/$defs/update-strategy"
 
       node_class:  # -------------------------------
         type: string
