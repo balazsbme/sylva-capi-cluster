@@ -560,6 +560,7 @@ Create a script to install the CNI manifests and Metallb
         echo "Applying Metallb resources"
         $kubectl apply -f /opt/rke2/sylva-manifests/metallb-resources.yaml
         {{- if .Values.metallb.bgp_lbs }}
+        echo "Setting up MetalLB BGP sessions"
         $kubectl apply -f /opt/rke2/sylva-manifests/metallb-l3.yaml
         {{- end }}
         echo "Creating kubernetes-vip service"
