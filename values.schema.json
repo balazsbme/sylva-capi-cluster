@@ -208,6 +208,31 @@
         }
       }
     },
+    "update-strategy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "RollingUpdate",
+            "Recreate"
+          ]
+        },
+        "rollingUpdate": {
+          "type": "object",
+          "properties": {
+            "maxSurge": {
+              "type": "integer",
+              "enum": [
+                0,
+                1
+              ]
+            }
+          }
+        }
+      }
+    },
     "bootstrap-additional-commands": {
       "type": "object",
       "additionalProperties": false,
@@ -951,7 +976,12 @@
       "additionalProperties": false,
       "properties": {
         "machine_deployment_spec": {
-          "type": "object"
+          "type": "object",
+          "properties": {
+            "strategy": {
+              "$ref": "#/$defs/update-strategy"
+            }
+          }
         },
         "node_class": {
           "type": "string"
@@ -1973,23 +2003,7 @@
           "type": "object"
         },
         "rolloutStrategy": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "type": {
-              "type": "string"
-            },
-            "rollingUpdate": {
-              "type": "object",
-              "properties": {
-                "maxSurge": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 1
-                }
-              }
-            }
-          }
+          "$ref": "#/$defs/update-strategy"
         },
         "node_class": {
           "type": "string"
