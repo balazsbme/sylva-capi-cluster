@@ -42,30 +42,11 @@ spec:
   replicas: {{ .Values.control_plane_replicas }}
   version: {{ .Values.okd.version }}
   machineTemplate:
-{{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") }}
-    metadata:
-      labels:
-        health-check: control-plane
-{{- end }}
     infrastructureRef:
       namespace: {{ .Release.Namespace }}
-{{- if eq .Values.capi_providers.infra_provider "capd" }}
-      apiVersion: {{ include "getApiVersion" "DockerMachineTemplate" }}
-      kind: DockerMachineTemplate
-      name: {{ .Values.name }}-cp-{{ include "DockerMachineTemplateSpec" . | sha1sum | trunc 10 }}
-{{- else if eq .Values.capi_providers.infra_provider "capo" }}
-      apiVersion: {{ include "getApiVersion" "OpenStackMachineTemplate" }}
-      kind: OpenStackMachineTemplate
-      name: {{ .Values.name }}-cp-{{ include "OpenStackMachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
-{{- else if eq .Values.capi_providers.infra_provider "capv" }}
-      apiVersion: {{ include "getApiVersion" "VSphereMachineTemplate" }}
-      kind: VSphereMachineTemplate
-      name: {{ .Values.name }}-cp-{{ include "VSphereMachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
-{{- else if eq .Values.capi_providers.infra_provider "capm3" }}
       apiVersion: {{ include "getApiVersion" "Metal3MachineTemplate" }}
       kind: Metal3MachineTemplate
       name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | include "Metal3MachineTemplateSpec-remove-url-hostname" | sha1sum | trunc 10 }}
-{{- end }}
   agentBootstrapConfigSpec:
     pullSecretRef:
       name: "pull-secret"
