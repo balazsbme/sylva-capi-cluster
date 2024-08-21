@@ -1694,7 +1694,7 @@
         }
       }
     },
-    "helm_version": {
+    "helm_versions": {
       "type": "object",
       "additionalProperties": false,
       "properties": {

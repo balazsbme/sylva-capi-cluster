@@ -60,7 +60,7 @@ helm_oci_url: # OCI registry endpoints for charts used in RKE2 deployments; leav
   metallb: ""
   calico-crd: ""
   calico: ""
-helm_version: # in practice this is overridden by sylva-core
+helm_versions: # in practice this is overridden by sylva-core
   metallb: "0.13.9"
   calico-crd: "v3.27.002"
   calico: "v3.27.002"

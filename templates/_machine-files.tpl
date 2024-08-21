@@ -138,7 +138,7 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         bootstrap: true
         chart: {{ .Values.helm_oci_url.metallb | default "metallb" }}
         repo: {{ empty .Values.helm_oci_url.metallb | ternary "https://metallb.github.io/metallb" "" }}
-        version: {{ .Values.helm_version.metallb }}
+        version: {{ .Values.helm_versions.metallb }}
         targetNamespace: metallb-system
         {{- if (or .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.metallb)  }}
         repoCA: |- {{ empty .Values.helm_extra_ca_certs.metallb | ternary .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.metallb | nindent 10 }}
@@ -379,7 +379,7 @@ Create Calico helm charts
       bootstrap: true
       chart: {{ index .Values.helm_oci_url "calico-crd" | default "rke2-calico-crd" }}
       repo: {{ empty (index .Values.helm_oci_url "calico-crd") | ternary "https://rke2-charts.rancher.io" "" }}
-      version: {{ index .Values.helm_version "calico-crd" }}
+      version: {{ index .Values.helm_versions "calico-crd" }}
       targetNamespace: kube-system
       {{- if (or .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.calico) }}
       repoCA: |- {{ empty .Values.helm_extra_ca_certs.calico | ternary .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.calico | nindent 10 }}
@@ -397,7 +397,7 @@ Create Calico helm charts
       bootstrap: true
       chart: {{ .Values.helm_oci_url.calico | default "rke2-calico" }}
       repo: {{ empty .Values.helm_oci_url.calico | ternary "https://rke2-charts.rancher.io" "" }}
-      version: {{ .Values.helm_version.calico }}
+      version: {{ .Values.helm_versions.calico }}
       targetNamespace: kube-system
       {{- if (or .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.calico) }}
       repoCA: |- {{ empty .Values.helm_extra_ca_certs.calico | ternary .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.calico | nindent 10 }}

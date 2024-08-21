@@ -1241,7 +1241,7 @@ properties:
           - pattern: "^oci://.*"
           - const: ""
 
-  helm_version:
+  helm_versions:
     type: object
     additionalProperties: false
     properties:
