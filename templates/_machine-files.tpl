@@ -308,7 +308,7 @@ Create the resolv.conf/dnsmasq config files
   permissions: "0644"
   content: |
     nameserver {{ include "rancher_dns_resolver" . }}
-{{- else }}
+{{- else if ne .Values.agent_config_format "ignition" }}
 - path: /etc/systemd/resolved.conf
 {{- if eq .Values.agent_config_format "ignition" }}
   overwrite: true

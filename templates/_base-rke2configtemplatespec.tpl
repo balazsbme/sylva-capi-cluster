@@ -64,6 +64,11 @@ preRKE2Commands:
   Verify if the local binaries are the same version as the requested one
   */}}
   - | {{- include "check-rke2-version" $envAll | nindent 4 }}
+  {{- if $envAll.Values.use_custom_rancher_dns_resolver }}
+  - echo "[Resolve]" | tee /etc/systemd/resolved.conf
+  - echo "DNS={{ include "rancher_dns_resolver" $envAll }}" | tee -a /etc/systemd/resolved.conf
+  - echo "Domains=~{{ $envAll.Values.rancher_domain }}" | tee -a /etc/systemd/resolved.conf
+  {{- end }}
 files:
 {{ $rke2ctfiles := list }}
 {{ $rke2ctfiles = include "rke2_config_toml" $envAll | append $rke2ctfiles -}}
