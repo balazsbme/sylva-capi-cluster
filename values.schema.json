@@ -828,49 +828,64 @@
         }
       }
     },
-    "longhorn-disk-config": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "path": {
-            "type": "string",
-            "if": {
-              "pattern": ".*/disk.*by.*"
-            },
-            "then": {
-              "pattern": "/var/longhorn/disks/disk_by-(uuid_|path_pci-).*"
-            },
-            "else": {
-              "pattern": "/var/longhorn/disks/((sd|vd)[a-z]|nvme[0-9]n[0-9])"
-            }
-          },
-          "storageReserved": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "allowScheduling": {
-            "type": "boolean"
-          },
-          "tags": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "path"
-        ]
-      }
-    },
     "baremetal-host": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "longhorn_disk_config": {
-          "$ref": "#/$defs/longhorn-disk-config"
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "diskDriver": {
+                "enum": [
+                  "",
+                  "auto",
+                  "aio"
+                ],
+                "type": "string"
+              },
+              "diskType": {
+                "enum": [
+                  "filesystem",
+                  "block"
+                ],
+                "type": "string"
+              },
+              "evictionRequested": {
+                "type": "boolean"
+              },
+              "path": {
+                "type": "string",
+                "if": {
+                  "pattern": ".*/disk.*by.*"
+                },
+                "then": {
+                  "pattern": "/var/longhorn/disks/disk_by-(uuid_|path_pci-).*"
+                },
+                "else": {
+                  "pattern": "/var/longhorn/disks/((sd|vd)[a-z]|nvme[0-9]n[0-9])"
+                }
+              },
+              "storageReserved": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "allowScheduling": {
+                "type": "boolean"
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
         },
         "credentials": {
           "type": "object",
