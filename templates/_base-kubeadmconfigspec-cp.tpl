@@ -21,7 +21,7 @@ clusterConfiguration: {}
 ntp: {{ .Values.ntp | toYaml | nindent 2 }}
 preKubeadmCommands:
   {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.use_custom_rancher_dns_resolver }}
-  - systemctl restart systemd-resolved
+  - | {{ include "shell-ubuntu-dns" . | nindent 4 }}
   {{- end }}
   - | {{- include "kubeadm-alias-commands" (tuple "cp") | nindent 2 }}
   - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
