@@ -512,3 +512,34 @@ Create the kubernetes audit policy file defined from  policy rules defines in us
     {{ .Values.audit_policies.rules | toYaml | trim | nindent 4 }}
 {{- end }}
 {{- end }}
+
+{{/*
+Configure kubeadm-kubelet-patch-file
+*/}}
+{{- define "kubeadm-kubelet-patch-file" }}
+- path: /etc/kubernetes/patches/kubeletconfiguration0+merge.json
+  owner: root:root
+  permissions: "0644"
+  content: |
+    {
+      "apiVersion": "kubelet.config.k8s.io/v1beta1",
+      "kind": "KubeletConfiguration",
+      "authentication": {
+        "anonymous": {
+          "enabled": true
+        }
+      }
+    }
+  initConfiguration:
+    nodeRegistration:
+      criSocket: unix:///var/run/containerd/containerd.sock
+    # Here we specify the directory that contains the patch files
+    patches:
+      directory: /etc/kubernetes/patches
+  joinConfiguration:
+    nodeRegistration:
+      criSocket: unix:///var/run/containerd/containerd.sock
+    # Here we specify the directory that contains the patch files
+    patches:
+      directory: /etc/kubernetes/patches
+{{- end }}
