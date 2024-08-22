@@ -335,15 +335,13 @@ For this reason, the chart structure does come with a certain level of complexit
 
 ### Library dependency
 
-This chart depends of Sylva library where some Sylva generic named templates are stored.
+This chart depends on [Sylva library](https://gitlab.com/sylva-projects/sylva-elements/helm-charts/sylva-library) where some Sylva generic named templates are maintained.
 
-To be able to run local helm template command, you need to update dependencies with
+To be able to run `helm template` command locally, you need to update dependencies with:
 
 ```
 helm dependencies update .
 ```
-
-For details information about sylva-library please refer to [Readme.md](https://gitlab.com/sylva-projects/sylva-elements/helm-charts/sylva-library/-/blob/main/README.md?ref_type=heads)
 
 ### The values override structure
 
