@@ -109,9 +109,9 @@ spec:
   identityRef:
     cloudName: capo_cloud
     name: {{ $machine_deployment_def.capo.identity_ref_secret }}
-  managedSecurityGroups: true
+  managedSecurityGroups:
+    allowAllInClusterTraffic: true
   disableAPIServerFloatingIP: true
-  allowAllInClusterTraffic: true
   tags:
   - {{ $envAll.Values.capo.resources_tag }}
 {{ if $envAll.Values.capo.control_plane_az }}

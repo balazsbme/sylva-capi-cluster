@@ -73,9 +73,9 @@ spec:
   identityRef:
     cloudName: capo_cloud
     name: {{ .Values.name }}-capo-cloud-config
-  managedSecurityGroups: true
+  managedSecurityGroups:
+    allowAllInClusterTraffic: true
   disableAPIServerFloatingIP: true
-  allowAllInClusterTraffic: true
   tags:
   - {{ .Values.capo.resources_tag }}
 {{ if .Values.capo.control_plane_az }}
