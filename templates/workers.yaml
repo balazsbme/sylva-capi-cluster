@@ -102,7 +102,8 @@ metadata:
   namespace: {{ $envAll.Release.Namespace }}
   labels: {{ $labels | toYaml | nindent 4 }}
 spec:
-  externalNetworkId: {{ $envAll.Values.capo.network_id }}
+  externalNetwork:
+    id: {{ $envAll.Values.capo.network_id }}
   network:
     id: {{ $envAll.Values.capo.network_id }}
   apiServerFixedIP: {{ eq $envAll.Values.cluster_public_ip "" | ternary $envAll.Values.cluster_virtual_ip $envAll.Values.cluster_public_ip }}
