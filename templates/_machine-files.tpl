@@ -29,8 +29,7 @@ Create the RKE2 containerd config .toml file
   encoding: base64
   # Template copied from https://github.com/k3s-io/k3s/blob/master/pkg/agent/templates/templates_linux.go
   # adapted to use /etc/containerd/registry.d directory for registry configuration (to be consistent with kubeadm)
-  content: |
-{{ .Files.Get "files/rke2.config.toml" | b64enc | indent 4 }}
+  content: {{ .Files.Get "files/rke2.config.toml" | b64enc }}
 {{- end }}
 
 {{/*
@@ -300,7 +299,7 @@ Create the Kubernetes manifest for RKE2 VIP .yaml file
 {{- end }}
 
 {{/*
-Create the resolv.conf file
+Create the resolv.conf/dnsmasq config files
 */}}
 {{- define "resolv_conf" -}}
 {{- if eq .Values.capi_providers.infra_provider "capd" }}
@@ -309,7 +308,7 @@ Create the resolv.conf file
   permissions: "0644"
   content: |
     nameserver {{ include "rancher_dns_resolver" . }}
-{{- else }}
+{{- else if ne .Values.agent_config_format "ignition" }}
 - path: /etc/systemd/resolved.conf
   content: |
     [Resolve]

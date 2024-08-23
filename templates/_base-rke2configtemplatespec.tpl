@@ -13,6 +13,9 @@
 {{- $machine_infra_provider := $machine_deployment_def.infra_provider -}}
 
 agentConfig:
+{{- if $envAll.Values.agent_config_format }}
+  format: {{ $envAll.Values.agent_config_format }}
+{{- end }}
 {{- if $envAll.Values.cis_profile }}
   cisProfile: {{ $envAll.Values.cis_profile }}
 {{- end }}
@@ -38,7 +41,6 @@ agentConfig:
   {{- end }}
 preRKE2Commands:
   - | {{ tuple $envAll $machine_node_class | include "get_node_class_grub_command" | nindent 4 }}
-  - | {{ include "kernel-inotify-limits" $envAll | nindent 4 }}
   {{- if and (not (eq $machine_infra_provider "capd")) $envAll.Values.use_custom_rancher_dns_resolver }}
   - | {{ include "shell-ubuntu-dns" $envAll | nindent 4 }}
   {{- end }}
@@ -47,11 +49,22 @@ preRKE2Commands:
   - export HTTPS_PROXY={{ $envAll.Values.proxies.https_proxy }}
   - export NO_PROXY={{ $envAll.Values.proxies.no_proxy }}
   {{- end }}
+  {{- if ne $envAll.Values.agent_config_format "ignition" }}
   {{- include "rke2-alias-commands" (tuple "md") | nindent 2 }}
+  - | {{ include "kernel-inotify-limits" $envAll | nindent 4 }}
+  {{- else }}
+  - shopt -s expand_aliases
+  - alias kubectl="KUBECONFIG=/var/lib/rancher/rke2/agent/kubelet.kubeconfig /var/lib/rancher/rke2/bin/kubectl"
+  {{- end }}
   {{/*
   Verify if the local binaries are the same version as the requested one
   */}}
   - | {{- include "check-rke2-version" $envAll | nindent 4 }}
+  {{- if $envAll.Values.use_custom_rancher_dns_resolver }}
+  - echo "[Resolve]" | tee /etc/systemd/resolved.conf
+  - echo "DNS={{ include "rancher_dns_resolver" $envAll }}" | tee -a /etc/systemd/resolved.conf
+  - echo "Domains=~{{ $envAll.Values.rancher_domain }}" | tee -a /etc/systemd/resolved.conf
+  {{- end }}
 files:
 {{ $rke2ctfiles := list }}
 {{ $rke2ctfiles = include "rke2_config_toml" $envAll | append $rke2ctfiles -}}
@@ -80,6 +93,6 @@ files:
 postRKE2Commands:
   - set -e
   {{- if $envAll.Values.enable_longhorn }}
-  - | {{ tuple $machine_infra_provider "cabpr" "md" | include "shell-longhorn-node-metadata" | nindent 4 }}
+  - | {{ tuple $envAll $machine_infra_provider "cabpr" "md" | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}
 {{- end }}

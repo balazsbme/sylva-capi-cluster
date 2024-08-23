@@ -233,6 +233,9 @@ baremetal_hosts: {}
 
 kubelet_extra_args:
   anonymous-auth: "false"
+
+agent_config_format: cloud-config
+
 rke2:
   additionalUserData:
     # strict: true # if true, warnings are treated as error when parsing config section

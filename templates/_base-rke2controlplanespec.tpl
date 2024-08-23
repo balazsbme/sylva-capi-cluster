@@ -3,6 +3,9 @@
 registrationMethod: address
 registrationAddress: {{ .Values.cluster_virtual_ip }}
 agentConfig:
+{{- if .Values.agent_config_format }}
+  format: {{ .Values.agent_config_format }}
+{{- end }}
 {{- if .Values.cis_profile }}
   cisProfile: {{ .Values.cis_profile }}
 {{- end }}
@@ -38,7 +41,6 @@ serverConfig:
   {{- end }}
 preRKE2Commands:
   - | {{ tuple . .Values.control_plane.node_class | include "get_node_class_grub_command" | nindent 4 }}
-  - | {{ include "kernel-inotify-limits" . | nindent 4 }}
   {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.use_custom_rancher_dns_resolver }}
   - | {{ include "shell-ubuntu-dns" . | nindent 4 }}
   {{- end }}
@@ -47,11 +49,22 @@ preRKE2Commands:
   - export HTTPS_PROXY={{ .Values.proxies.https_proxy }}
   - export NO_PROXY={{ .Values.proxies.no_proxy }}
   {{- end }}
+  {{- if ne .Values.agent_config_format "ignition" }}
+  - | {{ include "kernel-inotify-limits" . | nindent 4 }}
   {{- include "rke2-alias-commands" (tuple "cp") | nindent 2 }}
+  {{- else }}
+  - shopt -s expand_aliases
+  - alias kubectl="KUBECONFIG=/etc/rancher/rke2/rke2.yaml /var/lib/rancher/rke2/bin/kubectl"
+  {{- end }}
   {{/*
   Verify if the local binaries are the same version as the requested one and delete the installer if they are not
   */}}
   - | {{- include "check-rke2-version" . | nindent 4 }}
+  {{- if .Values.use_custom_rancher_dns_resolver }}
+  - echo "[Resolve]" | tee /etc/systemd/resolved.conf
+  - echo "DNS={{ include "rancher_dns_resolver" . }}" | tee -a /etc/systemd/resolved.conf
+  - echo "Domains=~{{ .Values.rancher_domain }}" | tee -a /etc/systemd/resolved.conf
+  {{- end }}
 files:
 {{ $rke2cpfiles := list }}
 {{- $rke2cpfiles = include "rke2-kubelet-config-file" (tuple . "kubelet_config_file_options" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | append $rke2cpfiles -}}
@@ -92,6 +105,6 @@ files:
 postRKE2Commands:
   - set -e
   {{- if .Values.enable_longhorn }}
-  - | {{ tuple .Values.capi_providers.infra_provider "cabpr" "cp" | include "shell-longhorn-node-metadata" | nindent 4 }}
+  - | {{ tuple . .Values.capi_providers.infra_provider "cabpr" "cp" | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}
 {{- end }}
