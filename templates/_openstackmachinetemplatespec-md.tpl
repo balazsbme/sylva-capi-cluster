@@ -58,7 +58,8 @@ return: |
             name: workload-cluster-capo-cloud-config
           image: Ubuntu 20.04 Pack
           sshKeyName: sylva
-          serverGroupID: foo
+          serverGroup:
+            id: foo
           securityGroups:
             - name: default
             - name: capo-cluster-security-group-worker
@@ -84,7 +85,8 @@ identityRef:
   name: {{ $machine_capo_specs.identity_ref_secret.name }}
 {{ include "capo-image" (tuple $envAll (printf ".capo/.machine_deployment_default.capo/.machine_deployments.%s.capo" $machine_deployment_name) (mergeOverwrite (deepCopy $envAll.Values.capo) (deepCopy $machine_capo_specs))) }}
 sshKeyName: {{ $envAll.Values.capo.ssh_key_name }}
-serverGroupID: {{ $machine_capo_specs.server_group_id | required "you need to set a Nova server group UUID in machine_deployment_defaults.capo.server_group_id or machine_deployment.xxxx.capo.server_group_id" }}
+serverGroup:
+  id: {{ $machine_capo_specs.server_group_id | required "you need to set a Nova server group UUID in machine_deployment_defaults.capo.server_group_id or machine_deployment.xxxx.capo.server_group_id" }}
 securityGroups:
 {{- range $machine_capo_specs.security_group_names }}
   - name: {{ . }}
