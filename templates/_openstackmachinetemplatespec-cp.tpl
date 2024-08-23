@@ -9,11 +9,13 @@ serverGroup:
   id: {{ .Values.control_plane.capo.server_group_id | required "you need to set a Nova server group UUID in control_plane.capo.server_group_id" }}
 securityGroups:
 {{- range .Values.control_plane.capo.security_group_names }}
-  - name: {{ . }}
+  - filter:
+      name: {{ . }}
 {{ end }}
 {{- if .Values.control_plane.capo.additional_security_group_names }}
 {{- range .Values.control_plane.capo.additional_security_group_names }}
-  - name: {{ . }}
+  - filter:
+      name: {{ . }}
 {{ end }}
 {{- end }}
 ports:
