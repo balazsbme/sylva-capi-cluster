@@ -42,11 +42,7 @@ agentConfig:
 preRKE2Commands:
   - | {{ tuple $envAll $machine_node_class | include "get_node_class_grub_command" | nindent 4 }}
   {{- if and (not (eq $machine_infra_provider "capd")) $envAll.Values.use_custom_rancher_dns_resolver }}
-  {{- if (ne $envAll.Values.agent_config_format "ignition") }}
-  - systemctl restart systemd-resolved
-  {{- else }}
-  - 'echo "{{ $envAll.Values.mgmt_cluster_ip }} rancher.{{ $envAll.Values.rancher_domain }}" | tee -a /etc/hosts'
-  {{- end }}
+  - | {{ include "shell-ubuntu-dns" $envAll | nindent 4 }}
   {{- end }}
   {{- if $envAll.Values.proxies.http_proxy }}
   - export HTTP_PROXY={{ $envAll.Values.proxies.http_proxy }}
