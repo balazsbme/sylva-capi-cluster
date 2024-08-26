@@ -1903,7 +1903,9 @@ allOf:
             - server
 
   ########## things we can enforce when infra_provider is capm3 ########
-
+  # NOTE: for OKD, the basic deploy mode is not to specify any values for networks or interfaces,
+  # so the network and interface schema check is skipped under ignition mode.
+  # The upcoming ignition support should consider this and continue to support this OKD deploy mode.
   - if:
       properties:
         capi_providers:
@@ -1914,7 +1916,7 @@ allOf:
       if:
         properties:
           agent_config_format:
-            const: "ignition-unspecified"
+            const: "ignition"
       then:
         properties:
           baremetal_hosts:  # -------------------------------

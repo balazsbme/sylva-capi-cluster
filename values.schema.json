@@ -2627,7 +2627,7 @@
         "if": {
           "properties": {
             "agent_config_format": {
-              "const": "ignition-unspecified"
+              "const": "ignition"
             }
           }
         },
