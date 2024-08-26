@@ -283,8 +283,7 @@ Usage:
 {{- define "shell-opensuse-dns" -}}
 {{- $assign_dns_from_dhcp := index . 0 -}}
 {{- $dns_servers:= index . 1 -}}
-if command -v lsb_release; then
-OS_DISTRIBUTOR=$(lsb_release -i | awk -F ' ' '{print $3}')
+OS_DISTRIBUTOR=$(grep PRETTY_NAME /etc/os-release | awk -F'[ "]' '{print $2}')
 if [ "${OS_DISTRIBUTOR}" = "openSUSE" ] || [ "${OS_DISTRIBUTOR}" = "SUSE" ]; then
   ASSIGN_DNS_FROM_DHCP={{ $assign_dns_from_dhcp }}
   # for SUSE OS, the NETCONFIG_DNS_STATIC_SERVERS needs to be of form "1.1.1.1 8.8.8.8 8.8.4.4" if more IPs are to be used
@@ -297,7 +296,6 @@ if [ "${OS_DISTRIBUTOR}" = "openSUSE" ] || [ "${OS_DISTRIBUTOR}" = "SUSE" ]; the
     sed -i "s/NETCONFIG_DNS_POLICY=.*/NETCONFIG_DNS_POLICY=${DNS_POLICY}/" /etc/sysconfig/network/config
     netconfig update -f
 fi
-fi
 {{- end -}}
 
 {{/*
@@ -308,7 +306,7 @@ Note: for SUSE OS, DNS configuration is handled by "shell-opensuse-dns" named te
 */}}
 {{- define "shell-ubuntu-dns" -}}
 
-OS_DISTRIBUTOR=$(lsb_release -i | awk -F ' ' '{print $3}')
+OS_DISTRIBUTOR=$(grep PRETTY_NAME /etc/os-release | awk -F'[ "]' '{print $2}')
 if [ "${OS_DISTRIBUTOR}" = "Ubuntu" ]; then
   systemctl restart systemd-resolved
 fi

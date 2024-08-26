@@ -60,11 +60,6 @@ preRKE2Commands:
   Verify if the local binaries are the same version as the requested one and delete the installer if they are not
   */}}
   - | {{- include "check-rke2-version" . | nindent 4 }}
-  {{- if .Values.use_custom_rancher_dns_resolver }}
-  - echo "[Resolve]" | tee /etc/systemd/resolved.conf
-  - echo "DNS={{ include "rancher_dns_resolver" . }}" | tee -a /etc/systemd/resolved.conf
-  - echo "Domains=~{{ .Values.rancher_domain }}" | tee -a /etc/systemd/resolved.conf
-  {{- end }}
 files:
 {{ $rke2cpfiles := list }}
 {{- $rke2cpfiles = include "rke2-kubelet-config-file" (tuple . "kubelet_config_file_options" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | append $rke2cpfiles -}}
