@@ -640,3 +640,34 @@ usage:
   {{/* return an empty string, which will evaluate as false */}}
   {{- end -}}
 {{- end -}}
+
+
+{{/*
+
+"quote-dict-values"
+
+A Helm template function used to iterate over a dictionary and quote each of its values, before returning it.
+
+usage:
+
+  tuple .Values.kubelet_extra_args | include "quote-dict-values"
+
+*/}}
+
+{{- define "quote-dict-values" -}}
+{{- $args := . | default dict -}}
+{{- $quotedArgs := dict -}}
+{{- range $key, $value := $args }}
+  {{- if or (kindIs "float64" $value) (kindIs "int64" $value) (kindIs "bool" $value) }}
+    {{- $quotedArgs = set $quotedArgs $key (quote $value) }}
+  {{- else if kindIs "string" $value }}
+    {{- $quotedArgs = set $quotedArgs $key $value }}
+  {{- else if kindIs "slice" $value }}
+    {{- $joinedList := join "," $value }}
+    {{- $quotedArgs = set $quotedArgs $key $joinedList }}
+  {{- else }}
+    {{- fail (printf "Type '%s' of the value in key '%s' is not allowed" (typeOf $value) $key) }}
+  {{- end }}
+{{- end }}
+{{- $quotedArgs | toYaml }}
+{{- end }}
