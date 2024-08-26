@@ -19,7 +19,7 @@ usage: |
         server_group_id: foo
         security_group_names:
         - capo-cluster-security-group-worker
-        additional_security_group_names: 
+        additional_security_group_names:
         - capo-cluster-security-group-worker
     :
     machine_deployments:
@@ -32,7 +32,7 @@ usage: |
 
   Inside XMachineTemplate-MD named template:
     {{- range $machine_deployment_name, $machine_deployment_def := $envAll.Values.machine_deployments }}
-    apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
+    apiVersion: infrastructure.cluster.x-k8s.io/...
     kind: OpenStackMachineTemplate
     metadata:
       name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def | include "OpenStackMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
@@ -44,7 +44,7 @@ usage: |
 
 return: |
   Renders the machine_deployments.X.network_interfaces for what's needed in CAPO only:
-    apiVersion: infrastructure.cluster.x-k8s.io/v1alpha5
+    apiVersion: infrastructure.cluster.x-k8s.io/...
     kind: OpenStackMachineTemplate
     metadata:
       name: workload-cluster-md-md0-b042ca2f6f
@@ -52,17 +52,19 @@ return: |
     spec:
       template:
         spec:
-          cloudName: capo_cloud
           flavor: m1.large
           identityRef:
-            kind: Secret
+            cloudName: capo_cloud
             name: workload-cluster-capo-cloud-config
           image: Ubuntu 20.04 Pack
           sshKeyName: sylva
-          serverGroupID: foo
+          serverGroup:
+            id: foo
           securityGroups:
-            - name: default
-            - name: capo-cluster-security-group-worker
+          - filter:
+              name: default
+          - filter:
+              name: capo-cluster-security-group-worker
           ports:
             - network:
                 id: 489b1587-4aa4-49b2-be56-62af67efa68f
@@ -79,21 +81,23 @@ return: |
 {{- $machine_deployment_def := index . 2 -}}
 {{- $machine_network_interfaces := $machine_deployment_def.network_interfaces -}}
 {{- $machine_capo_specs := $machine_deployment_def.capo -}}
-cloudName: capo_cloud
 flavor: {{ pluck "flavor_name" $envAll.Values.capo $machine_capo_specs | last }}
 identityRef:
-  kind: Secret
+  cloudName: capo_cloud
   name: {{ $machine_capo_specs.identity_ref_secret.name }}
 {{ include "capo-image" (tuple $envAll (printf ".capo/.machine_deployment_default.capo/.machine_deployments.%s.capo" $machine_deployment_name) (mergeOverwrite (deepCopy $envAll.Values.capo) (deepCopy $machine_capo_specs))) }}
 sshKeyName: {{ $envAll.Values.capo.ssh_key_name }}
-serverGroupID: {{ $machine_capo_specs.server_group_id | required "you need to set a Nova server group UUID in machine_deployment_defaults.capo.server_group_id or machine_deployment.xxxx.capo.server_group_id" }}
+serverGroup:
+  id: {{ $machine_capo_specs.server_group_id | required "you need to set a Nova server group UUID in machine_deployment_defaults.capo.server_group_id or machine_deployment.xxxx.capo.server_group_id" }}
 securityGroups:
 {{- range $machine_capo_specs.security_group_names }}
-  - name: {{ . }}
+  - filter:
+      name: {{ . }}
 {{ end }}
 {{- if $machine_capo_specs.additional_security_group_names }}
 {{- range $machine_capo_specs.additional_security_group_names }}
-  - name: {{ . }}
+  - filter:
+      name: {{ . }}
 {{ end }}
 {{- end }}
 ports:
@@ -106,7 +110,7 @@ ports:
 {{- end }}
 {{- if (or $envAll.Values.capo.rootVolume $machine_capo_specs.rootVolume) }}
 rootVolume:
-  diskSize: {{ (mergeOverwrite (deepCopy $envAll.Values.capo.rootVolume) ($machine_capo_specs.rootVolume | default dict)).diskSize | int }}
-  volumeType: {{ (mergeOverwrite (deepCopy $envAll.Values.capo.rootVolume) ($machine_capo_specs.rootVolume | default dict)).volumeType }}
+  sizeGiB: {{ (mergeOverwrite (deepCopy $envAll.Values.capo.rootVolume) ($machine_capo_specs.rootVolume | default dict)).diskSize | int }}
+  type: {{ (mergeOverwrite (deepCopy $envAll.Values.capo.rootVolume) ($machine_capo_specs.rootVolume | default dict)).volumeType }}
 {{- end }}
 {{- end -}}

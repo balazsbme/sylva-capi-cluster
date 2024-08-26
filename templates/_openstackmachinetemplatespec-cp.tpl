@@ -1,19 +1,21 @@
 {{ define "OpenStackMachineTemplateSpec-CP" }}
-cloudName: capo_cloud
 flavor: {{ pluck "flavor_name" .Values.capo (.Values.control_plane.capo | default dict) | last }}
 identityRef:
-  kind: Secret
+  cloudName: capo_cloud
   name: {{ .Values.name }}-capo-cloud-config
 {{ include "capo-image" (tuple . ".capo/.control_plane.capo" (mergeOverwrite (deepCopy .Values.capo) (deepCopy .Values.control_plane.capo))) }}
 sshKeyName: {{ .Values.capo.ssh_key_name }}
-serverGroupID: {{ .Values.control_plane.capo.server_group_id | required "you need to set a Nova server group UUID in control_plane.capo.server_group_id" }}
+serverGroup:
+  id: {{ .Values.control_plane.capo.server_group_id | required "you need to set a Nova server group UUID in control_plane.capo.server_group_id" }}
 securityGroups:
 {{- range .Values.control_plane.capo.security_group_names }}
-  - name: {{ . }}
+  - filter:
+      name: {{ . }}
 {{ end }}
 {{- if .Values.control_plane.capo.additional_security_group_names }}
 {{- range .Values.control_plane.capo.additional_security_group_names }}
-  - name: {{ . }}
+  - filter:
+      name: {{ . }}
 {{ end }}
 {{- end }}
 ports:
@@ -59,7 +61,7 @@ ports:
 {{- end }}
 {{ if (or .Values.capo.rootVolume .Values.control_plane.capo.rootVolume) }}
 rootVolume:
-  diskSize: {{ (mergeOverwrite (deepCopy .Values.capo.rootVolume) (.Values.control_plane.capo.rootVolume | default dict)).diskSize | int }}
-  volumeType: {{ (mergeOverwrite (deepCopy .Values.capo.rootVolume) (.Values.control_plane.capo.rootVolume | default dict)).volumeType }}
+  sizeGiB: {{ (mergeOverwrite (deepCopy .Values.capo.rootVolume) (.Values.control_plane.capo.rootVolume | default dict)).diskSize | int }}
+  type: {{ (mergeOverwrite (deepCopy .Values.capo.rootVolume) (.Values.control_plane.capo.rootVolume | default dict)).volumeType }}
 {{ end }}
 {{ end }}

@@ -355,15 +355,15 @@ rolloutStrategy: {{ $rolloutStrategy | toYaml | nindent 2 -}}
 {{/*
 capo-image
 
-Helper to produce the image/imageUUID specification for a CAPO OpenStackMachineTemplate.spec.template.spec
+Helper to produce the image.filter.name/image.id specification for a CAPO OpenStackMachineTemplate.spec.template.spec
 
 If reads a dict correponding to merging the different levels
 of .capo .control_plane.capo .machine_deployment_defaults.capo, .machine_deploymets.*.capo
-and produces either 'image' or 'imageUUID'.
+and produces either 'image.filter.name' or 'image.id'.
 
-- "imageUUID" is produced if the passed dict contains "image_key", in that case the UUID is read from .Values.os_images.<image_key>.openstack_glance_uuid
+- "image.id" is produced if the passed dict contains "image_key", in that case the ID is read from .Values.os_images.<image_key>.openstack_glance_uuid
   - an error is raised if ".Values.os_images" has no key equal to "image_key", or if the dict for that key has no "openstack_glance_uuid" key
-- or else "image" is produced if the passed dict contains "image_name"
+- or else "image.filter.name" is produced if the passed dict contains "image_name"
 - an error is raised if the dict contains none of these
 
 It is called, for instance:
@@ -374,11 +374,14 @@ It is called, for instance:
 
 which would produce:
 
-  image: my-image
+  image:
+    filter:
+      name: my-image
 
 or:
 
-  imageUUID: <openstack-image-uuid>
+  image:
+    id: <openstack-image-uuid>
 
 */}}
 {{- define "capo-image" -}}
@@ -388,15 +391,17 @@ or:
   {{- if and ($def.image_key | default "") ($def.image_name | default "") -}}
     {{- fail (printf "%s: both .image_key and .image_name are set or inherited, need to choose one (set the other to '')" $context) -}}
   {{- end -}}
-  {{- if ($def.image_key | default "") -}}
-    imageUUID: {{ $envAll.Values.os_images
-                    | dig $def.image_key ""
-                    | required (printf "%s: nothing in os_images for image_key %s" $context $def.image_key)
-                    | dig "openstack_glance_uuid" ""
-                    | required (printf "%s: no openstack_glance_uuid in os_images.%s" $context $def.image_key) -}}
-  {{- else -}}
-    image: {{ $def | dig "image_name" "" | required "%s: neither image_key or image_name was specified" -}}
-  {{- end -}}
+image:
+  {{ if ($def.image_key | default "") -}}
+  id: {{ $envAll.Values.os_images
+                | dig $def.image_key ""
+                | required (printf "%s: nothing in os_images for image_key %s" $context $def.image_key)
+                | dig "openstack_glance_uuid" ""
+                | required (printf "%s: no openstack_glance_uuid in os_images.%s" $context $def.image_key) -}}
+  {{ else -}}
+  filter:
+    name: {{ $def | dig "image_name" "" | required "%s: neither image_key or image_name was specified" -}}
+  {{ end -}}
 {{- end -}}
 
 
