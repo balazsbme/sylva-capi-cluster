@@ -17,7 +17,12 @@ joinConfiguration:
       provider-id: 'openstack:///{{`{{ ds.meta_data.uuid }}`}}'
     name: {{`'{{ ds.meta_data.name }}'`}}
 ntp: {}
-preKubeadmCommands: []
+preKubeadmCommands:
+  {{- if .Values.use_custom_rancher_dns_resolver }}
+  - | {{ tuple "false" (include "rancher_dns_resolver" .) | include "shell-opensuse-dns" | nindent 4 }}
+  {{- else }}
+  - | {{ tuple "true" "_unused_" | include "shell-opensuse-dns" | nindent 4 }}
+  {{- end }}
 files: []
 {{- end }}
 
@@ -48,6 +53,11 @@ joinConfiguration:
 ntp: {}
 preKubeadmCommands:
   - hostname {{`"{{ ds.meta_data.local_hostname }}"`}}
+  {{- if .Values.use_custom_rancher_dns_resolver }}
+  - | {{ tuple "false" (include "rancher_dns_resolver" .) | include "shell-opensuse-dns" | nindent 4 }}
+  {{- else }}
+  - | {{ tuple "false" .Values.capm3.dns_servers | include "shell-opensuse-dns" | nindent 4 }}
+  {{- end }}
   {{- if .Values.enable_longhorn }}
   - | {{ include "shell-longhorn-mounts" . | nindent 4 }}
   {{- end }}
