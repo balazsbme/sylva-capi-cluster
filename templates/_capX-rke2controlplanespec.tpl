@@ -77,8 +77,7 @@ agentConfig:
 preRKE2Commands:
   - |
     if command -v netplan >/dev/null; then
-      systemctl start systemd-networkd-wait-online.service || true
-      systemctl start NetworkManager-wait-online.service || true
+      systemctl start systemd-networkd-wait-online.service || systemctl start NetworkManager-wait-online.service
       netplan apply
     elif command -v wicked  >/dev/null; then
       wicked ifreload all
