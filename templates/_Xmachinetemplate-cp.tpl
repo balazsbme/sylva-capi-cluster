@@ -52,7 +52,10 @@ spec:
 {{ include "Metal3MachineTemplateSpec-CP" . | indent 2 }}
 ---
 {{ include "Metal3DataTemplate-CP" . }}
-{{- if ne .Values.agent_config_format "ignition-unspecified" }}
+{{- if ne .Values.agent_config_format "ignition" }}
+# NOTE: for OKD, the basic deploy mode is not to specify any values for networks or interfaces,
+# so the following IPPool setup is skipped for this mode.
+# The upcoming ignition support should consider this and continue to support this OKD deploy mode.
 ---
 # NOTE: API explained at https://github.com/metal3-io/ip-address-manager/blob/main/docs/api.md#ippool
 # TODO: review templating
@@ -121,6 +124,6 @@ spec:
       {{- end }}
     {{- end }}
   {{- end }}
-{{ end }} {{- /* if ne .Values.agent_config_format "ignition-unspecified" */ -}}
+{{ end }} {{- /* if ne .Values.agent_config_format "ignition" */ -}}
 {{ end }}
 {{- end }}

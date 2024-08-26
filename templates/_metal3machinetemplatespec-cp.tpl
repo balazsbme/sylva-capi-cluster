@@ -25,7 +25,10 @@ spec:
 # https://gitlab.com/sylva-projects/sylva-core/-/merge_requests/368
 # TODO: try to templatize, get diff with https://github.com/metal3-io/cluster-api-provider-metal3/blob/6a9fe1d9e9fbea791094a709d5e79ad99c63b34b/examples/machinedeployment/machinedeployment.yaml#LL56C1-L136C18
 clusterName: {{ .Values.name }}
-{{- if  ne .Values.agent_config_format "ignition-unspecified" }}
+{{- if  ne .Values.agent_config_format "ignition" }}
+# NOTE: for OKD, the basic deploy mode is not to specify any values for networks or interfaces,
+# so the following network and interface setup is skipped for this mode.
+# The upcoming ignition support should consider this and continue to support this OKD deploy mode.
 metaData:
   ipAddressesFromIPPool:
   - kind: IPPool
@@ -109,5 +112,5 @@ networkData:
       {{- end }}
   services:
     dns: {{ .Values.capm3.dns_servers | toYaml | nindent 4 }}
-{{ end }} {{- /* neq .Values.agent_config_format "ignition-unspecified" block */ -}}
+{{ end }} {{- /* neq .Values.agent_config_format "ignition" block */ -}}
 {{ end }}
