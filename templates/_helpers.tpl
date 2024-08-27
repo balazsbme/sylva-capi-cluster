@@ -5,6 +5,14 @@ Expand the name of the chart.
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
+{{- define "kubeconfig.path" -}}
+{{- if contains "1.29" .Values.k8s_version -}}
+/etc/kubernetes/super-admin.conf
+{{- else -}}
+/etc/kubernetes/admin.conf
+{{- end -}}
+{{- end -}}
+
 {{/*
 Create a default fully qualified app name.
 We truncate at 63 chars because some Kubernetes name fields are limited to this (by the DNS naming spec).
