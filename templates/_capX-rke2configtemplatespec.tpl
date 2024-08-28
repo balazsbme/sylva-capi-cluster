@@ -49,15 +49,6 @@ agentConfig:
   {{- end }}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
-  - |
-    if command -v netplan >/dev/null; then
-      netplan apply
-    elif command -v wicked  >/dev/null; then
-      wicked ifreload all
-    else
-      echo "No network backend found"
-    fi
-  - sleep 30 # fix to give OS time to become ready, per https://github.com/rancher-sandbox/cluster-api-provider-rke2/blob/main/samples/metal3/sample-cluster.yaml
   {{- if .Values.use_custom_rancher_dns_resolver }}
   - | {{ tuple "false" (include "rancher_dns_resolver" .) | include "shell-opensuse-dns" | nindent 4 }}
   {{- else }}
