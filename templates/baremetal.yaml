@@ -1,6 +1,7 @@
 {{ if and (tuple . "baremetal-hosts" | include "in-resource-groups")
           (eq .Values.capi_providers.infra_provider "capm3") }}
 {{- $envAll := . }}
+{{- $no_longhorn_disk_bmh_list := list -}}
 {{- range $bmh_name, $bmh_data := .Values.baremetal_hosts }}
 
   {{/*********** Finalize the definition of the baremetal_host.X
@@ -20,7 +21,7 @@
   {{- $_ := set $annotations "sylvaproject.org/baremetal-host-name" $bmh_name -}}
   {{- $_ := set $annotations "sylvaproject.org/cluster-name" $envAll.Values.name -}}
   {{- if (hasKey $annotations "disk") -}}
-    {{- fail (printf "baremetal_hosts.%s.bmh_metadata.annotations.disk is not accepted, as the Longhorn defaultDataPath configuration is now obsolete. Please use annotation sylvaproject.org/default-longhorn-disks-config" $bmh_name) -}}
+    {{- fail (printf "baremetal_hosts.%s.bmh_metadata.annotations.disk is not accepted, as the Longhorn defaultDataPath configuration is now obsolete. Please use '(baremetal_host_default|baremetal_hosts.x).longhorn_disk_config' for specifying Longhorn disks config" $bmh_name) -}} 
   {{- end -}}
 
   {{/*********** Check if the required annotations are set when snmp is enabled */}}
@@ -30,16 +31,33 @@
   {{- $_ := required (printf "(baremetal_hosts.%s|baremetal_hosts_default).bmh_metadata.annotations.sylvaproject.org/snmp-endpoint must be set since snmp-enabled is true" $bmh_name) (get $annotations "sylvaproject.org/snmp-endpoint") -}}
   {{- end -}}
 
-  {{/*********** Base64 encode the BMH annotation key "sylvaproject.org/default-longhorn-disks-config" value */}}
+  {{/*********** set the Base64 BMH annotation key "sylvaproject.org/default-longhorn-disks-config" value */}}
+  {{- $sylva_longhorn_annotation := get $annotations "sylvaproject.org/default-longhorn-disks-config" -}}
+  {{- $sylva_longhorn_disk_config := get $bmh_def "longhorn_disk_config" -}}
+
   {{- if $envAll.Values.enable_longhorn }}
-    {{- $sylva_longhorn_annotation := get $annotations "sylvaproject.org/default-longhorn-disks-config" -}}
-    {{- if $sylva_longhorn_annotation -}}
+    {{- if and $sylva_longhorn_annotation $sylva_longhorn_disk_config -}}
+      {{- if eq (len ($sylva_longhorn_annotation | fromJsonArray)) (len $sylva_longhorn_disk_config) -}}
+        {{- $sorted_annotation := $sylva_longhorn_annotation | fromJsonArray | sortAlpha -}}
+        {{- $sorted_disk_config := $sylva_longhorn_disk_config | sortAlpha -}}
+        {{- if not (deepEqual $sorted_annotation $sorted_disk_config) -}}
+          {{- fail (printf "mismatch between contents of 'baremetal_hosts.%s.bmh_metadata.annotations.\"sylvaproject.org/default-longhorn-disks-config\"' and 'baremetal_hosts.%s.longhorn_disk_config', if you use both ways of defining Longhorn disk configuration you'll have to ensure contents are equal" $bmh_name $bmh_name) -}}
+        {{- else -}}
+          {{- $_ := set $annotations "sylvaproject.org/default-longhorn-disks-config" ($sylva_longhorn_disk_config | toJson | b64enc) -}}
+        {{- end -}}
+      {{- else }}
+        {{- fail (printf "mismatch between length of 'baremetal_hosts.%s.bmh_metadata.annotations.\"sylvaproject.org/default-longhorn-disks-config\"' and 'baremetal_hosts.%s.longhorn_disk_config' , if you use both ways of defining Longhorn disk configuration you'll have to ensure contents are equal" $bmh_name $bmh_name) -}}
+      {{- end }}
+    {{- else if $sylva_longhorn_annotation -}}
       {{- $_ := set $annotations "sylvaproject.org/default-longhorn-disks-config" ($sylva_longhorn_annotation | b64enc) -}}
-    {{- else }}
+    {{- else if $sylva_longhorn_disk_config -}}
+      {{- $_ := set $annotations "sylvaproject.org/default-longhorn-disks-config" ($sylva_longhorn_disk_config | toJson | b64enc) -}}
+    {{- else -}}
       {{/* we add empty longhorn annotation value for the BMH missing it, so that:
          - the Metal3DataTemplate.spec.metaData.fromAnnotations that looks up this annotation key is able to find it
          - the shell-longhorn-mounts named template (in templates/_helpers.tpl) does not do anything */}}
       {{- $_ := set $annotations "sylvaproject.org/default-longhorn-disks-config" ("" | b64enc) -}}
+      {{- $no_longhorn_disk_bmh_list = append $no_longhorn_disk_bmh_list $bmh_name -}}
     {{- end -}}
   {{- end }}
 
@@ -71,4 +89,10 @@ metadata:
 {{ $annotations | toYaml | indent 4 }}
 spec: {{ $bmh_spec | toYaml | nindent 2 }}
 {{- end }}
+
+{{/*********** Having added each BMH having no Longhorn disk specification in a list, check it not as long as list of BMHs, if 'enable_longhorn: true' */}}
+{{- if and $envAll.Values.enable_longhorn (eq (len $no_longhorn_disk_bmh_list) (len $envAll.Values.baremetal_hosts)) -}}
+  {{- fail (printf "'enable_longhorn: true' is used, but none of the baremetal_host_default or baremetal_hosts entries is configured with 'longhorn_disk_config' or 'bmh_metadata.\"sylvaproject.org/default-longhorn-disks-config\"' for specifying Longhorn disks config. Please refer to Sylva Longhorn documentation") -}}
+{{- end -}}
+
 {{- end }}
