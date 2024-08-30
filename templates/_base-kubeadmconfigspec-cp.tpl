@@ -20,7 +20,12 @@ clusterConfiguration: {}
   {{- end }}
 ntp: {{ .Values.ntp | toYaml | nindent 2 }}
 preKubeadmCommands:
-  - sed -i 's/admin.conf/super-admin.conf/2' /etc/kubernetes/manifests/kube-vip.yaml
+  - |
+     if [[ -f "/run/kubeadm/kubeadm.yaml" ]]; then
+       echo "file exists"
+       sed -i 's/admin.conf/super-admin.conf/2' /etc/kubernetes/manifests/kube-vip.yaml
+     fi
+  - cat /etc/kubernetes/manifests/kube-vip.yaml
   {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.use_custom_rancher_dns_resolver }}
   - | {{ include "shell-ubuntu-dns" . | nindent 4 }}
   {{- end }}
@@ -55,8 +60,6 @@ files:
 {{- end }}
 postKubeadmCommands:
   - set -e
-  - sed -i 's/super-admin.conf/admin.conf/' /etc/kubernetes/manifests/kube-vip.yaml
-  - systemctl restart kubelet
   {{- if .Values.enable_longhorn }}
   - | {{ tuple .Values.capi_providers.infra_provider "cabpk" "cp" | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}

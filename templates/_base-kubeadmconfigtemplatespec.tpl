@@ -9,8 +9,12 @@ joinConfiguration:
     kubeletExtraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) $machine_kubelet_extra_args | toYaml | nindent 6 }}
 ntp: {{ $envAll.Values.ntp | toYaml | nindent 2 }}
 preKubeadmCommands:
-  - sed -i 's/admin.conf/super-admin.conf/2' /etc/kubernetes/manifests/kube-vip.yaml
-  {{- if and (not (eq $machine_infra_provider "capd")) $envAll.Values.use_custom_rancher_dns_resolver }}
+  - |
+     if [[ -f "/run/kubeadm/kubeadm.yaml" ]]; then
+       echo "file exists"
+       sed -i 's/admin.conf/super-admin.conf/2' /etc/kubernetes/manifests/kube-vip.yaml
+     fi
+  - cat /etc/kubernetes/manifests/kube-vip.yaml
   - | {{ include "shell-ubuntu-dns" $envAll | nindent 4 }}
   {{- end }}
   - | {{- include "kubeadm-alias-commands" (tuple "md") | nindent 2 }}
@@ -41,8 +45,6 @@ files:
 {{- end }}
 postKubeadmCommands:
   - set -e
-  - sed -i 's/super-admin.conf/admin.conf/' /etc/kubernetes/manifests/kube-vip.yaml
-  - systemctl restart kubelet
   {{- if $envAll.Values.enable_longhorn }}
   - | {{ tuple $machine_infra_provider "cabpk" "md" | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}
