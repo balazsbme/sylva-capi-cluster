@@ -11,7 +11,9 @@ ntp: {{ $envAll.Values.ntp | toYaml | nindent 2 }}
 preKubeadmCommands:
   - |
      if [ -f "/run/kubeadm/kubeadm.yaml" ]; then
-       sed -i 's/admin.conf/super-admin.conf/2' /etc/kubernetes/manifests/kube-vip.yaml
+       ln -sf /etc/kubernetes/super-admin.conf /etc/kubernetes/kube-vip.admin.conf
+     else
+       ln -sf /etc/kubernetes/admin.conf /etc/kubernetes/kube-vip.admin.conf
      fi
   - cat /etc/kubernetes/manifests/kube-vip.yaml
   {{- if and (not (eq $machine_infra_provider "capd")) $envAll.Values.use_custom_rancher_dns_resolver }}
