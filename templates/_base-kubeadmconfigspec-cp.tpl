@@ -20,13 +20,14 @@ clusterConfiguration: {}
   {{- end }}
 ntp: {{ .Values.ntp | toYaml | nindent 2 }}
 preKubeadmCommands:
+  {{- if .Values.k8s_version | contains "1.29" }}
   - |
      if [ -f "/run/kubeadm/kubeadm.yaml" ]; then
-       ln -sf /etc/kubernetes/super-admin.conf /etc/kubernetes/kube-vip.admin.conf
+       ln -s /etc/kubernetes/super-admin.conf /etc/kubernetes/kube-vip.admin.conf
      else
-       ln -sf /etc/kubernetes/admin.conf /etc/kubernetes/kube-vip.admin.conf
+       ln -s /etc/kubernetes/admin.conf /etc/kubernetes/kube-vip.admin.conf
      fi
-  - cat /etc/kubernetes/manifests/kube-vip.yaml
+  {{- end }}
   {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.use_custom_rancher_dns_resolver }}
   - | {{ include "shell-ubuntu-dns" . | nindent 4 }}
   {{- end }}

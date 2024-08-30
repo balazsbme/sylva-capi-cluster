@@ -9,13 +9,14 @@ joinConfiguration:
     kubeletExtraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) $machine_kubelet_extra_args | toYaml | nindent 6 }}
 ntp: {{ $envAll.Values.ntp | toYaml | nindent 2 }}
 preKubeadmCommands:
+  {{- if .Values.k8s_version | contains "1.29" }}
   - |
      if [ -f "/run/kubeadm/kubeadm.yaml" ]; then
-       ln -sf /etc/kubernetes/super-admin.conf /etc/kubernetes/kube-vip.admin.conf
+       ln -s /etc/kubernetes/super-admin.conf /etc/kubernetes/kube-vip.admin.conf
      else
-       ln -sf /etc/kubernetes/admin.conf /etc/kubernetes/kube-vip.admin.conf
+       ln -s /etc/kubernetes/admin.conf /etc/kubernetes/kube-vip.admin.conf
      fi
-  - cat /etc/kubernetes/manifests/kube-vip.yaml
+  {{- end }}
   {{- if and (not (eq $machine_infra_provider "capd")) $envAll.Values.use_custom_rancher_dns_resolver }}
   - | {{ include "shell-ubuntu-dns" $envAll | nindent 4 }}
   {{- end }}
