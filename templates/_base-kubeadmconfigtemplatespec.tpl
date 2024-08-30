@@ -10,7 +10,7 @@ joinConfiguration:
 ntp: {{ $envAll.Values.ntp | toYaml | nindent 2 }}
 preKubeadmCommands:
   - |
-     if [[ -f "/run/kubeadm/kubeadm.yaml" ]]; then
+     if [ -f "/run/kubeadm/kubeadm.yaml" ]; then
        sed -i 's/admin.conf/super-admin.conf/2' /etc/kubernetes/manifests/kube-vip.yaml
      fi
   - cat /etc/kubernetes/manifests/kube-vip.yaml
