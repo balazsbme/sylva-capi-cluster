@@ -11,10 +11,10 @@ ntp: {{ $envAll.Values.ntp | toYaml | nindent 2 }}
 preKubeadmCommands:
   - |
      if [[ -f "/run/kubeadm/kubeadm.yaml" ]]; then
-       echo "file exists"
        sed -i 's/admin.conf/super-admin.conf/2' /etc/kubernetes/manifests/kube-vip.yaml
      fi
   - cat /etc/kubernetes/manifests/kube-vip.yaml
+  {{- if and (not (eq $machine_infra_provider "capd")) $envAll.Values.use_custom_rancher_dns_resolver }}
   - | {{ include "shell-ubuntu-dns" $envAll | nindent 4 }}
   {{- end }}
   - | {{- include "kubeadm-alias-commands" (tuple "md") | nindent 2 }}
