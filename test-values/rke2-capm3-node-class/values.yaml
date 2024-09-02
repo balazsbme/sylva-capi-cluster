@@ -8,11 +8,13 @@ capi_providers:
   bootstrap_provider: cabpr
 control_plane_replicas: 1
 
-
 control_plane:
   capm3:
     provisioning_pool_interface: ens3
     primary_pool_interface: ens4
+    hostSelector:
+      matchLabels:
+        cluster-role: control-plane
   network_interfaces:
     ens3:
       type: phy
@@ -103,6 +105,12 @@ baremetal_hosts:
       bootMode: legacy
       rootDeviceHints:
         deviceName: /dev/vda
+    ip_preallocations:
+      primary:
+        ip: 192.168.130.105
+        mac_address: 52:54:00:01:00:02
+      provisioning:
+        ip: 192.168.133.105
 
 machine_deployments:
   md0:

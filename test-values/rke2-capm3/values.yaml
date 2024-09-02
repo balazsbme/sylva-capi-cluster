@@ -86,6 +86,9 @@ control_plane:
   capm3:
     provisioning_pool_interface: ens3
     primary_pool_interface: ens4
+    hostSelector:
+      matchLabels:
+        cluster-role: control-plane
   network_interfaces:
     ens3:
       type: phy
@@ -138,7 +141,6 @@ machine_deployments:
               root@BM-35
             sudo: ALL=(ALL) NOPASSWD:ALL
 
-baremetal_host_default: null
 baremetal_hosts:
   server1:
     bmh_metadata:
@@ -158,6 +160,13 @@ baremetal_hosts:
     credentials:
       password: SylvaPass
       username: root
+    ip_preallocations:
+      primary:
+        ip: 192.168.130.105
+        mac_address: "52:54:00:01:00:01"
+      provisioning:
+        ip: 192.168.133.105
+        mac_address: "52:54:00:02:02:02"
   server2:
     longhorn_disk_config:
       - path: "/var/longhorn/disks/sde"
@@ -191,3 +200,8 @@ baremetal_hosts:
     credentials:
       password: SylvaPass
       username: root
+    ip_preallocations:
+      primary:
+        ip: 192.168.130.106
+      provisioning:
+        ip: 192.168.133.106

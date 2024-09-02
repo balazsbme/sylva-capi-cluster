@@ -65,6 +65,23 @@
   {{- $bmh_credentials := $bmh_def.credentials | required (printf ".credentials needs to be specified at baremetal_hosts.%s.credentials" $bmh_name) }}
   {{- $bmh_spec := $bmh_def.bmh_spec }}
   {{- $_ := dict "bmc" (dict "credentialsName" (printf "%s-%s-secret" $envAll.Values.name $bmh_name)) | mergeOverwrite $bmh_spec }}
+
+  {{- if and (hasKey $bmh_data "ip_preallocations") (ne (dig "ip_preallocations" "primary" "ip" "" $bmh_data) "") }}
+    {{- $matching_machine_group_values := include "getMatchingMachineForBmh" (tuple $envAll $bmh_name $bmh_def) | fromJson }}
+    {{- $_ := set $bmh_spec "preprovisioningNetworkDataName" (print $bmh_name "-preprovisioning-netdata") }}
+    {{- $preprovisioningNetworkData := include "translateNetworkConfigToNmstate" (tuple $matching_machine_group_values $bmh_def $envAll.Values.capm3) }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $bmh_name }}-preprovisioning-netdata
+  namespace: {{ $envAll.Release.Namespace }}
+  annotations:
+    helm.sh/resource-policy: keep  # this secret should not be deleted before bmh
+    sylva-capi-cluster/matching-machine-group: {{ $matching_machine_group_values.machineGroupName }}
+type: Opaque
+stringData: {{ $preprovisioningNetworkData | nindent 2 }}
+  {{- end }}
 ---
 apiVersion: v1
 kind: Secret

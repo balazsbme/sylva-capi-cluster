@@ -75,7 +75,7 @@ spec:
   {{- range $bmh_name, $_ := $envAll.Values.baremetal_hosts }}
     {{- with index $envAll.Values.baremetal_hosts $bmh_name "ip_preallocations" }}
       {{- if .provisioning }}
-        {{- $ip := .provisioning }}
+        {{- $ip := .provisioning.ip }}
         {{- $checkIP := split "." $ip }}
         {{- if and (eq $startIP._0 $checkIP._0) (eq $startIP._1 $checkIP._1) (eq $startIP._2 $checkIP._2) (and (ge (int $checkIP._3) (int $startIP._3)) (le (int $checkIP._3) (int $endIP._3))) }}
           {{- if not $preAllocationsExist }}
@@ -83,6 +83,8 @@ spec:
             {{- $preAllocationsExist = true }}
           {{- end }}
     {{ printf "%s-%s" (printf "%s-%s" $envAll.Values.name $bmh_name) (printf "%s-%s" $envAll.Values.name $envAll.Values.capm3.provisioning_pool_name) }}: {{ $ip }}
+        {{ else }}
+          {{ printf "[ERROR] Pre-allocated provisioning IP %s is not inside the provisioning network allocation range %s-%s " $ip $envAll.Values.capm3.provisioning_pool_start $envAll.Values.capm3.provisioning_pool_end | fail }}
         {{- end }}
       {{- end }}
     {{- end }}
@@ -108,7 +110,7 @@ spec:
   {{- range $bmh_name, $_ := $envAll.Values.baremetal_hosts }}
     {{- with index $envAll.Values.baremetal_hosts $bmh_name "ip_preallocations" }}
       {{- if .primary }}
-        {{- $ip := .primary }}
+        {{- $ip := .primary.ip }}
         {{- $checkIP := split "." $ip }}
         {{- if and (eq $startIP._0 $checkIP._0) (eq $startIP._1 $checkIP._1) (eq $startIP._2 $checkIP._2) (and (ge (int $checkIP._3) (int $startIP._3)) (le (int $checkIP._3) (int $endIP._3))) }}
           {{- if not $preAllocationsExist }}
@@ -116,6 +118,8 @@ spec:
             {{- $preAllocationsExist = true }}
           {{- end }}
     {{ printf "%s-%s" (printf "%s-%s" $envAll.Values.name $bmh_name) (printf "%s-%s" $envAll.Values.name $envAll.Values.capm3.primary_pool_name) }}: {{ $ip }}
+        {{ else }}
+          {{ printf "[ERROR] Pre-allocated primary IP %s is not inside the primary network allocation range %s-%s" $ip $envAll.Values.capm3.primary_pool_start $envAll.Values.capm3.primary_pool_end | fail }}
         {{- end }}
       {{- end }}
     {{- end }}

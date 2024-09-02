@@ -101,7 +101,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `baremetal_host_default.bmh_spec` | [BMO BMH spec](https://github.com/metal3-io/baremetal-operator/blob/main/docs/api.md#baremetalhost-spec) | `{}` |
 | `baremetal_hosts` | set of BareMetalHosts | `{}` |
 | `baremetal_hosts.x.ip_preallocations` | dict containing predictable IP allocation for BM nodes, see [CAPM3 node IP reuse](https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/docs/ip_reuse.md#ip-reuse) | `{}` |
-| `baremetal_hosts.x.ip_preallocations.provisioning)` | IP allocation for BM node x on provisioning network  | `"172.20.39.214"` |
+| `baremetal_hosts.x.ip_preallocations.provisioning` | IP allocation for BM node x on provisioning network  | `"172.20.39.214"` |
 | `baremetal_hosts.x.ip_preallocations.primary` | IP allocation for BM node x on primary network  | `"172.20.36.142"` |
 | `kubelet_extra_args` | dict of kubelet args | `anonymous-auth: "false"` |
 | `rke2.additionalUserData` | mapped to `RKE2ControlPlane.spec.agentConfig.additionalUserData` & `RKE2ConfigTemplate.spec.template.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |

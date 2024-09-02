@@ -13,7 +13,6 @@
 
   {{- $controlPlane_additional_commands := deepCopy (tuple . "additional_commands" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) -}}
 
-
   {{/*********** Append user-provided API Cert SANs over infra ones */}}
   {{- $APICertSANs := concat (dig "serverConfig" "tlsSan" list $infra) (.Values.cluster_api_cert_extra_SANs | default list) }}
 ---
