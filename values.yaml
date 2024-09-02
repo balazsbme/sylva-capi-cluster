@@ -225,8 +225,11 @@ baremetal_hosts: {}
 #      rootDeviceHints:
 #        hctl: 2:1:0:0
 #    ip_preallocations:
-#      primary: 10.122.22.140
-#      provisioning: 10.91.91.213
+#      primary:
+#        ip: 10.122.22.140
+#        mac_address: 48:df:37:e7:7a:30
+#      provisioning:
+#        ip: 10.91.91.213
 #  bmh2:
 #    credentials:
 #      username: admin2
@@ -235,8 +238,10 @@ baremetal_hosts: {}
 #      labels:
 #        cluster-role: worker
 #    ip_preallocations:
-#      primary: 10.122.22.141
-#      provisioning: 10.91.91.214
+#      primary:
+#        ip: 10.122.22.141
+#      provisioning:
+#        ip: 10.91.91.214
 
 kubelet_extra_args:
   anonymous-auth: "false"

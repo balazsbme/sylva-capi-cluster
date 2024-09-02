@@ -777,15 +777,28 @@ $defs:
 
       ip_preallocations:  # -------------------------------
         type: object
+        additionalProperties: false
         properties:
 
           primary:  # -------------------------------
-            type: string
-            format: ipv4
+            type: object
+            additionalProperties: false
+            properties:
+              ip:  # -------------------------------
+                type: string
+                format: ipv4
+              mac_address:  # -------------------------------
+                type: string
 
           provisioning:  # -------------------------------
-            type: string
-            format: ipv4
+            type: object
+            additionalProperties: false
+            properties:
+              ip:  # -------------------------------
+                type: string
+                format: ipv4
+              mac_address:  # -------------------------------
+                type: string
 
   machine-deployment:
     type: object
@@ -1964,4 +1977,3 @@ allOf:
                       - interface
                     - required:
                       - skipInterface
-
