@@ -56,7 +56,7 @@ Update grub to configure hugepage and add extra option to GRUB_CMDLINE_LINUX
 {{- if or (or (eq $hugepages_enabled true) (ne $grub_extra_options "")) (ne $grub_housekeeping_cpus 0) -}}
 if [ ! -f "/var/lib/grub-init" ]; then
   {{- if (ne $grub_housekeeping_cpus 0) }}
-  /var/lib/python/define_isolated_cpus.py --total-housekeeping-cpus {{ $grub_housekeeping_cpus }}  --output-file /var/lib/misc/isolcpus
+  /var/lib/python/define_isolated_cpus.py --total-housekeeping-cpus {{ $grub_housekeeping_cpus }}  --output-file /var/lib/misc-sylva/isolcpus
   {{- end }}
   touch "/var/lib/grub-init"
   total_ram=$(awk '/MemTotal/ { printf "%.0f", $2/1024 }' /proc/meminfo)
@@ -69,9 +69,9 @@ if [ ! -f "/var/lib/grub-init" ]; then
   current_grub_cmdline_linux_default=$(grep '^GRUB_CMDLINE_LINUX_DEFAULT=' /etc/default/grub | tail -1 | sed -e "s/^[^=]*=[\"']\\?//" -e "s/['\"]$//")
   sed -i -e '/^GRUB_CMDLINE_LINUX_DEFAULT=/ d' /etc/default/grub
   echo "GRUB_RECORDFAIL_TIMEOUT=1" >> /etc/default/grub
-  if [ -f "/var/lib/misc/isolcpus" ]; then
-    isolcpus=$(grep cmdline /var/lib/misc/isolcpus | cut -d":" -f 2 | sed 's/^ //')
-    status=$(grep status /var/lib/misc/isolcpus | cut -d":" -f 2 | sed 's/^ //')
+  if [ -f "/var/lib/misc-sylva/isolcpus" ]; then
+    isolcpus=$(grep cmdline /var/lib/misc-sylva/isolcpus | cut -d":" -f 2 | sed 's/^ //')
+    status=$(grep status /var/lib/misc-sylva/isolcpus | cut -d":" -f 2 | sed 's/^ //')
     if echo "$status" | grep -q "error" ; then
       echo "CPU isolation error "$status
       echo "Cloud init error"
@@ -109,9 +109,9 @@ echo "No update" > /var/lib/grub-init
 {{- $grub := tuple $envAll "kernel_cmdline" $node_class_name | include "get_node_class_argument" | fromYaml }}
 {{- $grub_housekeeping_cpus := ($grub.total_housekeeping_cpus | int) | default 0 }}
 {{- if (ne $grub_housekeeping_cpus 0) }}
-if [ -f "/var/lib/misc/isolcpus" ]; then
-  kernel_cpus=$(grep kernel_cpus /var/lib/misc/isolcpus | cut -d":" -f 2 | sed 's/^ //')
-  status=$(grep status /var/lib/misc/isolcpus | cut -d":" -f 2 | sed 's/^ //')
+if [ -f "/var/lib/misc-sylva/isolcpus" ]; then
+  kernel_cpus=$(grep kernel_cpus /var/lib/misc-sylva/isolcpus | cut -d":" -f 2 | sed 's/^ //')
+  status=$(grep status /var/lib/misc-sylva/isolcpus | cut -d":" -f 2 | sed 's/^ //')
   if echo "$status" | grep -q "error" ; then
     echo "CPU isolation error "$status
     echo "Cloud init error"
