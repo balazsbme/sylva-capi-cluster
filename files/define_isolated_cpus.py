@@ -19,6 +19,7 @@ import argparse
 import logging
 import sys
 from pathlib import Path
+import os
 
 filename = __file__.split('/')[-1]
 
@@ -110,12 +111,20 @@ if __name__ == '__main__':
                         help='file where result is saved as yaml')
     args = parser.parse_args()
     path = Path(args.output_file)
-    if path.exists() and path.is_file():
-        logging.warning(f"{path} will be overwritten")
-    if path.exists() and path.is_dir():
-        msg = f"{path} must not be a directory"
-        logging.error(msg)
-        raise Exception(msg)
+    if path.parent.exists():
+        if path.exists() and path.is_file():
+            logging.warning(f"{path} will be overwritten")
+        if path.exists() and path.is_dir():
+            msg = f"{path} must not be a directory"
+            logging.error(msg)
+            raise Exception(msg)
+    else:
+        try:
+            os.makedirs(str(path.parent))
+        except PermissionError:
+            msg = f"Permission error to create {path.parent}"
+            logging.error(msg)
+            raise Exception(msg)
     try:
         output = subprocess.check_output(['lscpu', '--version'])
     except OSError:
