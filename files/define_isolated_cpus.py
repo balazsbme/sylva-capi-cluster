@@ -57,12 +57,12 @@ class CpuTool:
     def get_allcpus_as_string(self):
         return ','.join([k['cpu'] for k in self.topology])
 
-    def compute_related_siblings(self, start, core_num):
+    def compute_related_siblings(self, core_num):
         """
-            return cpus list corresponding to core_num from starting core
+            return cpus list corresponding to core_num from 1st core #0
         """
         cpus = []
-        for i in range(int(start), int(start) + core_num):
+        for i in range(0, core_num):
             cpus += self.cores[str(i)]
         return ",".join(cpus)
 
@@ -145,7 +145,7 @@ if __name__ == '__main__':
     logging.info(f"All vCPUs : {all_cpus}")
     if len(all_cpus.split(',')) >= args.total_housekeeping_cpus:
         kernel_cpus = tool.compute_related_siblings(
-           0, core_num=int(args.total_housekeeping_cpus/tool.nb_threads_per_core)
+           core_num=int(args.total_housekeeping_cpus/tool.nb_threads_per_core)
         )
         result['kernel_cpus'] = kernel_cpus
         logging.info(f"Kernel cpus : {kernel_cpus}")
