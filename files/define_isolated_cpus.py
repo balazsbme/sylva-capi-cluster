@@ -133,7 +133,7 @@ if __name__ == '__main__':
     result = dict(topology=topology)
     logging.info(f"CPU topology: {topology}")
     all_cpus = tool.get_allcpus_as_string()
-    logging.info(f"All vcpus : {all_cpus}")
+    logging.info(f"All vCPUs : {all_cpus}")
     if len(all_cpus.split(',')) >= args.total_housekeeping_cpus:
         kernel_cpus = tool.compute_related_siblings(
            0, core_num=int(args.total_housekeeping_cpus/tool.nb_threads_per_core)
@@ -144,7 +144,7 @@ if __name__ == '__main__':
         if remaining_intensive_cores:
             isolated_cpus = tool.group_helper(','.join(remaining_intensive_cores))
             result['isolated_cpus'] = isolated_cpus
-            logging.info(f"Isolated cpus : {isolated_cpus}")
+            logging.info(f"Isolated CPUs : {isolated_cpus}")
             grub_cmd_line = f"nohz=on nohz_full={isolated_cpus} "
             grub_cmd_line += f"systemd.cpu_affinity={kernel_cpus} irqaffinity={kernel_cpus}"
             logging.info(f"GRUB extra args : {grub_cmd_line}")
@@ -154,6 +154,6 @@ if __name__ == '__main__':
             msg = "All CPU are reserved for kernel, no more CPU available for workload !"
             log_error_and_stop(msg, args.output_file, result)
     else:
-        msg = (f"Not enough CPU on this baremetal host {len(all_cpus.split(','))} "
+        msg = (f"Not enough CPUs on this baremetal host {len(all_cpus.split(','))} "
                f"required: {args.total_housekeeping_cpus}")
         log_error_and_stop(msg, args.output_file, result)
