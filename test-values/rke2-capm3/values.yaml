@@ -7,35 +7,6 @@ cluster_pods_cidrs:
 cluster_services_cidrs:
 - 100.73.0.0/16
 
-cni:
-  calico:
-    helm_values:
-      tolerations:
-      - effect: NoExecute
-        key: node.kubernetes.io/not-ready
-        operator: Exists
-      - effect: NoSchedule
-        key: node.kubernetes.io/not-ready
-        operator: Exists
-      - effect: NoSchedule
-        key: node.cloudprovider.kubernetes.io/uninitialized
-        operator: Exists
-      global:
-        clusterCIDR: 100.72.0.0/16
-        clusterCIDRv4: 100.72.0.0/16
-        clusterDNS: 100.72.0.10
-        clusterDomain: sylva
-        serviceCIDR: 100.73.0.0/16
-      installation:
-        calicoNetwork:
-          bgp: Enabled
-          mtu: 1400
-          nodeAddressAutodetectionV4:
-            kubernetes: NodeInternalIP
-        registry: UseDefault
-      felixConfiguration:
-        wireguardEnabled: true
-
 os_images:
   ubuntu-jammy-plain-rke2-1-26-9:
     archive-size: "1934658667"
