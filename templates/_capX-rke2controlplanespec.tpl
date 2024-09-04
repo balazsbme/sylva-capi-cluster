@@ -67,7 +67,6 @@ agentConfig:
   nodeName: {{`'{{ ds.meta_data.local_hostname }}'`}}
 preRKE2Commands:
   - | {{ tuple "false" .Values.capm3.dns_servers | include "shell-opensuse-dns" | nindent 4 }}
-  {{- end }}
 files: []
 postRKE2Commands: []
 {{- end }}

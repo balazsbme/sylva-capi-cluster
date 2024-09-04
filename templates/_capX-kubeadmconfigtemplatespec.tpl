@@ -49,7 +49,6 @@ ntp: {}
 preKubeadmCommands:
   - hostname {{`"{{ ds.meta_data.local_hostname }}"`}}
   - | {{ tuple "false" .Values.capm3.dns_servers | include "shell-opensuse-dns" | nindent 4 }}
-  {{- end }}
 files: []
 postKubeadmCommands: []
 {{- end }}

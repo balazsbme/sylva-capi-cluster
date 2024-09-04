@@ -41,7 +41,6 @@ agentConfig:
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
   - | {{ tuple "false" .Values.capm3.dns_servers | include "shell-opensuse-dns" | nindent 4 }}
-  {{- end }}
 files: []
 postRKE2Commands: []
 {{- end }}
