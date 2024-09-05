@@ -101,6 +101,17 @@ securityGroups:
 {{ end }}
 {{- end }}
 ports:
+  - securityGroups:
+  {{- range $machine_capo_specs.security_group_names }}
+    - filter:
+        name: {{ . }}
+  {{ end }}
+  {{- if $machine_capo_specs.additional_security_group_names }}
+  {{- range $machine_capo_specs.additional_security_group_names }}
+    - filter:
+        name: {{ . }}
+  {{ end }}
+  {{- end }}
   - network:
       id: {{ $machine_capo_specs.network_id | default $envAll.Values.capo.network_id }}
     description: primary
