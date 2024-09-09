@@ -357,7 +357,7 @@ capo-image
 
 Helper to produce the image.filter.name/image.id specification for a CAPO OpenStackMachineTemplate.spec.template.spec
 
-If reads a dict correponding to merging the different levels
+It reads a dict correponding to merging the different levels
 of .capo .control_plane.capo .machine_deployment_defaults.capo, .machine_deploymets.*.capo
 and produces either 'image.filter.name' or 'image.id'.
 
@@ -459,6 +459,32 @@ Template:
 capm3 image details
 
 Helper to produce the Metal3MachineTemplate.spec.template.spec.image specification
+
+It reads a dict correponding to merging the different levels
+of .capm3, .control_plane.capm3, .machine_deployment_defaults.capm3, .machine_deploymets.*.capm3
+and computes the image details with following logic:
+
+- an error is raised if the dict contains both "image_key" and "machine_image_url"
+- if the passed dict contains "image_key", and .os_images has a key for that <image_key>, we'll use details from .Values.os_images.<image_key>
+  - an error is raised if ".Values.os_images" has no key equal to <image_key>,
+  - or if its value for that <image_key> misses any of "sha256", "image-format", "filename" keys
+- or else, the image spec is generated from the provided dictionary using the keys
+  "machine_image_checksum", "machine_image_checksum_type", "machine_image_format", "machine_image_url"
+  - an error is raised if the dict misses any of those
+
+It is called, for instance:
+
+{{ include "capm3-image" (tuple $envAll ".capm3/.control_plane.capm3" (mergeOverwrite (deepcopy .Values.capm3) (deepcopy .Values.control_plane.capm3))) }}
+
+                                        ^ only for error messages
+
+which would produce:
+
+    checksum: http://11.11.11.11/opensuse-15-5-hardened-rke2-1-28-8.raw.sha256sum
+    checksumType: sha256
+    format: raw
+    url: http://11.11.11.11/opensuse-15-5-hardened-rke2-1-28-8.raw
+
 */}}
 
 {{- define "capm3-image" -}}
@@ -475,11 +501,13 @@ checksum: {{ $os_image_info | dig "sha256" "" | required (printf "%s: no sha256 
 checksumType: sha256
 format: {{ $os_image_info | dig "image-format" "" | required (printf "%s: no image-format in os_images.%s" $context $def.image_key) }}
 url: {{ $base_os_image_server_url }}/{{ $os_image_info | dig "filename" "" | required (printf "%s: no filename in os_images.%s" $context $def.image_key) }}
-  {{- else -}}
+  {{- else if and $def.machine_image_checksum $def.machine_image_checksum_type $def.machine_image_format $def.machine_image_url -}}
 checksum: {{ $def.machine_image_checksum }}
 checksumType: {{ $def.machine_image_checksum_type }}
 format: {{ $def.machine_image_format }}
 url: {{ $def.machine_image_url }}
+  {{- else -}}
+    {{- fail (printf "%s: neither .image_key or the pair of .machine_image_checksum, .machine_image_checksum_type, .machine_image_format, .machine_image_url are set or inherited, need to define one." $context) -}}
   {{- end -}}
 {{- end -}}
 
