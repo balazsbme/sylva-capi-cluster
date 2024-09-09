@@ -42,7 +42,7 @@ Update grub to configure hugepage and add extra option to GRUB_CMDLINE_LINUX
 {{- $hugepages_default_size := get (get $current_grub "hugepages") "default_size" -}}
 {{- $hugepages_enabled := get (get $current_grub "hugepages") "enabled" -}}
 {{- $grub_extra_options := $current_grub.extra_options -}}
-{{- $grub_housekeeping_cpus := ($current_grub.total_housekeeping_cpus | int) | default 0 -}}
+{{- $grub_system_cpus := ($current_grub.reserved_system_cpus | int) | default 0 -}}
 {{/* Make sure that 10% of memory is not hugepage and enabled*/}}
 {{- if $hugepages_enabled -}}
   {{- if gt (addf $hugepages_2M_percentage_total $hugepages_1G_percentage_total) 0.9 -}}
@@ -53,10 +53,10 @@ Update grub to configure hugepage and add extra option to GRUB_CMDLINE_LINUX
 {{- $hugepages_1G_percentage_total = 0 -}}
 {{- end -}}
 {{/*  Only reboot if HugePages is enabled or Kernel has extra options */}}
-{{- if or (or (eq $hugepages_enabled true) (ne $grub_extra_options "")) (ne $grub_housekeeping_cpus 0) -}}
+{{- if or (or (eq $hugepages_enabled true) (ne $grub_extra_options "")) (ne $grub_system_cpus 0) -}}
 if [ ! -f "/var/lib/grub-init" ]; then
-  {{- if (ne $grub_housekeeping_cpus 0) }}
-  /var/lib/python/define_isolated_cpus.py --total-housekeeping-cpus {{ $grub_housekeeping_cpus }}  --output-file /var/lib/misc-sylva/isolcpus
+  {{- if (ne $grub_system_cpus 0) }}
+  /var/lib/python/define_isolated_cpus.py --reserved-system-cpus {{ $grub_system_cpus }}  --output-file /var/lib/misc-sylva/isolcpus
   {{- end }}
   touch "/var/lib/grub-init"
   total_ram=$(awk '/MemTotal/ { printf "%.0f", $2/1024 }' /proc/meminfo)
@@ -107,8 +107,9 @@ echo "No update" > /var/lib/grub-init
 {{- $envAll := index . 0 }}
 {{- $node_class_name := index . 1 }}
 {{- $grub := tuple $envAll "kernel_cmdline" $node_class_name | include "get_node_class_argument" | fromYaml }}
-{{- $grub_housekeeping_cpus := ($grub.total_housekeeping_cpus | int) | default 0 }}
-{{- if (ne $grub_housekeeping_cpus 0) }}
+{{- $grub_reserved_system_cpus := ($grub.reserved_system_cpus | int) | default 0 }}
+{{- $default_msg := "To dedicate cpu set for OS system daemon and kubernetes system daemon you can configure value: node_class/kernel_cmdline/reserved_system_cpus" -}}
+{{- if (ne $grub_reserved_system_cpus 0) }}
 if [ -f "/var/lib/misc-sylva/isolcpus" ]; then
   kernel_cpus=$(grep kernel_cpus /var/lib/misc-sylva/isolcpus | cut -d":" -f 2 | sed 's/^ //')
   status=$(grep status /var/lib/misc-sylva/isolcpus | cut -d":" -f 2 | sed 's/^ //')
@@ -121,10 +122,10 @@ if [ -f "/var/lib/misc-sylva/isolcpus" ]; then
     systemctl restart rke2-agent
   fi
 else
-  echo "no kubelet config CPU pinning"
+  echo {{ $default_msg }}
 fi
 {{- else }}
-echo "no kubelet config CPU pinning"
+echo {{ $default_msg }}
 {{- end }}
 {{- end -}}
 

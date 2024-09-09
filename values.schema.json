@@ -1088,7 +1088,7 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "total_housekeeping_cpus": {
+            "reserved_system_cpus": {
               "type": "integer",
               "minimum": 2,
               "multipleOf": 2

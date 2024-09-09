@@ -5,7 +5,7 @@
     some cpus for kubernetes workload and allocate others to kernel, systemd and irq
 
     it takes several arguments:
-    --total-housekeeping-cpus  <int> [required]: the number of CPU to dedicate to kernel, systemd and irq
+    --reserved-system-cpus  <int> [required]: the number of CPU to dedicate to kernel, systemd and irq
     --output-file        <file-path> [required]: Yaml file create with CPU information and GRUB command line
 
     This script saves result into a file which will be later read by others processes
@@ -96,8 +96,8 @@ def log_error_and_stop(message, file, result={}):
 result = {}
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Compute cpu pinning for Sylva baremetal host')
-    parser.add_argument('--total-housekeeping-cpus',
-                        dest='total_housekeeping_cpus',
+    parser.add_argument('--reserved-system-cpus',
+                        dest='reserved_system_cpus',
                         type=int,
                         required=True,
                         help="""
@@ -131,8 +131,8 @@ if __name__ == '__main__':
         msg = "lscpu package is probably not installed on this machine (package util-linux)"
         log_error_and_stop(msg, args.output_file)
     tool = CpuTool()
-    if args.total_housekeeping_cpus < 2 or not (args.total_housekeeping_cpus % 2 == 0):
-        msg = f"--total-housekeeping-cpus {args.total_housekeeping_cpus}"
+    if args.reserved_system_cpus < 2 or not (args.reserved_system_cpus % 2 == 0):
+        msg = f"--reserved-system-cpus {args.reserved_system_cpus}"
         msg += " but must be >= 2 and multiple of 2"
         log_error_and_stop(msg, args.output_file)
     topology = dict(
@@ -143,9 +143,9 @@ if __name__ == '__main__':
     logging.info(f"CPU topology: {topology}")
     all_cpus = tool.get_allcpus_as_string()
     logging.info(f"All vCPUs : {all_cpus}")
-    if len(all_cpus.split(',')) >= args.total_housekeeping_cpus:
+    if len(all_cpus.split(',')) >= args.reserved_system_cpus:
         kernel_cpus = tool.compute_related_siblings(
-           core_num=int(args.total_housekeeping_cpus/tool.nb_threads_per_core)
+           core_num=int(args.reserved_system_cpus/tool.nb_threads_per_core)
         )
         result['kernel_cpus'] = kernel_cpus
         logging.info(f"Kernel cpus : {kernel_cpus}")
@@ -164,5 +164,5 @@ if __name__ == '__main__':
             log_error_and_stop(msg, args.output_file, result)
     else:
         msg = (f"Not enough CPUs on this baremetal host {len(all_cpus.split(','))} "
-               f"required: {args.total_housekeeping_cpus}")
+               f"required: {args.reserved_system_cpus}")
         log_error_and_stop(msg, args.output_file, result)
