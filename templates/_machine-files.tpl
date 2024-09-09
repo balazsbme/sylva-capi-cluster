@@ -321,12 +321,6 @@ Create the resolv.conf file
   permissions: "0644"
   content: |
     nameserver {{ include "rancher_dns_resolver" . }}
-{{- else }}
-- path: /etc/systemd/resolved.conf
-  content: |
-    [Resolve]
-    DNS={{ include "rancher_dns_resolver" . }}
-    Domains=~{{ .Values.rancher_domain }}
 {{- end }}
 {{- end }}
 
