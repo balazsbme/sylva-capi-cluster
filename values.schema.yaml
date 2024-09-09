@@ -979,8 +979,8 @@ properties:
       - type: string
         enum:
           - ""
-          - cis-1.6
           - cis-1.23
+          - cis
 
   capi_providers:  # -------------------------------
     type: object

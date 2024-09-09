@@ -22,7 +22,7 @@ resource_groups:
 
 air_gapped: false # can be set to true to do an RKE2 deployment disconnected from the Internet
 
-cis_profile: "" # CIS profile to be used. Curently supported only for rke2 clusters. "cis-1.6" for k8s prior to 1.25, "cis-1.23" for 1.25+
+cis_profile: "" # CIS profile to be used. Curently supported only for rke2 clusters. "cis-1.23" for 1.25-1.28, "cis" for 1.25+. Using the generic "cis" profile will ensure that the cluster passes the CIS benchmark associated with the Kubernetes version that RKE2 is running
 
 # capi_providers: (required)
 #   infra_provider: capo # capd, capo, capm3 or capv

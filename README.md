@@ -11,7 +11,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | ------------------------ | ----------------------- | -------------- |
 | `name` | name of the CAPI cluster | `"workload-cluster"` |
 | `air_gapped` | can be set to true to do an RKE2 deployment disconnected from the Internet | `false` |
-| `cis_profile` | CIS profile to be used. Curently supported only for rke2 clusters. "cis-1.6" for k8s prior to 1.25, "cis-1.23" for 1.25+ | `""` |
+| `cis_profile` | CIS profile to be used. Curently supported only for rke2 clusters. "cis-1.23" for 1.25-1.28, "cis" for 1.25+. Using the generic "cis" profile will ensure that the cluster passes the CIS benchmark associated with the Kubernetes version that RKE2 is running | `""` |
 | `cni.default_provider` | default CNI provider | `"calico"` |
 | `cni.calico.wireguard_enabled` | enable Calico encryption | `"true"` |
 | `cni.calico.autodetection_method` | specify [calico autodetection method](https://docs.tigera.io/calico/latest/networking/ipam/ip-autodetection#change-the-autodetection-method) to bind interface | `{}` |
