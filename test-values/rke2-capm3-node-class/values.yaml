@@ -1,7 +1,7 @@
 k8s_version: v1.26.9+rke2r1
 cluster_virtual_ip: 1.1.1.1
 
-cis_profile: "cis-1.23"
+cis_profile: "cis"
 air_gapped: false
 capi_providers:
   infra_provider: capm3

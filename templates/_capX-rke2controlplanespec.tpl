@@ -1,7 +1,7 @@
 {{- define "capd-RKE2ControlPlaneSpec" }}
 registrationMethod: internal-first
 agentConfig:
-  # TODO: test a rke2-capd deployment with "cis_profile: cis-1.23" to see what breaks
+  # TODO: test a rke2-capd deployment with cis_profile: "cis" to see what breaks
   # excluding from rke2-capd for now
   cisProfile: null
   kubelet:
