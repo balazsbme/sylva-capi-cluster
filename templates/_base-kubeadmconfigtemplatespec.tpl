@@ -12,18 +12,12 @@ preKubeadmCommands:
   {{- if $envAll.Values.k8s_version | hasPrefix "v1.29." }}
   - ln -s /etc/kubernetes/admin.conf /etc/kubernetes/kube-vip.admin.conf
   {{- end }}
-  {{- if and (not (eq $machine_infra_provider "capd")) $envAll.Values.use_custom_rancher_dns_resolver }}
-  - | {{ include "shell-ubuntu-dns" $envAll | nindent 4 }}
-  {{- end }}
   - | {{- include "kubeadm-alias-commands" (tuple "md") | nindent 2 }}
   - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
   - | {{ include "kernel-inotify-limits" $envAll | nindent 4 }}
   - | {{ include "containerd-config.toml-registry-config" $envAll | nindent 4 }}
 files:
 {{- $kubeadmctfiles := list -}}
-{{- if $envAll.Values.use_custom_rancher_dns_resolver -}}
-    {{- $kubeadmctfiles = include "resolv_conf" $envAll | append $kubeadmctfiles -}}
-{{- end }}
 {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") -}}
     {{-  $kubeadmctfiles = include "registry_mirrors" $envAll | append $kubeadmctfiles -}}
 {{- end }}
