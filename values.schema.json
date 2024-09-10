@@ -149,7 +149,7 @@
           "$ref": "#/$defs/dict-with-strings"
         },
         "nodeTaints": {
-          "$ref": "#/$defs/dict-with-strings"
+          "$ref": "#/$defs/nodeTaints"
         }
       }
     },
