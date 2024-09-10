@@ -90,7 +90,6 @@ sshKeyName: {{ $envAll.Values.capo.ssh_key_name }}
 serverGroup:
   id: {{ $machine_capo_specs.server_group_id | required "you need to set a Nova server group UUID in machine_deployment_defaults.capo.server_group_id or machine_deployment.xxxx.capo.server_group_id" }}
 ports:
-ports:
   - network:
       id: {{ $machine_capo_specs.network_id | default $envAll.Values.capo.network_id }}
     description: primary
