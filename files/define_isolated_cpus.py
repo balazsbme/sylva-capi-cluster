@@ -5,7 +5,7 @@
     some cpus for kubernetes workload and allocate others to kernel, systemd and irq
 
     it takes several arguments:
-    --reserved-system-cpus  <int> [required]: the number of CPU to dedicate to kernel, systemd and irq
+    --reserved-system-cores  <int> [required]: the number of cores to dedicate to kernel, systemd and irq
     --output-file        <file-path> [required]: Yaml file create with CPU information and GRUB command line
 
     This script saves result into a file which will be later read by others processes
@@ -96,13 +96,13 @@ def log_error_and_stop(message, file, result={}):
 result = {}
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Compute cpu pinning for Sylva baremetal host')
-    parser.add_argument('--reserved-system-cpus',
-                        dest='reserved_system_cpus',
+    parser.add_argument('--reserved-system-cores',
+                        dest='reserved_system_cores',
                         type=int,
                         required=True,
                         help="""
-                            number of cpus to dedicate for kernel, systemd and irq affinity
-                            must be >= 2 and multiple of 2
+                            number of cores to dedicate for kernel, systemd and irq affinity
+                            must be >= 1
                             """)
     parser.add_argument('--output-file',
                         dest='output_file',
@@ -131,9 +131,9 @@ if __name__ == '__main__':
         msg = "lscpu package is probably not installed on this machine (package util-linux)"
         log_error_and_stop(msg, args.output_file)
     tool = CpuTool()
-    if args.reserved_system_cpus < 2 or not (args.reserved_system_cpus % 2 == 0):
-        msg = f"--reserved-system-cpus {args.reserved_system_cpus}"
-        msg += " but must be >= 2 and multiple of 2"
+    if args.reserved_system_cores < 1:
+        msg = f"--reserved-system-cores {args.reserved_system_cores}"
+        msg += " but must be >= 1"
         log_error_and_stop(msg, args.output_file)
     topology = dict(
         cpu_model=tool.cpu_model, nb_numa=tool.nb_numas, nb_cores=tool.nb_cores,
@@ -143,18 +143,18 @@ if __name__ == '__main__':
     logging.info(f"CPU topology: {topology}")
     all_cpus = tool.get_allcpus_as_string()
     logging.info(f"All vCPUs : {all_cpus}")
-    if len(all_cpus.split(',')) >= args.reserved_system_cpus:
+    if len(all_cpus.split(',')) >= (args.reserved_system_cores * tool.nb_threads_per_core):
         kernel_cpus = tool.compute_related_siblings(
-           core_num=int(args.reserved_system_cpus/tool.nb_threads_per_core)
+           core_num=args.reserved_system_cores
         )
         result['kernel_cpus'] = kernel_cpus
         logging.info(f"Kernel cpus : {kernel_cpus}")
-        remaining_intensive_cores = set(all_cpus.split(",")) - set(kernel_cpus.split(","))
-        if remaining_intensive_cores:
-            isolated_cpus = tool.group_helper(','.join(remaining_intensive_cores))
-            result['isolated_cpus'] = isolated_cpus
-            logging.info(f"Isolated CPUs : {isolated_cpus}")
-            grub_cmd_line = f"nohz=on nohz_full={isolated_cpus} "
+        remaining_intensive_cpus = set(all_cpus.split(",")) - set(kernel_cpus.split(","))
+        if remaining_intensive_cpus:
+            workload_cpus = tool.group_helper(','.join(remaining_intensive_cpus))
+            result['workload_cpus'] = workload_cpus
+            logging.info(f"Workload CPUs : {workload_cpus}")
+            grub_cmd_line = f"nohz=on nohz_full={workload_cpus} "
             grouped_kernel_cpus = tool.group_helper(kernel_cpus)
             grub_cmd_line += f"systemd.cpu_affinity={grouped_kernel_cpus} "
             grub_cmd_line += f"irqaffinity={grouped_kernel_cpus}"
@@ -166,5 +166,5 @@ if __name__ == '__main__':
             log_error_and_stop(msg, args.output_file, result)
     else:
         msg = (f"Not enough CPUs on this baremetal host {len(all_cpus.split(','))} "
-               f"required: {args.reserved_system_cpus}")
+               f"required: {args.reserved_system_cores}")
         log_error_and_stop(msg, args.output_file, result)

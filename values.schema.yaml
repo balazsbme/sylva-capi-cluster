@@ -840,10 +840,9 @@ $defs:
         type: object
         additionalProperties: false
         properties:
-          reserved_system_cpus:
+          reserved_system_cores:
             type: integer
-            minimum: 2
-            multipleOf: 2
+            minimum: 1
           hugepages:  # -------------------------------
             type: object
             additionalProperties: false
