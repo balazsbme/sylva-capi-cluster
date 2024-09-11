@@ -155,7 +155,9 @@ if __name__ == '__main__':
             result['isolated_cpus'] = isolated_cpus
             logging.info(f"Isolated CPUs : {isolated_cpus}")
             grub_cmd_line = f"nohz=on nohz_full={isolated_cpus} "
-            grub_cmd_line += f"systemd.cpu_affinity={kernel_cpus} irqaffinity={kernel_cpus}"
+            grouped_kernel_cpus = tool.group_helper(kernel_cpus)
+            grub_cmd_line += f"systemd.cpu_affinity={grouped_kernel_cpus} "
+            grub_cmd_line += f"irqaffinity={grouped_kernel_cpus}"
             logging.info(f"GRUB extra args : {grub_cmd_line}")
             result['cmdline'] = grub_cmd_line
             dump_result_in_file(result, args.output_file)
