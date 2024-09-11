@@ -38,9 +38,6 @@ serverConfig:
 preRKE2Commands:
   - | {{ tuple . .Values.control_plane.node_class | include "get_node_class_grub_command" | nindent 4 }}
   - | {{ include "kernel-inotify-limits" . | nindent 4 }}
-  {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.use_custom_rancher_dns_resolver }}
-  - | {{ include "shell-ubuntu-dns" . | nindent 4 }}
-  {{- end }}
   {{- if .Values.proxies.http_proxy }}
   - export HTTP_PROXY={{ .Values.proxies.http_proxy }}
   - export HTTPS_PROXY={{ .Values.proxies.https_proxy }}
@@ -54,9 +51,6 @@ preRKE2Commands:
 files:
 {{ $rke2cpfiles := list }}
 {{- $rke2cpfiles = include "rke2-kubelet-config-file" (tuple . "kubelet_config_file_options" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | append $rke2cpfiles -}}
-{{- if .Values.use_custom_rancher_dns_resolver }}
-    {{- $rke2cpfiles = include "resolv_conf" . | append $rke2cpfiles -}}
-{{- end }}
 {{- if (.Values.registry_mirrors | dig "hosts_config" "") }}
     {{- $rke2cpfiles = include "registry_mirrors" . | append $rke2cpfiles  -}}
 {{- end }}
