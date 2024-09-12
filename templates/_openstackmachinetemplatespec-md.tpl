@@ -93,6 +93,7 @@ ports:
   - network:
       id: {{ $machine_capo_specs.network_id | default $envAll.Values.capo.network_id }}
     description: primary
+    disablePortSecurity: false
     securityGroups:
     {{- range $machine_capo_specs.security_group_names }}
       - filter:
