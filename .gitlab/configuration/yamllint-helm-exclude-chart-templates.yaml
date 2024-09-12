@@ -1,3 +1,0 @@
-# Exclude templates path as our helm template include some gotpl
-ignore: |
-  templates/
