@@ -1,0 +1,169 @@
+name: management-cluster
+
+os_images:
+  opensuse-5-5-leapmicro-rke2-1-28-12:
+    archive-size: "1934658667"
+    compression: gz
+    filename: opensuse-5-5-leapmicro-rke2-1-28-12
+    flavor: plain
+    image-format: raw
+    k8s-flavor: rke2
+    k8s-version: 1.28.12-rke2r1
+    md5: 136faa9a2705fe093c0ecf6d9e3e7eef
+    os: ubuntu
+    os-release: jammy
+    sha256: 747d497a07c7e52b5f12212f392da753e75a45bea2e7814507dacb9f5db3ff4f
+    size: "6190202880"
+    uri: oci://oci://registry.gitlab.com/sylva-projects/sylva-elements/kiwi-imagebuilder/snapshots/opensuse-5-5-leapmicro-rke2-1-28-12:v1.35
+
+cluster_virtual_ip: 192.168.130.30
+
+agent_config_format: ignition
+
+k8s_version: 1.28.12-rke2r1
+
+cluster_pods_cidrs:
+- 100.72.0.0/16
+cluster_services_cidrs:
+- 100.73.0.0/16
+
+capi_providers:
+  bootstrap_provider: cabpr
+  infra_provider: capm3
+
+control_plane_replicas: 1
+enable_longhorn: true
+
+capm3:
+  dns_servers:
+  - 192.168.130.1
+  image_key: opensuse-5-5-leapmicro-rke2-1-28-12
+  image_provisioning_host: 2.2.2.2
+  nodeReuse: false
+  provisioning_pool_end: 192.168.133.120
+  provisioning_pool_gateway: 192.168.133.1
+  provisioning_pool_name: provisioning-pool
+  provisioning_pool_network: 192.168.133.0
+  provisioning_pool_prefix: "24"
+  provisioning_pool_start: 192.168.133.100
+  primary_pool_end: 192.168.130.120
+  primary_pool_gateway: 192.168.130.1
+  primary_pool_name: primary-pool
+  primary_pool_network: 192.168.130.0
+  primary_pool_prefix: "24"
+  primary_pool_start: 192.168.130.100
+
+control_plane:
+  capm3:
+    provisioning_pool_interface: ens3
+    primary_pool_interface: ens4
+    hostSelector:
+      matchLabels:
+        cluster-role: control-plane
+  network_interfaces:
+    ens3:
+      type: phy
+    ens4:
+      type: phy
+  rke2:
+    additionalUserData:
+      config:
+        variant: fcos
+        version: 1.4.0
+        passwd:
+          users:
+          - name: root
+          password_hash: $6$az/68ndzFuJ4Hkoe$XCLHm86/ZeiLzrwkQ5aW86oMfeAYoeYiNC0/D9bplykJLgQT9ysLKooPtuALUce.a46a4Cx0wNGUCcoBxKrmM1
+          ssh_authorized_keys:
+          - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC7cJ3mClKB18E2LwtxrBwLC0myd6ZKW2vP2GtcWvJ4VveKwEIx9OfNxkPgj1qbi8UgPGD7C0fzcJX3yGdp/8G8KQP8ayJAOFYoJHxtbKobPCktILy5tRvAE5ApbSaM3KiX+O5Z4o6gMYSBm6tn0QtcDrh4RsvDHrnwewKdU61Hveiq/BoP29VCNgLGbXNISqxRtWxYC5OLDIJBxAHOklROlR8bk3+FyaenwkwCF7j9xwhoZr5vjm+uTs4tsNiQYWtCAV/i8NuC0yHhvtXuDu7PKRLNy1Jdr5L/n7REQIxS8p6jquYdiT7469bN1VOha6/RTMqbDEdicIRWDGn+jBoaqo+qXKxESw9o+lnOGx+QjvZ5OlcML0ivxjC1IwXhyg6b59LOmVv6m3K5sc+MCt0Oa/8DPZ/dKgXawIISOSgvkvGd1EdOpP5+4RRixHy9wJDPyQzxWP/ADXxSI8Wd5soW4267wnmQ9NYgUozSm+iFlSeV+8ihFQHFLFAKN86hWVE=
+machine_deployments:
+  md0:
+    capm3:
+      image_key: opensuse-5-5-leapmicro-rke2-1-28-12
+      machine_image_url: ""
+      failure_domain: region0
+      hostSelector:
+        matchLabels:
+          cluster-role: worker
+      provisioning_pool_interface: ens3
+      primary_pool_interface: ens4
+    infra_provider: capm3
+    metadata:
+      labels:
+        node-role.kubernetes.io/worker: ""
+    network_interfaces:
+      ens3:
+        type: phy
+      ens4:
+        type: phy
+    replicas: 1
+    rke2:
+      additionalUserData:
+        config:
+          variant: fcos
+          version: 1.4.0
+          passwd:
+            users:
+            - name: root
+            password_hash: $6$az/68ndzFuJ4Hkoe$XCLHm86/ZeiLzrwkQ5aW86oMfeAYoeYiNC0/D9bplykJLgQT9ysLKooPtuALUce.a46a4Cx0wNGUCcoBxKrmM1
+            ssh_authorized_keys:
+            - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC7cJ3mClKB18E2LwtxrBwLC0myd6ZKW2vP2GtcWvJ4VveKwEIx9OfNxkPgj1qbi8UgPGD7C0fzcJX3yGdp/8G8KQP8ayJAOFYoJHxtbKobPCktILy5tRvAE5ApbSaM3KiX+O5Z4o6gMYSBm6tn0QtcDrh4RsvDHrnwewKdU61Hveiq/BoP29VCNgLGbXNISqxRtWxYC5OLDIJBxAHOklROlR8bk3+FyaenwkwCF7j9xwhoZr5vjm+uTs4tsNiQYWtCAV/i8NuC0yHhvtXuDu7PKRLNy1Jdr5L/n7REQIxS8p6jquYdiT7469bN1VOha6/RTMqbDEdicIRWDGn+jBoaqo+qXKxESw9o+lnOGx+QjvZ5OlcML0ivxjC1IwXhyg6b59LOmVv6m3K5sc+MCt0Oa/8DPZ/dKgXawIISOSgvkvGd1EdOpP5+4RRixHy9wJDPyQzxWP/ADXxSI8Wd5soW4267wnmQ9NYgUozSm+iFlSeV+8ihFQHFLFAKN86hWVE=
+
+baremetal_hosts:
+  server1:
+    bmh_metadata:
+      labels:
+        cluster-role: control-plane
+    bmh_spec:
+      bmc:
+        address: redfish-virtualmedia://192.168.133.1:5000/redfish/v1/Systems/1
+        disableCertificateVerification: true
+      bootMACAddress: "52:54:00:01:00:01"
+      bootMode: legacy
+      description: Mgmt Ctrl Plane
+      externallyProvisioned: false
+      online: true
+      rootDeviceHints:
+        deviceName: /dev/vda
+    credentials:
+      password: SylvaPass
+      username: root
+    ip_preallocations:
+      primary: 192.168.130.105
+      provisioning: 192.168.133.105
+  server2:
+    longhorn_disk_config:
+      - path: "/var/longhorn/disks/sde"
+        storageReserved: 0
+        allowScheduling: true
+        tags:
+          - hdd
+          - slow
+      - path: "/var/longhorn/disks/disk_by-path_pci-0000:18:00.0-scsi-0:3:111:0"
+        storageReserved: 0
+        allowScheduling: true
+        tags:
+          - ssd
+          - fast
+    bmh_metadata:
+      labels:
+        cluster-role: worker
+      annotations:
+        sylvaproject.org/default-longhorn-disks-config: '[ { "path":"/var/longhorn/disks/disk_by-path_pci-0000:18:00.0-scsi-0:3:111:0", "storageReserved":0, "allowScheduling":true, "tags":[ "ssd", "fast" ] }, { "path":"/var/longhorn/disks/sde", "storageReserved":0, "allowScheduling":true, "tags":[ "hdd", "slow" ] } ]'
+    bmh_spec:
+      bmc:
+        address: redfish-virtualmedia://192.168.133.2:5000/redfish/v1/Systems/1
+        disableCertificateVerification: true
+      bootMACAddress: "52:54:00:01:00:02"
+      bootMode: legacy
+      description: Mgmt worker
+      externallyProvisioned: false
+      online: true
+      rootDeviceHints:
+        deviceName: /dev/vda
+    credentials:
+      password: SylvaPass
+      username: root
+    ip_preallocations:
+      primary: 192.168.130.106
+      provisioning: 192.168.133.106
