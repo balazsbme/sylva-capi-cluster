@@ -39,9 +39,9 @@
     "nodeTaints": {
       "type": "object",
       "patternProperties": {
-        "^[a-zA-Z0-9]([a-zA-Z0-9.-_]*)?[A-Za-z0-9]$": {
+        "^[a-zA-Z0-9]([a-zA-Z0-9.-]*)?[A-Za-z0-9]$": {
           "type": "string",
-          "pattern": "^[a-zA-Z0-9]([a-zA-Z0-9.-]*)?[a-zA-Z0-9]:(NoExecute|NoSchedule|PreferNoSchedule)$"
+          "pattern": "^[a-zA-Z0-9]([a-zA-Z0-9_.-]*)?[a-zA-Z0-9]:(NoExecute|NoSchedule|PreferNoSchedule)$"
         },
         "additionalProperties": false
       }
