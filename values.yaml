@@ -30,6 +30,8 @@ cis_profile: "" # CIS profile to be used. Curently supported only for rke2 clust
 
 k8s_version: v1.24.12 # kubernetes version to be used; add "+rke2r1" for cabpr (RKE2) clusters
 
+agent_config_format: cloud-config
+
 control_plane_replicas: 3 # nodes number for control plane
 
 cluster_services_cidrs: # network ranges (in CIDR notation) from which Services networks are allocated

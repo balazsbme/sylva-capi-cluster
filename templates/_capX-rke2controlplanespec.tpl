@@ -39,6 +39,11 @@ preRKE2Commands:
   {{- else }}
   - | {{ tuple "true" "_unused_" | include "shell-opensuse-dns" | nindent 4 }}
   {{- end }}
+  {{- if eq .Values.agent_config_format "ignition" }}
+  - |
+    export PROVIDER_ID=$(curl -s -x "" http://169.254.169.254/openstack/latest/meta_data.json| grep -oP "(?<=\"uuid\": \")[a-z0-9\-]*(?=\")")
+  - 'sed -i "s/{{`{{ ds.meta_data.uuid }}`}}/$PROVIDER_ID/g" /etc/rancher/rke2/config.yaml'
+  {{- end }}
 files: []
   {{/* workaround for the fact that CABPR v0.2.0 RKE2ControlPlane.spec.agentConfig.nodeAnnotations does not result in node annotations for CAPO infra; see https://gitlab.com/sylva-projects/sylva-core/-/issues/417#note_1696524256 */}}
   {{- $cp_rke2_nodeAnnotations := mergeOverwrite (deepCopy .Values.rke2.nodeAnnotations) (.Values.control_plane.rke2.nodeAnnotations | default dict) -}}
@@ -79,6 +84,17 @@ preRKE2Commands:
   - | {{ tuple "false" (include "rancher_dns_resolver" .) | include "shell-opensuse-dns" | nindent 4 }}
   {{- else }}
   - | {{ tuple "false" .Values.capm3.dns_servers | include "shell-opensuse-dns" | nindent 4 }}
+  {{- end }}
+  {{- if eq .Values.agent_config_format "ignition" }}
+  - |
+    if ! mount | grep /mnt > /dev/null; then
+    /bin/sh -c "mount -L config-2 /mnt"
+    fi
+  - |
+    export PROVIDER_ID=$(grep -oP "(?<=\"providerid\": \")[a-z0-9\-/]*(?=\")" /mnt/openstack/latest/meta_data.json)
+    export NODENAME=$(grep -oP "(?<=\"name\": \")[a-zA-Z0-9\-/]*(?=\")" /mnt/openstack/latest/meta_data.json)
+  - 'sed -i "s|{{`{{ ds.meta_data.providerid }}`}}|$PROVIDER_ID|g" /etc/rancher/rke2/config.yaml'
+  - 'echo "node-name: $NODENAME" | tee -a /etc/rancher/rke2/config.yaml'
   {{- end }}
   {{- if .Values.enable_longhorn }}
   - | {{ include "shell-longhorn-mounts" . | nindent 4 }}

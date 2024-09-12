@@ -53,6 +53,7 @@ spec:
 ---
 {{ include "Metal3DataTemplate-CP" . }}
 ---
+{{- if eq .Values.agent_config_format "cloud-init" }}
 # NOTE: API explained at https://github.com/metal3-io/ip-address-manager/blob/main/docs/api.md#ippool
 # TODO: review templating
 apiVersion: {{ include "getApiVersion" "IPPool" }}
@@ -124,5 +125,6 @@ spec:
       {{- end }}
     {{- end }}
   {{- end }}
+{{ end }}
 {{ end }}
 {{- end }}

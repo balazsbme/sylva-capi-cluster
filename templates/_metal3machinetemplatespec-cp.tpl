@@ -26,11 +26,18 @@ spec:
 # TODO: try to templatize, get diff with https://github.com/metal3-io/cluster-api-provider-metal3/blob/6a9fe1d9e9fbea791094a709d5e79ad99c63b34b/examples/machinedeployment/machinedeployment.yaml#LL56C1-L136C18
 clusterName: {{ .Values.name }}
 metaData:
+{{- if eq .Values.agent_config_format "cloud-config" }}
   ipAddressesFromIPPool:
   - kind: IPPool
     apiGroup: ipam.metal3.io
     name: {{ printf "%s-%s" .Values.name .Values.capm3.provisioning_pool_name }}
     key: provisioningIP
+  prefixesFromIPPool:
+  - kind: IPPool
+    apiGroup: ipam.metal3.io
+    name: {{ printf "%s-%s" .Values.name .Values.capm3.provisioning_pool_name }}
+    key: provisioningCIDR
+{{- end }}
   objectNames:
   - key: name
     object: baremetalhost
@@ -38,11 +45,6 @@ metaData:
     object: baremetalhost
   - key: local_hostname
     object: baremetalhost
-  prefixesFromIPPool:
-  - kind: IPPool
-    apiGroup: ipam.metal3.io
-    name: {{ printf "%s-%s" .Values.name .Values.capm3.provisioning_pool_name }}
-    key: provisioningCIDR
   {{- if .Values.enable_longhorn }}
   fromLabels:
   - key: longhorn
@@ -53,6 +55,7 @@ metaData:
     object: baremetalhost
     annotation: sylvaproject.org/default-longhorn-disks-config
   {{- end }}
+{{- if eq .Values.agent_config_format "cloud-config" }}
 networkData:
   links:
     ethernets:
@@ -108,4 +111,5 @@ networkData:
       {{- end }}
   services:
     dns: {{ .Values.capm3.dns_servers | toYaml | nindent 4 }}
+{{ end }}
 {{ end }}

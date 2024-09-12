@@ -6,6 +6,7 @@ agentConfig:
 {{- if .Values.cis_profile }}
   cisProfile: {{ .Values.cis_profile }}
 {{- end }}
+  format: {{ .Values.agent_config_format }}
   additionalUserData:
     config: |{{ mergeOverwrite (deepCopy .Values.rke2.additionalUserData.config) (deepCopy .Values.control_plane.rke2.additionalUserData.config) | toYaml | nindent 6 }}
     strict: {{ pluck "strict" .Values.rke2.additionalUserData .Values.control_plane.rke2.additionalUserData | last | default false | toYaml }}
@@ -37,7 +38,6 @@ serverConfig:
   {{- end }}
 preRKE2Commands:
   - | {{ tuple . .Values.control_plane.node_class | include "get_node_class_grub_command" | nindent 4 }}
-  - | {{ include "kernel-inotify-limits" . | nindent 4 }}
   {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.use_custom_rancher_dns_resolver }}
   - | {{ include "shell-ubuntu-dns" . | nindent 4 }}
   {{- end }}
@@ -46,7 +46,13 @@ preRKE2Commands:
   - export HTTPS_PROXY={{ .Values.proxies.https_proxy }}
   - export NO_PROXY={{ .Values.proxies.no_proxy }}
   {{- end }}
+  {{- if eq .Values.agent_config_format "cloud-init" }}
+  - | {{ include "kernel-inotify-limits" . | nindent 4 }}
   {{- include "rke2-alias-commands" (tuple "cp") | nindent 2 }}
+  {{- else }}
+  - shopt -s expand_aliases
+  - alias kubectl="KUBECONFIG=/etc/rancher/rke2/rke2.yaml /var/lib/rancher/rke2/bin/kubectl"
+  {{- end }}
   {{/*
   Verify if the local binaries are the same version as the requested one and delete the installer if they are not
   */}}
@@ -91,6 +97,6 @@ files:
 postRKE2Commands:
   - set -e
   {{- if .Values.enable_longhorn }}
-  - | {{ tuple .Values.capi_providers.infra_provider "cabpr" "cp" | include "shell-longhorn-node-metadata" | nindent 4 }}
+  - | {{ tuple .Values.capi_providers.infra_provider "cabpr" "cp" .Values.agent_config_format | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}
 {{- end }}
