@@ -1284,6 +1284,17 @@
         }
       ]
     },
+    "agent_config_format": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "cloud-config",
+            "ignition"
+          ]
+        }
+      ]
+    },
     "capi_providers": {
       "type": "object",
       "additionalProperties": false,
