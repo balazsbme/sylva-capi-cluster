@@ -9,6 +9,9 @@ joinConfiguration:
     kubeletExtraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) $machine_kubelet_extra_args | include "quote-dict-values" | nindent 6 }}
 ntp: {{ $envAll.Values.ntp | toYaml | nindent 2 }}
 preKubeadmCommands:
+  {{- if $envAll.Values.k8s_version | hasPrefix "v1.29." }}
+  - ln -s /etc/kubernetes/admin.conf /etc/kubernetes/kube-vip.admin.conf
+  {{- end }}
   {{- if and (not (eq $machine_infra_provider "capd")) $envAll.Values.use_custom_rancher_dns_resolver }}
   - | {{ include "shell-ubuntu-dns" $envAll | nindent 4 }}
   {{- end }}
