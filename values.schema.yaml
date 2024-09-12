@@ -81,11 +81,11 @@ $defs:
 
   nodeTaints:
     type: object
+    additionalProperties: false
     patternProperties:
-      "^[a-zA-Z0-9]([a-zA-Z0-9.-_]*)?[A-Za-z0-9]$":
+      "^[a-zA-Z0-9]([a-zA-Z0-9_.-]*\/?[A-Za-z0-9_.-]*)?[A-Za-z0-9]$":
         type: string
-        pattern: "^[a-zA-Z0-9]([a-zA-Z0-9.-]*)?[a-zA-Z0-9]:(NoExecute|NoSchedule|PreferNoSchedule)$"
-      additionalProperties: false
+        pattern: "^[a-zA-Z0-9]([a-zA-Z0-9_.-]*)?[a-zA-Z0-9]:(NoExecute|NoSchedule|PreferNoSchedule)$"
 
   openstack-uuid:
     type: string
