@@ -105,7 +105,11 @@ to avoid useless node rolling upgrade after pivot, see https://gitlab.com/sylva-
 
 {{- define "shell-longhorn-mounts" -}}
 # handle longhorn disk mounts defined via Metal3DataTemplate based on BareMetalHost annotations
+{{- if eq .Values.agent_config_format "ignition" }}
+sylva_longhorn_disks_base64e=$(grep -oP "(?<=\"sylva_longhorn_disks\": \")[a-zA-Z0-9=]*(?=\")" /mnt/openstack/latest/meta_data.json)
+{{- else }}
 sylva_longhorn_disks_base64e="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"
+{{- end }}
 sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
 
 if [ -n "$sylva_longhorn_disks" ] ; then
@@ -291,7 +295,7 @@ Usage:
 {{- $assign_dns_from_dhcp := index . 0 -}}
 {{- $dns_servers:= index . 1 -}}
 
-OS_DISTRIBUTOR=$(lsb_release -i | awk -F ' ' '{print $3}')
+OS_DISTRIBUTOR=$(grep PRETTY_NAME /etc/os-release | awk -F'[ "]' '{print $2}')
 if [ "${OS_DISTRIBUTOR}" = "openSUSE" ] || [ "${OS_DISTRIBUTOR}" = "SUSE" ]; then
   ASSIGN_DNS_FROM_DHCP={{ $assign_dns_from_dhcp }}
   # for SUSE OS, the NETCONFIG_DNS_STATIC_SERVERS needs to be of form "1.1.1.1 8.8.8.8 8.8.4.4" if more IPs are to be used
@@ -311,6 +315,7 @@ Check the air_gapped RKE2 version matches the requested one and the present of r
 */}}
 {{- define "check-rke2-version" -}}
 if [ -d /opt/rke2-artifacts ]; then
+  cd /opt
   tar -zxvf /opt/rke2-artifacts/rke2.linux-amd64.tar.gz bin/rke2
   rke2version=$(./bin/rke2 -v | head -1 | cut -d " " -f 3)
   if [ "$rke2version" != "{{ .Values.k8s_version }}" ]; then
@@ -549,7 +554,7 @@ native way of setting node annotations could collide with these cloud-init `kube
 
 Usage:
 
-    tuple .Values.capi_providers.infra_provider .Values.capi_providers.bootstrap_provider "cp" | include "shell-longhorn-node-metadata"
+    tuple .Values.capi_providers.infra_provider .Values.capi_providers.bootstrap_provider "cp" .Values.agent_config_format | include "shell-longhorn-node-metadata"
 
 Result:
 
@@ -578,9 +583,14 @@ Notes:
 {{- $infra_provider := index . 0 -}}
 {{- $bootstrap_provider := index . 1 -}}
 {{- $node_type := index . 2 -}}
+{{- $agent_config_format := index . 3 -}}
 
   {{- if (eq $infra_provider "capm3") }}
+    {{- if eq $agent_config_format "ignition" }}
+sylva_longhorn_disks_base64e=$(grep -oP "(?<=\"sylva_longhorn_disks\": \")[a-zA-Z0-9=]*(?=\")" /mnt/openstack/latest/meta_data.json)
+    {{- else }}
 sylva_longhorn_disks_base64e="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"
+    {{- end }}
 sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
   {{- else if (not (eq $infra_provider "capd")) }}
 sylva_longhorn_disks="{{ printf "Not implemented for %s, please add storage devices, mount them and annotate node manually" (upper $infra_provider) }}"
