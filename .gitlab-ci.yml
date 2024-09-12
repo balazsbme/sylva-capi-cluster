@@ -12,6 +12,8 @@ workflow:
 
 variables:
   GITLEAKS_ARGS: '--verbose --log-opts=$CI_COMMIT_SHA'
+  TEST_VALUES: "--values $CHART_DIR/test-values/base/values.yaml"
+  ADDITIONNAL_REPO_CHARTS: "sylva-library=https://gitlab.com/api/v4/projects/56163211/packages/helm/base"
   SYLVA_CORE_BRANCH:
     value: main
     description: "Sylva-core branch to use for cross-repo pipeline"
@@ -41,6 +43,7 @@ include:
     ref: 1.0.22
     file:
       - 'templates/release-notes.yml'
+      - 'templates/helm-tooling.yml'
 
 .lint-base:
   stage: test
@@ -81,31 +84,6 @@ check-docs-markdown:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
       changes:
         - "**/*.md"
-
-helm-lint:
-  extends: .lint-base
-  script:
-    - helm dependencies update
-    - helm lint . --values test-values/base/values.yaml
-
-helm-yamllint:
-  extends: .lint-base
-  script:
-    - yamllint . -d "$(cat < .gitlab/configuration/yamllint.yaml) $(cat < .gitlab/configuration/yamllint-helm-exclude-chart-templates.yaml)"
-
-helm-template-yamllint:
-  extends: .lint-base
-  script:
-    - .gitlab/scripts/helm-template-yamllint.sh
-  variables:
-    HELM_NAME: sylva-capi-cluster
-
-helm-schema-validation:
-  extends: .lint-base
-  script:
-    - .gitlab/scripts/helm-schema-validation.sh
-  variables:
-    HELM_NAME: sylva-capi-cluster
 
 # Cross repo pipeline is manual as only maintainers of Sylva-core can run it
 sylva-core-cross-project:
