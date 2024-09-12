@@ -107,7 +107,7 @@ Create the Kubernetes manifest for kubeadm VIP .yaml file
       hostNetwork: true
       volumes:
       - hostPath:
-          path: /etc/kubernetes/admin.conf
+          path: {{ .Values.k8s_version | hasPrefix "v1.29." | ternary "/etc/kubernetes/kube-vip.admin.conf" "/etc/kubernetes/admin.conf" }}
         name: kubeconfig
 {{- end }}
 

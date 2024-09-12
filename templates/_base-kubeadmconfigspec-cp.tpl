@@ -20,6 +20,15 @@ clusterConfiguration: {}
   {{- end }}
 ntp: {{ .Values.ntp | toYaml | nindent 2 }}
 preKubeadmCommands:
+  {{- if .Values.k8s_version | hasPrefix "v1.29." }}
+  - |
+     if [ -f "/run/kubeadm/kubeadm.yaml" ]; then       
+       # kubeadm.yaml is present only on 1st node as it is used during kubeadm init process which requires super-admin.conf permissions while others use kubeadm-join-config.yaml file which requires admin.conf permissions
+       ln -s /etc/kubernetes/super-admin.conf /etc/kubernetes/kube-vip.admin.conf
+     else
+       ln -s /etc/kubernetes/admin.conf /etc/kubernetes/kube-vip.admin.conf
+     fi
+  {{- end }}
   {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.use_custom_rancher_dns_resolver }}
   - | {{ include "shell-ubuntu-dns" . | nindent 4 }}
   {{- end }}
