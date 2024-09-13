@@ -52,8 +52,6 @@ Create the Kubernetes manifest for kubeadm VIP .yaml file
       - args:
         - manager
         env:
-        - name: svc_enable
-          value: "true"
         - name: vip_arp
           value: "true"
         - name: port
