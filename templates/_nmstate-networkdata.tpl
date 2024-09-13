@@ -134,13 +134,30 @@ networkData: |
   dns-resolver:
     config:
       server: {{ $capm3_config.dns_servers | toYaml | nindent 10 }}
-    {{- if or $capm3_config.networkData.primary_pool_interface $machine_group.capm3.networkData.primary_pool_interface }}
+    {{- if or $capm3_config.networkData.primary_pool_interface $machine_group.capm3.networkData.primary_pool_interface $capm3_config.networkData.provisioning_pool_interface $machine_group.capm3.networkData.provisioning_pool_interface }}
   routes:
     config:
-      {{- range $route := (tuple $capm3_config.networkData.primary_pool_interface $machine_group.capm3.networkData.primary_pool_interface | include "merge-append") }}
-      - destination: {{ printf "%s/%s" $route.network $route.prefix }}
-        next-hop-address: {{ $route.gateway.string }}
+      {{- $primary_interface_routes := deepCopy ($capm3_config.networkData.primary_pool_interface | default dict) -}}
+      {{- tuple $primary_interface_routes $machine_group.capm3.networkData.primary_pool_interface | include "merge-append" }}
+      {{- range $primary_route := $primary_interface_routes.routes }}
+        {{- if hasKey $primary_route.gateway "fromIPPool" }}
+          {{- fail (printf "'.gateway.fromIPPool' usage in \n%s\n\nis incompatible with 'baremetal_hosts.%s.ip_preallocations' usage. Please use '.gateway.string' to define route's next-hop" ($primary_interface_routes | toYaml) $bmh_values.name) -}}
+        {{- else }}
+      - destination: {{ printf "%s/%s" $primary_route.network ($primary_route.prefix | toString) }}
+        next-hop-address: {{ $primary_route.gateway.string }}
         next-hop-interface: {{ $machine_group.capm3.primary_pool_interface }}
+        {{- end }}
+      {{- end }}
+      {{- $provisioning_interface_routes := deepCopy ($capm3_config.networkData.provisioning_pool_interface | default dict) -}}
+      {{- tuple $provisioning_interface_routes $machine_group.capm3.networkData.provisioning_pool_interface | include "merge-append" }}
+      {{- range $provisioning_route := $provisioning_interface_routes.routes }}
+        {{- if hasKey $provisioning_route.gateway "fromIPPool" }}
+          {{- fail (printf "'.gateway.fromIPPool' usage in \n%s\n\nis incompatible with 'baremetal_hosts.%s.ip_preallocations' usage. Please use '.gateway.string' to define route's next-hop" ($provisioning_interface_routes | toYaml) $bmh_values.name) -}}
+        {{- else }}
+      - destination: {{ printf "%s/%s" $provisioning_route.network ($provisioning_route.prefix | toString) }}
+        next-hop-address: {{ $provisioning_route.gateway.string }}
+        next-hop-interface: {{ $machine_group.capm3.provisioning_pool_interface }}
+        {{- end }}
       {{- end }}
     {{- else }}
   routes:
