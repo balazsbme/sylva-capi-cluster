@@ -36,6 +36,17 @@ class CpuTool:
     def discover_cpu_topology(self):
         """
             discover cpu topology: cpu, core, numa, cpu model
+            populates:
+            self.topology : json result of `lscpu -e -J` command
+            self.cores : dict of cores with theirs associated cpus and numa
+               example:
+                    {
+                        '0': { 'cpus': ['0','64'], 'numa': 0 },
+                        '1': { 'cpus': ['1','65'], 'numa': 0 },
+                        ....
+                        '32': { 'cpus': ['32','96'], 'numa': 1 },
+                        ....
+                    }
         """
         cmd = ['sh', '-c', 'lscpu -e -J']
         output = subprocess.check_output(cmd)
@@ -47,9 +58,9 @@ class CpuTool:
         self.cores = {}
         for item in self.topology:
             if self.cores.get(item['core']):
-                self.cores[item['core']].append(item['cpu'])
+                self.cores[item['core']]['cpus'].append(item['cpu'])
             else:
-                self.cores[item['core']] = [item['cpu']]
+                self.cores[item['core']] = dict(cpus=[item['cpu']], numa=item['node'])
         cmd = ['sh', '-c', 'cat /proc/cpuinfo | grep -m 1 "model name" | cut -d":" -f 2 ']
         output = subprocess.check_output(cmd)
         self.cpu_model = output.strip().decode('utf-8')
@@ -60,11 +71,18 @@ class CpuTool:
     def compute_related_siblings(self, core_num):
         """
             return cpus list corresponding to core_num from 1st core #0
+            if multiple numas, cpus are spread over numas
         """
         cpus = []
-        for i in range(0, core_num):
-            cpus += self.cores[str(i)]
+        for numa_id in range(0, self.nb_numas):
+            current_numa_cores = []
+            for core in self.cores:
+                if self.cores[core]['numa'] == str(numa_id):
+                    current_numa_cores.append(self.cores[core])
+            for i in range(0, int(core_num / self.nb_numas)):
+                cpus += current_numa_cores[i]['cpus']
         return ",".join(cpus)
+
 
     def group_helper(self, unsorted_cores):
         ranges = []
