@@ -54,6 +54,12 @@ Create the Kubernetes manifest for kubeadm VIP .yaml file
         env:
         - name: svc_enable
           value: "true"
+        - name: svc_election
+          value: "false"
+        - name: svc_leasename
+          value: "plndr-cp-lock"
+        - name: vip_leasename
+          value: "plndr-cp-lock"
         - name: vip_arp
           value: "true"
         - name: port
