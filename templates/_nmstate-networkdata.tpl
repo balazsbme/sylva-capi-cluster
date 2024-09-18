@@ -56,76 +56,75 @@ It takes as parameter:
 {{- $machine_group := index . 0 -}}
 {{- $bmh_values := index . 1 -}}
 {{- $capm3_config := index . 2 -}}
-networkData: |
-  interfaces:
+interfaces:
 {{- range $machine_network_interface_name, $machine_network_interface_values := $machine_group.network_interfaces }}
   {{- if eq $machine_network_interface_values.type "phy" }}
   {{- $_ := set $machine_network_interface_values "type" "ethernet" }}
   {{- end }}
-    - name: {{ $machine_network_interface_name }}
-      type: {{ $machine_network_interface_values.type }}
+  - name: {{ $machine_network_interface_name }}
+    type: {{ $machine_network_interface_values.type }}
   {{- if eq $machine_network_interface_values.type "ethernet"  }}
     {{- if and (eq $machine_network_interface_name $machine_group.capm3.primary_pool_interface)
                (dig "ip_preallocations" "primary" "mac_address" "" $bmh_values) }}
-      mac-address: {{ $bmh_values.ip_preallocations.primary.mac_address }}
+    mac-address: {{ $bmh_values.ip_preallocations.primary.mac_address }}
     {{- end }}
     {{- if and (eq $machine_network_interface_name $machine_group.capm3.provisioning_pool_interface)
                (dig "ip_preallocations" "provisioning" "mac_address" "" $bmh_values) }}
-      mac-address: {{ $bmh_values.ip_preallocations.provisioning.mac_address }}
+    mac-address: {{ $bmh_values.ip_preallocations.provisioning.mac_address }}
     {{- end }}
   {{- end }}
-      state: up
-      mtu: {{ $capm3_config.network_interfaces.mtu }}
+    state: up
+    mtu: {{ $capm3_config.network_interfaces.mtu }}
   {{- if eq $machine_network_interface_values.type "bond" }}
-      link-aggregation:
-        mode: {{ $machine_network_interface_values.bond_mode | default $capm3_config.network_interfaces.bond_mode }}
-        port:
+    link-aggregation:
+      mode: {{ $machine_network_interface_values.bond_mode | default $capm3_config.network_interfaces.bond_mode }}
+      port:
         {{- range $bond_interfaces := $machine_network_interface_values.interfaces }}
         - {{ $bond_interfaces }}
         {{- end }}
   {{- end }}
   {{- if and (eq $machine_network_interface_name $machine_group.capm3.provisioning_pool_interface)
              (dig "ip_preallocations" "provisioning" "ip" "" $bmh_values) }}
-      ipv4:
-        address:
-          - ip: {{ $bmh_values.ip_preallocations.provisioning.ip }}
-            prefix-length: {{ $capm3_config.provisioning_pool_prefix }}
-        enabled: true
-        dhcp: false
-        auto-dns: false
+    ipv4:
+      address:
+        - ip: {{ $bmh_values.ip_preallocations.provisioning.ip }}
+          prefix-length: {{ $capm3_config.provisioning_pool_prefix }}
+      enabled: true
+      dhcp: false
+      auto-dns: false
   {{- else if and (eq $machine_network_interface_name $machine_group.capm3.primary_pool_interface)
                 (dig "ip_preallocations" "primary" "ip" "" $bmh_values) }}
-      ipv4:
-        address:
-          - ip: {{ $bmh_values.ip_preallocations.primary.ip }}
-            prefix-length: {{ $capm3_config.primary_pool_prefix }}
-        enabled: true
-        dhcp: false
-        auto-dns: false
+    ipv4:
+      address:
+        - ip: {{ $bmh_values.ip_preallocations.primary.ip }}
+          prefix-length: {{ $capm3_config.primary_pool_prefix }}
+      enabled: true
+      dhcp: false
+      auto-dns: false
   {{- end }}
   {{- if hasKey $machine_network_interface_values "vlans" }}
     {{- range $vlan := $machine_network_interface_values.vlans }}
     {{- $machine_network_interface_vlan_name := printf "%s.%s" $machine_network_interface_name ($vlan.id | toString) }}
-    - name: {{ $machine_network_interface_vlan_name }}
-      type: vlan
-      state: up
-      vlan:
-        base-iface: {{ $machine_network_interface_name }}
-        id: {{ $vlan.id }}
-        protocol: 802.1q
+  - name: {{ $machine_network_interface_vlan_name }}
+    type: vlan
+    state: up
+    vlan:
+      base-iface: {{ $machine_network_interface_name }}
+      id: {{ $vlan.id }}
+      protocol: 802.1q
       {{- if or (eq $machine_network_interface_vlan_name $machine_group.capm3.provisioning_pool_interface)
           (eq $machine_network_interface_vlan_name $machine_group.capm3.primary_pool_interface) }}
-      ipv4:
-        address:
+    ipv4:
+      address:
         {{- if eq $machine_network_interface_vlan_name $machine_group.capm3.provisioning_pool_interface }}
-          - ip: {{ $bmh_values.ip_preallocations.provisioning.ip }}
-            prefix-length: {{ $capm3_config.provisioning_pool_prefix }}
+        - ip: {{ $bmh_values.ip_preallocations.provisioning.ip }}
+          prefix-length: {{ $capm3_config.provisioning_pool_prefix }}
         {{- else }}
-          - ip: {{ $bmh_values.ip_preallocations.primary.ip }}
-            prefix-length: {{ $capm3_config.primary_pool_prefix }}
-        enabled: true
-        dhcp: false
-        auto-dns: false
+        - ip: {{ $bmh_values.ip_preallocations.primary.ip }}
+          prefix-length: {{ $capm3_config.primary_pool_prefix }}
+      enabled: true
+      dhcp: false
+      auto-dns: false
         {{- end }}
       {{- end }}
     {{- end }}
@@ -160,10 +159,29 @@ networkData: |
         {{- end }}
       {{- end }}
     {{- else }}
-  routes:
-    config:
-      - destination: 0.0.0.0/0
-        next-hop-address: '{{ $capm3_config.primary_pool_gateway }}'
-        next-hop-interface: {{ $machine_group.capm3.primary_pool_interface }}
+routes:
+  config:
+    - destination: 0.0.0.0/0
+      next-hop-address: '{{ $capm3_config.primary_pool_gateway }}'
+      next-hop-interface: {{ $machine_group.capm3.primary_pool_interface }}
     {{- end }}
+{{- end }}
+
+{{- define "getNMstateConfigInterfaces" -}}
+{{- $machine_group := index . 0 -}}
+{{- $bmh_values := index . 1 -}}
+{{- $capm3_config := index . 2 -}}
+{{- range $interface_name, $interface_values := $machine_group.network_interfaces }}
+  {{- if eq $interface_values.type "ethernet" -}}
+- name: {{ $interface_name }}
+    {{- if and (eq $interface_name $machine_group.capm3.primary_pool_interface)
+               (dig "ip_preallocations" "primary" "mac_address" "" $bmh_values) }}
+  macAddress: {{ $bmh_values.ip_preallocations.primary.mac_address }}
+    {{- end }}
+    {{- if and (eq $interface_name $machine_group.capm3.provisioning_pool_interface)
+               (dig "ip_preallocations" "provisioning" "mac_address" "" $bmh_values) }}
+  macAddress: {{ $bmh_values.ip_preallocations.provisioning.mac_address }}
+    {{- end }}
+  {{- end }}
+{{- end }}
 {{- end }}
