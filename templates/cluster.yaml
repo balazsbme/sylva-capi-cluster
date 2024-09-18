@@ -110,13 +110,8 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   controlPlaneEndpoint:
-{{- if eq .Values.capi_providers.bootstrap_provider "cabpob" }}
-    host: apiendpointhost
-    port: 9999
-{{- else }}
     host: {{ .Values.cluster_virtual_ip }}
     port: 6443
-{{- end }}
   noCloudProvider: true
 {{ end }}
 {{ end }}
