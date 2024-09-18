@@ -15,6 +15,9 @@ kind: Metal3DataTemplate
 metadata:
   name: {{ .Values.name }}-cp-metadata-{{ include "Metal3DataTemplateSpec-CP" . | sha1sum | trunc 10 }}
   namespace: {{ .Release.Namespace }}
+  labels: {{ include "sylva-capi-cluster.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/resource-policy: keep
 spec:
 # NOTE: the Metal3DataTemplate.spec fields .metaData & .networkData are immutable
 # per https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/docs/api.md#updating-metadata-and-networkdata
