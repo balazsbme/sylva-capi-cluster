@@ -51,6 +51,9 @@ spec:
     pullSecretRef:
       name: "pull-secret"
     sshAuthorizedKey: {{ .Values.okd.sshAuthorizedKey }}
+    nmStateConfigLabelSelector:
+      matchLabels:
+        sylva.org/nmstate: {{ .Values.name }}-control-plane
   agentConfigSpec:
     {{- if $useProxy }}
     proxy:
