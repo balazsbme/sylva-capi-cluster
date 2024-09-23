@@ -23,7 +23,7 @@ metadata:
   annotations:
     "helm.sh/resource-policy": keep
   {{- end }}
-  name: {{ .Values.name }}-cp
+  name: {{ .Values.name }}-control-plane
   namespace: {{ .Release.Namespace }}
 spec:
   version: {{ .Values.k8s_version }}
