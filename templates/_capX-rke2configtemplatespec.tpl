@@ -17,11 +17,6 @@ agentConfig:
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
   - 'echo "node-ip: {{`"{{ ds.ec2_metadata.local_ipv4  }}"`}}" >> /etc/rancher/rke2/config.yaml'
-  {{- if .Values.use_custom_rancher_dns_resolver }}
-  - | {{ tuple "false" (include "rancher_dns_resolver" .) | include "shell-opensuse-dns" | nindent 4 }}
-  {{- else }}
-  - | {{ tuple "true" "_unused_" | include "shell-opensuse-dns" | nindent 4 }}
-  {{- end }}
 files: []
 {{- end }}
 
@@ -49,11 +44,7 @@ agentConfig:
   {{- end }}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
-  {{- if .Values.use_custom_rancher_dns_resolver }}
-  - | {{ tuple "false" (include "rancher_dns_resolver" .) | include "shell-opensuse-dns" | nindent 4 }}
-  {{- else }}
   - | {{ tuple "false" .Values.capm3.dns_servers | include "shell-opensuse-dns" | nindent 4 }}
-  {{- end }}
   {{- if .Values.enable_longhorn }}
   - | {{ include "shell-longhorn-mounts" . | nindent 4 }}
   {{- end }}

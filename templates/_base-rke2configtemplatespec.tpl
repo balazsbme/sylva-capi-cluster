@@ -39,9 +39,6 @@ agentConfig:
 preRKE2Commands:
   - | {{ tuple $envAll $machine_node_class | include "get_node_class_grub_command" | nindent 4 }}
   - | {{ include "kernel-inotify-limits" $envAll | nindent 4 }}
-  {{- if and (not (eq $machine_infra_provider "capd")) $envAll.Values.use_custom_rancher_dns_resolver }}
-  - | {{ include "shell-ubuntu-dns" $envAll | nindent 4 }}
-  {{- end }}
   {{- if $envAll.Values.proxies.http_proxy }}
   - export HTTP_PROXY={{ $envAll.Values.proxies.http_proxy }}
   - export HTTPS_PROXY={{ $envAll.Values.proxies.https_proxy }}
@@ -55,9 +52,6 @@ preRKE2Commands:
 files:
 {{ $rke2ctfiles := list }}
 {{ $rke2ctfiles = include "rke2_config_toml" $envAll | append $rke2ctfiles -}}
-{{- if $envAll.Values.use_custom_rancher_dns_resolver }}
-    {{- $rke2ctfiles = include "resolv_conf" $envAll | append $rke2ctfiles -}}
-{{- end }}
 {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") }}
     {{- $rke2ctfiles = include "registry_mirrors" $envAll | append $rke2ctfiles -}}
 {{- end }}
