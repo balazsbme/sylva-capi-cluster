@@ -28,7 +28,6 @@ capi_providers:
   infra_provider: capm3
 
 control_plane_replicas: 1
-use_custom_rancher_dns_resolver: false
 enable_longhorn: true
 
 capm3:

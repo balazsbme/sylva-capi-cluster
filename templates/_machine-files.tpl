@@ -312,25 +312,6 @@ Create the Kubernetes manifest for RKE2 VIP .yaml file
 {{- end }}
 
 {{/*
-Create the resolv.conf file
-*/}}
-{{- define "resolv_conf" -}}
-{{- if eq .Values.capi_providers.infra_provider "capd" }}
-- path: /etc/resolv.conf
-  owner: root
-  permissions: "0644"
-  content: |
-    nameserver {{ include "rancher_dns_resolver" . }}
-{{- else }}
-- path: /etc/systemd/resolved.conf
-  content: |
-    [Resolve]
-    DNS={{ include "rancher_dns_resolver" . }}
-    Domains=~{{ .Values.rancher_domain }}
-{{- end }}
-{{- end }}
-
-{{/*
 Create the containerd proxy.conf file
 */}}
 {{- define "containerd_proxy_conf" }}

@@ -29,9 +29,6 @@ preKubeadmCommands:
        ln -s /etc/kubernetes/admin.conf /etc/kubernetes/kube-vip.admin.conf
      fi
   {{- end }}
-  {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.use_custom_rancher_dns_resolver }}
-  - | {{ include "shell-ubuntu-dns" . | nindent 4 }}
-  {{- end }}
   - | {{- include "kubeadm-alias-commands" (tuple "cp") | nindent 2 }}
   - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
   - | {{ include "kernel-inotify-limits" . | nindent 4 }}
@@ -40,9 +37,6 @@ files:
 {{ $kubeadmcpfiles := list }}
 {{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") (eq .Values.capi_providers.infra_provider "capm3") }}
     {{- $kubeadmcpfiles = include "kubernetes_kubeadm_vip" . | append $kubeadmcpfiles }}
-{{- end }}
-{{- if .Values.use_custom_rancher_dns_resolver }}
-    {{- $kubeadmcpfiles = include "resolv_conf" . | append $kubeadmcpfiles -}}
 {{- end }}
 {{- if (.Values.registry_mirrors | dig "hosts_config" "") }}
     {{- $kubeadmcpfiles = include "registry_mirrors" . | append $kubeadmcpfiles  -}}

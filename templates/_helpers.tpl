@@ -296,20 +296,6 @@ fi
 {{- end -}}
 
 {{/*
-Check the Linux distributor is ubuntu and restart systemd-resolved
-DNS configuration for Ubuntu OS in injected via named template "resolv_conf"
-
-Note: for SUSE OS, DNS configuration is handled by "shell-opensuse-dns" named template
-*/}}
-{{- define "shell-ubuntu-dns" -}}
-
-OS_DISTRIBUTOR=$(lsb_release -i | awk -F ' ' '{print $3}')
-if [ "${OS_DISTRIBUTOR}" = "Ubuntu" ]; then
-  systemctl restart systemd-resolved
-fi
-{{- end -}}
-
-{{/*
 Check the air_gapped RKE2 version matches the requested one and the present of rke2_artifacts
 */}}
 {{- define "check-rke2-version" -}}
@@ -629,15 +615,6 @@ while true; do
 done
 echo "successfully ensured Longhorn disks label and annotation"
 
-{{- end -}}
-
-{{/* Define "rancher_dns_resolver" to managment cluster IP if not already set. */}}
-{{- define "rancher_dns_resolver" -}}
-  {{- if .Values.rancher_dns_resolver -}}
-    {{- .Values.rancher_dns_resolver -}}
-  {{- else -}}
-    {{- .Values.mgmt_cluster_ip -}}
-  {{- end -}}
 {{- end -}}
 
 

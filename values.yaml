@@ -54,9 +54,6 @@ cluster_primary_interfaces: [] ## list, (only for capm3) will default to [contro
 cluster_api_cert_extra_SANs: [] # list of extra subjectAltNames to be added to cluster api endpoint certificate, useful if you want to access the api through a NAT or reverse-proxy
 
 #mgmt_cluster_ip: 11.11.11.11 # management cluster external IP
-use_custom_rancher_dns_resolver: false # boolean - if true use csutom DNS config for Rancher domain (see `rancher_dns_resolver` and `rancher_domain`)
-#rancher_dns_resolver: "" # DNS resolver for Rancher FQDN if `use_custom_rancher_dns_resolver`. Default to `mgmt_cluster_ip`
-rancher_domain: sylva # management cluster external domain, for defining the DNS client
 
 metallb_helm_oci_url: "" # OCI registry endpoint for MetalLB chart used in RKE2 deployments; leave it unset/empty for non-OCI based deployments (with Internet access)
 metallb_helm_version: 0.13.9 # in practice this is overridden by sylva-core

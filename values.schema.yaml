@@ -1334,17 +1334,6 @@ properties:
     type: string
     format: ipv4
 
-  use_custom_rancher_dns_resolver:  # -------------------------------
-    type: boolean
-
-  rancher_dns_resolver:  # -------------------------------
-    type: string
-    format: hostname
-
-  rancher_domain:  # -------------------------------
-    type: string
-    format: hostname
-
   ntp:  # -------------------------------
     type: object
     additionalProperties: false
@@ -1822,15 +1811,6 @@ properties:
 
 
 allOf:
-
-  - if:
-      properties:
-        use_custom_rancher_dns_resolver:
-          const: true
-    then:
-      required:
-        - mgmt_cluster_ip  # -------------------------------
-        - rancher_domain  # -------------------------------
 
   ########## things we can enforce when infra_provider is capo ########
 
