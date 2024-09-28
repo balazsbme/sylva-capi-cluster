@@ -2,6 +2,14 @@
            (eq .Values.capi_providers.bootstrap_provider "cabpob") }}
 {{ include "XMachineTemplate-CP" . }}
 
+{{/* For OKD, a default dummy pull secret can be used; for OpenShift, user can acquire a pull secret
+     from https://console.redhat.com/openshift/install/pull-secret.
+     If a pull secret is provided, it will overwrite the default dummy one */}}
+{{- $okdPullSecret := "eyJhdXRocyI6eyJmYWtlIjp7ImF1dGgiOiJhV1E2Y0dGemN3bz0ifX19" }}
+{{- if (dig "pullSecret" "" .Values.okd) }}
+{{- $okdPullSecret = .Values.okd.pullSecret | b64enc }}
+{{- end }}
+
 {{- $useProxy := and .Values.proxies (not (empty .Values.proxies.http_proxy)) }}
 {{- $hasRegistryMirrors := and .Values.registry_mirrors (not (empty .Values.registry_mirrors.hosts_config)) }}
 {{- if $hasRegistryMirrors }}
@@ -36,7 +44,7 @@ metadata:
   name: {{ .Values.name }}-pull-secret
   namespace: {{ .Release.Namespace }}
 data:
-  .dockerconfigjson: {{ .Values.okd.pullSecret }}
+  .dockerconfigjson: {{ $okdPullSecret }}
 ---
 apiVersion: {{ include "getApiVersion" "AgentControlPlane" }}
 kind: AgentControlPlane
