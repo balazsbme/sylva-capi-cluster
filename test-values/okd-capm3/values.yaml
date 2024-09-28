@@ -13,7 +13,8 @@ okd:
   baseDomain: lab.sylva
   sshAuthorizedKey: "replace_me"
   pullSecret: "replace_me"
-  # for OCP install, a real image pull secret is required and can be aquired from: https://console.redhat.com/openshift/install/pull-secret
+  # For OCP install, a real image pull secret is required and can be aquired from: https://console.redhat.com/openshift/install/pull-secret
+  # For OKD install, the pullSecret can be omitted and a dummy default will be used by the templates.
 
 cluster_services_cidrs:
   - 100.73.0.0/16

@@ -18,3 +18,8 @@ useDefault = true
 commits = [
             "d6c61304fe6a5f4e426af3e0d46ff4cde2ee27bc"
           ]
+
+# Skip these paths
+paths = [
+    "templates/agentcontrolplane.yaml",
+]
