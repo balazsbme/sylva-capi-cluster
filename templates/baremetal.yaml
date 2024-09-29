@@ -81,12 +81,12 @@ metadata:
 type: Opaque
 stringData:
   networkData: | {{ $preprovisioningNetworkData | nindent 4 }}
-  {{- if eq $envAll.Values.capi_providers.bootstrap_provider "cabpob" }}
+  {{- if eq $envAll.Values.capi_providers.bootstrap_provider "cabpoa" }}
 ---
 apiVersion: agent-install.openshift.io/v1beta1
 kind: NMStateConfig
 metadata:
-  name: {{ printf "%s-%s-nmstate" $envAll.Values.name  $matching_machine_group_values.machineGroupName }}
+  name: {{ printf "%s-%s-nmstate" $envAll.Values.name  $bmh_name }}
   labels:
     sylva.org/nmstate: {{ printf "%s-%s" $envAll.Values.name $matching_machine_group_values.machineGroupName }}
 spec:
