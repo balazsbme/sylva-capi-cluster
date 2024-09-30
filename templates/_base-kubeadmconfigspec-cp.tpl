@@ -56,7 +56,6 @@ files:
     []
 {{- end }}
 postKubeadmCommands:
-  - set -e
   {{- if .Values.enable_longhorn }}
   - | {{ tuple .Values.capi_providers.infra_provider "cabpk" "cp" | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}
