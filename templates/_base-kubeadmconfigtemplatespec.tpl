@@ -36,7 +36,6 @@ files:
         []
 {{- end }}
 postKubeadmCommands:
-  - set -e
   {{- if $envAll.Values.enable_longhorn }}
   - | {{ tuple $machine_infra_provider "cabpk" "md" | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}

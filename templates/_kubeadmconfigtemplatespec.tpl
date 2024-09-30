@@ -23,15 +23,37 @@ ntp: {{ mergeOverwrite (deepCopy $base.ntp) $infra.ntp | toYaml | nindent 2 }}
   {{- $base_merged_infra := dict }}
   {{- tuple $base_merged_infra $base $infra | include "merge-append" }}
 preKubeadmCommands:
-  {{ $base_merged_infra.preKubeadmCommands | toYaml | nindent 2 }}
-{{- if $md_additional_commands.pre_bootstrap_commands }}
-  {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 2 }}
-{{- end }}
+  - |
+    cat <<'EOF' > /usr/local/bin/preKubeadmCommands.sh
+    #!/bin/bash
+    set -e
+    set -o pipefail
+    {{- range $base_merged_infra.preKubeadmCommands }}
+      {{ . | nindent 4 }}
+    {{- end }}
+    {{- if $md_additional_commands.pre_bootstrap_commands }}
+      {{- range $md_additional_commands.pre_bootstrap_commands }}
+         {{ . | nindent 4 }}
+       {{- end }}
+    {{- end }}
+    EOF
+  - bash /usr/local/bin/preKubeadmCommands.sh
 files: {{ concat $base.files $infra.files | default list | toYaml | nindent 2 }}
 users: {{ mergeOverwrite (deepCopy ($envAll.Values.kubeadm | default dict)) $machine_kubeadm | dig "users" list | toYaml | nindent 2 }}
 postKubeadmCommands:
-  {{ $base_merged_infra.postKubeadmCommands | toYaml | nindent 2 }}
-{{- if $md_additional_commands.post_bootstrap_commands }}
-  {{ $md_additional_commands.post_bootstrap_commands | toYaml | nindent 2 }}
-{{- end }}
+  - |
+    cat <<'EOF' > /usr/local/bin/postKubeadmCommands.sh
+    #!/bin/bash
+    set -e
+    set -o pipefail
+    {{- range $base_merged_infra.postKubeadmCommands }}
+      {{ . | nindent 4 }}
+    {{- end }}
+    {{- if $md_additional_commands.post_bootstrap_commands }}
+      {{- range $md_additional_commands.post_bootstrap_commands }}
+    {{ . | nindent 4 }}
+      {{- end }}
+    {{- end }}
+    EOF
+  - bash /usr/local/bin/postKubeadmCommands.sh
 {{- end }}

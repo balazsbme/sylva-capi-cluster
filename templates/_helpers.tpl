@@ -5,6 +5,15 @@ Expand the name of the chart.
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
+{{- define "set-proxy" }}
+{{- $envAll := index . 0 -}}
+{{- if $envAll.Values.proxies.http_proxy }}
+export HTTP_PROXY={{ $envAll.Values.proxies.http_proxy }}
+export HTTPS_PROXY={{ $envAll.Values.proxies.https_proxy }}
+export NO_PROXY={{ $envAll.Values.proxies.no_proxy }}
+{{- end }}
+{{- end }}
+
 {{/*
 Create a default fully qualified app name.
 We truncate at 63 chars because some Kubernetes name fields are limited to this (by the DNS naming spec).
