@@ -1,13 +1,13 @@
 {{- if and (tuple . "base" | include "in-resource-groups")
-           (eq .Values.capi_providers.bootstrap_provider "cabpob") }}
+           (eq .Values.capi_providers.bootstrap_provider "cabpoa") }}
 {{ include "XMachineTemplate-CP" . }}
 
 {{/* For OKD, a default dummy pull secret can be used; for OpenShift, user can acquire a pull secret
      from https://console.redhat.com/openshift/install/pull-secret.
      If a pull secret is provided, it will overwrite the default dummy one */}}
-{{- $okdPullSecret := "eyJhdXRocyI6eyJmYWtlIjp7ImF1dGgiOiJhV1E2Y0dGemN3bz0ifX19" }}
-{{- if (dig "pullSecret" "" .Values.okd) }}
-{{- $okdPullSecret = .Values.okd.pullSecret | b64enc }}
+{{- $openshiftPullSecret := "eyJhdXRocyI6eyJmYWtlIjp7ImF1dGgiOiJhV1E2Y0dGemN3bz0ifX19" }}
+{{- if (dig "pullSecret" "" .Values.openshift) }}
+{{- $openshiftPullSecret = .Values.openshift.pullSecret | b64enc }}
 {{- end }}
 
 {{- $useProxy := and .Values.proxies (not (empty .Values.proxies.http_proxy)) }}
@@ -44,7 +44,7 @@ metadata:
   name: {{ .Values.name }}-pull-secret
   namespace: {{ .Release.Namespace }}
 data:
-  .dockerconfigjson: {{ $okdPullSecret }}
+  .dockerconfigjson: {{ $openshiftPullSecret }}
 ---
 apiVersion: {{ include "getApiVersion" "AgentControlPlane" }}
 kind: AgentControlPlane
@@ -57,7 +57,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   replicas: {{ .Values.control_plane_replicas }}
-  version: {{ .Values.okd.version }}
+  version: {{ .Values.openshift.version }}
   machineTemplate:
     infrastructureRef:
       namespace: {{ .Release.Namespace }}
@@ -67,7 +67,7 @@ spec:
   agentBootstrapConfigSpec:
     pullSecretRef:
       name: "{{ .Values.name }}-pull-secret"
-    sshAuthorizedKey: {{ .Values.okd.sshAuthorizedKey }}
+    sshAuthorizedKey: {{ .Values.openshift.sshAuthorizedKey }}
   agentConfigSpec:
     {{- if $useProxy }}
     proxy:
@@ -79,9 +79,9 @@ spec:
     imageRegistryRef:
       name: {{ .Values.name }}-mirror-registry-config
     {{- end }}
-    releaseImage: {{ .Values.okd.releaseImage }}
-    baseDomain: {{ .Values.okd.baseDomain }}
+    releaseImage: {{ .Values.openshift.releaseImage }}
+    baseDomain: {{ .Values.openshift.baseDomain }}
     pullSecretRef:
       name: "{{ .Values.name }}-pull-secret"
-    sshAuthorizedKey: {{ .Values.okd.sshAuthorizedKey }}
+    sshAuthorizedKey: {{ .Values.openshift.sshAuthorizedKey }}
 {{- end }}

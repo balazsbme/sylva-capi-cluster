@@ -1287,7 +1287,7 @@
     "agent_config_format": {
       "type": "string"
     },
-    "okd": {
+    "openshift": {
       "type": "object",
       "additionalProperties": true,
       "properties": {
@@ -1322,7 +1322,7 @@
           "enum": [
             "cabpk",
             "cabpr",
-            "cabpob"
+            "cabpoa"
           ]
         }
       }
