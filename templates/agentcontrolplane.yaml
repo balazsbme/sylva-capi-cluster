@@ -48,12 +48,10 @@ spec:
       kind: Metal3MachineTemplate
       name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | include "Metal3MachineTemplateSpec-remove-url-hostname" | sha1sum | trunc 10 }}
   agentBootstrapConfigSpec:
-    pullSecretRef:
-      name: "pull-secret"
-    sshAuthorizedKey: {{ .Values.okd.sshAuthorizedKey }}
     nmStateConfigLabelSelector:
       matchLabels:
         sylva.org/nmstate: {{ .Values.name }}-control-plane
+    {{ tuple . | include "okdCommonBootstrapSpec" | nindent 4 }}
   agentConfigSpec:
     {{- if $useProxy }}
     proxy:
