@@ -4,9 +4,9 @@ agent_config_format: ignition
 name: okd
 capi_providers:
   infra_provider: capm3
-  bootstrap_provider: cabpob
+  bootstrap_provider: cabpoa
 
-okd:
+openshift:
   version: v4.14.0
   releaseImage: quay.io/okd/scos-release:4.14.0-0.okd-scos-2024-01-30-032525
   baseDomain: lab.home

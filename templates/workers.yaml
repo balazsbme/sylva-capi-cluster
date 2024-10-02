@@ -57,7 +57,7 @@
   {{- else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpk" -}}
     {{ $config_template_resource_kind = "KubeadmConfigTemplate" -}}
     {{ $config_template_helm_include = "KubeadmConfigTemplateSpec" -}}
-  {{- else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpob" -}}
+  {{- else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpoa" -}}
     {{ $config_template_resource_kind = "AgentBootstrapConfigTemplate" -}}
     {{ $config_template_helm_include = "AgentBootstrapConfigTemplateSpec" -}}
   {{- end -}}
@@ -155,7 +155,7 @@ spec:
 {{ tuple $envAll $machine_deployment_name $machine_deployment_def $labels | include "XMachineTemplate-MD" }}
 ---
 apiVersion: >-
-  {{- if eq $envAll.Values.capi_providers.bootstrap_provider "cabpob" }}
+  {{- if eq $envAll.Values.capi_providers.bootstrap_provider "cabpoa" }}
   bootstrap.cluster.x-k8s.io/v1alpha1
   {{- else }}
   {{ include "getApiVersion" $config_template_resource_kind }}

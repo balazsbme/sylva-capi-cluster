@@ -15,7 +15,6 @@ spec:
     spec:
       serviceAccountName: {{ .Release.Name }}-pre-delete-hook-sa
       restartPolicy: OnFailure
-      {{- if ne .Values.capi_providers.bootstrap_provider "cabpob" }}
       securityContext:
         allowPrivilegeEscalation: false
         capabilities:
@@ -26,7 +25,6 @@ spec:
         privileged: false
         seccompProfile:
           type: RuntimeDefault
-      {{- end }}
       containers:
       - name: pre-delete-hook
         image: {{ .Values.images.kubectl.repository }}:{{ .Values.images.kubectl.tag }}

@@ -985,7 +985,7 @@ properties:
   agent_config_format:  # -------------------------------
     type: string
 
-  okd: # -------------------------------
+  openshift: # -------------------------------
     type: object
     additionalProperties: true
     properties:
@@ -1013,7 +1013,7 @@ properties:
         enum:
           - cabpk
           - cabpr
-          - cabpob
+          - cabpoa
 
   k8s_version:  # -------------------------------
     type: string

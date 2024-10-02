@@ -17,7 +17,7 @@ spec:
       cidrBlocks: {{ .Values.cluster_services_cidrs | toYaml | nindent 8 }}
     pods:
       cidrBlocks: {{ .Values.cluster_pods_cidrs | toYaml | nindent 8 }}
-{{- if ne .Values.capi_providers.bootstrap_provider "cabpob" }}
+{{- if ne .Values.capi_providers.bootstrap_provider "cabpoa" }}
     serviceDomain: cluster.local
 {{-  end }}
   controlPlaneRef:
@@ -27,7 +27,7 @@ spec:
 {{ else if eq .Values.capi_providers.bootstrap_provider "cabpr" }}
     apiVersion: {{ include "getApiVersion" "RKE2ControlPlane" }}
     kind: RKE2ControlPlane
-{{ else if eq .Values.capi_providers.bootstrap_provider "cabpob" }}
+{{ else if eq .Values.capi_providers.bootstrap_provider "cabpoa" }}
     apiVersion: {{ include "getApiVersion" "AgentControlPlane" }}
     kind: AgentControlPlane
 {{ end }}
@@ -110,7 +110,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   controlPlaneEndpoint:
-{{- if eq .Values.capi_providers.bootstrap_provider "cabpob" }}
+{{- if eq .Values.capi_providers.bootstrap_provider "cabpoa" }}
     host: apiendpointhost
     port: 9999
 {{- else }}

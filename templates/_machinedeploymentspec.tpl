@@ -16,8 +16,8 @@ template:
   spec:
     nodeDeletionTimeout: {{ $envAll.Values.nodeDeletionTimeout }}
     version: >-
-      {{- if eq $envAll.Values.capi_providers.bootstrap_provider "cabpob" }}
-      {{ $envAll.Values.okd.version }}
+      {{- if eq $envAll.Values.capi_providers.bootstrap_provider "cabpoa" }}
+      {{ $envAll.Values.openshift.version }}
       {{- else }}
       {{$envAll.Values.k8s_version }}
       {{- end }}
@@ -35,7 +35,7 @@ template:
     bootstrap:
       configRef:
         apiVersion: >-
-          {{- if eq $envAll.Values.capi_providers.bootstrap_provider "cabpob" }}
+          {{- if eq $envAll.Values.capi_providers.bootstrap_provider "cabpoa" }}
           bootstrap.cluster.x-k8s.io/v1alpha1
           {{- else }}
           {{ include "getApiVersion" $config_template_resource_kind }}

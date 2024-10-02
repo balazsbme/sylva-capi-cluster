@@ -16,5 +16,5 @@
 nmStateConfigLabelSelector:
   matchLabels:
     sylva.org/nmstate: {{ printf "%s-%s" $envAll.Values.name $worker_machine_group }}
-{{ tuple $envAll | include "okdCommonBootstrapSpec" }}
+{{ tuple $envAll | include "openshiftCommonBootstrapSpec" }}
 {{- end }}
