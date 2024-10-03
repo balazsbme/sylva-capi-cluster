@@ -54,7 +54,17 @@ spec:
     nmStateConfigLabelSelector:
       matchLabels:
         sylva.org/nmstate: {{ .Values.name }}-control-plane
+    {{- if $useProxy }}
+    proxy:
+      httpProxy: "{{ .Values.proxies.http_proxy }}"
+      httpsProxy: "{{ .Values.proxies.http_proxy }}"
+      noProxy: "{{.Values.proxies.no_proxy }}"
+    {{- end }}
   agentConfigSpec:
+    apiVIPs:
+    - {{ .Values.cluster_virtual_ip }}
+    ingressVIPs:
+    - {{ .Values.cluster_virtual_ip }}
     {{- if $useProxy }}
     proxy:
       httpProxy: "{{ .Values.proxies.http_proxy }}"
