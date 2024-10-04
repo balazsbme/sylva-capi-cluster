@@ -133,17 +133,17 @@ capv:
 
 capm3:
   primary_pool_name: "primary-pool"
-  primary_pool_network: #replace_me
-  primary_pool_gateway: #replace_me
-  primary_pool_end: #replace_me
-  primary_pool_start: #replace_me
-  primary_pool_prefix: #replace_me
+  primary_pool_network: 10.122.22.128
+  primary_pool_gateway: 10.122.22.129
+  primary_pool_end: 10.122.22.150
+  primary_pool_start: 10.122.22.140
+  primary_pool_prefix: 26
   provisioning_pool_name: "provisioning-pool"
-  provisioning_pool_network: #replace_me
-  provisioning_pool_gateway: #replace_me
-  provisioning_pool_end: #replace_me
-  provisioning_pool_start: #replace_me
-  provisioning_pool_prefix: #replace_me
+  provisioning_pool_network: 10.91.91.192
+  provisioning_pool_gateway: 10.91.91.193
+  provisioning_pool_end: 10.91.91.219
+  provisioning_pool_start: 10.91.91.213
+  provisioning_pool_prefix: 26
   dns_servers:
   - 1.1.1.1
   - 8.8.8.8
