@@ -68,6 +68,15 @@ spec:
     pullSecretRef:
       name: "{{ .Values.name }}-pull-secret"
     sshAuthorizedKey: {{ .Values.openshift.sshAuthorizedKey }}
+    nmStateConfigLabelSelector:
+      matchLabels:
+        sylva.org/nmstate: {{ .Values.name }}-control-plane
+    {{- if $useProxy }}
+    proxy:
+      httpProxy: "{{ .Values.proxies.http_proxy }}"
+      httpsProxy: "{{ .Values.proxies.http_proxy }}"
+      noProxy: "{{.Values.proxies.no_proxy }}"
+    {{- end }}
   agentConfigSpec:
     {{- if $useProxy }}
     proxy:

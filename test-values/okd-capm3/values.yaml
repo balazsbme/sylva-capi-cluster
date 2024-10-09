@@ -28,11 +28,23 @@ capm3:
   machine_image_format: live-iso
   machine_image_url: https://foo/bar
 
-control_plane:
+  primary_pool_network: 10.188.36.128
+  primary_pool_gateway: 10.188.36.129
+  primary_pool_start: 10.188.36.148
+  primary_pool_end: 10.188.36.148
+  primary_pool_prefix: "26"
+
+
+control_plane:  # tweak network configuration as needed
   capm3:
     hostSelector:  # criteria for matching labels on BareMetalHost objects defined by baremetal_hosts value
       matchLabels:
         cluster-role: control-plane
+    primary_pool_interface: ens3
+  network_interfaces:
+    ens3:
+      type: phy
+
 
 baremetal_host_default:
   bmh_spec:
@@ -59,6 +71,10 @@ baremetal_hosts:
         address: redfish-virtualmedia+http://192.168.222.1:8000/redfish/v1/Systems/28487fc8-bf86-4da2-adb6-1d002e7e5628
         disableCertificateVerification: true
       bootMACAddress: 00:60:2f:31:81:01
+    ip_preallocations:
+      primary:
+        ip: 10.138.36.160
+        mac_address: 00:60:2f:31:81:01
 
 proxies:
   # put your own proxy settings here if you need

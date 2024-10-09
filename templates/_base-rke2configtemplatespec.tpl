@@ -42,6 +42,11 @@ preRKE2Commands:
   {{- if and (not (eq $machine_infra_provider "capd")) $envAll.Values.use_custom_rancher_dns_resolver }}
   - | {{ include "shell-ubuntu-dns" $envAll | nindent 4 }}
   {{- end }}
+  {{- if $envAll.Values.proxies.http_proxy }}
+  - export HTTP_PROXY={{ $envAll.Values.proxies.http_proxy }}
+  - export HTTPS_PROXY={{ $envAll.Values.proxies.https_proxy }}
+  - export NO_PROXY={{ $envAll.Values.proxies.no_proxy }}
+  {{- end }}
   {{- include "rke2-alias-commands" (tuple "md") | nindent 2 }}
   {{/*
   Verify if the local binaries are the same version as the requested one

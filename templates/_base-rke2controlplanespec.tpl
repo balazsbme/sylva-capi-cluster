@@ -41,6 +41,11 @@ preRKE2Commands:
   {{- if and (not (eq .Values.capi_providers.infra_provider "capd")) .Values.use_custom_rancher_dns_resolver }}
   - | {{ include "shell-ubuntu-dns" . | nindent 4 }}
   {{- end }}
+  {{- if .Values.proxies.http_proxy }}
+  - export HTTP_PROXY={{ .Values.proxies.http_proxy }}
+  - export HTTPS_PROXY={{ .Values.proxies.https_proxy }}
+  - export NO_PROXY={{ .Values.proxies.no_proxy }}
+  {{- end }}
   {{- include "rke2-alias-commands" (tuple "cp") | nindent 2 }}
   {{/*
   Verify if the local binaries are the same version as the requested one and delete the installer if they are not

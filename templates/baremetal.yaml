@@ -14,7 +14,6 @@
   {{- $labels := dict -}}
   {{- $labels := deepCopy ($bmh_def | dig "bmh_metadata" "labels" dict) -}}
   {{- $_ := mergeOverwrite $labels (include "sylva-capi-cluster.labels" $envAll | fromYaml) -}}
-
   {{/*********** Prepare complete annotations used in generated object */}}
   {{- $annotations := dict -}}
   {{- $annotations := deepCopy ($bmh_def | dig "bmh_metadata" "annotations" dict) -}}
@@ -34,7 +33,6 @@
   {{/*********** set the Base64 BMH annotation key "sylvaproject.org/default-longhorn-disks-config" value */}}
   {{- $sylva_longhorn_annotation := get $annotations "sylvaproject.org/default-longhorn-disks-config" -}}
   {{- $sylva_longhorn_disk_config := get $bmh_def "longhorn_disk_config" -}}
-
   {{- if $envAll.Values.enable_longhorn }}
     {{- if and $sylva_longhorn_annotation $sylva_longhorn_disk_config -}}
       {{- if eq (len ($sylva_longhorn_annotation | fromJsonArray)) (len $sylva_longhorn_disk_config) -}}
@@ -65,12 +63,12 @@
   {{- $bmh_credentials := $bmh_def.credentials | required (printf ".credentials needs to be specified at baremetal_hosts.%s.credentials" $bmh_name) }}
   {{- $bmh_spec := $bmh_def.bmh_spec }}
   {{- $_ := dict "bmc" (dict "credentialsName" (printf "%s-%s-secret" $envAll.Values.name $bmh_name)) | mergeOverwrite $bmh_spec }}
-
   {{- if and (hasKey $bmh_data "ip_preallocations") (ne (dig "ip_preallocations" "primary" "ip" "" $bmh_data) "") }}
     {{- $_ := set $bmh_def "name" $bmh_name }}
     {{- $matching_machine_group_values := include "getMatchingMachineForBmh" (tuple $envAll $bmh_name $bmh_def) | fromJson }}
     {{- $_ := set $bmh_spec "preprovisioningNetworkDataName" (print $bmh_name "-preprovisioning-netdata") }}
     {{- $preprovisioningNetworkData := include "translateNetworkConfigToNmstate" (tuple $matching_machine_group_values $bmh_def $envAll.Values.capm3) }}
+    {{- $NMStateConfigInterfaces := include "getNMstateConfigInterfaces" (tuple $matching_machine_group_values $bmh_def $envAll.Values.capm3) }}
 ---
 apiVersion: v1
 kind: Secret
@@ -81,7 +79,20 @@ metadata:
     helm.sh/resource-policy: keep  # this secret should not be deleted before bmh
     sylva-capi-cluster/matching-machine-group: {{ $matching_machine_group_values.machineGroupName }}
 type: Opaque
-stringData: {{ $preprovisioningNetworkData | nindent 2 }}
+stringData:
+  networkData: | {{ $preprovisioningNetworkData | nindent 4 }}
+  {{- if eq $envAll.Values.capi_providers.bootstrap_provider "cabpoa" }}
+---
+apiVersion: agent-install.openshift.io/v1beta1
+kind: NMStateConfig
+metadata:
+  name: {{ printf "%s-%s-nmstate" $envAll.Values.name  $matching_machine_group_values.machineGroupName }}
+  labels:
+    sylva.org/nmstate: {{ printf "%s-%s" $envAll.Values.name $matching_machine_group_values.machineGroupName }}
+spec:
+  config: {{ $preprovisioningNetworkData | nindent 4 }}
+  interfaces: {{ $NMStateConfigInterfaces | nindent 4 }}
+  {{- end }}
   {{- end }}
 ---
 apiVersion: v1
