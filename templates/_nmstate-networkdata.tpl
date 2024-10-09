@@ -187,3 +187,33 @@ routes:
   {{- end }}
 {{- end }}
 {{- end }}
+
+
+{{- /* This function returns a 'true'/'false' whether NMStateConfig should be used - return 'true' if every bmh has ip_preallocations
+It takes as parameter:
+ - complete cluster definition (typically $envAll)
+It will fail if:
+ - some bmh has ip_preallocations and some does not
+*/}}
+{{- define "useNMStateConfig" }}
+{{- $envAll := index . 0 -}}
+{{- $num_ip_preallocations := 0 -}}
+{{- $bmh_count := 0 -}}
+{{- $result := "" -}}
+{{- range $bmh_name, $bmh_data := $envAll.Values.baremetal_hosts }}
+  {{- $bmh_count = add $bmh_count 1 -}}
+  {{- if and (hasKey $bmh_data "ip_preallocations") (ne (dig "ip_preallocations" "primary" "ip" "" $bmh_data) "") -}}
+    {{- $num_ip_preallocations = add $num_ip_preallocations 1 -}}
+  {{- end -}}
+{{- end }}
+{{- if gt $num_ip_preallocations 0 -}}
+  {{- if eq $bmh_count $num_ip_preallocations -}}
+    {{- $result = "true" -}}
+  {{- else -}}
+    {{- printf "[ERROR]: some bmh has ip_preallocations defined while some does not!" | fail -}}
+  {{- end -}}
+{{- else -}}
+  {{- $result = "false" -}}
+{{- end -}}
+{{ $result }}
+{{- end }}
