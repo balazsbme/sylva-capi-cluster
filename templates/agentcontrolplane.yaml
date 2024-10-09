@@ -65,32 +65,31 @@ spec:
       kind: Metal3MachineTemplate
       name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | include "Metal3MachineTemplateSpec-remove-url-hostname" | sha1sum | trunc 10 }}
   agentBootstrapConfigSpec:
-    pullSecretRef:
-      name: "{{ .Values.name }}-pull-secret"
-    sshAuthorizedKey: {{ .Values.openshift.sshAuthorizedKey }}
+    {{- /* agentBootstrapConfigSpec have an additionalNTPSources, so set the second arg to true */}}
+    {{ tuple . true | include "openshiftCommonBootstrapSpec" | nindent 4 }}
+    {{- if tuple . | include "useNMStateConfig" | eq "true" }}
     nmStateConfigLabelSelector:
       matchLabels:
         sylva.org/nmstate: {{ .Values.name }}-control-plane
-    {{- if $useProxy }}
-    proxy:
-      httpProxy: "{{ .Values.proxies.http_proxy }}"
-      httpsProxy: "{{ .Values.proxies.http_proxy }}"
-      noProxy: "{{.Values.proxies.no_proxy }}"
     {{- end }}
   agentConfigSpec:
-    {{- if $useProxy }}
-    proxy:
-      httpProxy: "{{ .Values.proxies.http_proxy }}"
-      httpsProxy: "{{ .Values.proxies.http_proxy }}"
-      noProxy: "{{.Values.proxies.no_proxy }}"
-    {{- end }}
+    {{- /* agentConfigSpec does not need additionalNTPSources */}}
+    {{ tuple . false | include "openshiftCommonBootstrapSpec" | nindent 4 }}
     {{- if $hasRegistryMirrors }}
     imageRegistryRef:
       name: {{ .Values.name }}-mirror-registry-config
     {{- end }}
     releaseImage: {{ .Values.openshift.releaseImage }}
     baseDomain: {{ .Values.openshift.baseDomain }}
-    pullSecretRef:
-      name: "{{ .Values.name }}-pull-secret"
-    sshAuthorizedKey: {{ .Values.openshift.sshAuthorizedKey }}
+    {{- /* only multiple node will have a VIP, single node does not have VIP */}}
+    {{- if gt (len .Values.baremetal_hosts) 1 }}
+    {{- $octets := split "." .Values.cluster_virtual_ip }}
+    {{- $incrementedOctet := add $octets._3 1 }}
+    # OpenShift need two VIPs, for kube api only on control nodes; one for workload API, on ALL nodes
+    # currently sylva only provide one VIP, OpenShift use VIP + 1 for the workload API
+    apiVIPs:
+      - {{ .Values.cluster_virtual_ip }}
+    ingressVIPs:
+      - {{ printf "%s.%s.%s.%d" $octets._0 $octets._1 $octets._2 $incrementedOctet }}
+    {{- end }}
 {{- end }}
