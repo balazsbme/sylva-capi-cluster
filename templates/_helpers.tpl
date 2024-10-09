@@ -508,6 +508,7 @@ which would produce:
   {{- if and $image_key $def.machine_image_url -}}
     {{- fail (printf "%s: both .image_key/.os_image_selector and .machine_image_url are set or inherited, need to choose one (set the other to '')" $context) -}}
   {{- end -}}
+<<<<<<< HEAD
   {{- if $image_key -}}
     {{- $os_image_info := $envAll.Values.os_images | dig $image_key "" | required (printf "%s: nothing in os_images for image_key %s" $context $image_key) }}
     {{- $os_image_checksum := $os_image_info | dig "sha256" "" | required (printf "%s: no sha256 in os_images.%s" $context $image_key) -}}
@@ -517,7 +518,13 @@ which would produce:
     {{- end -}}
 
     {{- $base_os_image_server_url := ternary ( printf "http://os-image-server-%s.os-images.svc.cluster.local:8080" $image_key ) ( printf "http://%s" ($envAll.Values.capm3.image_provisioning_host | default $envAll.Values.mgmt_cluster_ip) ) $envAll.Values.capm3.use_os_image_server_service_urls -}}
-checksum: {{ $os_image_checksum }}
+checksum: {{ $os_image_info | dig "sha256" "" | required (printf "%s: no sha256 in os_images.%s" $context $image_key) }}
+=======
+  {{- if $def.image_key -}}
+    {{- $os_image_info := $envAll.Values.os_images | dig $def.image_key "" | required (printf "%s: nothing in os_images for image_key %s" $context $def.image_key) }}
+    {{- $base_os_image_server_url := ternary ( printf "http://os-image-server-%s.os-images.svc.cluster.local:8080" $def.image_key ) ( printf "https://images.sylva" ) $envAll.Values.capm3.use_os_image_server_service_urls -}}
+checksum: {{ $os_image_info | dig "sha256" "" | required (printf "%s: no sha256 in os_images.%s" $context $def.image_key) }}
+>>>>>>> 3f527d3 (Retest DNS instead of IP)
 checksumType: sha256
 format: {{ $os_image_info | dig "image-format" "" | required (printf "%s: no image-format in os_images.%s" $context $image_key) }}
 url: {{ $base_os_image_server_url }}/{{ $os_image_info | dig "filename" "" | required (printf "%s: no filename in os_images.%s" $context $image_key) }}
