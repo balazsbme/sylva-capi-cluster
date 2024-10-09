@@ -34,32 +34,32 @@ Update grub to configure hugepage and add extra option to GRUB_CMDLINE_LINUX
 {{- $node_class_name := index . 1 -}}
 {{- $grub := tuple $envAll "kernel_cmdline" $node_class_name | include "get_node_class_argument" | fromYaml -}}
 {{/* Get current grub by merging values grub and default grub*/}}
-{{- $default_grub := dict "extra_options" "" "hugepages" (dict "enabled" false "2M_percentage_total" 0 "1G_percentage_total" 0 "default_size" "2M") -}}
+{{- $default_grub := dict "extra_options" "" "hugepages" (dict "enabled" false "hugepagesz_2M" 0 "hugepagesz_1G" 0 "default_size" "2M") -}}
 {{- $current_grub := mergeOverwrite $default_grub $grub -}}
 {{/* set used variables*/}}
-{{- $hugepages_2M_percentage_total := get (get $current_grub "hugepages") "2M_percentage_total" -}}
-{{- $hugepages_1G_percentage_total := get (get $current_grub "hugepages") "1G_percentage_total" -}}
 {{- $hugepages_default_size := get (get $current_grub "hugepages") "default_size" -}}
 {{- $hugepages_enabled := get (get $current_grub "hugepages") "enabled" -}}
 {{- $grub_extra_options := $current_grub.extra_options -}}
-{{/* Make sure that 10% of memory is not hugepage and enabled*/}}
+{{- $hugepagesz_2M := 0 -}}
+{{- $hugepagesz_1G := 0 -}}
+{{- $non_hugepages_minimum_memory_gb := 0 -}}
 {{- if $hugepages_enabled -}}
-  {{- if gt (addf $hugepages_2M_percentage_total $hugepages_1G_percentage_total) 0.9 -}}
-  {{- printf "DEBUG: node class name '%s' has more than 90 percent of memory allocated to hugepage, hugepage_2M:'%s' hugepage_1G'%s'" $node_class_name $hugepages_2M_percentage_total $grub.hugepages_1G_percentage_total | fail -}}
-  {{- end -}}
-{{- else -}}
-{{- $hugepages_2M_percentage_total = 0 -}}
-{{- $hugepages_1G_percentage_total = 0 -}}
+{{- $hugepagesz_2M = get (get $current_grub "hugepages") "hugepagesz_2M" -}}
+{{- $hugepagesz_1G = get (get $current_grub "hugepages") "hugepagesz_1G" -}}
+{{- $non_hugepages_minimum_memory_gb = tuple $envAll "non_hugepages_minimum_memory_gb" $node_class_name | include "get_node_class_argument" -}}
 {{- end -}}
 {{/*  Only reboot if HugePages is enabled or Kernel has extra options */}}
 {{- if or (eq $hugepages_enabled true) (ne $grub_extra_options "") -}}
 if [ ! -f "/var/lib/grub-init" ]; then
   touch "/var/lib/grub-init"
   total_ram=$(awk '/MemTotal/ { printf "%.0f", $2/1024 }' /proc/meminfo)
-
-  number_hugepage_1G=$(printf %.0f "$(awk 'BEGIN {a='$total_ram'; b={{ $hugepages_1G_percentage_total }}; c=1024; z=a*b/c; print z}')")
-  number_hugepage_2M=$(printf %.0f "$(awk 'BEGIN {a='$total_ram'; b={{ $hugepages_2M_percentage_total }}; z=a*b/2; print z}')")
-  next_grub="{{ $grub_extra_options }} hugepagesz=1G hugepages=$number_hugepage_1G hugepagesz=2M hugepages=$number_hugepage_2M default_hugepagesz={{ $hugepages_default_size }} transparent_hugepage=never"
+  hugepages_mem=$(( 2 * {{ $hugepagesz_2M }} + 1024 * {{ $hugepagesz_1G }} ))
+  system_mem=$(( 1024 * {{ $non_hugepages_minimum_memory_gb }} ))
+  
+  if [ $((hugepages_mem + system_mem)) -ge $total_ram ]; then 
+    echo "ERROR: The combined hugepages and non-hugepages minimum memory exceeds total memory! ($hugepages_mem hugepages + $system_mem non-hugepages minimum > $total_ram total)" && exit 1
+  fi
+  next_grub="{{ $grub_extra_options }} hugepagesz=1G hugepages={{ $hugepagesz_1G }} hugepagesz=2M hugepages={{ $hugepagesz_2M }} default_hugepagesz={{ $hugepages_default_size }} transparent_hugepage=never"
 
   sed -i -e '/GRUB_TIMEOUT=5/ d' /etc/default/grub
   current_grub_cmdline_linux_default=$(grep '^GRUB_CMDLINE_LINUX_DEFAULT=' /etc/default/grub | tail -1 | sed -e "s/^[^=]*=[\"']\\?//" -e "s/['\"]$//")

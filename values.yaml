@@ -797,12 +797,13 @@ metallb:
 default_node_class: generic
 node_classes:
   generic:
+    non_hugepages_minimum_memory_gb: 2
     kernel_cmdline:
       hugepages:
         enabled: false
-        2M_percentage_total: ""
-        1G_percentage_total: ""
-        default_size: 2M
+        hugepagesz_2M: 0
+        hugepagesz_1G: 0
+        default_size: 1G
       extra_options: ""
     kubelet_extra_args: {}
     kubelet_config_file_options: {}
