@@ -542,13 +542,6 @@
         "nodeReuse": {
           "type": "boolean"
         },
-        "automatedCleaningMode": {
-          "type": "string",
-          "enum": [
-            "disabled",
-            "metadata"
-          ]
-        },
         "networkData": {
           "type": "object",
           "additionalProperties": false,
@@ -630,13 +623,6 @@
         },
         "nodeReuse": {
           "type": "boolean"
-        },
-        "automatedCleaningMode": {
-          "type": "string",
-          "enum": [
-            "disabled",
-            "metadata"
-          ]
         },
         "networkData": {
           "type": "object",
@@ -1674,13 +1660,6 @@
         },
         "nodeReuse": {
           "type": "boolean"
-        },
-        "automatedCleaningMode": {
-          "type": "string",
-          "enum": [
-            "disabled",
-            "metadata"
-          ]
         },
         "networkData": {
           "type": "object",
