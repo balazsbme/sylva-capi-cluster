@@ -83,13 +83,14 @@ spec:
     baseDomain: {{ .Values.openshift.baseDomain }}
     {{- /* only multiple node will have a VIP, single node does not have VIP */}}
     {{- if gt (len .Values.baremetal_hosts) 1 }}
-    {{- $octets := split "." .Values.cluster_virtual_ip }}
-    {{- $incrementedOctet := add $octets._3 1 }}
-    # OpenShift need two VIPs, for kube api only on control nodes; one for workload API, on ALL nodes
-    # currently sylva only provide one VIP, OpenShift use VIP + 1 for the workload API
+    # OpenShift need two VIPs, for kube api only on control nodes; one for workload services, on ALL nodes
+    # cluster_virtual_ip is used for apiVIP; openshift.ingressVIP is used for ingressVIP
     apiVIPs:
       - {{ .Values.cluster_virtual_ip }}
+    {{- if dig "ingressVIP" "" .Values.openshift | eq "" }}
+      {{- fail (printf "openshift multi-node cluster requires openshift.ingressVIP") }}
+    {{- end }}
     ingressVIPs:
-      - {{ printf "%s.%s.%s.%d" $octets._0 $octets._1 $octets._2 $incrementedOctet }}
+      - {{ .Values.openshift.ingressVIP }}
     {{- end }}
 {{- end }}

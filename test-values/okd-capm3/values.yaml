@@ -7,6 +7,7 @@ capi_providers:
   bootstrap_provider: cabpoa
 
 openshift:
+  ingressVIP: 10.138.36.101
   version: 4.17.0
   releaseImage: quay.io/okd/scos-release:4.17.0-0.okd-scos-2024-09-24-104828
   baseDomain: lab.home
