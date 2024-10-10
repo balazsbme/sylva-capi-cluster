@@ -134,7 +134,7 @@ interfaces:
 {{- end }}
 dns-resolver:
   config:
-    server: {{ $capm3_config.dns_servers | toYaml | nindent 10 }}
+    server: {{ $capm3_config.dns_servers | toYaml | nindent 6 }}
     {{- if or $capm3_config.networkData.primary_pool_interface $machine_group.capm3.networkData.primary_pool_interface $capm3_config.networkData.provisioning_pool_interface $machine_group.capm3.networkData.provisioning_pool_interface }}
 routes:
   config:
