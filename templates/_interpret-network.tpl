@@ -43,12 +43,16 @@ return: |
         vlanID: 92
         vlanLink: bond0
         macAddress:
-          fromHostInterface: ens1f0
+          fromAnnotation:
+            object: baremetalhost
+            annotation: interface-mac.sylva.org/ens2f0
       - id: bond1.206
         vlanID: 206
         vlanLink: bond1
         macAddress:
-          fromHostInterface: ens2f0
+          fromAnnotation:
+            object: baremetalhost
+            annotation: interface-mac.sylva.org/ens2f0
 */}}
 
 
@@ -64,7 +68,10 @@ return: |
      {{- $_ := set $machine_bond_vlan_dict "vlanID" $vlan.id -}}
      {{- $_ := set $machine_bond_vlan_dict "vlanLink" $machine_network_interface_name -}}
      {{- $_ := set $machine_bond_vlan_dict "mtu" $envAll.Values.capm3.network_interfaces.mtu -}}
-     {{- $_ := set $machine_bond_vlan_dict "macAddress" (dict "fromHostInterface" (first $machine_network_interface_def.interfaces | toYaml)) -}}
+     {{- $_ := set $machine_bond_vlan_dict "macAddress" (dict "fromAnnotation" (
+            dict "object" "baremetalhost"
+                 "annotation" (printf "interface-mac.sylva.org/%s" (first $machine_network_interface_def.interfaces))
+      )) -}}
      {{- $machine_bond_vlan_list = append $machine_bond_vlan_list $machine_bond_vlan_dict -}}
   {{- end -}}
 {{- end -}}
@@ -110,12 +117,16 @@ return: |
         vlanID: 92
         vlanLink: ens1f0
         macAddress:
-          fromHostInterface: ens1f0
+          fromAnnotation:
+            object: baremetalhost
+            annotation: interface-mac.sylva.org/ens1f0
       - id: ens1f1.92
         vlanID: 92
         vlanLink: ens1f1
         macAddress:
-          fromHostInterface: ens1f1
+          fromAnnotation:
+            object: baremetalhost
+            annotation: interface-mac.sylva.org/ens1f1
 */}}
 
 {{- define "listOfVlansPerInterface" -}}
@@ -130,11 +141,55 @@ return: |
      {{- $_ := set $machine_interface_vlan_dict "vlanID" $vlan.id -}}
      {{- $_ := set $machine_interface_vlan_dict "vlanLink" $machine_network_interface_name -}}
      {{- $_ := set $machine_interface_vlan_dict "mtu" $envAll.Values.capm3.network_interfaces.mtu -}}
-     {{- $_ := set $machine_interface_vlan_dict "macAddress" (dict "fromHostInterface" $machine_network_interface_name) -}}
+     {{- $_ := set $machine_interface_vlan_dict "macAddress" ( dict "fromAnnotation" (
+            dict "object" "baremetalhost"
+                 "annotation" (printf "interface-mac.sylva.org/%s" $machine_network_interface_name)
+      )) -}}
      {{- $machine_interface_vlan_list = append $machine_interface_vlan_list $machine_interface_vlan_dict -}}
   {{- end -}}
 {{- end -}}
 {{- if not (empty $machine_interface_vlan_list) -}}
 {{- $machine_interface_vlan_list | toYaml }}
 {{- end -}}
+{{- end -}}
+
+
+{{/*
+capm3 default interface mappings
+
+retrieve all the physical interface names from various network_interfaces definitions
+and appends them to baremetal hosts interface mappings if they are not defined
+
+this named template _modifies_ it's second parameters, which will contains the resulting list 
+
+*/}}
+
+{{- define "add-bmh-default-interface-mappings" -}}
+  {{- $envAll := index . 0 -}}
+  {{- $ifMappings := index . 1 -}}
+  {{- tuple $ifMappings $envAll.Values.camp3 | include "append-network-interface-mappings" -}}
+  {{- tuple $ifMappings $envAll.Values.control_plane | include "append-network-interface-mappings" -}}
+  {{- tuple $ifMappings $envAll.Values.machine_deployment_default | include "append-network-interface-mappings" -}}
+  {{- range $md_name, $md_def := $envAll.Values.machine_deployments -}}
+    {{- tuple $ifMappings $md_def | include "append-network-interface-mappings" -}}
+  {{- end -}}
+{{- end -}}
+
+{{/*
+helper for capm3 default interface mappings
+
+appends default interface mappings from network_interfaces definitions to provided dict
+
+this named template _modifies_ it's first parameters, which will contains the resulting list 
+
+*/}}
+
+{{- define "append-network-interface-mappings" -}}
+  {{- $ifMappings := index . 0 -}}
+  {{- $network_interfaces_def := dig "network_interfaces" dict (index . 1 | default dict) -}}
+  {{- range $interface_name, $interface_def := $network_interfaces_def }}
+    {{- if and (eq $interface_def.type "phy") (not (hasKey $ifMappings $interface_name)) }}
+      {{- $_ := set  $ifMappings $interface_name (dict "inspection_name" $interface_name) -}}
+    {{- end -}}
+  {{- end -}}
 {{- end -}}

@@ -217,12 +217,9 @@ baremetal_hosts: {}
 #      bootMACAddress: 48:df:37:e7:7a:30
 #      rootDeviceHints:
 #        hctl: 2:1:0:0
-#    ip_preallocations:
-#      primary:
-#        ip: 10.122.22.140
-#        mac_address: 48:df:37:e7:7a:30
-#      provisioning:
-#        ip: 10.91.91.213
+#    ip_preallocations:               # provide IP addresses to enable DHCP-less ironic-python-agent
+#      primary: 10.122.22.140
+#      provisioning: 10.91.91.213
 #  bmh2:
 #    credentials:
 #      username: admin2
@@ -230,11 +227,14 @@ baremetal_hosts: {}
 #    bmh_metadata:
 #      labels:
 #        cluster-role: worker
-#    ip_preallocations:
-#      primary:
-#        ip: 10.122.22.141
-#      provisioning:
-#        ip: 10.91.91.214
+#    ip_preallocations:                     # provide IP addresses to enable DHCP-less ironic-python-agent
+#      primary: 10.122.22.141
+#      provisioning: 10.91.91.214
+#    interface_mappings:                    # optionally redefine how network_interfaces should be mapped in this host
+#      ens1f0:
+#        mac_address: ab:cd:ef:01:02:03     # provide the mac-address of the interface that should be configured as ens1f0 (defined in network_interfaces)
+#      ens1f1:
+#        inspection_name: ens4              # provide the inspection name (as seen in BareMetalHost status) of the interface should be configured as ens1f1
 
 kubelet_extra_args:
   anonymous-auth: "false"
