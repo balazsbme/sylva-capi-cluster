@@ -465,12 +465,6 @@ $defs:
       nodeReuse: # -------------------------------
         type: boolean
 
-      automatedCleaningMode:  # -------------------------------
-        type: string
-        enum:
-          - disabled
-          - metadata
-
       networkData:  # -------------------------------
         type: object
         additionalProperties: false
