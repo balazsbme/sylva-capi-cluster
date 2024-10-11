@@ -89,7 +89,7 @@ networkData: |
       ipv4:
         address:
           - ip: {{ $bmh_values.ip_preallocations.provisioning.ip }}
-            prefix-length: {{ $capm3_config.provisioning_pool_prefix }}
+            prefix-length: {{ $capm3_config.provisioning_pool_prefix | required "provisioning_pool_prefix not found" }}
         enabled: true
         dhcp: false
         auto-dns: false

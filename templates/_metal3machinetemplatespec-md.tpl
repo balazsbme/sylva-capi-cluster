@@ -232,11 +232,18 @@ return: |
 # TODO: try to templatize, get diff with https://github.com/metal3-io/cluster-api-provider-metal3/blob/6a9fe1d9e9fbea791094a709d5e79ad99c63b34b/examples/machinedeployment/machinedeployment.yaml#LL56C1-L136C18
 clusterName: {{ $envAll.Values.name }}
 metaData:
+  {{- if $envAll.Values.capm3.provisioning_pool_name }}
   ipAddressesFromIPPool:
   - kind: IPPool
     apiGroup: ipam.metal3.io
     name: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.capm3.provisioning_pool_name }}
     key: provisioningIP
+  prefixesFromIPPool:
+  - kind: IPPool
+    apiGroup: ipam.metal3.io
+    name: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.capm3.provisioning_pool_name }}
+    key: provisioningCIDR
+  {{- end }}
   objectNames:
   - key: name
     object: baremetalhost
@@ -244,11 +251,6 @@ metaData:
     object: baremetalhost
   - key: local_hostname
     object: baremetalhost
-  prefixesFromIPPool:
-  - kind: IPPool
-    apiGroup: ipam.metal3.io
-    name: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.capm3.provisioning_pool_name }}
-    key: provisioningCIDR
   {{- if $envAll.Values.enable_longhorn }}
   fromLabels:
   - key: longhorn
@@ -296,10 +298,12 @@ networkData:
     {{- end }}
   networks:
     ipv4:
+    {{- if $envAll.Values.capm3.provisioning_pool_name }}
     - id: {{ $machine_provisioning_pool_interface | default $envAll.Values.capm3.provisioning_pool_interface | required "provisioning_pool_interface missing for a machine deployment; needs to be specified under capm3, machine_deployment_default.capm3 or machine_deployments.xxx.capm3" }}
       ipAddressFromIPPool: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.capm3.provisioning_pool_name }}
       link: {{ $machine_provisioning_pool_interface | default $envAll.Values.capm3.provisioning_pool_interface | required "provisioning_pool_interface missing for a machine deployment; needs to be specified under capm3, machine_deployment_default.capm3 or machine_deployments.xxx.capm3" }}
       routes: {{ pluck "routes" ($envAll.Values.capm3.networkData.provisioning_pool_interface | default dict) ($machine_networkData.provisioning_pool_interface | default dict) | last | default list | toYaml | nindent 8 }}
+    {{- end }}
     - id: {{ $machine_primary_pool_interface | default $envAll.Values.capm3.primary_pool_interface | required "primary_pool_interface missing for a machine deployment; needs to be specified under capm3, machine_deployment_default.capm3 or machine_deployments.xxx.capm3" }}
       ipAddressFromIPPool: {{ printf "%s-%s" $envAll.Values.name $envAll.Values.capm3.primary_pool_name }}
       link: {{ $machine_primary_pool_interface | default $envAll.Values.capm3.primary_pool_interface | required "primary_pool_interface missing for a machine deployment; needs to be specified under capm3, machine_deployment_default.capm3 or machine_deployments.xxx.capm3" }}
