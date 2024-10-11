@@ -552,10 +552,6 @@
         "networkData": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "provisioning_pool_interface",
-            "primary_pool_interface"
-          ],
           "properties": {
             "provisioning_pool_interface": {
               "type": "object",
@@ -645,10 +641,6 @@
         "networkData": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "provisioning_pool_interface",
-            "primary_pool_interface"
-          ],
           "properties": {
             "provisioning_pool_interface": {
               "type": "object",
@@ -1622,6 +1614,20 @@
     "capm3": {
       "type": "object",
       "additionalProperties": false,
+      "if": {
+        "required": [
+          "provisioning_pool_name"
+        ]
+      },
+      "then": {
+        "required": [
+          "provisioning_pool_network",
+          "provisioning_pool_gateway",
+          "provisioning_pool_end",
+          "provisioning_pool_start",
+          "provisioning_pool_prefix"
+        ]
+      },
       "properties": {
         "use_os_image_server_service_urls": {
           "type": "boolean"
@@ -1679,10 +1685,6 @@
         "networkData": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "provisioning_pool_interface",
-            "primary_pool_interface"
-          ],
           "properties": {
             "provisioning_pool_interface": {
               "type": "object",
@@ -2617,11 +2619,6 @@
               "primary_pool_end",
               "primary_pool_start",
               "primary_pool_prefix",
-              "provisioning_pool_network",
-              "provisioning_pool_gateway",
-              "provisioning_pool_end",
-              "provisioning_pool_start",
-              "provisioning_pool_prefix",
               "dns_servers"
             ],
             "oneOf": [

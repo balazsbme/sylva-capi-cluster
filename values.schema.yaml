@@ -470,9 +470,6 @@ $defs:
       networkData:  # -------------------------------
         type: object
         additionalProperties: false
-        required:
-          - provisioning_pool_interface
-          - primary_pool_interface
         properties:
 
           provisioning_pool_interface:  # -------------------------------
@@ -1236,6 +1233,17 @@ properties:
     # required:  # we don't require properties here, this is done further down this
               # schema under an 'if', only if capi_provider.infra_provider == capm3
     additionalProperties: false
+    if:
+      required:
+        - provisioning_pool_name
+    then:
+      required:
+        - provisioning_pool_network
+        - provisioning_pool_gateway
+        - provisioning_pool_end
+        - provisioning_pool_start
+        - provisioning_pool_prefix
+
     properties:
       <<: *capm3-common-properties
 
@@ -1905,11 +1913,6 @@ allOf:
             - primary_pool_end
             - primary_pool_start
             - primary_pool_prefix
-            - provisioning_pool_network
-            - provisioning_pool_gateway
-            - provisioning_pool_end
-            - provisioning_pool_start
-            - provisioning_pool_prefix
             - dns_servers
           oneOf:
           - required:

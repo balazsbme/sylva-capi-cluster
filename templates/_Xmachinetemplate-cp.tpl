@@ -52,6 +52,7 @@ spec:
 {{ include "Metal3MachineTemplateSpec-CP" . | indent 2 }}
 ---
 {{ include "Metal3DataTemplate-CP" . }}
+{{- if .Values.capm3.provisioning_pool_name }}
 ---
 # NOTE: API explained at https://github.com/metal3-io/ip-address-manager/blob/main/docs/api.md#ippool
 # TODO: review templating
@@ -89,6 +90,7 @@ spec:
       {{- end }}
     {{- end }}
   {{- end }}
+{{- end }}
 ---
 apiVersion: {{ include "getApiVersion" "IPPool" }}
 kind: IPPool
