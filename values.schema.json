@@ -1011,6 +1011,9 @@
             }
           }
         },
+        "ethernets": {
+          "type": "object"
+        },
         "ip_preallocations": {
           "type": "object",
           "additionalProperties": false,
