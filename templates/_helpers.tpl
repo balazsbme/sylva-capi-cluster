@@ -341,11 +341,18 @@ Produces (kubeadmcontrolplane|rke2controlplane).spec.rolloutStrategy
 {{- if (and (not $rolloutStrategy) (.Values.capi_providers.infra_provider | eq "capm3") (not (.Values.control_plane_replicas | int | eq 1))) -}}
   {{- $rolloutStrategy = dict "type" "RollingUpdate" "rollingUpdate" (dict "maxSurge" 0) -}}
 {{- end -}}
-{{- if $rolloutStrategy }}
+{{- if .Values.capi_providers.bootstrap_provider | eq "cabpr" -}}
+{{/* RKE2ControlPlane.spec.rolloutStrategy field is required in --api-version=controlplane.cluster.x-k8s.io/v1beta1,
+     sub-fields 'type' and 'rollingUpdate.maxSurge' have default values */}}
 rolloutStrategy: {{ $rolloutStrategy | toYaml | nindent 2 -}}
+{{- else -}}
+{{/* KubeadmControlPlane.spec.rolloutStrategy field is not required in --api-version=controlplane.cluster.x-k8s.io/v1beta1,
+     sub-fields 'rollingUpdate.maxSurge' does not have default value */}}
+  {{- if $rolloutStrategy }}
+rolloutStrategy: {{ $rolloutStrategy | toYaml | nindent 2 -}}
+  {{- end -}}
 {{- end -}}
 {{- end -}}
-
 
 {{/*
 capo-image

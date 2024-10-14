@@ -26,6 +26,7 @@ metadata:
   name: {{ .Values.name }}-control-plane
   namespace: {{ .Release.Namespace }}
 spec:
+  version: {{ .Values.k8s_version }}
   replicas: {{ ternary "1" .Values.control_plane_replicas (eq .Values.capi_providers.infra_provider "capd") }}
   infrastructureRef:
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
