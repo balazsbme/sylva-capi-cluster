@@ -21,5 +21,8 @@ commits = [
 
 # Skip these paths
 paths = [
+    "templates/openshiftagentcontrolplane.yaml",
     "templates/agentcontrolplane.yaml",
+    "templates/vsphereclusterresourceset.yaml",
+    "templates/vsphereclusterresourceset.yaml"
 ]
