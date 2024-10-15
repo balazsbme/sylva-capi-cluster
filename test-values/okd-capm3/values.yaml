@@ -1,7 +1,7 @@
 cluster_virtual_ip: 10.138.36.100
 
 agent_config_format: ignition
-name: okd
+name: okd-workload
 capi_providers:
   infra_provider: capm3
   bootstrap_provider: cabpoa
@@ -11,8 +11,10 @@ openshift:
   version: 4.17.0
   releaseImage: quay.io/okd/scos-release:4.17.0-0.okd-scos-2024-09-24-104828
   baseDomain: lab.home
-  sshAuthorizedKey: "put the actual ssh pub key here"
-  # for OCP install, a real image pull secret is required and can be aquired from: https://console.redhat.com/openshift/install/pull-secret
+  sshAuthorizedKey: "replace_me"
+  #pullSecret: "replace_me"
+  # For OKD install, the pullSecret can be omitted and a dummy default will be used by the templates.
+  # For OCP install, a real image pull secret is required and can be aquired from: https://console.redhat.com/openshift/install/pull-secret
 control_plane_replicas: 3
 cluster_services_cidrs:
   - 100.73.0.0/16
@@ -20,10 +22,11 @@ cluster_pods_cidrs:
   - 100.72.0.0/16
 
 capm3:
-  machine_image_checksum: https://abcde
   machine_image_checksum_type: sha256
   machine_image_format: live-iso
-  machine_image_url: https://abcde
+  # for live-iso, the "machine_image_checksum" and "machine_image_url" serve no functional purpose and are merely placeholders
+  machine_image_checksum: https://foo/bar.sha256sum
+  machine_image_url: https://foo/bar
   primary_pool_network: 10.188.36.128
   primary_pool_gateway: 10.188.36.129
   primary_pool_start: 10.188.36.148

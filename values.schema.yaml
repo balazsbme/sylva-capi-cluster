@@ -984,6 +984,9 @@ properties:
 
   agent_config_format:  # -------------------------------
     type: string
+    enum:
+      - ignition
+      - cloud-config
 
   openshift: # -------------------------------
     type: object
@@ -995,6 +998,12 @@ properties:
         type: string
       sshAuthorizedKey: # -------------------------------
         type: string
+      baseDomain: # -------------------------------
+        type: string
+        format: hostname
+      ingressVIP: # -------------------------------
+        type: string
+        format: ipv4
 
   capi_providers:  # -------------------------------
     type: object

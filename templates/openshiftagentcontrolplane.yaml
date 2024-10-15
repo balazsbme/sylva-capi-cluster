@@ -80,6 +80,9 @@ spec:
       name: {{ .Values.name }}-mirror-registry-config
     {{- end }}
     releaseImage: {{ .Values.openshift.releaseImage }}
+    {{- if dig "baseDomain" "" .Values.openshift | eq "" }}
+      {{- fail (printf "openshift cluster requires openshift.baseDomain") }}
+    {{- end }}
     baseDomain: {{ .Values.openshift.baseDomain }}
     {{- /* only multiple node will have a VIP, single node does not have VIP */}}
     {{- if gt (len .Values.baremetal_hosts) 1 }}

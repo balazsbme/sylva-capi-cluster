@@ -1285,7 +1285,11 @@
       ]
     },
     "agent_config_format": {
-      "type": "string"
+      "type": "string",
+      "enum": [
+        "ignition",
+        "cloud-config"
+      ]
     },
     "openshift": {
       "type": "object",
@@ -1299,6 +1303,14 @@
         },
         "sshAuthorizedKey": {
           "type": "string"
+        },
+        "baseDomain": {
+          "type": "string",
+          "format": "hostname"
+        },
+        "ingressVIP": {
+          "type": "string",
+          "format": "ipv4"
         }
       }
     },
