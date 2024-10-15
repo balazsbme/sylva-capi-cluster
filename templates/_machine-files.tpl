@@ -578,5 +578,9 @@ Create a script to install the CNI manifests and Metallb
         {{- end }}
         echo "Creating kubernetes-vip service"
         $kubectl apply -f /opt/rke2/sylva-manifests/cluster-vip.yaml
+        echo "Cleanup helm.cattle.io resources for metallb"
+        $kubectl -n metallb-system delete cm chart-content-metallb
+        $kubectl -n metallb-system delete secret chart-values-metallb sh.helm.release.v1.metallb.v1
+        $kubectl -n metallb-system delete helmchart metallb
     fi
 {{- end }}
