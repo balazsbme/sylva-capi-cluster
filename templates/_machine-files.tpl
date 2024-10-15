@@ -126,7 +126,7 @@ Create the Kubernetes manifest for kubeadm VIP .yaml file
 Create the Kubernetes manifest for RKE2 MetalLB .yaml file
 */}}
 {{- define "kubernetes_rke2_metallb" -}}
-- path: /var/lib/rancher/rke2/server/manifests/metallb.yaml
+- path: /opt/rke2/sylva-manifests/metallb.yaml
   owner: "root:root"
   permissions: "0644"
   content: |
@@ -186,6 +186,10 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
               key: node-role.kubernetes.io/master
             - effect: NoSchedule
               key: node-role.kubernetes.io/control-plane
+- path: /opt/rke2/sylva-manifests/metallb-resources.yaml
+  owner: "root:root"
+  permissions: "0644"
+  content: |
       ---
       apiVersion: metallb.io/v1beta1
       kind: IPAddressPool
@@ -242,7 +246,7 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
 */}}
 {{- define "kubernetes_rke2_metallb_l3" -}}
 {{- if .Values.metallb.bgp_lbs }}
-- path: /var/lib/rancher/rke2/server/manifests/metallb-l3.yaml
+- path: /opt/rke2/sylva-manifests/metallb-l3.yaml
   owner: "root:root"
   permissions: "0644"
   content: |
@@ -285,7 +289,7 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
 Create the Kubernetes manifest for RKE2 VIP .yaml file
 */}}
 {{- define "kubernetes_rke2_vip" -}}
-- path: /var/lib/rancher/rke2/server/manifests/cluster-vip.yaml
+- path: /opt/rke2/sylva-manifests/cluster-vip.yaml
   owner: "root:root"
   permissions: "0644"
   content: |
@@ -542,4 +546,37 @@ Create the kubernetes audit policy file defined from  policy rules defines in us
     rules:
     {{ .Values.audit_policies.rules | toYaml | trim | nindent 4 }}
 {{- end }}
+{{- end }}
+
+{{/*
+Create a script to install the CNI manifests and Metallb
+*/}}
+{{- define "sylva-manifests-install" -}}
+- path: /opt/rke2/sylva-manifests/manifests-install.sh
+  owner: root:root
+  permissions: "0755"
+  content: |
+    #!/bin/bash
+
+    # on installation of the _first_ node, we install MetalLB and kubernetes-vip
+    # (nodes that come up after the first one will have "server: https://<VIP>:9345" in /etc/rancher/rke2/config.yaml)
+    if ! grep -q "^server: " /etc/rancher/rke2/config.yaml; then
+        kubectl="/var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml"
+        echo "Waiting for Calico to be ready..."
+        while ! $kubectl get -n kube-system job helm-install-rke2-{{ .Values.cni.default_provider }} ; do sleep 5; done
+        $kubectl -n kube-system wait job helm-install-rke2-{{ .Values.cni.default_provider }} --for=condition=Complete --timeout=600s
+        echo "Installing Metallb"
+        $kubectl apply -f /opt/rke2/sylva-manifests/metallb.yaml
+        echo "Waiting for Metallb to be ready..."
+        while ! $kubectl get -n metallb-system service metallb-webhook-service; do sleep 5; done
+        $kubectl -n metallb-system wait deployment metallb-controller --for=jsonpath='{.status.readyReplicas}'=1 --timeout=300s
+        echo "Applying Metallb resources"
+        $kubectl apply -f /opt/rke2/sylva-manifests/metallb-resources.yaml
+        {{- if .Values.metallb.bgp_lbs }}
+        echo "Setting up MetalLB BGP sessions"
+        $kubectl apply -f /opt/rke2/sylva-manifests/metallb-l3.yaml
+        {{- end }}
+        echo "Creating kubernetes-vip service"
+        $kubectl apply -f /opt/rke2/sylva-manifests/cluster-vip.yaml
+    fi
 {{- end }}
