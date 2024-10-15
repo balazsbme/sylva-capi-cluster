@@ -14,6 +14,16 @@ export NO_PROXY={{ $envAll.Values.proxies.no_proxy }}
 {{- end }}
 {{- end }}
 
+{{ define "k8s-version-match" }}
+  {{- $envAll := index . 0 -}}
+  {{- $match := index . 1 -}}
+  {{- if semverCompare $match (regexReplaceAll "-[^+]*" $envAll.Values.k8s_version "") -}}
+    true
+  {{- else -}}
+    false
+  {{- end -}}
+{{ end }}
+
 {{/*
 Create a default fully qualified app name.
 We truncate at 63 chars because some Kubernetes name fields are limited to this (by the DNS naming spec).
