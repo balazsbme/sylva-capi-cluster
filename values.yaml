@@ -419,12 +419,8 @@ control_plane:
     #     - id: 13
     # ens1f0:
     #   type: phy
-    #   macAddress:
-    #     fromHostInterface: "eth0"   # optionally provide interface name from BareMetalHost hardware details to use MAC from
     # ens1f1:
     #   type: phy
-    #   macAddress:
-    #     fromHostInterface: "eth1"   # optionally provide interface name from BareMetalHost hardware details to use MAC from
 
 machine_deployment_default: # set of default values for MachineDeployments
   replicas: 0 # default number of worker nodes for each MachineDeployment
@@ -573,25 +569,17 @@ machine_deployments: {} # set of MachineDeployments
   #     ens1f0:
   #       vlans:
   #         - id: 92
-  #       macAddress:
-  #         fromHostInterface: "eth0"   # optionally provide interface name from BareMetalHost hardware details to use MAC from
   #     ens1f1:
   #       vlans:
   #         - id: 92
-  #       macAddress:
-  #         fromHostInterface: "eth1"   # optionally provide interface name from BareMetalHost hardware details to use MAC from
   #     ens2f0:
   #       type: phy
   #       vlans:
   #         - id: 206
-  #       macAddress:
-  #         fromHostInterface: "eth2"   # optionally provide interface name from BareMetalHost hardware details to use MAC from
   #     ens2f1:
   #       type: phy
   #       vlans:
   #         - id: 206
-  #       macAddress:
-  #         fromHostInterface: "eth3"   # optionally provide interface name from BareMetalHost hardware details to use MAC from
   #     # for CAPO folowing are used and mapped to OpenStackMachine.spec.template.spec.ports, additionally to the primary network port
   #     secondary: # .description
   #       # for all options available see `kubectl explain OpenStackMachineTemplate.spec.template.spec.ports`
@@ -687,13 +675,9 @@ machine_deployments: {} # set of MachineDeployments
   #     ens1f0:
   #       vlans:
   #         - id: 33
-  #       macAddress:
-  #         fromHostInterface: "eth0"   # optionally provide interface name from BareMetalHost hardware details to use MAC from
   #     ens1f1:
   #       vlans:
   #         - id: 33
-  #       macAddress:
-  #         fromHostInterface: "eth1"   # optionally provide interface name from BareMetalHost hardware details to use MAC from
   #   capo:
   #     flavor_name: m1.large
   #     failure_domain: region1

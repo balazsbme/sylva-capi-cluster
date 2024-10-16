@@ -834,16 +834,6 @@
                 "phy",
                 "bond"
               ]
-            },
-            "macAddress": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "fromHostInterface": {
-                  "type": "string",
-                  "$ref": "#/$defs/linux-ifname"
-                }
-              }
             }
           }
         }

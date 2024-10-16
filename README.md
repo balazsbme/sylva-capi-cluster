@@ -277,7 +277,6 @@ Definition format differs according to target infra provider:
 | `<bond_name>.vlans` | list - VLAN members to be handled by the <bond_name> interface. A logical interface <bond_name>.<id> will be created for each VLAN |
 | `<if_name>.type` | Interface type (default: phy) |
 | `<if_name>.vlans` | list - VLAN members to be handled by the <if_name> interface. A logical interface `<if_name>.<id>` will be created for each VLAN |
-| `<if_name>.macAddress.fromHostInterface` | Optionally provides interface name from BareMetalHost hardware details to use MAC from |
 
 Example:
 
@@ -305,25 +304,17 @@ network_interfaces:
   ens1f0:
     vlans:
       - id: 92
-    macAddress:
-      fromHostInterface: "eth0"
   ens1f1:
     vlans:
       - id: 92
-    macAddress:
-      fromHostInterface: "eth1"
   ens2f0:
     type: phy
     vlans:
       - id: 206
-    macAddress:
-      fromHostInterface: "eth2"
   ens2f1:
     type: phy
     vlans:
       - id: 206
-    macAddress:
-      fromHostInterface: "eth3"
 ```
 
 </details>
