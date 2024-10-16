@@ -335,17 +335,12 @@ Produces (kubeadmcontrolplane|rke2controlplane).spec.rolloutStrategy
 
 */}}
 {{- define "control-plane-rollout-strategy" -}}
-{{- $rolloutStrategy := .Values.control_plane.rolloutStrategy | default dict -}}
-{{/* for baremetal, we default maxSurge to 0, to have out-of-the-box support for rolling update without spare hardware */}}
-{{/* (we don't do this if control_plane_replicas is 1, it would not make sense) */}}
-{{- if (and (not $rolloutStrategy) (.Values.capi_providers.infra_provider | eq "capm3") (not (.Values.control_plane_replicas | int | eq 1))) -}}
+{{- $rolloutStrategy := .Values.control_plane.rolloutStrategy | default (dict "type" "RollingUpdate" "rollingUpdate" (dict "maxSurge" 0)) -}}
+{{- if (and (.Values.capi_providers.infra_provider | eq "capm3") (not (.Values.control_plane_replicas | int | eq 1))) -}}
   {{- $rolloutStrategy = dict "type" "RollingUpdate" "rollingUpdate" (dict "maxSurge" 0) -}}
 {{- end -}}
-{{- if $rolloutStrategy }}
 rolloutStrategy: {{ $rolloutStrategy | toYaml | nindent 2 -}}
 {{- end -}}
-{{- end -}}
-
 
 {{/*
 capo-image
