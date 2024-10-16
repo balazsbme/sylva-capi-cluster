@@ -21,8 +21,8 @@ commits = [
 
 # Skip these paths
 paths = [
-    "templates/openshiftagentcontrolplane.yaml",
-    "templates/agentcontrolplane.yaml",
-    "templates/vsphereclusterresourceset.yaml",
     "templates/vsphereclusterresourceset.yaml"
 ]
+
+# Skip OKD dummy pull secret
+regexes = ['eyJhdXRocyI6eyJmYWtlIjp7ImF1dGgiOiJhV1E2Y0dGemN3bz0ifX19']
