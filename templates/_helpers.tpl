@@ -336,9 +336,6 @@ Produces (kubeadmcontrolplane|rke2controlplane).spec.rolloutStrategy
 */}}
 {{- define "control-plane-rollout-strategy" -}}
 {{- $rolloutStrategy := .Values.control_plane.rolloutStrategy | default (dict "type" "RollingUpdate" "rollingUpdate" (dict "maxSurge" 0)) -}}
-{{- if (and (.Values.capi_providers.infra_provider | eq "capm3") (not (.Values.control_plane_replicas | int | eq 1))) -}}
-  {{- $rolloutStrategy = dict "type" "RollingUpdate" "rollingUpdate" (dict "maxSurge" 0) -}}
-{{- end -}}
 rolloutStrategy: {{ $rolloutStrategy | toYaml | nindent 2 -}}
 {{- end -}}
 
