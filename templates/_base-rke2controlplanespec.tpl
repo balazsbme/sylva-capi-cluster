@@ -46,6 +46,11 @@ preRKE2Commands:
   Verify if the local binaries are the same version as the requested one and delete the installer if they are not
   */}}
   - | {{- include "check-rke2-version" . | nindent 4 }}
+  {{/*
+  Install service that exposes api on the VIP
+  */}}
+  - systemctl dameon-reload
+  - systemctl enable --now kube-api-vip-dnat.service
 files:
 {{ $rke2cpfiles := list }}
 {{- $rke2cpfiles = include "rke2-kubelet-config-file" (tuple . "kubelet_config_file_options" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | append $rke2cpfiles -}}
@@ -60,6 +65,8 @@ files:
     {{- $rke2cpfiles = include "kubernetes_rke2_metallb" . | append $rke2cpfiles  -}}
     {{- $rke2cpfiles = include "kubernetes_rke2_metallb_l3" . | append $rke2cpfiles  -}}
     {{- $rke2cpfiles = include "kubernetes_rke2_vip" . | append $rke2cpfiles  -}}
+    {{- $rke2cpfiles = include "kubernetes_rke2_api_vip_svc" . | append $rke2cpfiles  -}}
+    {{- $rke2cpfiles = include "kubernetes_rke2_api_vip_rule" . | append $rke2cpfiles  -}}
     {{- $rke2cpfiles = include "rke2_config_toml" . | append $rke2cpfiles  -}}
 {{- if (eq .Values.cni.default_provider "calico") }}
     {{- $rke2cpfiles = include "rke2_calico_helm_chart_config" . | append $rke2cpfiles -}}

@@ -280,7 +280,7 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
 Create the Kubernetes manifest for RKE2 VIP .yaml file
 */}}
 {{- define "kubernetes_rke2_vip" -}}
-- path: /var/lib/rancher/rke2/server/manifests/kubernetes-vip.yaml
+- path: /var/lib/rancher/rke2/server/manifests/cluster-vip.yaml
   owner: "root:root"
   permissions: "0644"
   content: |
@@ -288,27 +288,60 @@ Create the Kubernetes manifest for RKE2 VIP .yaml file
       apiVersion: v1
       kind: Service
       metadata:
-        name: kubernetes-vip
+        name: cluster-vip
         namespace: kube-system
         annotations:
           metallb.universe.tf/allow-shared-ip: cluster-external-ip
       spec:
+        # metallb will only start handling the VIP once it has a corresponding service with endpoints
+        # but we don't want that the API access (6443) relies on kube-proxy, because on agent nodes,
+        # kube-proxy uses rke2-proxy that may fall-back to the VIP to access the API,
+        # which could create a dead lock if endpoints are not up-to-date
         type: LoadBalancer
         {{- if .Values.set_lb_class }}
         loadBalancerClass: {{ .Values.loadBalancerClass }}
         {{- end }}
         loadBalancerIP: {{ .Values.cluster_virtual_ip }}
         ports:
-        - name: https
-          port: 6443
+        - name: rke2-proxy
+          port: 54321
           protocol: TCP
-          targetPort: 6443
-        - name: rancher
-          port: 9345
-          protocol: TCP
-          targetPort: 9345
+          targetPort: 54321
         selector:
           component: kube-apiserver
+{{- end }}
+
+{{/*
+Create a service file to enable access to API service
+*/}}
+{{- define "kubernetes_rke2_api_vip_svc" -}}
+- path: /etc/systemd/system/kube-api-vip-dnat.service
+  owner: "root:root"
+  permissions: "0644"
+  content: |
+    [Unit]
+    Description=Enable access to k8S and rke2 APIs via cluster VIP
+    After=network.target
+
+    [Service]
+    ExecStart=/usr/local/bin/kube-api-vip-dnat.sh
+
+    [Install]
+    WantedBy=multi-user.target
+{{- end }}
+
+{{/*
+Create a service file to enable access to API service
+*/}}
+{{- define "kubernetes_rke2_api_vip_rule" -}}
+- path: /usr/local/bin/kube-api-vip-dnat.sh
+  owner: "root:root"
+  permissions: "0755"
+  content: |
+    #!/bin/bash
+
+    iptables -t nat -I PREROUTING 1 -d {{ .Values.cluster_virtual_ip }}/32 -p tcp --dport 6443 -m tcp -j DNAT --to-destination 127.0.0.1:6443
+    iptables -t nat -I PREROUTING 1 -d {{ .Values.cluster_virtual_ip }}/32 -p tcp --dport 9345 -m tcp -j DNAT --to-destination 127.0.0.1:9345
 {{- end }}
 
 {{/*
