@@ -4,7 +4,7 @@ stages:
   - deploy
 
 default:
-  image: registry.gitlab.com/sylva-projects/sylva-elements/container-images/ci-image:v1.0.44
+  image: registry.gitlab.com/sylva-projects/sylva-elements/container-images/ci-image:v1.0.45
 
 workflow:
   rules:
