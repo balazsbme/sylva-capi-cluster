@@ -1,0 +1,6 @@
+dependencies:
+- name: sylva-library
+  repository: https://gitlab.com/api/v4/projects/56163211/packages/helm/base
+  version: 0.0.0-sakshi-test
+digest: sha256:7de6d0da6eaa32be54892bb9ed77dc0d009cf683c5bd2d10b02f0eb9abe18d11
+generated: "2024-10-17T07:22:41.964815006Z"
