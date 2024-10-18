@@ -20,7 +20,7 @@ clusterConfiguration: {}
   {{- end }}
 ntp: {{ .Values.ntp | toYaml | nindent 2 }}
 preKubeadmCommands:
-  {{- if .Values.k8s_version | hasPrefix "v1.29." }}
+  {{- if (include "k8s-version-match" (tuple ">=1.29.0" .Values.k8s_version)) }}
   - |
      if [ -f "/run/kubeadm/kubeadm.yaml" ]; then       
        # kubeadm.yaml is present only on 1st node as it is used during kubeadm init process which requires super-admin.conf permissions while others use kubeadm-join-config.yaml file which requires admin.conf permissions
