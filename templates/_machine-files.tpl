@@ -106,15 +106,20 @@ Create the Kubernetes manifest for kubeadm VIP .yaml file
         volumeMounts:
         - mountPath: /etc/kubernetes/admin.conf
           name: kubeconfig
-      hostAliases:
-      - hostnames:
-        - kubernetes
-        ip: 127.0.0.1
+        - mountPath: /etc/hosts
+          name: etchosts
       hostNetwork: true
       volumes:
       - hostPath:
           path: {{ .Values.k8s_version | hasPrefix "v1.29." | ternary "/etc/kubernetes/kube-vip.admin.conf" "/etc/kubernetes/admin.conf" }}
         name: kubeconfig
+      - hostPath:
+          path: /etc/kube-vip.hosts
+        name: etchosts
+- path: /etc/kube-vip.hosts
+  owner: "root:root"
+  permissions: "0644"
+  content: 127.0.0.1 localhost kubernetes
 {{- end }}
 
 {{/*
