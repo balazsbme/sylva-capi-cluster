@@ -317,8 +317,8 @@ control_plane:
   # node_class: generic
   kubelet_extra_args:
     anonymous-auth: "false"
-  # rolloutStrategy:  # maps to (kubeadmcontrolplane|rke2controlplane).spec.rolloutStrategy
-    #type: rollingUpdate
+  #rolloutStrategy:  # maps to (kubeadmcontrolplane|rke2controlplane).spec.rolloutStrategy
+    #type: RollingUpdate
     #rollingUpdate:
     #  maxSurge: # defaults to 1, except for capm3, where it defaults to 0
   rke2:
