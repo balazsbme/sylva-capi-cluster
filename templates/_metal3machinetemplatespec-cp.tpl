@@ -66,7 +66,9 @@ networkData:
     - id: {{ $interface_name }}
       mtu: {{ $.Values.capm3.network_interfaces.mtu }}
       macAddress:
-        fromHostInterface: {{ dig "macAddress" "fromHostInterface" $interface_name $interface_def }}
+        fromAnnotation:
+          object: baremetalhost
+          annotation: interface-mac.sylva.org/{{ $interface_name }}
       type: {{ dig "type" "phy" $interface_def  }}
     {{- end }}
     {{- end }}
@@ -82,7 +84,9 @@ networkData:
       bondMode: {{ $interface_def.bond_mode | default $.Values.capm3.network_interfaces.bond_mode }}
       bondXmitHashPolicy: {{ $interface_def.bondXmitHashPolicy | default $.Values.capm3.network_interfaces.bondXmitHashPolicy }}
       macAddress:
-        fromHostInterface: {{ first $interface_def.interfaces }}
+        fromAnnotation:
+          object: baremetalhost
+          annotation: interface-mac.sylva.org/{{ first $interface_def.interfaces }}
     {{- end }}
     {{- end }}
     vlans:

@@ -15,9 +15,20 @@
   {{- $labels := deepCopy ($bmh_def | dig "bmh_metadata" "labels" dict) -}}
   {{- $_ := mergeOverwrite $labels (include "sylva-capi-cluster.labels" $envAll | fromYaml) -}}
 
+  {{/*********** Prepare interface mapping annotation */}}
+  {{- $interface_mappings := deepCopy ($bmh_def.interface_mappings | default dict) -}}
+  {{- tuple $envAll $interface_mappings | include "add-bmh-default-interface-mappings" -}}
+  {{- $nic_annotations := dict -}}
+  {{- range $nic_name, $nic_mapping := $interface_mappings }}
+      {{- if (hasKey $nic_mapping "mac_address") -}}
+        {{- $_ := set $nic_annotations (printf "interface-mac.sylva.org/%s" $nic_name) $nic_mapping.mac_address -}}
+      {{- else if (hasKey $nic_mapping "inspection_name") -}}
+        {{- $_ := set $nic_annotations (printf "interface-name.sylva.org/%s" $nic_name) $nic_mapping.inspection_name -}}
+      {{- end -}} {{/* Schema will ensure that we've oneOf them */}}
+  {{- end -}}
+
   {{/*********** Prepare complete annotations used in generated object */}}
-  {{- $annotations := dict -}}
-  {{- $annotations := deepCopy ($bmh_def | dig "bmh_metadata" "annotations" dict) -}}
+  {{- $annotations := mergeOverwrite (deepCopy $nic_annotations) (deepCopy ($bmh_def | dig "bmh_metadata" "annotations" dict)) -}}
   {{- $_ := set $annotations "sylvaproject.org/baremetal-host-name" $bmh_name -}}
   {{- $_ := set $annotations "sylvaproject.org/cluster-name" $envAll.Values.name -}}
   {{- if (hasKey $annotations "disk") -}}
@@ -66,11 +77,10 @@
   {{- $bmh_spec := $bmh_def.bmh_spec }}
   {{- $_ := dict "bmc" (dict "credentialsName" (printf "%s-%s-secret" $envAll.Values.name $bmh_name)) | mergeOverwrite $bmh_spec }}
 
-  {{- if and (hasKey $bmh_data "ip_preallocations") (ne (dig "ip_preallocations" "primary" "ip" "" $bmh_data) "") }}
+  {{- if and (hasKey $bmh_data "ip_preallocations") (ne (dig "ip_preallocations" "primary" "" $bmh_data) "") }}
     {{- $_ := set $bmh_def "name" $bmh_name }}
     {{- $matching_machine_group_values := include "getMatchingMachineForBmh" (tuple $envAll $bmh_name $bmh_def) | fromJson }}
-    {{- $_ := set $bmh_spec "preprovisioningNetworkDataName" (print $bmh_name "-preprovisioning-netdata") }}
-    {{- $preprovisioningNetworkData := include "translateNetworkConfigToNmstate" (tuple $matching_machine_group_values $bmh_def $envAll.Values.capm3) }}
+    {{- $preprovisioningNetworkData := include "translateNetworkConfigToNmstate" (tuple $matching_machine_group_values $bmh_name $bmh_def $envAll.Values.capm3) }}
 ---
 apiVersion: v1
 kind: Secret
@@ -80,6 +90,9 @@ metadata:
   annotations:
     helm.sh/resource-policy: keep  # this secret should not be deleted before bmh
     sylva-capi-cluster/matching-machine-group: {{ $matching_machine_group_values.machineGroupName }}
+{{- if $nic_annotations -}}
+  {{- $nic_annotations | default | toYaml | nindent 4 -}}
+{{- end }}
 type: Opaque
 stringData: {{ $preprovisioningNetworkData | nindent 2 }}
   {{- end }}

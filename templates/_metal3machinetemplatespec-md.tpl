@@ -168,19 +168,24 @@ return: |
           ethernets:
           - id: ens1f0
             macAddress:
-              fromHostInterface: ens1f0
+            fromAnnotation:
+              object: host
+              annotation: interface-mac.sylva.org/ens1f0
             type: phy
           - id: ens1f1
-            macAddress:
-              fromHostInterface: ens1f1
+            fromAnnotation:
+              object: host
+              annotation: interface-mac.sylva.org/ens1f1
             type: phy
           - id: ens2f0
-            macAddress:
-              fromHostInterface: ens2f0
+            fromAnnotation:
+              object: host
+              annotation: interface-mac.sylva.org/ens2f0
             type: phy
           - id: ens2f1
-            macAddress:
-              fromHostInterface: ens2f1
+            fromAnnotation:
+              object: host
+              annotation: interface-mac.sylva.org/ens2f1
             type: phy
           bonds:
           - id: bond0
@@ -194,13 +199,15 @@ return: |
               - ens2f0
               - ens2f1
             bondMode: 802.3ad
-            macAddress: {}
+            macAddress:
+            fromAnnotation:
+              object: host
+              annotation: interface-mac.sylva.org/ens1f0
           vlans:
           - id: bond0.13
             vlanID: 13
             vlanLink: bond0
-            macAddress:
-              fromHostInterface: ens1f0
+            macAddress: {}
         networks:
           ipv4:
           - id: bond0
@@ -269,7 +276,9 @@ networkData:
     - id: {{ $machine_network_interface_name }}
       mtu: {{ $envAll.Values.capm3.network_interfaces.mtu }}
       macAddress:
-        fromHostInterface: {{ dig "macAddress" "fromHostInterface" $machine_network_interface_name $machine_network_interface_def }}
+        fromAnnotation:
+          object: baremetalhost
+          annotation: interface-mac.sylva.org/{{ $machine_network_interface_name }}
       type: {{ dig "type" "phy" $machine_network_interface_def  }}
     {{- end }}
     {{- end }}
@@ -285,7 +294,9 @@ networkData:
       bondMode: {{ $machine_network_interface_def.bond_mode | default $envAll.Values.capm3.network_interfaces.bond_mode }}
       bondXmitHashPolicy: {{ $machine_network_interface_def.bondXmitHashPolicy | default $envAll.Values.capm3.network_interfaces.bondXmitHashPolicy }}
       macAddress:
-       fromHostInterface: {{ first $machine_network_interface_def.interfaces }}
+        fromAnnotation:
+          object: baremetalhost
+          annotation: interface-mac.sylva.org/{{ first $machine_network_interface_def.interfaces }}
     {{- end }}
     {{- end }}
     vlans:

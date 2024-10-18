@@ -60,9 +60,18 @@ control_plane:
       matchLabels:
         cluster-role: control-plane
   network_interfaces:
-    ens3:
+    bond0:
+      type: bond
+      interfaces:
+        - nic1
+        - nic2
+      vlans:
+        - id: 13
+    nic1:
       type: phy
-    ens4:
+      vlans:
+        - id: 13
+    nic2:
       type: phy
   rke2:
     additionalUserData:
@@ -76,6 +85,12 @@ control_plane:
           ssh_authorized_keys:
           - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC7cJ3mClKB18E2LwtxrBwLC0myd6ZKW2vP2GtcWvJ4VveKwEIx9OfNxkPgj1qbi8UgPGD7C0fzcJX3yGdp/8G8KQP8ayJAOFYoJHxtbKobPCktILy5tRvAE5ApbSaM3KiX+O5Z4o6gMYSBm6tn0QtcDrh4RsvDHrnwewKdU61Hveiq/BoP29VCNgLGbXNISqxRtWxYC5OLDIJBxAHOklROlR8bk3+FyaenwkwCF7j9xwhoZr5vjm+uTs4tsNiQYWtCAV/i8NuC0yHhvtXuDu7PKRLNy1Jdr5L/n7REQIxS8p6jquYdiT7469bN1VOha6/RTMqbDEdicIRWDGn+jBoaqo+qXKxESw9o+lnOGx+QjvZ5OlcML0ivxjC1IwXhyg6b59LOmVv6m3K5sc+MCt0Oa/8DPZ/dKgXawIISOSgvkvGd1EdOpP5+4RRixHy9wJDPyQzxWP/ADXxSI8Wd5soW4267wnmQ9NYgUozSm+iFlSeV+8ihFQHFLFAKN86hWVE=
           sudo: ALL=(ALL) NOPASSWD:ALL
+
+machine_deployment_default:
+  network_interfaces:
+    nic3:
+      type: phy
+
 machine_deployments:
   md0:
     capm3:
@@ -92,9 +107,18 @@ machine_deployments:
       labels:
         node-role.kubernetes.io/worker: ""
     network_interfaces:
-      ens3:
+      bond0:
+        type: bond
+        interfaces:
+          - nic1
+          - nic2
+        vlans:
+          - id: 13
+      nic1:
         type: phy
-      ens4:
+        vlans:
+        - id: 13
+      nic2:
         type: phy
     replicas: 1
     rke2:
@@ -130,13 +154,14 @@ baremetal_hosts:
     credentials:
       password: SylvaPass
       username: root
+    interface_mappings:
+      nic1:
+        mac_address: 52:54:00:01:00:01
+      nic2:
+        mac_address: 52:54:00:01:00:02
     ip_preallocations:
-      primary:
-        ip: 192.168.130.105
-        mac_address: "52:54:00:01:00:01"
-      provisioning:
-        ip: 192.168.133.105
-        mac_address: "52:54:00:02:02:02"
+      primary: 192.168.130.105
+      provisioning: 192.168.133.105
   server2:
     longhorn_disk_config:
       - path: "/var/longhorn/disks/sde"
@@ -170,8 +195,11 @@ baremetal_hosts:
     credentials:
       password: SylvaPass
       username: root
+    interface_mappings:
+      nic1:
+        inspection_name: ens3
+      nic2:
+        inspection_name: ens4
     ip_preallocations:
-      primary:
-        ip: 192.168.130.106
-      provisioning:
-        ip: 192.168.133.106
+      primary: 192.168.130.106
+      provisioning: 192.168.133.106

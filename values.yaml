@@ -217,12 +217,9 @@ baremetal_hosts: {}
 #      bootMACAddress: 48:df:37:e7:7a:30
 #      rootDeviceHints:
 #        hctl: 2:1:0:0
-#    ip_preallocations:
-#      primary:
-#        ip: 10.122.22.140
-#        mac_address: 48:df:37:e7:7a:30
-#      provisioning:
-#        ip: 10.91.91.213
+#    ip_preallocations:               # provide IP addresses to enable DHCP-less ironic-python-agent
+#      primary: 10.122.22.140
+#      provisioning: 10.91.91.213
 #  bmh2:
 #    credentials:
 #      username: admin2
@@ -230,11 +227,14 @@ baremetal_hosts: {}
 #    bmh_metadata:
 #      labels:
 #        cluster-role: worker
-#    ip_preallocations:
-#      primary:
-#        ip: 10.122.22.141
-#      provisioning:
-#        ip: 10.91.91.214
+#    ip_preallocations:                     # provide IP addresses to enable DHCP-less ironic-python-agent
+#      primary: 10.122.22.141
+#      provisioning: 10.91.91.214
+#    interface_mappings:                    # optionally redefine how network_interfaces should be mapped in this host
+#      ens1f0:
+#        mac_address: ab:cd:ef:01:02:03     # provide the mac-address of the interface that should be configured as ens1f0 (defined in network_interfaces)
+#      ens1f1:
+#        inspection_name: ens4              # provide the inspection name (as seen in BareMetalHost status) of the interface should be configured as ens1f1
 
 kubelet_extra_args:
   anonymous-auth: "false"
@@ -419,12 +419,8 @@ control_plane:
     #     - id: 13
     # ens1f0:
     #   type: phy
-    #   macAddress:
-    #     fromHostInterface: "eth0"   # optionally provide interface name from BareMetalHost hardware details to use MAC from
     # ens1f1:
     #   type: phy
-    #   macAddress:
-    #     fromHostInterface: "eth1"   # optionally provide interface name from BareMetalHost hardware details to use MAC from
 
 machine_deployment_default: # set of default values for MachineDeployments
   replicas: 0 # default number of worker nodes for each MachineDeployment
@@ -573,25 +569,17 @@ machine_deployments: {} # set of MachineDeployments
   #     ens1f0:
   #       vlans:
   #         - id: 92
-  #       macAddress:
-  #         fromHostInterface: "eth0"   # optionally provide interface name from BareMetalHost hardware details to use MAC from
   #     ens1f1:
   #       vlans:
   #         - id: 92
-  #       macAddress:
-  #         fromHostInterface: "eth1"   # optionally provide interface name from BareMetalHost hardware details to use MAC from
   #     ens2f0:
   #       type: phy
   #       vlans:
   #         - id: 206
-  #       macAddress:
-  #         fromHostInterface: "eth2"   # optionally provide interface name from BareMetalHost hardware details to use MAC from
   #     ens2f1:
   #       type: phy
   #       vlans:
   #         - id: 206
-  #       macAddress:
-  #         fromHostInterface: "eth3"   # optionally provide interface name from BareMetalHost hardware details to use MAC from
   #     # for CAPO folowing are used and mapped to OpenStackMachine.spec.template.spec.ports, additionally to the primary network port
   #     secondary: # .description
   #       # for all options available see `kubectl explain OpenStackMachineTemplate.spec.template.spec.ports`
@@ -687,13 +675,9 @@ machine_deployments: {} # set of MachineDeployments
   #     ens1f0:
   #       vlans:
   #         - id: 33
-  #       macAddress:
-  #         fromHostInterface: "eth0"   # optionally provide interface name from BareMetalHost hardware details to use MAC from
   #     ens1f1:
   #       vlans:
   #         - id: 33
-  #       macAddress:
-  #         fromHostInterface: "eth1"   # optionally provide interface name from BareMetalHost hardware details to use MAC from
   #   capo:
   #     flavor_name: m1.large
   #     failure_domain: region1

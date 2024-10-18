@@ -106,11 +106,8 @@ baremetal_hosts:
       rootDeviceHints:
         deviceName: /dev/vda
     ip_preallocations:
-      primary:
-        ip: 192.168.130.105
-        mac_address: 52:54:00:01:00:02
-      provisioning:
-        ip: 192.168.133.105
+      primary: 192.168.130.105
+      provisioning: 192.168.133.105
 
 machine_deployments:
   md0:
