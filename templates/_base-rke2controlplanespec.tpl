@@ -48,7 +48,6 @@ preRKE2Commands:
   {{/*
   Install service that exposes api on the VIP
   */}}
-  - systemctl dameon-reload
   - systemctl enable --now kube-api-vip-dnat.service
 files:
 {{ $rke2cpfiles := list }}
