@@ -26,8 +26,6 @@ preKubeadmCommands:
   - |
     cat <<'EOF' > /usr/local/bin/preKubeadmCommands.sh
     #!/bin/bash
-    set -e
-    set -o pipefail
     {{- range $base_merged_infra.preKubeadmCommands }}
       {{ . | nindent 4 }}
     {{- end }}
@@ -44,8 +42,6 @@ postKubeadmCommands:
   - |
     cat <<'EOF' > /usr/local/bin/postKubeadmCommands.sh
     #!/bin/bash
-    set -e
-    set -o pipefail
     {{- range $base_merged_infra.postKubeadmCommands }}
       {{ . | nindent 4 }}
     {{- end }}
