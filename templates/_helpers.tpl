@@ -333,12 +333,10 @@ Produces (kubeadmcontrolplane|rke2controlplane).spec.rolloutStrategy
   {{- $rolloutStrategy = dict "type" "RollingUpdate" "rollingUpdate" (dict "maxSurge" 0) -}}
 {{- end -}}
 {{- if .Values.capi_providers.bootstrap_provider | eq "cabpr" -}}
-{{/* RKE2ControlPlane.spec.rolloutStrategy field is required in --api-version=controlplane.cluster.x-k8s.io/v1beta1,
-     sub-fields 'type' and 'rollingUpdate.maxSurge' have default values */}}
-rolloutStrategy: {{ $rolloutStrategy | toYaml | nindent 2 -}}
+{{/* RKE2ControlPlane.spec.rolloutStrategy.type field is required in --api-version=controlplane.cluster.x-k8s.io/v1beta1, as it has no default value. */}}
+rolloutStrategy: {{ $rolloutStrategy | default (dict "type" "RollingUpdate") | toYaml | nindent 2 -}}
 {{- else -}}
-{{/* KubeadmControlPlane.spec.rolloutStrategy field is not required in --api-version=controlplane.cluster.x-k8s.io/v1beta1,
-     sub-fields 'rollingUpdate.maxSurge' does not have default value */}}
+{{/* KubeadmControlPlane.spec.rolloutStrategy field is not required in --api-version=controlplane.cluster.x-k8s.io/v1beta1 */}}
   {{- if $rolloutStrategy }}
 rolloutStrategy: {{ $rolloutStrategy | toYaml | nindent 2 -}}
   {{- end -}}
