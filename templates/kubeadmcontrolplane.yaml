@@ -71,38 +71,16 @@ spec:
       {{- $base_merged_infra := dict }}
       {{- tuple $base_merged_infra $base $infra | include "merge-append" }}
     preKubeadmCommands:
-      - |
-        cat <<'EOF' > /usr/local/bin/preKubeadmCommands.sh
-        #!/bin/bash
-        set -e
-        set -o pipefail
-        {{- range $base_merged_infra.preKubeadmCommands }}
-          {{ . | nindent 8 }}
-        {{- end }}
-        {{- if $cp_additional_commands.pre_bootstrap_commands }}
-          {{- range $cp_additional_commands.pre_bootstrap_commands }}
-            {{ . | nindent 8 }}
-          {{- end }}
-        {{- end }}
-        EOF
-      - bash /usr/local/bin/preKubeadmCommands.sh
+      {{ $base_merged_infra.preKubeadmCommands | toYaml | nindent 6 }}
+    {{- if $cp_additional_commands.pre_bootstrap_commands }}
+      {{- $cp_additional_commands.pre_bootstrap_commands | toYaml | nindent 6 }}
+    {{- end }}
     files: {{ concat $base.files $infra.files | default list | toYaml | nindent 6 }}
     postKubeadmCommands:
-      - |
-        cat <<'EOF' > /usr/local/bin/postKubeadmCommands.sh
-        #!/bin/bash
-        set -e
-        set -o pipefail
-        {{- range $base_merged_infra.postKubeadmCommands }}
-          {{ . | nindent 8 }}
-        {{- end }}
-        {{- if $cp_additional_commands.post_bootstrap_commands }}
-          {{- range $cp_additional_commands.post_bootstrap_commands }}
-            {{ . | nindent 8 }}
-          {{- end }}
-        {{- end }}
-        EOF
-      - bash /usr/local/bin/postKubeadmCommands.sh
+      {{ $base_merged_infra.postKubeadmCommands | toYaml | nindent 6 }}
+    {{- if $cp_additional_commands.post_bootstrap_commands }}
+      {{ $cp_additional_commands.post_bootstrap_commands | toYaml | nindent 6 }}
+    {{- end }}
     users: {{ mergeOverwrite (deepCopy .Values.kubeadm) (deepCopy .Values.control_plane.kubeadm) | dig "users" list | toYaml | nindent 6 }}
 {{ include "control-plane-rollout-strategy" . | indent 2 }}
 {{- end }}

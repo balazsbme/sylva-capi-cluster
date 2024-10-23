@@ -55,40 +55,17 @@ spec:
   {{- $base_merged_infra := dict }}
   {{- tuple $base_merged_infra $base $infra | include "merge-append" }}
   preRKE2Commands:
-    - | {{ tuple . | include "set-proxy" | nindent 6 }}
-    - |
-      cat <<'EOF' > /usr/local/bin/preRKE2Commands.sh
-      #!/bin/bash
-      set -e
-      set -o pipefail
-      {{- range $base_merged_infra.preRKE2Commands }}
-        {{ . | nindent 6 }}
-      {{- end }}
-      {{- if $cp_additional_commands.pre_bootstrap_commands }}
-        {{- range $cp_additional_commands.pre_bootstrap_commands }}
-          {{ . | nindent 6 }}
-        {{- end }}
-      {{- end }}
-      EOF
-    - bash /usr/local/bin/preRKE2Commands.sh
+    {{ $base_merged_infra.preRKE2Commands | toYaml | nindent 4 }}
+{{- if $cp_additional_commands.pre_bootstrap_commands }}
+    {{- $cp_additional_commands.pre_bootstrap_commands | toYaml | nindent 4 }}
+{{- end }}
   files: {{ concat $base.files $infra.files | default list | toYaml | nindent 4 }}
   registrationMethod: {{ $infra.registrationMethod | default $base.registrationMethod }}
   registrationAddress: {{ $infra.registrationAddress | default $base.registrationAddress }}
   postRKE2Commands:
-    - |
-      cat <<'EOF' > /usr/local/bin/postRKE2Commands.sh
-      #!/bin/bash
-      set -e
-      set -o pipefail
-      {{- range $base_merged_infra.postRKE2Commands }}
-        {{ . | nindent 6 }}
-      {{- end }}
-      {{- if $cp_additional_commands.post_bootstrap_commands }}
-        {{- range $cp_additional_commands.post_bootstrap_commands }}
-          {{ . | nindent 6 }}
-        {{- end }}
-      {{- end }}
-      EOF
-    - bash /usr/local/bin/postRKE2Commands.sh
+    {{ $base_merged_infra.postRKE2Commands | toYaml | nindent 4 }}
+{{- if $cp_additional_commands.post_bootstrap_commands }}
+    {{ $cp_additional_commands.post_bootstrap_commands | toYaml | nindent 4 }}
+{{- end }}
 {{ include "control-plane-rollout-strategy" . | indent 2 }}
 {{- end }}
