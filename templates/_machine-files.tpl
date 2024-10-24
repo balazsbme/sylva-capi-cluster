@@ -196,6 +196,11 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
       metadata:
         name: lbpool
         namespace: metallb-system
+        labels:
+          app.kubernetes.io/managed-by: Helm
+        annotations:
+          meta.helm.sh/release-name: metallb-resources
+          meta.helm.sh/release-namespace: metallb-system
       spec:
         addresses:
           - {{ .Values.cluster_virtual_ip }}/32
@@ -205,6 +210,11 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
       metadata:
         name: l2advertisement
         namespace: metallb-system
+        labels:
+          app.kubernetes.io/managed-by: Helm
+        annotations:
+          meta.helm.sh/release-name: metallb-resources
+          meta.helm.sh/release-namespace: metallb-system
       spec:
         ipAddressPools:
         - lbpool
@@ -219,6 +229,11 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
       metadata:
         name: {{ .name }}
         namespace: metallb-system
+        labels:
+          app.kubernetes.io/managed-by: Helm
+        annotations:
+          meta.helm.sh/release-name: metallb-resources
+          meta.helm.sh/release-namespace: metallb-system
       spec:
         addresses: {{ .addresses | toYaml | nindent 8 }}
   {{- end -}}
@@ -229,6 +244,11 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
       metadata:
         name: {{ .name }}
         namespace: metallb-system
+        labels:
+          app.kubernetes.io/managed-by: Helm
+        annotations:
+          meta.helm.sh/release-name: metallb-resources
+          meta.helm.sh/release-namespace: metallb-system
       spec:
         ipAddressPools: {{ .advertised_pools | toYaml | nindent 8 }}
         {{- if .node_selectors }}
@@ -257,6 +277,11 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
       metadata:
         name: {{ .name }}
         namespace: metallb-system
+        labels:
+          app.kubernetes.io/managed-by: Helm
+        annotations:
+          meta.helm.sh/release-name: metallb-resources
+          meta.helm.sh/release-namespace: metallb-system
       spec:
         addresses: {{ .addresses | toYaml | nindent 8 }}
     {{- end -}}
@@ -267,6 +292,11 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
       metadata:
         name: {{ .name }}
         namespace: metallb-system
+        labels:
+          app.kubernetes.io/managed-by: Helm
+        annotations:
+          meta.helm.sh/release-name: metallb-resources
+          meta.helm.sh/release-namespace: metallb-system
       spec:
         myASN: {{ .local_asn }}
         peerASN: {{ .peer_asn }}
@@ -277,6 +307,11 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
       metadata:
         name: {{ .name }}
         namespace: metallb-system
+        labels:
+          app.kubernetes.io/managed-by: Helm
+        annotations:
+          meta.helm.sh/release-name: metallb-resources
+          meta.helm.sh/release-namespace: metallb-system
       spec:
         ipAddressPools: {{ .advertised_pools | toYaml | nindent 8 }}
         peers:
@@ -570,15 +605,15 @@ Create a script to install the CNI manifests and Metallb
         echo "Waiting for Metallb to be ready..."
         while ! $kubectl get -n metallb-system service metallb-webhook-service; do sleep 5; done
         $kubectl -n metallb-system wait deployment metallb-controller --for=jsonpath='{.status.readyReplicas}'=1 --timeout=300s
-        echo "Applying Metallb resources"
-        $kubectl apply -f /opt/rke2/sylva-manifests/metallb-resources.yaml
-        {{- if .Values.metallb.bgp_lbs }}
-        echo "Setting up MetalLB BGP sessions"
-        $kubectl apply -f /opt/rke2/sylva-manifests/metallb-l3.yaml
-        {{- end }}
-        echo "Creating kubernetes-vip service"
-        $kubectl apply -f /opt/rke2/sylva-manifests/cluster-vip.yaml
     fi
+    echo "Create/update metallb resources to be controlled by Helm"
+    $kubectl apply -f /opt/rke2/sylva-manifests/metallb-resources.yaml
+    {{- if .Values.metallb.bgp_lbs }}
+    echo "Setting up MetalLB BGP sessions"
+    $kubectl apply -f /opt/rke2/sylva-manifests/metallb-l3.yaml
+    {{- end }}
+    echo "Creating kubernetes-vip service"
+    $kubectl apply -f /opt/rke2/sylva-manifests/cluster-vip.yaml
     echo "Cleanup helm.cattle.io resources for metallb if exists"
     if $kubectl -n metallb-system get cm chart-content-metallb; then
       $kubectl -n metallb-system delete cm chart-content-metallb
