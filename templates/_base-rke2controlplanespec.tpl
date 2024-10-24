@@ -92,4 +92,5 @@ postRKE2Commands:
   {{- if .Values.enable_longhorn }}
   - | {{ tuple .Values.capi_providers.infra_provider "cabpr" "cp" | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}
+  - /var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig annotate node $(hostname) {{ printf "%s=\"%s\"" "sylva/cloud-init-finished" "true" }}
 {{- end }}
