@@ -593,7 +593,7 @@ Create a script to install the CNI manifests and Metallb
   content: |
     #!/bin/bash
 
-    # on installation of the _first_ node, we install MetalLB and kubernetes-vip
+    # on installation of the _first_ node, we install MetalLB
     # (nodes that come up after the first one will have "server: https://<VIP>:9345" in /etc/rancher/rke2/config.yaml)
     kubectl="/var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml"
     if ! grep -q "^server: " /etc/rancher/rke2/config.yaml; then
