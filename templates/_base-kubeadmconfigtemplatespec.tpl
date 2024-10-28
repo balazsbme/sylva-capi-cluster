@@ -9,9 +9,6 @@ joinConfiguration:
     kubeletExtraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) $machine_kubelet_extra_args | include "quote-dict-values" | nindent 6 }}
 ntp: {{ $envAll.Values.ntp | toYaml | nindent 2 }}
 preKubeadmCommands:
-  {{- if (include "k8s-version-match" (tuple ">=1.29.0" $envAll.Values.k8s_version)) }}
-  - ln -s /etc/kubernetes/admin.conf /etc/kubernetes/kube-vip.admin.conf
-  {{- end }}
   - | {{- include "kubeadm-alias-commands" (tuple "md") | nindent 2 }}
   - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
   - | {{ include "kernel-inotify-limits" $envAll | nindent 4 }}
