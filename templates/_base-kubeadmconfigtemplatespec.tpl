@@ -12,7 +12,7 @@ preKubeadmCommands:
   {{- if (include "k8s-version-match" (tuple ">=1.29.0" $envAll.Values.k8s_version)) }}
   - ln -s /etc/kubernetes/admin.conf /etc/kubernetes/kube-vip.admin.conf
   {{- end }}
-  - | {{- include "kubeadm-alias-commands" (tuple "md") | nindent 2 }}
+  {{- include "kubeadm-alias-commands" (tuple "md") | nindent 2 }}
   - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
   - | {{ include "kernel-inotify-limits" $envAll | nindent 4 }}
   - | {{ include "containerd-config.toml-registry-config" $envAll | nindent 4 }}
