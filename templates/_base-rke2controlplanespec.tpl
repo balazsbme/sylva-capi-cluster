@@ -48,9 +48,11 @@ preRKE2Commands:
   */}}
   - | {{- include "check-rke2-version" . | nindent 4 }}
   {{/*
-  Install service that exposes api on the VIP
+  Install service that exposes api on the VIP (except on capd where it is not defined)
   */}}
+  {{- if not (eq .Values.capi_providers.infra_provider "capd") }}
   - systemctl enable --now kube-api-vip-dnat.service
+  {{- end }}
 files:
 {{ $rke2cpfiles := list }}
 {{- $rke2cpfiles = include "rke2-kubelet-config-file" (tuple . "kubelet_config_file_options" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | append $rke2cpfiles -}}
