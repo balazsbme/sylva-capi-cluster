@@ -1008,10 +1008,12 @@ properties:
           - capo
           - capv
           - capm3
+          - capa
       bootstrap_provider:  # -------------------------------
         enum:
           - cabpk
           - cabpr
+          - cabpe
 
   k8s_version:  # -------------------------------
     type: string
@@ -1103,6 +1105,9 @@ properties:
 
       image_name:  # -------------------------------
         type: string
+
+  capa:  # -------------------------------
+    type: object
 
   capo: # -------------------------------
     type: object
