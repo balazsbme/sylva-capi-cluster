@@ -1851,7 +1851,7 @@ properties:
             pattern: "[ubuntu|opensuse]"
           os-release:  # -------------------------------
             type: string
-            pattern: "[jammy|15.5]"
+            pattern: "[jammy|noble|15.5|15.6]"
           sha256:  # -------------------------------
             type: string
             pattern: "[a-f0-9]*"
