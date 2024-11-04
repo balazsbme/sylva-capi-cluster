@@ -580,7 +580,8 @@ Create a script to install the CNI manifests and Metallb
         $kubectl apply -f /opt/rke2/sylva-manifests/cluster-vip.yaml
         echo "Cleanup helm.cattle.io resources for metallb"
         $kubectl -n metallb-system delete cm chart-content-metallb
-        $kubectl -n metallb-system delete secret chart-values-metallb sh.helm.release.v1.metallb.v1
+        $kubectl -n metallb-system delete secret chart-values-metallb
+        $kubectl -n metallb-system delete secret -l name=metallb,owner=helm
         $kubectl -n metallb-system delete helmchart metallb
     fi
 {{- end }}
