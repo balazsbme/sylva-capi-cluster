@@ -1248,6 +1248,9 @@ properties:
     properties:
       <<: *capm3-common-properties
 
+      label_sync_prefixes:  # -------------------------------
+        type: string
+
       primary_pool_name:  # -------------------------------
         type: string
 

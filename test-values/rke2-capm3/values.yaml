@@ -39,6 +39,7 @@ capm3:
   machine_image_format: raw
   machine_image_url: http://192.168.130.1/ubuntu-jammy-plain-rke2-1.26.9.raw
   nodeReuse: false
+  label_sync_prefixes: node-label,sylva.org
   provisioning_pool_end: 192.168.133.120
   provisioning_pool_gateway: 192.168.133.1
   provisioning_pool_name: provisioning-pool

@@ -103,6 +103,10 @@ kind: Metal3Cluster
 metadata:
   name: {{ .Values.name }}
   namespace: {{ .Release.Namespace }}
+{{- if .Values.capm3.label_sync_prefixes }}
+  annotations:
+    metal3.io/metal3-label-sync-prefixes: {{ .Values.capm3.label_sync_prefixes }}
+{{- end }}
 spec:
   controlPlaneEndpoint:
     host: {{ .Values.cluster_virtual_ip }}
