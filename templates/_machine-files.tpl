@@ -196,6 +196,11 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
       metadata:
         name: lbpool
         namespace: metallb-system
+        labels:
+          app.kubernetes.io/managed-by: Helm
+        annotations:
+          meta.helm.sh/release-name: metallb-resources
+          meta.helm.sh/release-namespace: metallb-system
       spec:
         addresses:
           - {{ .Values.cluster_virtual_ip }}/32
@@ -205,6 +210,11 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
       metadata:
         name: l2advertisement
         namespace: metallb-system
+        labels:
+          app.kubernetes.io/managed-by: Helm
+        annotations:
+          meta.helm.sh/release-name: metallb-resources
+          meta.helm.sh/release-namespace: metallb-system
       spec:
         ipAddressPools:
         - lbpool
@@ -219,6 +229,11 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
       metadata:
         name: {{ .name }}
         namespace: metallb-system
+        labels:
+          app.kubernetes.io/managed-by: Helm
+        annotations:
+          meta.helm.sh/release-name: metallb-resources
+          meta.helm.sh/release-namespace: metallb-system
       spec:
         addresses: {{ .addresses | toYaml | nindent 8 }}
   {{- end -}}
@@ -229,6 +244,11 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
       metadata:
         name: {{ .name }}
         namespace: metallb-system
+        labels:
+          app.kubernetes.io/managed-by: Helm
+        annotations:
+          meta.helm.sh/release-name: metallb-resources
+          meta.helm.sh/release-namespace: metallb-system
       spec:
         ipAddressPools: {{ .advertised_pools | toYaml | nindent 8 }}
         {{- if .node_selectors }}
@@ -257,6 +277,11 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
       metadata:
         name: {{ .name }}
         namespace: metallb-system
+        labels:
+          app.kubernetes.io/managed-by: Helm
+        annotations:
+          meta.helm.sh/release-name: metallb-resources
+          meta.helm.sh/release-namespace: metallb-system
       spec:
         addresses: {{ .addresses | toYaml | nindent 8 }}
     {{- end -}}
@@ -267,6 +292,11 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
       metadata:
         name: {{ .name }}
         namespace: metallb-system
+        labels:
+          app.kubernetes.io/managed-by: Helm
+        annotations:
+          meta.helm.sh/release-name: metallb-resources
+          meta.helm.sh/release-namespace: metallb-system
       spec:
         myASN: {{ .local_asn }}
         peerASN: {{ .peer_asn }}
@@ -277,6 +307,11 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
       metadata:
         name: {{ .name }}
         namespace: metallb-system
+        labels:
+          app.kubernetes.io/managed-by: Helm
+        annotations:
+          meta.helm.sh/release-name: metallb-resources
+          meta.helm.sh/release-namespace: metallb-system
       spec:
         ipAddressPools: {{ .advertised_pools | toYaml | nindent 8 }}
         peers:
