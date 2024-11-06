@@ -80,7 +80,7 @@
   {{- if and (hasKey $bmh_data "ip_preallocations") (ne (dig "ip_preallocations" "primary" "" $bmh_data) "") }}
     {{- $matching_machine_group_values := include "getMatchingMachineForBmh" (tuple $envAll $bmh_name $bmh_def) | fromJson }}
     {{- $_ := set $bmh_spec "preprovisioningNetworkDataName" (print $bmh_name "-preprovisioning-netdata") }}
-    {{- $preprovisioningNetworkData := include "translateNetworkConfigToNmstate" (tuple $matching_machine_group_values $bmh_name $bmh_def $envAll.Values.capm3) }}
+    {{- $preprovisioningNetworkData := include "translateNetworkConfigToNmstate" (tuple $matching_machine_group_values $bmh_name $bmh_def $envAll.Values.capm3 $envAll.Values.capi_providers.bootstrap_provider) }}
 ---
 apiVersion: v1
 kind: Secret
@@ -94,8 +94,22 @@ metadata:
   {{- $nic_annotations | default | toYaml | nindent 4 -}}
 {{- end }}
 type: Opaque
-stringData: {{ $preprovisioningNetworkData | nindent 2 }}
-  {{- end }}
+stringData:
+  networkData: | {{ $preprovisioningNetworkData | nindent 4 }}
+{{- if eq $envAll.Values.capi_providers.bootstrap_provider "cabpoa" }}
+  {{- $NMStateConfigInterfaces := include "getNMstateConfigInterfaces" (tuple $matching_machine_group_values $bmh_name $bmh_def $envAll.Values.capm3) }}
+---
+apiVersion: agent-install.openshift.io/v1beta1
+kind: NMStateConfig
+metadata:
+  name: {{ printf "%s-%s-nmstate" $envAll.Values.name  $bmh_name }}
+  labels:
+    sylva.org/nmstate: {{ printf "%s-%s" $envAll.Values.name $matching_machine_group_values.machineGroupName }}
+spec:
+  config: {{ $preprovisioningNetworkData | nindent 4 }}
+  interfaces: {{ $NMStateConfigInterfaces | nindent 4 }}
+{{- end }}
+{{- end }}
 ---
 apiVersion: v1
 kind: Secret

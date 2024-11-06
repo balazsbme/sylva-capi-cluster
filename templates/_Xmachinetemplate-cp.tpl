@@ -52,6 +52,8 @@ spec:
 {{ include "Metal3MachineTemplateSpec-CP" . | indent 2 }}
 ---
 {{ include "Metal3DataTemplate-CP" . }}
+{{- if ne .Values.agent_config_format "ignition" }}
+{{/* The followings are for "cloud-config" systems, skip for "ignition" systems */}}
 {{- if .Values.capm3.provisioning_pool_name }}
 ---
 # NOTE: API explained at https://github.com/metal3-io/ip-address-manager/blob/main/docs/api.md#ippool
@@ -126,5 +128,6 @@ spec:
       {{- end }}
     {{- end }}
   {{- end }}
+{{- end }} {{- /* if ne .Values.agent_config_format "ignition" */ -}}
 {{ end }}
 {{- end }}
