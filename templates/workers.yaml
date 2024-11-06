@@ -57,9 +57,12 @@
   {{- else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpk" -}}
     {{ $config_template_resource_kind = "KubeadmConfigTemplate" -}}
     {{ $config_template_helm_include = "KubeadmConfigTemplateSpec" -}}
+  {{- else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpoa" -}}
+    {{ $config_template_resource_kind = "AgentBootstrapConfigTemplate" -}}
+    {{ $config_template_helm_include = "OpenShiftAgentBootstrapConfigTemplateSpec" -}}
   {{- end -}}
 
-  {{- $config_template_resource_template_spec := tuple $envAll $machine_deployment_def | include $config_template_helm_include }}
+  {{- $config_template_resource_template_spec := tuple $envAll $machine_deployment_def $machine_deployment_name | include $config_template_helm_include }}
   {{- $config_template_resource_name := printf "%s-%s-%s" $envAll.Values.name $machine_deployment_name ($config_template_resource_template_spec | sha1sum | trunc 10) }}
 
 ---

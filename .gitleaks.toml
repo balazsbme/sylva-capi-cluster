@@ -19,3 +19,11 @@ commits = [
             "d6c61304fe6a5f4e426af3e0d46ff4cde2ee27bc",
             "9d8877b822057d55cbed738e48830da1f71a0d01",
           ]
+
+# Skip these paths
+paths = [
+    "templates/vsphereclusterresourceset.yaml"
+]
+
+# Skip OKD dummy pull secret
+regexes = ['eyJhdXRocyI6eyJmYWtlIjp7ImF1dGgiOiJhV1E2Y0dGemN3bz0ifX19']

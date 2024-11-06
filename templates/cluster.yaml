@@ -17,7 +17,9 @@ spec:
       cidrBlocks: {{ .Values.cluster_services_cidrs | toYaml | nindent 8 }}
     pods:
       cidrBlocks: {{ .Values.cluster_pods_cidrs | toYaml | nindent 8 }}
+{{- if ne .Values.capi_providers.bootstrap_provider "cabpoa" }}
     serviceDomain: cluster.local
+{{-  end }}
   controlPlaneRef:
 {{ if eq .Values.capi_providers.bootstrap_provider "cabpk" }}
     apiVersion: {{ include "getApiVersion" "KubeadmControlPlane" }}
@@ -25,6 +27,9 @@ spec:
 {{ else if eq .Values.capi_providers.bootstrap_provider "cabpr" }}
     apiVersion: {{ include "getApiVersion" "RKE2ControlPlane" }}
     kind: RKE2ControlPlane
+{{ else if eq .Values.capi_providers.bootstrap_provider "cabpoa" }}
+    apiVersion: {{ include "getApiVersion" "AgentControlPlane" }}
+    kind: AgentControlPlane
 {{ end }}
     name: {{ .Values.name }}-control-plane
     namespace: {{ .Release.Namespace }}
