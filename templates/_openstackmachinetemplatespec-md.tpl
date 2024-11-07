@@ -113,7 +113,6 @@ rootVolume:
   sizeGiB: {{ (mergeOverwrite (deepCopy $envAll.Values.capo.rootVolume) ($machine_capo_specs.rootVolume | default dict)).diskSize | int }}
   type: {{ (mergeOverwrite (deepCopy $envAll.Values.capo.rootVolume) ($machine_capo_specs.rootVolume | default dict)).volumeType }}
 {{- end }}
-{{- end -}}
 
 # Configure Syslog to Redirect to Serial Console
 user_data: |
