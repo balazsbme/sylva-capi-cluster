@@ -126,7 +126,7 @@ Create the Kubernetes manifest for kubeadm VIP .yaml file
 Create the Kubernetes manifest for RKE2 MetalLB .yaml file
 */}}
 {{- define "kubernetes_rke2_metallb" -}}
-- path: /var/lib/rancher/rke2/server/manifests/metallb.yaml
+- path: /opt/rke2/sylva-manifests/metallb.yaml
   owner: "root:root"
   permissions: "0644"
   content: |
@@ -186,12 +186,21 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
               key: node-role.kubernetes.io/master
             - effect: NoSchedule
               key: node-role.kubernetes.io/control-plane
+- path: /opt/rke2/sylva-manifests/metallb-resources.yaml
+  owner: "root:root"
+  permissions: "0644"
+  content: |
       ---
       apiVersion: metallb.io/v1beta1
       kind: IPAddressPool
       metadata:
         name: lbpool
         namespace: metallb-system
+        labels:
+          app.kubernetes.io/managed-by: Helm
+        annotations:
+          meta.helm.sh/release-name: metallb-resources
+          meta.helm.sh/release-namespace: metallb-system
       spec:
         addresses:
           - {{ .Values.cluster_virtual_ip }}/32
@@ -201,6 +210,11 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
       metadata:
         name: l2advertisement
         namespace: metallb-system
+        labels:
+          app.kubernetes.io/managed-by: Helm
+        annotations:
+          meta.helm.sh/release-name: metallb-resources
+          meta.helm.sh/release-namespace: metallb-system
       spec:
         ipAddressPools:
         - lbpool
@@ -215,6 +229,11 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
       metadata:
         name: {{ .name }}
         namespace: metallb-system
+        labels:
+          app.kubernetes.io/managed-by: Helm
+        annotations:
+          meta.helm.sh/release-name: metallb-resources
+          meta.helm.sh/release-namespace: metallb-system
       spec:
         addresses: {{ .addresses | toYaml | nindent 8 }}
   {{- end -}}
@@ -225,6 +244,11 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
       metadata:
         name: {{ .name }}
         namespace: metallb-system
+        labels:
+          app.kubernetes.io/managed-by: Helm
+        annotations:
+          meta.helm.sh/release-name: metallb-resources
+          meta.helm.sh/release-namespace: metallb-system
       spec:
         ipAddressPools: {{ .advertised_pools | toYaml | nindent 8 }}
         {{- if .node_selectors }}
@@ -242,7 +266,7 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
 */}}
 {{- define "kubernetes_rke2_metallb_l3" -}}
 {{- if .Values.metallb.bgp_lbs }}
-- path: /var/lib/rancher/rke2/server/manifests/metallb-l3.yaml
+- path: /opt/rke2/sylva-manifests/metallb-l3.yaml
   owner: "root:root"
   permissions: "0644"
   content: |
@@ -253,6 +277,11 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
       metadata:
         name: {{ .name }}
         namespace: metallb-system
+        labels:
+          app.kubernetes.io/managed-by: Helm
+        annotations:
+          meta.helm.sh/release-name: metallb-resources
+          meta.helm.sh/release-namespace: metallb-system
       spec:
         addresses: {{ .addresses | toYaml | nindent 8 }}
     {{- end -}}
@@ -263,6 +292,11 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
       metadata:
         name: {{ .name }}
         namespace: metallb-system
+        labels:
+          app.kubernetes.io/managed-by: Helm
+        annotations:
+          meta.helm.sh/release-name: metallb-resources
+          meta.helm.sh/release-namespace: metallb-system
       spec:
         myASN: {{ .local_asn }}
         peerASN: {{ .peer_asn }}
@@ -273,6 +307,11 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
       metadata:
         name: {{ .name }}
         namespace: metallb-system
+        labels:
+          app.kubernetes.io/managed-by: Helm
+        annotations:
+          meta.helm.sh/release-name: metallb-resources
+          meta.helm.sh/release-namespace: metallb-system
       spec:
         ipAddressPools: {{ .advertised_pools | toYaml | nindent 8 }}
         peers:
@@ -285,7 +324,7 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
 Create the Kubernetes manifest for RKE2 VIP .yaml file
 */}}
 {{- define "kubernetes_rke2_vip" -}}
-- path: /var/lib/rancher/rke2/server/manifests/cluster-vip.yaml
+- path: /opt/rke2/sylva-manifests/cluster-vip.yaml
   owner: "root:root"
   permissions: "0644"
   content: |
@@ -542,4 +581,42 @@ Create the kubernetes audit policy file defined from  policy rules defines in us
     rules:
     {{ .Values.audit_policies.rules | toYaml | trim | nindent 4 }}
 {{- end }}
+{{- end }}
+
+{{/*
+Create a script to install the CNI manifests and Metallb
+*/}}
+{{- define "sylva-manifests-install" -}}
+- path: /opt/rke2/sylva-manifests/manifests-install.sh
+  owner: root:root
+  permissions: "0755"
+  content: |
+    #!/bin/bash
+
+    # on installation of the _first_ node, we install MetalLB
+    # (nodes that come up after the first one will have "server: https://<VIP>:9345" in /etc/rancher/rke2/config.yaml)
+    kubectl="/var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml"
+    if ! grep -q "^server: " /etc/rancher/rke2/config.yaml; then
+        echo "Waiting for Calico to be ready..."
+        while ! $kubectl get -n kube-system job helm-install-rke2-{{ .Values.cni.default_provider }} ; do sleep 5; done
+        $kubectl -n kube-system wait job helm-install-rke2-{{ .Values.cni.default_provider }} --for=condition=Complete --timeout=600s
+        echo "Installing Metallb"
+        $kubectl apply -f /opt/rke2/sylva-manifests/metallb.yaml
+        echo "Waiting for Metallb to be ready..."
+        while ! $kubectl get -n metallb-system service metallb-webhook-service; do sleep 5; done
+        $kubectl -n metallb-system wait deployment metallb-controller --for=jsonpath='{.status.readyReplicas}'=1 --timeout=300s
+        echo "Create/update metallb resources to be controlled by Helm"
+        $kubectl apply -f /opt/rke2/sylva-manifests/metallb-resources.yaml
+        {{- if .Values.metallb.bgp_lbs }}
+        echo "Setting up MetalLB BGP sessions"
+        $kubectl apply -f /opt/rke2/sylva-manifests/metallb-l3.yaml
+        {{- end }}
+        echo "Creating kubernetes-vip service"
+        $kubectl apply -f /opt/rke2/sylva-manifests/cluster-vip.yaml
+        echo "Cleanup helm.cattle.io resources for metallb"
+        $kubectl -n metallb-system delete cm chart-content-metallb
+        $kubectl -n metallb-system delete secret chart-values-metallb
+        $kubectl -n metallb-system delete secret -l name=metallb,owner=helm
+        $kubectl -n metallb-system delete helmchart metallb
+    fi
 {{- end }}
