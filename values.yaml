@@ -238,6 +238,7 @@ baremetal_hosts: {}
 
 kubelet_extra_args:
   anonymous-auth: "false"
+  eviction-hard: "imagefs.available<5%,nodefs.available<5%,memory.available<1Gi"
 rke2:
   additionalUserData:
     # strict: true # if true, warnings are treated as error when parsing config section
