@@ -2,7 +2,6 @@
 nodeReuse: {{ pluck "nodeReuse" .Values.capm3 (.Values.control_plane.capm3 | default dict) | last }}
 template:
   spec:
-    automatedCleaningMode: {{ pluck "automatedCleaningMode" .Values.capm3 (.Values.control_plane.capm3 | default dict) | last }}
     dataTemplate:
       name: {{ .Values.name }}-cp-metadata-{{ include "Metal3DataTemplateSpec-CP" . | sha1sum | trunc 10 }}
     hostSelector: {{ .Values.control_plane.capm3.hostSelector | required "'hostSelector' needs to be defined under capm3 or control_plane.capm3" | toYaml | nindent 6 }}
