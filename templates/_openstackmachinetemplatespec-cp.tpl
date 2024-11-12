@@ -7,17 +7,6 @@ identityRef:
 sshKeyName: {{ .Values.capo.ssh_key_name }}
 serverGroup:
   id: {{ .Values.control_plane.capo.server_group_id | required "you need to set a Nova server group UUID in control_plane.capo.server_group_id" }}
-securityGroups:
-{{- range .Values.control_plane.capo.security_group_names }}
-  - filter:
-      name: {{ . }}
-{{ end }}
-{{- if .Values.control_plane.capo.additional_security_group_names }}
-{{- range .Values.control_plane.capo.additional_security_group_names }}
-  - filter:
-      name: {{ . }}
-{{ end }}
-{{- end }}
 ports:
   - network:
       id: {{ .Values.capo.network_id }}
@@ -54,6 +43,17 @@ ports:
           {{- end }}
         {{- end }}
       {{- end }}
+    {{- end }}
+    securityGroups:
+    {{- range .Values.control_plane.capo.security_group_names }}
+      - filter:
+          name: {{ . }}
+    {{ end }}
+    {{- if .Values.control_plane.capo.additional_security_group_names }}
+    {{- range .Values.control_plane.capo.additional_security_group_names }}
+      - filter:
+          name: {{ . }}
+    {{ end }}
     {{- end }}
 {{- range $cp_network_interface_name, $cp_network_interface_def := .Values.control_plane.network_interfaces }}
 {{- $_ := set $cp_network_interface_def "description" $cp_network_interface_name }}
