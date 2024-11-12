@@ -1952,6 +1952,31 @@ allOf:
               capm3:  # -------------------------------
                 $ref: "#/$defs/capm3-machine"
 
+
+  ########## things we can enforce when bootstrap provider is cabpoa (OKD) ########
+
+  - if:
+      properties:
+        capi_providers:
+          properties:
+            bootstrap_provider:
+              const: cabpoa
+    then:
+      properties:
+        openshift:
+          required:
+            - releaseImage
+            - baseDomain
+            - version
+          allOf:
+            - if:
+                properties:
+                  control_plane_replicas:
+                    minimum: 3
+              then:
+                required:
+                  - ingressVIP
+
   ########## things we can enforce when bootstrap provider is cabpr (RKE2) ########
 
   - if:
