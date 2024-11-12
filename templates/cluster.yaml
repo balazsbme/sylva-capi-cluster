@@ -1,0 +1,122 @@
+{{- if (tuple . "cluster-resource" | include "in-resource-groups") -}}
+---
+apiVersion: {{ include "getApiVersion" "Cluster" }}
+kind: Cluster
+metadata:
+  {{- if .Values.prevent_deletion }}
+  annotations:
+    "helm.sh/resource-policy": keep
+  {{- end }}
+  labels:
+    cluster.x-k8s.io/cluster-name: {{ .Values.name }}
+  name: {{ .Values.name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  clusterNetwork:
+    services:
+      cidrBlocks: {{ .Values.cluster_services_cidrs | toYaml | nindent 8 }}
+    pods:
+      cidrBlocks: {{ .Values.cluster_pods_cidrs | toYaml | nindent 8 }}
+{{- if ne .Values.capi_providers.bootstrap_provider "cabpoa" }}
+    serviceDomain: cluster.local
+{{-  end }}
+  controlPlaneRef:
+{{ if eq .Values.capi_providers.bootstrap_provider "cabpk" }}
+    apiVersion: {{ include "getApiVersion" "KubeadmControlPlane" }}
+    kind: KubeadmControlPlane
+{{ else if eq .Values.capi_providers.bootstrap_provider "cabpr" }}
+    apiVersion: {{ include "getApiVersion" "RKE2ControlPlane" }}
+    kind: RKE2ControlPlane
+{{ else if eq .Values.capi_providers.bootstrap_provider "cabpoa" }}
+    apiVersion: {{ include "getApiVersion" "AgentControlPlane" }}
+    kind: AgentControlPlane
+{{ end }}
+    name: {{ .Values.name }}-control-plane
+    namespace: {{ .Release.Namespace }}
+  infrastructureRef:
+{{ if eq .Values.capi_providers.infra_provider "capd" }}
+    apiVersion: {{ include "getApiVersion" "DockerCluster" }}
+    kind: DockerCluster
+{{ else if eq .Values.capi_providers.infra_provider "capo" }}
+    apiVersion: {{ include "getApiVersion" "OpenStackCluster" }}
+    kind: OpenStackCluster
+{{ else if eq .Values.capi_providers.infra_provider "capv" }}
+    apiVersion: {{ include "getApiVersion" "VSphereCluster" }}
+    kind: VSphereCluster
+{{ else if eq .Values.capi_providers.infra_provider "capm3" }}
+    apiVersion: {{ include "getApiVersion" "Metal3Cluster" }}
+    kind: Metal3Cluster
+{{ end }}
+    name: {{ .Values.name }}
+    namespace: {{ .Release.Namespace }}
+{{ end }}
+{{ if (tuple . "base" | include "in-resource-groups") }}
+---
+{{ if eq .Values.capi_providers.infra_provider "capd" }}
+apiVersion: {{ include "getApiVersion" "DockerCluster" }}
+kind: DockerCluster
+metadata:
+  name: {{ .Values.name }}
+  namespace: {{ .Release.Namespace }}
+{{- if eq .Values.capi_providers.bootstrap_provider "cabpr" }}
+spec:
+  loadBalancer:
+    customHAProxyConfigTemplateRef:
+      name: {{ .Values.name }}-lb-config
+{{- end }}
+{{ else if eq .Values.capi_providers.infra_provider "capo" }}
+apiVersion: {{ include "getApiVersion" "OpenStackCluster" }}
+kind: OpenStackCluster
+metadata:
+  name: {{ .Values.name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  externalNetwork:
+    id: {{ .Values.capo.network_id }}
+  network:
+    id: {{ .Values.capo.network_id }}
+  apiServerFixedIP: {{ eq .Values.cluster_public_ip "" | ternary .Values.cluster_virtual_ip .Values.cluster_public_ip }}
+  identityRef:
+    cloudName: capo_cloud
+    name: {{ .Values.name }}-capo-cloud-config
+  managedSecurityGroups: {}
+  # managedSecurityGroups:
+  #   allowAllInClusterTraffic: true
+  disableAPIServerFloatingIP: true
+  tags:
+  - {{ .Values.capo.resources_tag }}
+{{ if .Values.capo.control_plane_az }}
+  controlPlaneAvailabilityZones: {{ .Values.capo.control_plane_az | toJson }}
+{{ end }}
+{{ else if eq .Values.capi_providers.infra_provider "capv" }}
+apiVersion: {{ include "getApiVersion" "VSphereCluster" }}
+kind: VSphereCluster
+metadata:
+  name: {{ .Values.name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  controlPlaneEndpoint:
+    host: {{ .Values.cluster_virtual_ip }}
+    port: 6443
+  identityRef:
+    kind: Secret
+    name: {{ .Values.name }}
+  server: {{ .Values.capv.server }}
+  thumbprint: {{ .Values.capv.tlsThumbprint }}
+{{ else if eq .Values.capi_providers.infra_provider "capm3" }}
+apiVersion: {{ include "getApiVersion" "Metal3Cluster" }}
+kind: Metal3Cluster
+metadata:
+  name: {{ .Values.name }}
+  namespace: {{ .Release.Namespace }}
+{{- if .Values.capm3.label_sync_prefixes }}
+  annotations:
+    metal3.io/metal3-label-sync-prefixes: {{ .Values.capm3.label_sync_prefixes }}
+{{- end }}
+spec:
+  controlPlaneEndpoint:
+    host: {{ .Values.cluster_virtual_ip }}
+    port: 6443
+  noCloudProvider: true
+{{ end }}
+{{ end }}
