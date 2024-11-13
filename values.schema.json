@@ -1318,6 +1318,9 @@
         "ingressVIP": {
           "type": "string",
           "format": "ipv4"
+        },
+        "pullSecret": {
+          "type": "string"
         }
       }
     },

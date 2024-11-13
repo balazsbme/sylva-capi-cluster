@@ -1011,6 +1011,8 @@ properties:
       ingressVIP: # -------------------------------
         type: string
         format: ipv4
+      pullSecret: # -------------------------------
+        type: string
 
   capi_providers:  # -------------------------------
     type: object
