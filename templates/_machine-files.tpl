@@ -454,10 +454,10 @@ enable wireguard, set mtu for capm3 clusters and configure the nodeAddressAutode
         - effect: NoSchedule
           key: node.cloudprovider.kubernetes.io/uninitialized
           operator: Exists
-        {{- if .Values.cni.calico.wireguard_enabled }}
         felixConfiguration:
-          wireguardEnabled: true
-        {{- end }}
+          wireguardEnabled: {{ .Values.cni.calico_wireguard_enabled }}
+          failsafeInboundHostPorts: []
+          failsafeOutboundHostPorts: []
         installation:
           controlPlaneTolerations:
             - key: "node.cloudprovider.kubernetes.io/uninitialized"
