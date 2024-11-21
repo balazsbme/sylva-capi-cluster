@@ -7,20 +7,22 @@ identityRef:
 sshKeyName: {{ .Values.capo.ssh_key_name }}
 serverGroup:
   id: {{ .Values.control_plane.capo.server_group_id | required "you need to set a Nova server group UUID in control_plane.capo.server_group_id" }}
-securityGroups:
-{{- range .Values.control_plane.capo.security_group_names }}
-  - filter:
-      name: {{ . }}
-{{ end }}
-{{- if .Values.control_plane.capo.additional_security_group_names }}
-{{- range .Values.control_plane.capo.additional_security_group_names }}
-  - filter:
-      name: {{ . }}
-{{ end }}
-{{- end }}
 ports:
   - network:
       id: {{ .Values.capo.network_id }}
+    securityGroups:
+      - filter:
+          name: k8s-cluster-{{ $.Release.Namespace }}-{{ .Values.name }}-secgroup-controlplane
+    {{- range .Values.control_plane.capo.security_group_names }}
+      - filter:
+          name: {{ . }}
+    {{ end }}
+    {{- if .Values.control_plane.capo.additional_security_group_names }}
+    {{- range .Values.control_plane.capo.additional_security_group_names }}
+      - filter:
+          name: {{ . }}
+    {{ end }}
+    {{- end }}
     allowedAddressPairs:
     {{- if .Values.capo.extra }}
       {{- if .Values.capo.extra.allowed_address_pairs }}
