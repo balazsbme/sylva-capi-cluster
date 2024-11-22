@@ -258,8 +258,8 @@ rke2:
     #            E0+x2PYVHw4Bnh78VV4ez/PbWO/FkztBVlfh4X+K\
     #            NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
     #            XPL6yIQySw=="
-  nodeLabels:
-    sylva.org/label-scope: "test"
+  nodeLabels: {}
+  # sylva.org/label-scope: "test"
   nodeAnnotations: {}
 kubeadm: {}
   # users:
