@@ -465,7 +465,7 @@ enable wireguard, set mtu for capm3 clusters and configure the nodeAddressAutode
               value: "true"
           calicoNetwork:
         {{- if .Values.capi_providers.infra_provider | eq "capm3" }}
-            mtu: {{ .Values.capm3.network_interfaces.mtu }}
+            mtu: {{ .Values.cni.calico.mtu }}
         {{- end }}
             nodeAddressAutodetectionV4:
               {{- if .Values.cni.calico.autodetection_method }}
