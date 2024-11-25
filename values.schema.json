@@ -1849,12 +1849,6 @@
     "metallb_helm_extra_ca_certs": {
       "type": "string"
     },
-    "set_lb_class": {
-      "type": "boolean"
-    },
-    "loadBalancerClass": {
-      "type": "string"
-    },
     "enable_longhorn": {
       "type": "boolean"
     },

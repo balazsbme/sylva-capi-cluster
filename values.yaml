@@ -62,9 +62,6 @@ metallb_helm_oci_url: "" # OCI registry endpoint for MetalLB chart used in RKE2 
 metallb_helm_version: 0.13.9 # in practice this is overridden by sylva-core
 metallb_helm_extra_ca_certs: "" # Additional CA certs to be trusted for pulling metallb helm artifacts (one string with the content of a PEM format file)
 
-set_lb_class: false
-loadBalancerClass: ""
-
 etcd:
   # default sylva etcd values, should avoid "panic: etcdserver: mvcc: database space exceeded"
   quota-backend-bytes: "4294967296"  # default is 2GB max recommended is 8GB  reference: https://etcd.io/blog/2023/how_to_debug_large_db_size_issue/

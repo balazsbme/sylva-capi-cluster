@@ -155,9 +155,7 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         repoCA: |- {{ .Values.metallb_helm_extra_ca_certs | nindent 10 }}
         {{- end }}
         valuesContent: |-
-          {{- if .Values.set_lb_class }}
-          loadBalancerClass: {{ .Values.loadBalancerClass }}
-          {{- end }}
+          loadBalancerClass: "sylva.org/metallb-class"
           controller:
             nodeSelector:
               node-role.kubernetes.io/control-plane: "true"
@@ -342,9 +340,7 @@ Create the Kubernetes manifest for RKE2 VIP .yaml file
         # kube-proxy uses rke2-proxy that may fall-back to the VIP to access the API,
         # which could create a dead lock if endpoints are not up-to-date
         type: LoadBalancer
-        {{- if .Values.set_lb_class }}
-        loadBalancerClass: {{ .Values.loadBalancerClass }}
-        {{- end }}
+        loadBalancerClass: "sylva.org/metallb-class"
         loadBalancerIP: {{ .Values.cluster_virtual_ip }}
         ports:
         - name: rke2-proxy
