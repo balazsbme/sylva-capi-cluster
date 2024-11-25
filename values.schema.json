@@ -1875,12 +1875,6 @@
         }
       }
     },
-    "set_lb_class": {
-      "type": "boolean"
-    },
-    "loadBalancerClass": {
-      "type": "string"
-    },
     "enable_longhorn": {
       "type": "boolean"
     },
