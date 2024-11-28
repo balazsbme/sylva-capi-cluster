@@ -1,6 +1,8 @@
-{{- if and (tuple . "base" | include "in-resource-groups")
-           (eq .Values.capi_providers.bootstrap_provider "cabpoa") }}
-{{ include "XMachineTemplate-CP" . }}
+{{- define "AgentControlPlaneSpec" -}}
+  {{- $envAll := index . 0 -}}
+  {{- $control_plane_def := index . 1 -}}
+  {{- $machine_template_resource_kind := index . 2 -}}
+  {{- $machine_template_resource_name := index . 3 -}}
 
 {{/* For OKD, a default dummy pull secret can be used; for OpenShift, user can acquire a pull secret
      from https://console.redhat.com/openshift/install/pull-secret.

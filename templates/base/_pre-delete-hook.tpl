@@ -1,3 +1,4 @@
+{{- define "scc-base.pre-delete-hook" -}}
 {{- if (tuple . "cluster-resource" | include "in-resource-groups") -}}
 ---
 apiVersion: batch/v1
@@ -84,3 +85,4 @@ roleRef:
   name: {{ .Release.Name }}-pre-delete-hook-cr
   apiGroup: rbac.authorization.k8s.io
 {{ end }}
+{{- end -}}

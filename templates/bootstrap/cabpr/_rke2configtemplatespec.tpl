@@ -1,6 +1,7 @@
 {{- define "RKE2ConfigTemplateSpec" }}
   {{- $envAll := index . 0 -}}
-  {{- $machine_deployment_def := index . 1 -}}
+  {{- $machine_deployment_name := index . 1 -}}
+  {{- $machine_deployment_def := index . 2 -}}
 
   {{- $machine_kubelet_extra_args := $machine_deployment_def.kubelet_extra_args -}}
   {{- $machine_rke2_specs := $machine_deployment_def.rke2 -}}
