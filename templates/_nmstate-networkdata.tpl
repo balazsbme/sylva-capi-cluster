@@ -65,13 +65,7 @@ networkData: |
     - name: {{ $machine_network_interface_name }}
       type: {{ $machine_network_interface_values.type }}
   {{- if eq $machine_network_interface_values.type "ethernet"  }}
-    {{- if and (eq $machine_network_interface_name $machine_group.capm3.primary_pool_interface)
-               (dig "ip_preallocations" "primary" "mac_address" "" $bmh_values) }}
-      mac-address: {{ $bmh_values.ip_preallocations.primary.mac_address }}
-    {{- end }}
-    {{- if and (eq $machine_network_interface_name $machine_group.capm3.provisioning_pool_interface)
-               (dig "ip_preallocations" "provisioning" "mac_address" "" $bmh_values) }}
-      mac-address: {{ $bmh_values.ip_preallocations.provisioning.mac_address }}
+      mac-address: {{ $machine_network_interface_values.mac_address }}
     {{- end }}
   {{- end }}
       state: up
