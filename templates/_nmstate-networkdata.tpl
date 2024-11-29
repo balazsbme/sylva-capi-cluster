@@ -65,9 +65,8 @@ networkData: |
     - name: {{ $machine_network_interface_name }}
       type: {{ $machine_network_interface_values.type }}
   {{- if eq $machine_network_interface_values.type "ethernet"  }}
-      mac-address: {{ $machine_network_interface_values.mac_address }}
+      mac-address: {{ $machine_network_interface_values.macAddress }}
     {{- end }}
-  {{- end }}
       state: up
       mtu: {{ $capm3_config.network_interfaces.mtu }}
   {{- if eq $machine_network_interface_values.type "bond" }}

@@ -43,10 +43,8 @@ preRKE2Commands:
   - | {{ include "shell-ubuntu-dns" $envAll | nindent 4 }}
   {{- end }}
   {{- include "rke2-alias-commands" (tuple "md") | nindent 2 }}
-  {{- else }}
   - shopt -s expand_aliases
   - alias kubectl="KUBECONFIG=/var/lib/rancher/rke2/agent/kubelet.kubeconfig /var/lib/rancher/rke2/bin/kubectl"
-  {{- end }}
   {{/*
   Verify if the local binaries are the same version as the requested one
   */}}
