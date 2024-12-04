@@ -28,8 +28,8 @@ spec:
     apiVersion: {{ include "getApiVersion" "RKE2ControlPlane" }}
     kind: RKE2ControlPlane
 {{ else if eq .Values.capi_providers.bootstrap_provider "cabpoa" }}
-    apiVersion: {{ include "getApiVersion" "AgentControlPlane" }}
-    kind: AgentControlPlane
+    apiVersion: {{ include "getApiVersion" "OpenshiftAssistedControlPlane" }}
+    kind: OpenshiftAssistedControlPlane
 {{ end }}
     name: {{ .Values.name }}-control-plane
     namespace: {{ .Release.Namespace }}

@@ -46,8 +46,8 @@ metadata:
 data:
   .dockerconfigjson: {{ $openshiftPullSecret }}
 ---
-apiVersion: {{ include "getApiVersion" "AgentControlPlane" }}
-kind: AgentControlPlane
+apiVersion: {{ include "getApiVersion" "OpenshiftAssistedControlPlane" }}
+kind: OpenshiftAssistedControlPlane
 metadata:
   {{- if .Values.prevent_deletion }}
   annotations:
@@ -64,14 +64,14 @@ spec:
       apiVersion: {{ include "getApiVersion" "Metal3MachineTemplate" }}
       kind: Metal3MachineTemplate
       name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | include "Metal3MachineTemplateSpec-remove-url-hostname" | sha1sum | trunc 10 }}
-  agentBootstrapConfigSpec:
-    {{- /* agentBootstrapConfigSpec have an additionalNTPSources, so set the second arg to true */}}
+  openshiftAssistedConfigSpec:
+    {{- /* openshiftAssistedConfigSpec have an additionalNTPSources, so set the second arg to true */}}
     {{ tuple . true | include "openshiftCommonBootstrapSpec" | nindent 4 }}
     nmStateConfigLabelSelector:
       matchLabels:
         sylva.org/nmstate: {{ .Values.name }}-control-plane
-  agentConfigSpec:
-    {{- /* agentConfigSpec does not need additionalNTPSources */}}
+  config:
+    {{- /* config does not need additionalNTPSources */}}
     {{ tuple . false | include "openshiftCommonBootstrapSpec" | nindent 4 }}
     {{- if $hasRegistryMirrors }}
     imageRegistryRef:
