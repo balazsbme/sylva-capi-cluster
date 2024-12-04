@@ -7,6 +7,7 @@
   {{- $machine_additional_commands := $machine_deployment_def.additional_commands -}}
   {{- $machine_additional_files := $machine_deployment_def.additional_files -}}
   {{- $machine_infra_provider := $machine_deployment_def.infra_provider -}}
+  {{- $this_machine := deepCopy $machine_deployment_def -}}
 
   {{/*********** Initialize the components of the KubeadmConfigTemplate.spec.template.spec fields */}}
   {{- $base := tuple $envAll $machine_kubelet_extra_args $machine_additional_files $machine_infra_provider | include "base-KubeadmConfigTemplateSpec" | fromYaml }}
@@ -27,11 +28,22 @@ preKubeadmCommands:
 {{- if $md_additional_commands.pre_bootstrap_commands }}
   {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 2 }}
 {{- end }}
+{{- if (and ($machine_deployment_def.lv_resize) (eq $machine_infra_provider "capo")) }}
+  {{- $this_machine := merge $this_machine (mergeOverwrite (deepCopy ($envAll.Values.capo.rootVolume | default dict)) ($machine_deployment_def.capo.rootVolume| default dict)) }}
+  {{ include "logical-volumes-resize-capo" $this_machine }}
+{{- end }}
 files: {{ concat $base.files $infra.files | default list | toYaml | nindent 2 }}
 users: {{ mergeOverwrite (deepCopy ($envAll.Values.kubeadm | default dict)) $machine_kubeadm | dig "users" list | toYaml | nindent 2 }}
 postKubeadmCommands:
   {{ $base_merged_infra.postKubeadmCommands | toYaml | nindent 2 }}
 {{- if $md_additional_commands.post_bootstrap_commands }}
   {{ $md_additional_commands.post_bootstrap_commands | toYaml | nindent 2 }}
+{{- end -}}
+{{- if $machine_deployment_def.lv_resize }}
+  - sudo fdisk -l
+  - sudo pvcreate /dev/vdb
+  - sudo /sbin/vgextend /dev/vg /dev/vdb
+  - sudo sh /usr/bin/sylva-growparts
+  - sudo fdisk -l
 {{- end }}
 {{- end }}

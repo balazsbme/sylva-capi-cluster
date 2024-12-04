@@ -79,6 +79,26 @@ systemctl daemon-reload
 systemctl restart containerd.service
 {{ end -}}
 
+{{/* 
+  If you try to resize one LV, you should probably resize all of them
+  TODO: make all lvs needed
+*/}}
+{{- define "logical-volumes-resize-capo" }}
+  {{- $neededSize := 0 }}
+    {{- range $lv_key, $lv_value := .lv_resize }}
+      {{- if $lv_value.size }}
+        {{- $neededSize = add $neededSize $lv_value.size | int }}
+      {{- end }}
+    {{- end }}
+  {{- if gt $neededSize ($.diskSize  | int) }}
+    {{- fail (printf "CAPO: Total size of logical volumes (%d) exceeds the disk size (%d)" $neededSize ($.diskSize | int)) }}
+  {{- end }}
+  {{- range $lv_key, $lv_value := .lv_resize }}
+  - sed -i 's|lvextend /dev/vg/{{ $lv_key }} -l [0-9]*%VG|lvextend /dev/vg/{{ $lv_key }} -L {{ $lv_value.size }}G|' /usr/bin/sylva-growparts
+  {{- end }}
+  - sudo sh /usr/bin/sylva-growparts-resize
+{{- end }}
+
 {{/*
 Get Metal3MachineTemplate.spec and return it after replacing the URL host part with an empty string.
 For determining Metal3MachineTemplate.metadata.name we need to compute the hash of Metal3MachineTemplate.spec content

@@ -83,6 +83,36 @@ $defs:
       '.*':
         type: string
 
+  logical_volume:
+    type: object
+    additionalProperties: false
+    properties:
+      size:
+        type: integer
+
+  custom_logical_volumes:  # -------------------------------
+    type: object
+    additionalProperties: false
+    properties:
+      lv_var:  # -------------------------------
+        $ref: "#/$defs/logical_volume"
+      lv_home:  # -------------------------------
+        $ref: "#/$defs/logical_volume"
+      lv_tmp:  # -------------------------------
+        $ref: "#/$defs/logical_volume"
+      lv_vartmp:  # -------------------------------
+        $ref: "#/$defs/logical_volume"
+      lv_varlog:  # -------------------------------
+        $ref: "#/$defs/logical_volume"
+      lv_varlogaudit:  # -------------------------------
+        $ref: "#/$defs/logical_volume"
+      lv_etcd:
+        $ref: "#/$defs/logical_volume"
+      lv_containerd:
+        $ref: "#/$defs/logical_volume"
+      lv_kubelet:
+        $ref: "#/$defs/logical_volume"
+
   openstack-uuid:
     type: string
     pattern: "[a-z0-9]{8}-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{12}"  # an OpenStack UUID
@@ -813,6 +843,8 @@ $defs:
   machine-deployment:
     type: object
     additionalProperties: false
+    dependencies:
+      lv_resize: ["additionalVolumeSize"]
     properties:
 
       machine_deployment_spec:  # -------------------------------
@@ -855,6 +887,14 @@ $defs:
 
       additional_files: # -------------------------------
         $ref: "#/$defs/bootstrap-additional-files"
+
+      additionalVolumeSize:
+        type: integer
+        minimum: 0
+        additionalProperties: false
+
+      lv_resize:
+        $ref: "#/$defs/custom_logical_volumes"
 
       capo:  # -------------------------------
         type: object
