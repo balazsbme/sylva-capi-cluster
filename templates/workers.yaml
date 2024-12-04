@@ -58,7 +58,7 @@
     {{ $config_template_resource_kind = "KubeadmConfigTemplate" -}}
     {{ $config_template_helm_include = "KubeadmConfigTemplateSpec" -}}
   {{- else if eq $envAll.Values.capi_providers.bootstrap_provider "cabpoa" -}}
-    {{ $config_template_resource_kind = "AgentBootstrapConfigTemplate" -}}
+    {{ $config_template_resource_kind = "OpenshiftAssistedConfigTemplate" -}}
     {{ $config_template_helm_include = "OpenShiftAgentBootstrapConfigTemplateSpec" -}}
   {{- end -}}
 
