@@ -28,8 +28,7 @@ agentConfig:
   airGapped: {{ $envAll.Values.air_gapped }}
   nodeTaints: {{ mergeOverwrite (deepCopy ($envAll.Values.rke2.nodeTaints | default dict )) (deepCopy ($machine_taints | default dict)) (deepCopy (tuple $envAll "nodeTaints" $machine_node_class | include "get_node_class_argument" | fromYaml)) | toYaml | nindent 4 }}
   kubelet:
-    extraArgs:
-      {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) (dict "config" "/var/lib/rancher/rke2/server/kubelet-configuration-file.yaml") (deepCopy $machine_kubelet_extra_args) (deepCopy (tuple $envAll "kubelet_extra_args" $machine_node_class | include "get_node_class_argument" | fromYaml)) | include "quote-dict-values" | toYaml | indent 6 }}
+    extraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) (dict "config" "/var/lib/rancher/rke2/server/kubelet-configuration-file.yaml") (deepCopy $machine_kubelet_extra_args) (deepCopy (tuple $envAll "kubelet_extra_args" $machine_node_class | include "get_node_class_argument" | fromYaml)) | include "quote-dict-values" | nindent 6 }}
 
   {{- if $envAll.Values.ntp }}
   ntp:
