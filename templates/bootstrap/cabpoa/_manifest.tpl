@@ -1,22 +1,20 @@
 {{- define "cabpoa-controlplane-bootstrap-provider" -}}
-control-plane-def: cabpoa-control-plane-def-overwrite
-control-plane-kind: AgentControlPlane
-control-plane-spec: AgentControlPlaneSpec
-bootstrap-cluster-spec-def: cabpoa-cluster-spec-def
+controlplane-kind: AgentControlPlane
+controlplane-resource: AgentControlPlaneResource-hook
+cluster-resource: cabpoa-cluster-resource-hook
+additional-resources: cabpoa-controlplane-additional-resources-hook
 {{- end -}}
 
 {{- define "cabpoa-machinedeployment-bootstrap-provider" -}}
-config-template-kind: AgentBootstrapConfigTemplate
-config-template-spec: OpenShiftAgentBootstrapConfigTemplateSpec
+configtemplate-kind: AgentBootstrapConfigTemplate
+configtemplate-resource: OpenShiftAgentBootstrapConfigTemplateSpec
+machinedeployment-resource: cabpoa-machinedeployment-resource-hook
 {{- end -}}
 
 
-{{- define "cabpoa-control-plane-def-overwrite" -}}
+{{- define "cabpoa-controlplane-additional-resources-hook" -}}
   {{- $envAll := index . 0 -}}
   {{- $control_plane_def := index . 1 -}}
-  {{- $labels := index . 2 -}}
-
-  {{- $additional_resources := list -}}
 
   {{/* For OKD, a default dummy pull secret can be used; for OpenShift, user can acquire a pull secret
      from https://console.redhat.com/openshift/install/pull-secret.
@@ -29,24 +27,9 @@ config-template-spec: OpenShiftAgentBootstrapConfigTemplateSpec
   {{- $useProxy := and $envAll.Values.proxies (not (empty $envAll.Values.proxies.http_proxy)) }}
   {{- $hasRegistryMirrors := and $envAll.Values.registry_mirrors (not (empty $envAll.Values.registry_mirrors.hosts_config)) }}
   {{- if $hasRegistryMirrors }}
-    {{ $additional_resources := append $additional_resources (include "cabpoa-registry-mirrors" $envAll) }}
-  {{- end -}}
-  {{ $additional_resources := append $additional_resources (include "cabpoa-pull-secret" (tuple $envAll $openshiftPullSecret)) }}
-
-
-  {{- if ne .Values.agent_config_format "ignition" }}
-    {{/* The followings are for "cloud-config" systems, skip for "ignition" systems */}}
-    {{- if .Values.capm3.provisioning_pool_name }}
-      {{ $additional_resources := append $additional_resources (include "provisioning-ippool" $envAll) }}
-    {{- end -}}
-    {{ $additional_resources := append $additional_resources (include "primary-ippool" $envAll) }}
-  {{- end -}}
-
-
-
-  {{- dict "control-plane-def" $control_plane_def
-         "additional-resources" $additional_resources
-    | toJson -}}
+{{ include "cabpoa-registry-mirrors" $envAll }}
+  {{- end }}
+{{ include "cabpoa-pull-secret" (tuple $envAll $openshiftPullSecret) }}
 
 {{- end -}}
 
@@ -91,11 +74,19 @@ data:
   .dockerconfigjson: {{ $openshiftPullSecret }}
 {{- end -}}
 
-{{- define "cabpoa-cluster-spec-def" -}}
+{{- define "cabpoa-cluster-resource-hook" -}}
+spec:
+  clusterNetwork:
+    serviceDomain: null
+{{- end -}}
+
+
+{{- define "cabpoa-machinedeployment-resource-hook" -}}
   {{- $envAll := index . 0 -}}
-  {{- $cluster_spec := index . 1 -}}
+  {{- $control_plane_def := index . 1 -}}
 
-  {{- unset $cluster_spec.clusterNetwork "serviceDomain" -}}
-
-  {{- $cluster_spec | toJson -}}
+spec:
+  template:
+    spec:
+      version: {{ $envAll.Values.openshift.version }}
 {{- end -}}

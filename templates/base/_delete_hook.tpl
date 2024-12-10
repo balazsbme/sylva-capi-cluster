@@ -1,5 +1,6 @@
-{{- define "scc-base.delete-hook" -}}
+{{- define "delete-hook" -}}
 {{- if .Values.prevent_deletion }}
+---
 apiVersion: batch/v1
 kind: Job
 metadata:

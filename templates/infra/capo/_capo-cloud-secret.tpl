@@ -2,6 +2,7 @@
 {{- $envAll := index . 0 -}}
 {{- $identity_ref_secret_name := index . 1 -}}
 {{- $identity_ref_secret_clouds_yaml := index . 2 -}}
+---
 apiVersion: v1
 kind: Secret
 metadata:

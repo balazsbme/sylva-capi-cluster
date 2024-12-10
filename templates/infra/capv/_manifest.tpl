@@ -2,7 +2,7 @@
 machine-template-kind: VSphereMachineTemplate
 machine-template-spec: VSphereMachineTemplateSpec-CP
 cluster-kind: VSphereCluster
-cluster-spec: vsphere-cluster-spec
+infra-x-cluster-resource: vsphere-cluster-spec
 {{- end -}}
 
 {{- define "capv-machinedeployment-infra-provider" -}}

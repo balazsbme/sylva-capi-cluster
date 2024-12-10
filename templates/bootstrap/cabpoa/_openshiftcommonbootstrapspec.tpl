@@ -17,7 +17,7 @@ proxy:
 {{- end }}
 {{- if $addNTP }}
 additionalNTPSources:
-  {{- range  $envAll.Values.ntp.servers }}
+  {{- range $envAll.Values.ntp.servers }}
   - {{ . | quote }}
   {{- end }}
 {{- end }}

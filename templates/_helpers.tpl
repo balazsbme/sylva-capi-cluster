@@ -86,7 +86,7 @@ without the IP/hostname part in m3mt.spec.template.spec.image.checksum & m3mt.sp
 to avoid useless node rolling upgrade after pivot, see https://gitlab.com/sylva-projects/sylva-core/-/issues/621
 */}}
 {{- define "Metal3MachineTemplateSpec-remove-url-hostname" }}
-{{- $m3mt_spec := fromYaml . -}}
+{{- $m3mt_spec := . -}}
 {{- $m3mt_image_checksum := $m3mt_spec.template.spec.image.checksum -}}
 {{- if (hasPrefix "http" $m3mt_spec.template.spec.image.checksum) -}}
   {{- $m3mt_image_checksum = urlParse $m3mt_spec.template.spec.image.checksum -}}

@@ -1,9 +1,9 @@
 {{- define "cabpr-controlplane-bootstrap-provider" -}}
-control-plane-kind: RKE2ControlPlane
-control-plane-spec: RKE2ControlPlaneSpec
+controlplane-kind: RKE2ControlPlane
+controlplane-resource: RKE2ControlPlaneResource-hook
 {{- end -}}
 
 {{- define "cabpr-machinedeployment-bootstrap-provider" -}}
-config-template-kind: RKE2ConfigTemplate
-config-template-spec: RKE2ConfigTemplateSpec
+configtemplate-kind: RKE2ConfigTemplate
+configtemplate-resource: RKE2ConfigTemplateResource-hook
 {{- end -}}

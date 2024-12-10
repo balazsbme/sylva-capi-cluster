@@ -1,26 +1,21 @@
 {{- define "cabpk-controlplane-bootstrap-provider" -}}
-control-plane-kind: KubeadmControlPlane
-control-plane-spec: KubeadmControlPlaneSpec
+controlplane-kind: KubeadmControlPlane
+controlplane-resource: KubeadmControlPlaneResource-hook
 {{- end -}}
 
 {{- define "cabpk-machinedeployment-bootstrap-provider" -}}
-machine-deployment-def: "cabpk-machine-deployment-def-overwrite"
-config-template-kind: KubeadmConfigTemplate
-config-template-spec: KubeadmConfigTemplateSpec
+machinedeployment-def: "cabpk-machinedeployment-def-hook"
+configtemplate-kind: KubeadmConfigTemplate
+configtemplate-resource: KubeadmConfigTemplateResource-hook
 {{- end -}}
 
-{{- define "cabpk-machine-deployment-def-overwrite" -}}
+{{- define "cabpk-machinedeployment-def-hook" -}}
   {{- $envAll := first . -}}
-  {{- $machine_deployment_name := index . 1 -}}
-  {{- $machine_deployment_def := index . 2 -}}
-  {{- $labels := index . 3 -}}
+  {{- $machine_deployment_def := index . 1 -}}
 
   {{/*********** Set the default machine_deployments.X.kubeadm to empty dict, if not specifically defined */}}
   {{ if not ($machine_deployment_def.kubeadm) }}
-    {{- $_ := set $machine_deployment_def "kubeadm" (dict) -}}    {{/* FIXME  ------------------------------------------------------------------------ */}}
+kubeadm: {}    {{/* FIXME  ------------------------------------------------------------------------ */}}
   {{ end }}
 
-  {{- dict "machine-deployment-def" $machine_deployment_def
-         "additional-resources" list
-    | toJson -}}
 {{- end -}}

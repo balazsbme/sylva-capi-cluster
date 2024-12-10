@@ -122,3 +122,79 @@ Result:
     {{- end }}
     {{- $dst := $result }}
 {{- end }}
+
+
+{{- define "power-merge" }}
+    {{- $dst := first . }}
+    {{- range $src := rest . }}
+        {{- $dst := tuple $dst $src | include "_power-merge" }}
+    {{- end }}
+{{- end }}
+
+{{- define "_power-merge" }}
+    {{- $dst := index . 0 }}
+    {{- $src := index . 1 }}
+    {{- if not (kindIs "map" $src) }}
+        {{- fail (printf "'power-merge' called with a source object which is not a map (<%s> is %s)" ($src | toString) (kindOf $src)) }}
+    {{- end }}
+    {{- if not (kindIs "map" $dst) }}
+        {{- fail (printf "'power-merge' called with a source object which is not a map (<%s> is %s)" ($dst | toString) (kindOf $dst)) }}
+    {{- end }}
+    {{- $result := $dst }}
+    {{- range $key,$value := $src }}
+
+        {{- /* get the opperation to apply from prefix of the key : (append)foo or (prepend)bar */}}
+        {{- $opp := "overwrite" -}}
+        {{- if (hasPrefix "(append)" $key) -}}
+            {{- $key := trunc 8 $key -}}
+            {{- $opp := "append" -}}
+        {{- else if (hasPrefix "(prepend)" $key) -}}
+            {{- $key := trunc 9 $key -}}
+            {{- $opp := "prepend" -}}
+        {{- end -}}
+
+        {{- if (eq $value nil) -}}
+            {{- /* remove the key from the result if src has explicit nil value */}}
+            {{- $_ := unset $result $key -}}
+        {{- else if (hasKey $dst $key) }}
+            {{- if (eq (kindOf $value) (kindOf (get $dst $key))) }}
+                {{- if (eq (kindOf $value) "slice") }}
+
+                    {{- if (eq $opp "append") -}}
+                        {{- $_ := set $result $key (concat (get $dst $key) $value) }}
+                    {{- else if (eq $opp "prepend") -}}
+                        {{- $_ := set $result $key (concat $value (get $dst $key)) }}
+                    {{- else -}}
+                        {{- $_ := set $result $key $value }}
+                    {{- end -}}
+
+                {{- else if (eq (kindOf $value) "map") }}
+                    {{- /* recurse in that case */}}
+                    {{- $_ := tuple (get $dst $key) $value | include "power-merge" }}
+                {{- else }}
+                    {{- /* we can't merge other kind of values like string or integers, overwrite dst value with src one */}}
+                    {{- /* NOTE: maybe we should have a power-merge and power-merge-overwrite to choose whether we should keep value from dst or not */}}
+                    {{- $_ := set $result $key $value }}
+                {{- end }}
+            {{- else }}
+                {{- /* we can't merge two different kind of values, overwrite dst value with src one */}}
+                {{- /* NOTE: maybe we should have a must-power-merge variant that would fail in that case? of fail inconditionally? */}}
+                {{-  if (eq (kindOf $value) "map") }}
+                    {{- /* deepCopy maps, otherwise they would be passed by reference and source could be updated by subsequent merges */}}
+                    {{- $_ := set $result $key (deepCopy $value) }}
+                {{- else }}
+                    {{- $_ := set $result $key $value }}
+                {{- end }}
+            {{- end }}
+        {{- else }}
+            {{- /* key not in dst, merge it from src */}}
+            {{-  if (eq (kindOf $value) "map") }}
+                {{- /* deepCopy maps, otherwise they would be passed by reference and source could be updated by subsequent merges */}}
+                {{- $_ := set $result $key (deepCopy $value) }}
+            {{- else }}
+                {{- $_ := set $result $key $value }}
+            {{- end }}
+        {{- end }}
+    {{- end }}
+    {{- $dst := $result }}
+{{- end -}}

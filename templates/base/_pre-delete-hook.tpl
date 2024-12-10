@@ -1,4 +1,4 @@
-{{- define "scc-base.pre-delete-hook" -}}
+{{- define "pre-delete-hook" -}}
 {{- if (tuple . "cluster-resource" | include "in-resource-groups") -}}
 ---
 apiVersion: batch/v1

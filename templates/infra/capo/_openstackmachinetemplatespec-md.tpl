@@ -75,44 +75,48 @@ return: |
               vnicType: direct
               description: secondary
 */}}
-{{- define "OpenStackMachineTemplateSpec-MD" -}}
+{{- define "OpenStackMachineTemplateSpec-machinedeployment-hook" -}}
 {{- $envAll := index . 0 -}}
-{{- $machine_deployment_name := index . 1 -}}
-{{- $machine_deployment_def := index . 2 -}}
+{{- $machine_deployment_def := index . 1 -}}
+
 {{- $machine_network_interfaces := $machine_deployment_def.network_interfaces -}}
 {{- $machine_capo_specs := $machine_deployment_def.capo -}}
-flavor: {{ pluck "flavor_name" $envAll.Values.capo $machine_capo_specs | last }}
-identityRef:
-  cloudName: capo_cloud
-  name: {{ $machine_capo_specs.identity_ref_secret.name }}
-{{ include "capo-image" (tuple $envAll (printf ".capo/.machine_deployment_default.capo/.machine_deployments.%s.capo" $machine_deployment_name) (mergeOverwrite (deepCopy $envAll.Values.capo) (deepCopy $machine_capo_specs))) }}
-sshKeyName: {{ $envAll.Values.capo.ssh_key_name }}
-serverGroup:
-  id: {{ $machine_capo_specs.server_group_id | required "you need to set a Nova server group UUID in machine_deployment_defaults.capo.server_group_id or machine_deployment.xxxx.capo.server_group_id" }}
-ports:
-  - network:
-      id: {{ $machine_capo_specs.network_id | default $envAll.Values.capo.network_id }}
-    description: primary
-    securityGroups:
-      - filter:
-          name: k8s-cluster-{{ $envAll.Release.Namespace }}-{{ $envAll.Values.name }}-secgroup-worker
-    {{- range $machine_capo_specs.security_group_names }}
-      - filter:
-          name: {{ . }}
-    {{ end }}
-    {{- if $machine_capo_specs.additional_security_group_names }}
-    {{- range $machine_capo_specs.additional_security_group_names }}
-      - filter:
-          name: {{ . }}
-    {{ end }}
-    {{- end }}
-{{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
-{{- $_ := set $machine_network_interface_def "description" $machine_network_interface_name }}
-  - {{ $machine_network_interface_def | toYaml | nindent 4 }}
-{{- end }}
-{{- if (or $envAll.Values.capo.rootVolume $machine_capo_specs.rootVolume) }}
-rootVolume:
-  sizeGiB: {{ (mergeOverwrite (deepCopy $envAll.Values.capo.rootVolume) ($machine_capo_specs.rootVolume | default dict)).diskSize | int }}
-  type: {{ (mergeOverwrite (deepCopy $envAll.Values.capo.rootVolume) ($machine_capo_specs.rootVolume | default dict)).volumeType }}
-{{- end }}
+
+spec:
+  template:
+    spec:
+      flavor: {{ pluck "flavor_name" $envAll.Values.capo $machine_capo_specs | last }}
+      identityRef:
+        cloudName: capo_cloud
+        name: {{ $machine_capo_specs.identity_ref_secret.name }}
+      {{ include "capo-image" (tuple $envAll (printf ".capo/.machine_deployment_default.capo/.machine_deployments.%s.capo" $machine_deployment_def.machinedeployment_name) (mergeOverwrite (deepCopy $envAll.Values.capo) (deepCopy $machine_capo_specs))) | nindent 6 }}
+      sshKeyName: {{ $envAll.Values.capo.ssh_key_name }}
+      serverGroup:
+        id: {{ $machine_capo_specs.server_group_id | required "you need to set a Nova server group UUID in machine_deployment_defaults.capo.server_group_id or machine_deployment.xxxx.capo.server_group_id" }}
+      ports:
+        - network:
+            id: {{ $machine_capo_specs.network_id | default $envAll.Values.capo.network_id }}
+          description: primary
+          securityGroups:
+            - filter:
+                name: k8s-cluster-{{ $envAll.Release.Namespace }}-{{ $envAll.Values.name }}-secgroup-worker
+          {{- range $machine_capo_specs.security_group_names }}
+            - filter:
+                name: {{ . }}
+          {{ end }}
+          {{- if $machine_capo_specs.additional_security_group_names }}
+          {{- range $machine_capo_specs.additional_security_group_names }}
+            - filter:
+                name: {{ . }}
+          {{ end }}
+          {{- end }}
+      {{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
+      {{- $_ := set $machine_network_interface_def "description" $machine_network_interface_name }}
+        - {{ $machine_network_interface_def | toYaml | nindent 10 }}
+      {{- end }}
+      {{- if (or $envAll.Values.capo.rootVolume $machine_capo_specs.rootVolume) }}
+      rootVolume:
+        sizeGiB: {{ (mergeOverwrite (deepCopy $envAll.Values.capo.rootVolume) ($machine_capo_specs.rootVolume | default dict)).diskSize | int }}
+        type: {{ (mergeOverwrite (deepCopy $envAll.Values.capo.rootVolume) ($machine_capo_specs.rootVolume | default dict)).volumeType }}
+      {{- end }}
 {{- end -}}

@@ -1,15 +1,18 @@
-{{ define "Metal3MachineTemplateSpec-MD" }}
+{{ define "Metal3MachineTemplateResource-machinedeployment-hook" }}
 {{- $envAll := index . 0 -}}
-{{- $machine_deployment_name := index . 1 -}}
-{{- $machine_network_interfaces := index . 2 -}}
-{{- $machine_capm3_specs := index . 3 -}}
-nodeReuse: {{ pluck "nodeReuse" $envAll.Values.capm3 ($machine_capm3_specs | default dict) | last }}
-template:
-  spec:
-    dataTemplate:
-      name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces $machine_capm3_specs.provisioning_pool_interface $machine_capm3_specs.primary_pool_interface $machine_capm3_specs.networkData | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}
-    hostSelector: {{ $machine_capm3_specs.hostSelector | required "'hostSelector' needs to be defined under capm3, machine_deployment_defaults.capm3, or machine_deployments.xxxx.capmp3" | toYaml | nindent 6 }}
-    image: {{ include "capm3-image" (tuple $envAll (printf ".capm3/.machine_deployment_default.capm3/.machine_deployments.%s.capm3" $machine_deployment_name) (mergeOverwrite (deepCopy $envAll.Values.capm3) $machine_capm3_specs)) | nindent 6 }}
+{{- $machine_deployment_def := index . 1 -}}
+
+{{- $machine_network_interfaces := $machine_deployment_def.network_interfaces -}}
+{{- $machine_capm3_specs := $machine_deployment_def.capm3 -}}
+
+spec:
+  nodeReuse: {{ pluck "nodeReuse" $envAll.Values.capm3 ($machine_capm3_specs | default dict) | last }}
+  template:
+    spec:
+      dataTemplate:
+        name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_def.machinedeployment_name }}-{{ tuple $envAll $machine_network_interfaces $machine_capm3_specs.provisioning_pool_interface $machine_capm3_specs.primary_pool_interface $machine_capm3_specs.networkData | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}
+      hostSelector: {{ $machine_capm3_specs.hostSelector | required "'hostSelector' needs to be defined under capm3, machine_deployment_defaults.capm3, or machine_deployments.xxxx.capmp3" | toYaml | nindent 8 }}
+      image: {{ include "capm3-image" (tuple $envAll (printf ".capm3/.machine_deployment_default.capm3/.machine_deployments.%s.capm3" $machine_deployment_def.machinedeployment_name) (mergeOverwrite (deepCopy $envAll.Values.capm3) $machine_capm3_specs)) | nindent 8 }}
 {{ end }}
 
 
@@ -21,12 +24,13 @@ template:
 {{- $machine_primary_pool_interface := index . 4 -}}
 {{- $machine_networkData := (index . 5).networkData -}}
 {{- $labels := index . 6 -}}
+---
 apiVersion: {{ include "getApiVersion" "Metal3DataTemplate" }}
 kind: Metal3DataTemplate
 metadata:
   name: {{ $envAll.Values.name }}-md-metadata-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_network_interfaces $machine_provisioning_pool_interface $machine_primary_pool_interface $machine_networkData | include "Metal3DataTemplateSpec-MD" | sha1sum | trunc 10 }}
   namespace: {{ $envAll.Release.Namespace }}
-  labels: {{ $labels | toYaml | nindent 4 }}
+  labels: {{- $labels | toYaml | nindent 4 }}
   annotations:
     helm.sh/resource-policy: keep
 spec:
