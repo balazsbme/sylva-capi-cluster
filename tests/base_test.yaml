@@ -1,0 +1,24 @@
+---
+suite: test base
+tests:
+  - it: should merge maps correctly
+    template: resources.yaml
+    values:
+      - ../test-values/base/values.yaml
+    asserts:
+      - containsDocument:
+          apiVersion: cluster.x-k8s.io/v1beta1
+          kind: Cluster
+          any: true
+      - containsDocument:
+          apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+          kind: DockerCluster
+          any: true
+      - containsDocument:
+          apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+          kind: DockerMachineTemplate
+          any: true
+      - containsDocument:
+          apiVersion: controlplane.cluster.x-k8s.io/v1beta1
+          kind: KubeadmControlPlane
+          any: true
