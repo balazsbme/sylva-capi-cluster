@@ -43,9 +43,7 @@ cluster_pods_cidrs: # network ranges (in CIDR notation) from which Pod networks 
 cni:
   default_provider: calico
   calico:
-    wireguard_enabled: true # enable Calico encryption
-    autodetection_method: {} # autodetection method used by calico to choose on which interface to bind
-      # defaults to canReach: `cluster_virtual_ip` for management or `mgmt_cluster_ip` for workload cluster
+    helm_values: {}
 
 enable_longhorn: false
 
@@ -58,9 +56,18 @@ cluster_api_cert_extra_SANs: [] # list of extra subjectAltNames to be added to c
 
 #mgmt_cluster_ip: 11.11.11.11 # management cluster external IP
 
-metallb_helm_oci_url: "" # OCI registry endpoint for MetalLB chart used in RKE2 deployments; leave it unset/empty for non-OCI based deployments (with Internet access)
-metallb_helm_version: 0.13.9 # in practice this is overridden by sylva-core
-metallb_helm_extra_ca_certs: "" # Additional CA certs to be trusted for pulling metallb helm artifacts (one string with the content of a PEM format file)
+helm_oci_url: # OCI registry endpoints for charts used in RKE2 deployments; leave it unset/empty for non-OCI based deployments (with Internet access)
+  metallb: ""
+  calico-crd: ""
+  calico: ""
+helm_versions: # in practice this is overridden by sylva-core
+  metallb: "0.13.9"
+  calico-crd: "v3.27.002"
+  calico: "v3.27.002"
+helm_extra_ca_certs: # Additional CA certs to be trusted for pulling helm artifacts (one string with the content of a PEM format file)
+  default: ""
+  metallb: ""
+  calico: ""
 
 set_lb_class: false
 loadBalancerClass: ""
