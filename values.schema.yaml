@@ -1087,26 +1087,8 @@ properties:
         type: object
         additionalProperties: true
         properties:
-          wireguard_enabled:  # -------------------------------
-            type: boolean
-          autodetection_method:  # -------------------------------
+          helm_values:  # -------------------------------
             type: object
-            additionalProperties: false
-            properties:
-              kubernetes:
-                type: string
-                pattern: 'NodeInternalIP'
-              cidrs:
-                type: array
-                items:
-                  $ref: "#/$defs/ipv4-cidr"
-              canReach:
-                type: string
-                format: ipv4
-              interface:
-                type: string
-              skipInterface:
-                type: string
 
   capd:  # -------------------------------
     type: object
@@ -1356,17 +1338,47 @@ properties:
       type: string
       $ref: "#/$defs/linux-ifname"
 
-  metallb_helm_oci_url: # -------------------------------
-    type: string
-    anyOf:
-      - pattern: "^oci://.*"
-      - const: ""
+  helm_oci_url:
+    type: object
+    additionalProperties: false
+    properties:
+      metallb: # -------------------------------
+        type: string
+        anyOf:
+          - pattern: "^oci://.*"
+          - const: ""
+      calico-crd: # -------------------------------
+        type: string
+        anyOf:
+          - pattern: "^oci://.*"
+          - const: ""
+      calico: # -------------------------------
+        type: string
+        anyOf:
+          - pattern: "^oci://.*"
+          - const: ""
 
-  metallb_helm_version: # -------------------------------
-    type: string
+  helm_versions:
+    type: object
+    additionalProperties: false
+    properties:
+      metallb: # -------------------------------
+        type: string
+      calico-crd: # -------------------------------
+        type: string
+      calico: # -------------------------------
+        type: string
 
-  metallb_helm_extra_ca_certs:  # -------------------------------
-    type: string
+  helm_extra_ca_certs:
+    type: object
+    additionalProperties: false
+    properties:
+      default: # -------------------------------
+        type: string
+      metallb: # -------------------------------
+        type: string
+      calico: # -------------------------------
+        type: string
 
   set_lb_class:  # -------------------------------
     type: boolean
