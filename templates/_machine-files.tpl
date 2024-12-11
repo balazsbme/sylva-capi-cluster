@@ -75,11 +75,11 @@ Create the Kubernetes manifest for kubeadm VIP .yaml file
         - name: vip_leaderelection
           value: "true"
         - name: vip_leaseduration
-          value: "5"
+          value: "15"
         - name: vip_renewdeadline
-          value: "3"
+          value: "10"
         - name: vip_retryperiod
-          value: "1"
+          value: "2"
         - name: address
           value: {{ .Values.cluster_virtual_ip }}
         {{- if .Values.kube_vip.bgp_lbs }}
