@@ -1,14 +1,14 @@
 {{- define "capd-controlplane-infra-provider" -}}
 controlplane-def: capd-controlplane-def-hook
 machinetemplate-kind: DockerMachineTemplate
-machinetemplate-resource: DockerMachineTemplateResource-hook
+machinetemplate-resource: DockerMachineTemplateResource-CP-hook
 cluster-kind: DockerCluster
 x-cluster-resource: docker-cluster-resource-hook
 {{- end -}}
 
 {{- define "capd-machinedeployment-infra-provider" -}}
 machinetemplate-kind: DockerMachineTemplate
-machinetemplate-resource: DockerMachineTemplateResource-hook
+machinetemplate-resource: DockerMachineTemplateResource-MD-hook
 machinedeployment-resource: capd-machinedeployment-resource
 cluster-kind: DockerCluster
 x-cluster-resource: docker-cluster-resource-hook
