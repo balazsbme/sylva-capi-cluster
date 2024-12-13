@@ -131,6 +131,14 @@ if [ -n "$sylva_longhorn_disks" ] ; then
 fi
 {{- end -}}
 
+{{- define "clean-ironic-efi-boot-options" -}}
+# clean extra ironic boot options to prevent their accumulation on some systems
+# removes all BootXXXX entries for "ironic1", except any such entry that would be used as BootCurrent
+efibootmgr | \
+awk '$1=="BootCurrent:" {current=$2}; $1~/^Boot/ && $1!~current && $2=="ironic1" {gsub(/^Boot|[*]$/, "", $1); print $1}' | \
+xargs -n1 efibootmgr -B -b
+{{- end -}}
+
 
 {{/*
 merge-append template: like mergeOverwrite, but append lists instead of overwriting them.

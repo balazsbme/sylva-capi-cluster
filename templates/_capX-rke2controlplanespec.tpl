@@ -75,5 +75,6 @@ preRKE2Commands:
   - | {{ include "shell-longhorn-mounts" . | nindent 4 }}
   {{- end }}
 files: []
-postRKE2Commands: []
+postRKE2Commands:
+  - | {{ include "clean-ironic-efi-boot-options" . | nindent 4 }}
 {{- end }}
