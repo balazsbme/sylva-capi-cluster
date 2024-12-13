@@ -53,5 +53,6 @@ preKubeadmCommands:
   - | {{ include "shell-longhorn-mounts" . | nindent 4 }}
   {{- end }}
 files: []
-postKubeadmCommands: []
+postKubeadmCommands:
+  - | {{ include "clean-ironic-efi-boot-options" . | nindent 4 }}
 {{- end }}
