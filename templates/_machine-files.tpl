@@ -252,7 +252,7 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
       spec:
         ipAddressPools: {{ .advertised_pools | toYaml | nindent 8 }}
         {{- if .node_selectors }}
-        node_selectors: {{ .node_selectors | toYaml | nindent 8 }}
+        nodeSelectors: {{ .node_selectors | toYaml | nindent 8 }}
         {{- end }}
         {{- if .interface }}
         interface: {{ .interface }}
