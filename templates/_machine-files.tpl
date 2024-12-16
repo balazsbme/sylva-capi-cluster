@@ -286,6 +286,29 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
         addresses: {{ .addresses | toYaml | nindent 8 }}
     {{- end -}}
     {{- range .Values.metallb.bgp_lbs.l3_options.bgp_peers }}
+      {{- if hasKey . "password" }}
+        {{- if hasKey . "passwordSecret" }}
+          {{- printf "Specifying both 'passwpord' and 'passwordSecret' for bgpPeer %s is forbidden. Please chose only one of them" .name | fail }}
+        {{- else }}
+      {{/* Create a secret containing the password to be used by bgppeer.spec.passwordSecret */}}
+      ---
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: bgppeer-{{ .name }}-pass
+        namespace: metallb-system
+        labels:
+          app.kubernetes.io/managed-by: Helm
+        annotations:
+          meta.helm.sh/release-name: metallb-resources
+          meta.helm.sh/release-namespace: metallb-system
+      type: kubernetes.io/basic-auth
+      data:
+        password: {{ .password | b64enc }}
+        {{- end }}
+        {{- $_ := set . "passwordSecret" (printf "bgppeer-%s-pass" .name) }}
+        {{- $_ := unset . "password" }}
+      {{- end }}
       ---
       apiVersion: metallb.io/v1beta2
       kind: BGPPeer
@@ -301,6 +324,9 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
         myASN: {{ .local_asn }}
         peerASN: {{ .peer_asn }}
         peerAddress: {{ .peer_address }}
+        {{- if hasKey . "passwordSecret" }}
+        passwordSecret: {{ .passwordSecret }}
+        {{- end }}
       ---
       apiVersion: metallb.io/v1beta1
       kind: BGPAdvertisement
