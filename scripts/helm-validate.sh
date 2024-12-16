@@ -3,7 +3,7 @@
 # Script name: ./scripts/helm-validate.sh . schema-validation
 # Description: A script to validate Helm charts using helm-schema-validation.sh or helm-template-yamllint.sh
 # renovate: datasource=docker
-HELM_TOOLBOX_IMAGE=${HELM_TOOLBOX_IMAGE:-registry.gitlab.com/sylva-projects/sylva-elements/container-images/helm-toolbox:1.0.4}
+HELM_TOOLBOX_IMAGE=${HELM_TOOLBOX_IMAGE:-registry.gitlab.com/sylva-projects/sylva-elements/container-images/helm-toolbox:1.0.5}
 
 BASE_DIR=$(realpath $(dirname $0)/../)
 
