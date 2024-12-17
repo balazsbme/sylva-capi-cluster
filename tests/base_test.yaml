@@ -1,0 +1,16 @@
+---
+suite: Base test
+tests:
+  - it: Cluster resources are generated as expected
+    template: cluster.yaml
+    values:
+      - ../test-values/base/values.yaml
+    asserts:
+      - containsDocument:
+          apiVersion: cluster.x-k8s.io/v1beta1
+          kind: Cluster
+          any: true
+      - containsDocument:
+          apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+          kind: DockerCluster
+          any: true
