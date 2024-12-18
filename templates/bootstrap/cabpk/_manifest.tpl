@@ -1,6 +1,6 @@
 {{- define "cabpk-controlplane-bootstrap-provider" -}}
 controlplane-kind: KubeadmControlPlane
-controlplane-resource: KubeadmControlPlaneResource-hook
+controlplane-resource: base-kubeadmConfigSpec-CP
 {{- end -}}
 
 {{- define "cabpk-machinedeployment-bootstrap-provider" -}}

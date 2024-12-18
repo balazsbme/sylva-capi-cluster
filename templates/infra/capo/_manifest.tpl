@@ -3,6 +3,9 @@ machinetemplate-kind: OpenStackMachineTemplate
 machinetemplate-resource: OpenStackMachineTemplateResource-controlplane-hook
 cluster-kind: OpenStackCluster
 x-cluster-resource: openstack-cluster-resource-hook
+{{- if eq .bootstrap_provider "cabpk" }} {{/* TODO : temporary waiting other implementations */}}
+controlplane-resource: {{ printf "capo-%s-controlplane-resource-hook" .bootstrap_provider }}
+{{- end }}
 {{- end -}}
 
 {{- define "capo-machinedeployment-infra-provider" -}}
@@ -10,6 +13,9 @@ machinedeployment-def: capo-machinedeployment-def-hook
 additional-resources: capo-machinedeployment-additional-resources
 machinetemplate-kind: OpenStackMachineTemplate
 machinetemplate-resource: OpenStackMachineTemplateSpec-machinedeployment-hook
+{{- if eq .bootstrap_provider "cabpk" }} {{/* TODO : temporary waiting other implementations */}}
+configtemplate-resource: {{ printf "capo-%s-configtemplate-resource-hook" .bootstrap_provider }}
+{{- end }}
 machinedeployment-resource: capo-machinedeployment-resource-hook
 cluster-kind: OpenStackCluster
 cluster-spec: openstack-cluster-resource-hook

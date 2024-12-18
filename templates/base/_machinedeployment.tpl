@@ -96,11 +96,11 @@ bootstrap:
       {{/* Generate XConfigTemplate resource */}}
       {{- $configtemplate_resource := tuple $envAll $machinedeployment_def | include "ConfigTemplateResourceBase" | fromYaml -}}
 
-      {{- $hook := $provider_config.infra | dig "configtemplate-resource" nil -}}
+      {{- $hook := $provider_config.bootstrap | dig "configtemplate-resource" nil -}}
       {{- if $hook -}}
         {{- tuple $configtemplate_resource (tuple $envAll $machinedeployment_def | include $hook | fromYaml) | include "power-merge" -}}
       {{- end -}}
-      {{- $hook := $provider_config.bootstrap | dig "configtemplate-resource" nil -}}
+      {{- $hook := $provider_config.infra | dig "configtemplate-resource" nil -}}
       {{- if $hook -}}
         {{- tuple $configtemplate_resource (tuple $envAll $machinedeployment_def | include $hook | fromYaml) | include "power-merge" -}}
       {{- end }}

@@ -1,40 +1,49 @@
-{{- define "base-KubeadmConfigTemplateSpec" }}
-{{- $envAll := index . 0 -}}
-{{- $machine_kubelet_extra_args := index . 1 -}}
-{{- $machine_additional_files := index . 2 -}}
-{{- $machine_infra_provider := index . 3 -}}
+{{- define "KubeadmConfigTemplateResource-hook" }}
+  {{- $envAll := index . 0 -}}
+  {{- $machine_deployment_def := index . 1 -}}
 
-joinConfiguration:
-  nodeRegistration:
-    kubeletExtraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) $machine_kubelet_extra_args | include "quote-dict-values" | nindent 6 }}
-ntp: {{ $envAll.Values.ntp | toYaml | nindent 2 }}
-preKubeadmCommands:
-  - | {{- include "kubeadm-alias-commands" (tuple "md") | nindent 2 }}
-  - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
-  - | {{ include "kernel-inotify-limits" $envAll | nindent 4 }}
-  - | {{ include "containerd-config.toml-registry-config" $envAll | nindent 4 }}
-files:
-{{- $kubeadmctfiles := list -}}
-{{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") -}}
-    {{-  $kubeadmctfiles = include "registry_mirrors" $envAll | append $kubeadmctfiles -}}
-{{- end }}
-{{- if $envAll.Values.proxies.http_proxy }}
-    {{-  $kubeadmctfiles = include "containerd_proxy_conf" $envAll | append $kubeadmctfiles -}}
-{{- end }}
-{{- $additional_files := mergeOverwrite (deepCopy $envAll.Values.additional_files) $machine_additional_files }}
-{{- if $additional_files }}
-    {{- $kubeadmctfiles = tuple $envAll $additional_files | include "additional_files" | append $kubeadmctfiles -}}
-{{- end }}
-{{- if $kubeadmctfiles }}
-    {{- range $kubeadmctfiles -}}
-        {{ . | indent 2 }}
-    {{- end }}
-{{- else }}
-        []
-{{- end }}
-postKubeadmCommands:
-  - set -e
-  {{- if $envAll.Values.enable_longhorn }}
-  - | {{ tuple $machine_infra_provider "cabpk" "md" | include "shell-longhorn-node-metadata" | nindent 4 }}
-  {{- end }}
+  {{- $machine_kubelet_extra_args := $machine_deployment_def.kubelet_extra_args -}}
+  {{- $machine_kubeadm := $machine_deployment_def.kubeadm -}}
+  {{- $machine_additional_files := $machine_deployment_def.additional_files -}}
+  {{- $machine_infra_provider := $machine_deployment_def.infra_provider -}}
+
+spec:
+  template:
+    spec:
+      joinConfiguration:
+        nodeRegistration:
+          kubeletExtraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) $machine_kubelet_extra_args | include "quote-dict-values" | nindent 12 }}
+      {{- if $envAll.Values.ntp }}
+      ntp: {{ $envAll.Values.ntp | toYaml | nindent 8 }}
+      {{- end }}
+      preKubeadmCommands:
+        - | {{- include "kubeadm-alias-commands" (tuple "md") | nindent 8 }}
+        - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
+        - | {{ include "kernel-inotify-limits" $envAll | nindent 10 }}
+        - | {{ include "containerd-config.toml-registry-config" $envAll | nindent 10 }}
+      files:
+      {{- $kubeadmctfiles := list -}}
+      {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") -}}
+          {{-  $kubeadmctfiles = include "registry_mirrors" $envAll | append $kubeadmctfiles -}}
+      {{- end }}
+      {{- if $envAll.Values.proxies.http_proxy }}
+          {{-  $kubeadmctfiles = include "containerd_proxy_conf" $envAll | append $kubeadmctfiles -}}
+      {{- end }}
+      {{- $additional_files := mergeOverwrite (deepCopy $envAll.Values.additional_files) $machine_additional_files }}
+      {{- if $additional_files }}
+          {{- $kubeadmctfiles = tuple $envAll $additional_files | include "additional_files" | append $kubeadmctfiles -}}
+      {{- end }}
+      {{- if $kubeadmctfiles }}
+          {{- range $kubeadmctfiles -}}
+              {{ . | nindent 8 }}
+          {{- end }}
+      {{- else }}
+              []
+      {{- end }}
+      users: {{ mergeOverwrite (deepCopy ($envAll.Values.kubeadm | default dict)) $machine_kubeadm | dig "users" list | toYaml | nindent 14 }}
+      postKubeadmCommands:
+        - set -e
+        {{- if $envAll.Values.enable_longhorn }}
+        - | {{ tuple $machine_infra_provider "cabpk" "md" | include "shell-longhorn-node-metadata" | nindent 10 }}
+        {{- end }}
 {{- end }}

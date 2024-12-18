@@ -110,11 +110,11 @@ bootstrap:
 
     {{- $controlplane_resource := tuple . $controlplane_def | include "ControlPlaneResourceBase" | fromYaml }}
 
-    {{- $hook := $provider_config.infra | dig "controlplane-resource" nil -}}
+    {{- $hook := $provider_config.bootstrap | dig "controlplane-resource" nil -}}
     {{- if $hook -}}
       {{- tuple $controlplane_resource (tuple . $controlplane_def | include $hook | fromYaml) | include "power-merge" -}}
     {{- end -}}
-    {{- $hook := $provider_config.bootstrap | dig "controlplane-resource" nil -}}
+    {{- $hook := $provider_config.infra | dig "controlplane-resource" nil -}}
     {{- if $hook -}}
       {{- tuple $controlplane_resource (tuple . $controlplane_def | include $hook | fromYaml) | include "power-merge" -}}
     {{- end }}

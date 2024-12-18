@@ -24,11 +24,6 @@ spec:
   version: {{ $envAll.Values.k8s_version }}
   machineTemplate:
     nodeDeletionTimeout: {{ $envAll.Values.nodeDeletionTimeout }}
-  {{ if or (eq $envAll.Values.capi_providers.infra_provider "capo") (eq $envAll.Values.capi_providers.infra_provider "capv") }}
-    metadata:
-      labels:
-        health-check: control-plane
-  {{ end }}
     infrastructureRef:
       apiVersion: {{ include "getApiVersion" $control_plane_def.machinetemplate_resource_kind }}
       kind: {{ $control_plane_def.machinetemplate_resource_kind }}
@@ -58,7 +53,7 @@ spec:
     {{- if $cp_additional_commands.post_bootstrap_commands }}
       {{ $cp_additional_commands.post_bootstrap_commands | toYaml | nindent 6 }}
     {{- end }}
-    users: {{ mergeOverwrite (deepCopy $envAll.Values.kubeadm) (deepCopy $envAll.Values.control_plane.kubeadm) | dig "users" list | toYaml | nindent 6 }}
+    users: {{ mergeOverwrite (deepCopy $envAll.Values.kubeadm) (deepCopy $control_plane_def.kubeadm) | dig "users" list | toYaml | nindent 6 }}
   {{ include "control-plane-rollout-strategy" $envAll | nindent 2 }}
 
 {{- end }}

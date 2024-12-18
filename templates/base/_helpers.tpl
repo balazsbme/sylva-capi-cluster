@@ -146,11 +146,11 @@ Result:
         {{- /* get the opperation to apply from prefix of the key : (append)foo or (prepend)bar */}}
         {{- $opp := "overwrite" -}}
         {{- if (hasPrefix "(append)" $key) -}}
-            {{- $key := trunc 8 $key -}}
-            {{- $opp := "append" -}}
+            {{- $key = trimPrefix "(append)" $key -}}
+            {{- $opp = "append" -}}
         {{- else if (hasPrefix "(prepend)" $key) -}}
-            {{- $key := trunc 9 $key -}}
-            {{- $opp := "prepend" -}}
+            {{- $key = trimPrefix "(prepend)" $key -}}
+            {{- $opp = "prepend" -}}
         {{- end -}}
 
         {{- if (eq $value nil) -}}
@@ -180,8 +180,9 @@ Result:
                 {{- /* we can't merge two different kind of values, overwrite dst value with src one */}}
                 {{- /* NOTE: maybe we should have a must-power-merge variant that would fail in that case? of fail inconditionally? */}}
                 {{-  if (eq (kindOf $value) "map") }}
-                    {{- /* deepCopy maps, otherwise they would be passed by reference and source could be updated by subsequent merges */}}
-                    {{- $_ := set $result $key (deepCopy $value) }}
+                    {{- /* power-merge maps to avoid keeping opperations from keys */}}
+                    {{- $_ := set $result $key dict }}
+                    {{- $_ := tuple (get $result $key) $value | include "power-merge" }}
                 {{- else }}
                     {{- $_ := set $result $key $value }}
                 {{- end }}
@@ -189,8 +190,9 @@ Result:
         {{- else }}
             {{- /* key not in dst, merge it from src */}}
             {{-  if (eq (kindOf $value) "map") }}
-                {{- /* deepCopy maps, otherwise they would be passed by reference and source could be updated by subsequent merges */}}
-                {{- $_ := set $result $key (deepCopy $value) }}
+                {{- /* power-merge maps to avoid keeping opperations from keys */}}
+                {{- $_ := set $result $key dict }}
+                {{- $_ := tuple (get $result $key) $value | include "power-merge" }}
             {{- else }}
                 {{- $_ := set $result $key $value }}
             {{- end }}
