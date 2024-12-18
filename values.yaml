@@ -194,8 +194,17 @@ baremetal_host_default:
 #    bmh_metadata:
 #      labels:
 #        cluster-role: control-plane
+## Deprecated way to define Longhorn disk configuration: 
 #      annotations:
 #        sylvaproject.org/default-longhorn-disks-config: '[ { "path":"/var/longhorn/disks/disk_by-path_pci-0000:18:00.0-scsi-0:3:111:0", "storageReserved":0, "allowScheduling":true, "tags":[ "ssd", "fast" ] }, { "path":"/var/longhorn/disks/sde", "storageReserved":0, "allowScheduling":true, "tags":[ "hdd", "slow" ] } ]'  # additional longhorn disks, will result in mounting each /dev/xxx disk at /var/longhorn/disks/xxx (e.g /var/longhorn/disks/sde, /var/longhorn/disks/disk_by-path_pci-0000:18:00.0-scsi-0:3:111:0)
+## New way to to define Longhorn disk configuration:
+#    longhorn_disk_config:
+#        - path: "/var/longhorn/disks/disk_by-path_pci-0000:00:0b.0" # name of the block device to be used by longhorn
+#          storageReserved: 0
+#          allowScheduling: true
+#          tags:
+#            - ssd
+#            - fast
 #    bmh_spec:
 #      online: true
 #      externallyProvisioned: false
