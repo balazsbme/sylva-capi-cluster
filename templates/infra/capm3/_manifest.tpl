@@ -5,6 +5,7 @@ additional-resources: capm3-controlplane-additional-resources-hook
 machinetemplate-kind: Metal3MachineTemplate
 machinetemplate-resource: Metal3MachineTemplateResource-controlplane-hook
 machinetemplate-name-prehook: Metal3MachineTemplateSpec-remove-url-hostname
+controlplane-resource: {{ printf "capm3-%s-controlplane-resource-hook" .bootstrap_provider }}
 {{- end -}}
 
 {{- define "capm3-machinedeployment-infra-provider" -}}
@@ -12,9 +13,7 @@ additional-resources: capm3-machinedeployment-additional-resources
 machinetemplate-kind: Metal3MachineTemplate
 machinetemplate-resource: Metal3MachineTemplateResource-machinedeployment-hook
 machinetemplate-name-prehook: Metal3MachineTemplateSpec-remove-url-hostname
-{{- if eq .bootstrap_provider "cabpk" }} {{/* TODO : temporary waiting other implementations */}}
 configtemplate-resource: {{ printf "capm3-%s-configtemplate-resource-hook" .bootstrap_provider }}
-{{- end }}
 machinedeployment-resource: capm3-machinedeployment-resource
 cluster-kind: Metal3Cluster
 x-cluster-resource: metal3-cluster-resource-hook

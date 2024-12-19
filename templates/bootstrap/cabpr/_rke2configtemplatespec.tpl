@@ -1,53 +1,96 @@
-{{- define "RKE2ConfigTemplateResource-hook" }}
+{{- define "base-RKE2ConfigTemplateSpec" }}
   {{- $envAll := index . 0 -}}
   {{- $machine_deployment_def := index . 1 -}}
 
-  {{- $machine_kubelet_extra_args := $machine_deployment_def.kubelet_extra_args -}}
-  {{- $machine_rke2_specs := $machine_deployment_def.rke2 -}}
-  {{- $machine_additional_commands := $machine_deployment_def.additional_commands -}}
-  {{- $machine_additional_files := $machine_deployment_def.additional_files -}}
-  {{- $machine_node_class := $machine_deployment_def.node_class -}}
-  {{- $machine_infra_provider := $machine_deployment_def.infra_provider -}}
-
-  {{/*********** Initialize the components of the RKE2ConfigTemplate.spec.template.spec fields */}}
-  {{- $base := tuple $envAll $machine_deployment_def| include "base-RKE2ConfigTemplateSpec" | fromYaml }}
-  {{- $infra := include (printf "%s-RKE2ConfigTemplateSpec" $machine_infra_provider) $envAll | fromYaml }}
-
-  {{/*********** Initialize agentConfig fields that are dict in value but should be list */}}
-
-  {{- $kubelet_extra_args := mergeOverwrite (deepCopy ($base.agentConfig.kubelet.extraArgs | default "{}" | fromYaml)) (deepCopy ($infra.agentConfig.kubelet.extraArgs| default dict))  | include "transform_dict_to_list" | fromYamlArray }}
-
-  {{- $node_labels := mergeOverwrite (deepCopy ($base.agentConfig.nodeLabels| default dict)) (deepCopy ($infra.agentConfig.nodeLabels | default dict))  | include "transform_dict_to_list" | fromYamlArray  }}
-  {{- $node_taints := mergeOverwrite (deepCopy ($base.agentConfig.nodeTaints| default dict)) (deepCopy ($infra.agentConfig.nodeTaints| default dict))  | include "transform_dict_to_list" | fromYamlArray }}
-  {{- $node_class_additional_commands := deepCopy (tuple $envAll "additional_commands" $machine_node_class | include "get_node_class_argument" | fromYaml) }}
-  {{- $node_class_nodeAnnotations := deepCopy (tuple $envAll "nodeAnnotations" $machine_node_class | include "get_node_class_argument" | fromYaml) }}
-
+  {{- $node_class_additional_commands := deepCopy (tuple $envAll "additional_commands" $machine_deployment_def.node_class | include "get_node_class_argument" | fromYaml) }}
+  {{- $node_class_nodeAnnotations := deepCopy (tuple $envAll "nodeAnnotations" $machine_deployment_def.node_class | include "get_node_class_argument" | fromYaml) }}
 
   {{- $md_additional_commands := deepCopy ($envAll.Values.additional_commands | default dict) -}}
-  {{- tuple $md_additional_commands $machine_additional_commands $node_class_additional_commands| include "merge-append" }}
-    {{- $base_merged_infra := dict }}
-    {{- tuple $base_merged_infra $base $infra | include "merge-append" }}
+  {{- tuple $md_additional_commands $machine_deployment_def.additional_commands $node_class_additional_commands| include "merge-append" }}
+
 
 spec:
   template:
     spec:
-      agentConfig: {{ mergeOverwrite (omit (deepCopy $base.agentConfig) "kubelet" "nodeLabels" "nodeTaints") ( omit (deepCopy $infra.agentConfig) "kubelet" "nodeLabels" "nodeTaints") (dict "kubelet" (dict "extraArgs" $kubelet_extra_args)) (dict "nodeLabels" $node_labels) (dict "nodeTaints" $node_taints) | toYaml | nindent 8 }}
+      agentConfig:
+      {{- if $envAll.Values.cis_profile }}
+        cisProfile: {{ $envAll.Values.cis_profile }}
+      {{- end }}
+        additionalUserData:
+          config: |{{ mergeOverwrite (deepCopy $envAll.Values.rke2.additionalUserData.config) (deepCopy $machine_deployment_def.rke2.additionalUserData.config) | toYaml | nindent 12 }}
+          strict: {{ pluck "strict" $envAll.Values.rke2.additionalUserData $machine_deployment_def.rke2.additionalUserData | last | default false | toYaml }}
+        nodeLabels:
+          {{  mergeOverwrite (deepCopy $envAll.Values.rke2.nodeLabels) (deepCopy ($machine_deployment_def.rke2.nodeLabels | default dict)) (deepCopy (tuple $envAll "nodeLabels" $machine_deployment_def.node_class | include "get_node_class_argument" | fromYaml)) | toYaml | nindent 10 }}
+        {{/*
+        CABPR v0.2.0 RKE2ConfigTemplate.spec.template.spec.agentConfig.nodeAnnotations does not result in node annotations; see https://gitlab.com/sylva-projects/sylva-core/-/issues/417#note_1668330146
+        nodeAnnotations: {{ mergeOverwrite (deepCopy $envAll.Values.rke2.nodeAnnotations) ($machine_deployment_def.rke2.nodeAnnotations | default dict) | toYaml | nindent 4 }}
+        */}}
+        airGapped: {{ $envAll.Values.air_gapped }}
+        nodeTaints: {{ mergeOverwrite (deepCopy ($envAll.Values.rke2.nodeTaints | default dict )) (deepCopy ($machine_deployment_def.nodeTaints | default dict)) (deepCopy (tuple $envAll "nodeTaints" $machine_deployment_def.node_class | include "get_node_class_argument" | fromYaml)) | toYaml | nindent 10 }}
+        kubelet:
+          extraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) (dict "config" "/var/lib/rancher/rke2/server/kubelet-configuration-file.yaml") (deepCopy $machine_deployment_def.kubelet_extra_args) (deepCopy (tuple $envAll "kubelet_extra_args" $machine_deployment_def.node_class | include "get_node_class_argument" | fromYaml)) | include "quote-dict-values" | nindent 12 }}
+
+        {{- if $envAll.Values.ntp }}
+        ntp: {{ $envAll.Values.ntp | toYaml | nindent 10 }}
+        {{- end }}
       preRKE2Commands:
-        {{ $base_merged_infra.preRKE2Commands | toYaml | nindent 8 }}
-    {{- if $md_additional_commands.pre_bootstrap_commands }}
-        {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 8 }}
-    {{- end }}
-      files: {{ concat $base.files $infra.files | toYaml | nindent 8 }}
-      {{- $md_rke2_nodeAnnotations := mergeOverwrite (deepCopy $envAll.Values.rke2.nodeAnnotations) (deepCopy ($machine_rke2_specs.nodeAnnotations | default dict)) $node_class_nodeAnnotations }}
+        - | {{ tuple $envAll $machine_deployment_def.node_class | include "get_node_class_grub_command" | nindent 10 }}
+        - | {{ include "kernel-inotify-limits" $envAll | nindent 10 }}
+        {{- if $envAll.Values.proxies.http_proxy }}
+        - export HTTP_PROXY={{ $envAll.Values.proxies.http_proxy }}
+        - export HTTPS_PROXY={{ $envAll.Values.proxies.https_proxy }}
+        - export NO_PROXY={{ $envAll.Values.proxies.no_proxy }}
+        {{- end }}
+        {{- include "rke2-alias-commands" (tuple "md") | nindent 8 }}
+        {{/*
+        Verify if the local binaries are the same version as the requested one
+        */}}
+        - | {{- include "check-rke2-version" $envAll | nindent 10 }}
+        {{- if $md_additional_commands.pre_bootstrap_commands }}
+          {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 8 }}
+        {{- end }}
+      files:
+      {{ $rke2ctfiles := list }}
+      {{ $rke2ctfiles = include "rke2_config_toml" $envAll | append $rke2ctfiles -}}
+      {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") }}
+          {{- $rke2ctfiles = include "registry_mirrors" $envAll | append $rke2ctfiles -}}
+      {{- end }}
+      {{- if $envAll.Values.proxies.http_proxy }}
+          {{- $rke2ctfiles = include "rke2_agent_containerd_proxy" $envAll | append $rke2ctfiles -}}
+      {{- end }}
+      {{- $rke2ctfiles = include "rke2-kubelet-config-file" (tuple $envAll "kubelet_config_file_options" $machine_deployment_def.node_class | include "get_node_class_argument" | fromYaml) | append $rke2ctfiles -}}
+
+      {{- $additional_files := mergeOverwrite (deepCopy $envAll.Values.additional_files) $machine_deployment_def.additional_files }}
+      {{- if $additional_files }}
+          {{- $rke2ctfiles = tuple $envAll $additional_files | include "additional_files" | append $rke2ctfiles -}}
+      {{- end }}
+      {{- if $rke2ctfiles -}}
+        {{- range $rke2ctfiles -}}
+          {{ . | nindent 8 }}
+        {{- end }}
+      {{- else }}
+        []
+      {{- end }}
+      {{- $md_rke2_nodeAnnotations := mergeOverwrite (deepCopy $envAll.Values.rke2.nodeAnnotations) (deepCopy ($machine_deployment_def.rke2.nodeAnnotations | default dict)) $node_class_nodeAnnotations }}
       postRKE2Commands:
-        {{ $base_merged_infra.postRKE2Commands | toYaml | nindent 8 }}
-    {{- if $md_additional_commands.post_bootstrap_commands }}
-        {{ $md_additional_commands.post_bootstrap_commands | toYaml | nindent 8 }}
-    {{- end }}
-    {{/* workaround for the fact that CABPR v0.2.0 RKE2ConfigTemplate.spec.template.spec.agentConfig.nodeAnnotations does not result in node annotations; see https://gitlab.com/sylva-projects/sylva-core/-/issues/417#note_1668330146 */}}
-    {{- if $md_rke2_nodeAnnotations -}}
-      {{ range $node_annotation_key, $node_annotation_value := $md_rke2_nodeAnnotations }}
+        - set -e
+        {{- if $envAll.Values.enable_longhorn }}
+        - | {{ tuple $machine_deployment_def.infra_provider "cabpr" "md" | include "shell-longhorn-node-metadata" | nindent 10 }}
+        {{- end }}
+        {{- if $md_additional_commands.post_bootstrap_commands }}
+          {{ $md_additional_commands.post_bootstrap_commands | toYaml | nindent 8 }}
+        {{- end }}
+      {{/* workaround for the fact that CABPR v0.2.0 RKE2ConfigTemplate.spec.template.spec.agentConfig.nodeAnnotations does not result in node annotations; see https://gitlab.com/sylva-projects/sylva-core/-/issues/417#note_1668330146 */}}
+      {{- if $md_rke2_nodeAnnotations -}}
+        {{ range $node_annotation_key, $node_annotation_value := $md_rke2_nodeAnnotations }}
         - /var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig annotate node $(hostname) {{ printf "%s=\"%s\"" $node_annotation_key $node_annotation_value }}
-      {{- end -}}
-    {{- end }}
+        {{- end -}}
+      {{- end }}
+
 {{- end }}
+
+{{- define "cabpr-post-configtemplate-resource-hook" -}}
+  {{- $_ := set .spec.template.spec.agentConfig.kubelet "extraArgs" (. | dig "spec" "template" "spec" "agentConfig" "kubelet" "extraArgs" dict | include "transform_dict_to_list" | fromYamlArray) -}}
+  {{- $_ := set .spec.template.spec.agentConfig "nodeLabels" (. | dig "spec" "template" "spec" "agentConfig" "nodeLabels" dict | include "transform_dict_to_list" | fromYamlArray) -}}
+  {{- $_ := set .spec.template.spec.agentConfig "nodeTaints" (. | dig "spec" "template" "spec" "agentConfig" "nodeTaints" dict | include "transform_dict_to_list" | fromYamlArray) -}}
+{{- end -}}

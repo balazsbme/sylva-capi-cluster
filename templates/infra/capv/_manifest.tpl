@@ -3,15 +3,14 @@ machine-template-kind: VSphereMachineTemplate
 machine-template-spec: VSphereMachineTemplateSpec-CP
 cluster-kind: VSphereCluster
 infra-x-cluster-resource: vsphere-cluster-spec
+controlplane-resource: {{ printf "capv-%s-controlplane-resource-hook" .bootstrap_provider }}
 {{- end -}}
 
 {{- define "capv-machinedeployment-infra-provider" -}}
 machine-deployment-def: "capv-machine-deployment-def-overwrite"
 machine-template-kind: VSphereMachineTemplate
 machine-template-spec: VSphereMachineTemplateSpec-MD
-{{- if eq .bootstrap_provider "cabpk" }} {{/* TODO : temporary waiting other implementations */}}
 configtemplate-resource: {{ printf "capv-%s-configtemplate-resource-hook" .bootstrap_provider }}
-{{- end }}
 cluster-kind: VSphereCluster
 cluster-spec: vsphere-cluster-overwrite
 {{- end -}}

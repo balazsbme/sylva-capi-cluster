@@ -4,17 +4,13 @@ machinetemplate-kind: DockerMachineTemplate
 machinetemplate-resource: DockerMachineTemplateResource-CP-hook
 cluster-kind: DockerCluster
 x-cluster-resource: docker-cluster-resource-hook
-{{- if eq .bootstrap_provider "cabpk" }} {{/* TODO : temporary waiting other implementations */}}
 controlplane-resource: {{ printf "capd-%s-controlplane-resource-hook" .bootstrap_provider }}
-{{- end }}
 {{- end -}}
 
 {{- define "capd-machinedeployment-infra-provider" -}}
 machinetemplate-kind: DockerMachineTemplate
 machinetemplate-resource: DockerMachineTemplateResource-MD-hook
-{{- if eq .bootstrap_provider "cabpk" }} {{/* TODO : temporary waiting other implementations */}}
 configtemplate-resource: {{ printf "capd-%s-configtemplate-resource-hook" .bootstrap_provider }}
-{{- end }}
 machinedeployment-resource: capd-machinedeployment-resource
 cluster-kind: DockerCluster
 x-cluster-resource: docker-cluster-resource-hook

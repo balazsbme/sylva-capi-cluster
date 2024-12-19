@@ -104,6 +104,10 @@ bootstrap:
       {{- if $hook -}}
         {{- tuple $configtemplate_resource (tuple $envAll $machinedeployment_def | include $hook | fromYaml) | include "power-merge" -}}
       {{- end }}
+      {{- $hook := $provider_config.bootstrap | dig "post-configtemplate-resource" nil -}}
+      {{- if $hook -}}
+        {{- $_ := $configtemplate_resource | include $hook -}}
+      {{- end }}
 
       {{- $_ := set $configtemplate_resource.metadata "name" (printf "%s-%s-%s" $envAll.Values.name $machine_deployment_name ($configtemplate_resource | dig "spec" "template" "spec" dict | toYaml | sha1sum | trunc 10)) }}
       {{- $_ := set $machinedeployment_def "configtemplate_resource_name" $configtemplate_resource.metadata.name -}}
