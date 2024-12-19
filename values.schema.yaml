@@ -988,6 +988,9 @@ required:
 
 properties:
 
+  redirectConsole:
+    type: boolean
+
   sylva-library:
     type: object
 

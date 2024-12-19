@@ -47,6 +47,25 @@ Create the RKE2 containerd config .toml file
 {{- end }}
 
 {{/*
+Create the conf files to send the logs to serial console ttyS0
+*/}}
+{{- define "redirectConsole_to_ttyS0" -}}
+- path: /etc/systemd/journald.conf
+  owner: root:root
+  permissions: "0644"
+  content: |
+    [Journal]
+    ForwardToConsole=yes
+    TTYPath=/dev/ttyS0
+
+- path: /etc/rsyslog.d/serial-console.conf
+  owner: root:root
+  permissions: "0644"
+  content: |
+    *.info;mail.none;authpriv.none;cron.none  /dev/ttyS0
+{{- end }}
+
+{{/*
 Create the Kubernetes manifest for kubeadm VIP .yaml file
 */}}
 {{- define "kubernetes_kubeadm_vip" -}}

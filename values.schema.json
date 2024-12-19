@@ -1357,6 +1357,9 @@
     "cluster_pods_cidrs"
   ],
   "properties": {
+    "redirectConsole": {
+      "type": "boolean"
+    },
     "sylva-library": {
       "type": "object"
     },

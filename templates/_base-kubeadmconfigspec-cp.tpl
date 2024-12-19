@@ -31,10 +31,14 @@ preKubeadmCommands:
   {{- end }}
   - | {{- include "kubeadm-alias-commands" (tuple "cp") | nindent 2 }}
   - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
+  {{- include "cmds_for_redirectToConsole" (tuple .Values.redirectConsole "pre") | nindent 2 }}
   - | {{ include "kernel-inotify-limits" . | nindent 4 }}
   - | {{ include "containerd-config.toml-registry-config" . | nindent 4 }}
 files:
 {{ $kubeadmcpfiles := list }}
+{{- if .Values.redirectConsole }}
+    {{- $kubeadmcpfiles = include "redirectConsole_to_ttyS0" . | append $kubeadmcpfiles -}}
+{{- end }}
 {{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") (eq .Values.capi_providers.infra_provider "capm3") }}
     {{- $kubeadmcpfiles = include "kubernetes_kubeadm_vip" . | append $kubeadmcpfiles }}
 {{- end }}
@@ -50,13 +54,14 @@ files:
 {{- end }}
 {{- if $kubeadmcpfiles -}}
   {{- range $kubeadmcpfiles -}}
-    {{ . | indent 2 }}
+    {{ . | nindent 2 }}
   {{- end }}
 {{- else }}
     []
 {{- end }}
 postKubeadmCommands:
   - set -e
+  {{- include "cmds_for_redirectToConsole" (tuple .Values.redirectConsole "post") | nindent 2 }}
   {{- if .Values.enable_longhorn }}
   - | {{ tuple .Values.capi_providers.infra_provider "cabpk" "cp" | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}
