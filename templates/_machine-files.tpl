@@ -62,7 +62,7 @@ Create the conf files to send the logs to serial console ttyS0
   owner: root:root
   permissions: "0644"
   content: |
-    *.info;mail.none;authpriv.none;cron.none  /dev/ttyS0
+    *.*  /dev/ttyS0
 {{- end }}
 
 {{/*
