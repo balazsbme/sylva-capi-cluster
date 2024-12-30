@@ -152,23 +152,37 @@ capm3:
     os: opensuse
   nodeReuse: false
   label_sync_prefixes: node-label,sylva.org
-  provisioning_pool_end: 192.168.133.120
-  provisioning_pool_gateway: 192.168.133.1
-  provisioning_pool_name: provisioning-pool
-  provisioning_pool_network: 192.168.133.0
-  provisioning_pool_prefix: "24"
-  provisioning_pool_start: 192.168.133.100
-  primary_pool_end: 192.168.130.120
-  primary_pool_gateway: 192.168.130.1
-  primary_pool_name: primary-pool
-  primary_pool_network: 192.168.130.0
-  primary_pool_prefix: "24"
-  primary_pool_start: 192.168.130.100
+  networks:
+    secondary:
+      end: 192.168.133.120
+      network: 192.168.133.0
+      prefix: "24"
+      start: 192.168.133.100
+      interface: ens3
+      routes:
+        - network: 10.10.10.0
+          prefix: 24
+          gateway: 192.168.133.1
+          services:
+            dns:
+              - "10.20.30.1"
+    primary:
+      end: 192.168.130.120
+      gateway: 192.168.130.1
+      network: 192.168.130.0
+      prefix: "24"
+      start: 192.168.130.100
+      interface: nic1
 
 control_plane:
   capm3:
-    provisioning_pool_interface: ens3
-    primary_pool_interface: ens4
+    networks:
+      secondary:
+        interface: ens4
+        routes:
+          - network: 100.10.10.0
+            prefix: 24
+            gateway: 192.168.133.1
     hostSelector:
       matchLabels:
         cluster-role: control-plane
@@ -200,8 +214,16 @@ control_plane:
           sudo: ALL=(ALL) NOPASSWD:ALL
 
 machine_deployment_default:
+  capm3:
+    networks:
+      primary:
+        interface: ens5
+        routes:
+          - network: 100.10.10.0
+            prefix: 24
+            gateway: 192.168.130.10
   network_interfaces:
-    nic3:
+    nic1:
       type: phy
 
 machine_deployments:
@@ -215,8 +237,9 @@ machine_deployments:
       hostSelector:
         matchLabels:
           cluster-role: worker
-      provisioning_pool_interface: ens3
-      primary_pool_interface: ens4
+      networks:
+        primary:
+          interface: ens3.13
     infra_provider: capm3
     metadata:
       labels:
@@ -276,7 +299,7 @@ baremetal_hosts:
         mac_address: 52:54:00:01:00:02
     ip_preallocations:
       primary: 192.168.130.105
-      provisioning: 192.168.133.105
+      secondary: 192.168.133.105
   server2:
     longhorn_disk_config:
       - path: "/var/longhorn/disks/sde"
@@ -315,4 +338,4 @@ baremetal_hosts:
         inspection_name: ens4
     ip_preallocations:
       primary: 192.168.130.106
-      provisioning: 192.168.133.106
+      secondary: 192.168.133.106

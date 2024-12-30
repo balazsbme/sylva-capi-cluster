@@ -67,7 +67,7 @@ return: |
      {{- $machine_bond_vlan_dict := dict "id" $vland_id  -}}
      {{- $_ := set $machine_bond_vlan_dict "vlanID" $vlan.id -}}
      {{- $_ := set $machine_bond_vlan_dict "vlanLink" $machine_network_interface_name -}}
-     {{- $_ := set $machine_bond_vlan_dict "mtu" $envAll.Values.capm3.network_interfaces.mtu -}}
+     {{- $_ := set $machine_bond_vlan_dict "mtu" (dig "mtu" $envAll.Values.capm3.default_network_settings.mtu $machine_network_interface_def) -}}
      {{- $_ := set $machine_bond_vlan_dict "macAddress" (dict "fromAnnotation" (
             dict "object" "baremetalhost"
                  "annotation" (printf "interface-mac.sylva.org/%s" (first $machine_network_interface_def.interfaces))
@@ -140,7 +140,7 @@ return: |
      {{- $machine_interface_vlan_dict := dict "id" $vland_id  -}}
      {{- $_ := set $machine_interface_vlan_dict "vlanID" $vlan.id -}}
      {{- $_ := set $machine_interface_vlan_dict "vlanLink" $machine_network_interface_name -}}
-     {{- $_ := set $machine_interface_vlan_dict "mtu" $envAll.Values.capm3.network_interfaces.mtu -}}
+     {{- $_ := set $machine_interface_vlan_dict "mtu" (dig "mtu" $envAll.Values.capm3.default_network_settings.mtu $machine_network_interface_def) -}}
      {{- $_ := set $machine_interface_vlan_dict "macAddress" ( dict "fromAnnotation" (
             dict "object" "baremetalhost"
                  "annotation" (printf "interface-mac.sylva.org/%s" $machine_network_interface_name)
@@ -193,3 +193,16 @@ this named template _modifies_ it's first parameters, which will contains the re
     {{- end -}}
   {{- end -}}
 {{- end -}}
+
+{{- define "interpret-gateway" -}}
+  {{- $routes := index . 0 -}}
+  {{- $updated_routes := list -}}
+  {{- range $route := $routes -}}
+    {{- if kindIs "string" $route.gateway -}}
+      {{- $_ := set $route "gateway" (dict "string" $route.gateway) -}}
+    {{- end -}}
+    {{- $updated_routes = append $updated_routes $route -}}
+  {{- end -}}
+{{ $updated_routes | toYaml }}
+{{- end -}}
+  

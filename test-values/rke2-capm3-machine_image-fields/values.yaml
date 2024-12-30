@@ -101,23 +101,30 @@ capm3:
   machine_image_url: http://192.168.130.1/ubuntu-jammy-plain-rke2-1.26.9.raw
   nodeReuse: false
   label_sync_prefixes: node-label,sylva.org
-  provisioning_pool_end: 192.168.133.120
-  provisioning_pool_gateway: 192.168.133.1
-  provisioning_pool_name: provisioning-pool
-  provisioning_pool_network: 192.168.133.0
-  provisioning_pool_prefix: "24"
-  provisioning_pool_start: 192.168.133.100
-  primary_pool_end: 192.168.130.120
-  primary_pool_gateway: 192.168.130.1
-  primary_pool_name: primary-pool
-  primary_pool_network: 192.168.130.0
-  primary_pool_prefix: "24"
-  primary_pool_start: 192.168.130.100
+  networks:
+    primary:
+      end: 192.168.130.120
+      gateway: 192.168.130.1
+      network: 192.168.130.0
+      prefix: "24"
+      start: 192.168.130.100
+      interface: nic1
+    secondary:
+      end: 192.168.133.120
+      network: 192.168.133.0
+      prefix: "24"
+      start: 192.168.133.100
+      interface: ens3
+      routes:
+        - network: 10.10.10.0
+          prefix: 24
+          gateway: 192.168.133.1
+          services:
+            dns:
+              - "10.20.30.1"
 
 control_plane:
   capm3:
-    provisioning_pool_interface: ens3
-    primary_pool_interface: ens4
     hostSelector:
       matchLabels:
         cluster-role: control-plane

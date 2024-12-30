@@ -22,7 +22,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `enable_longhorn` |  | `false` |
 | `cluster_virtual_ip` | address for kube-api (and other services) exposure | `"10.122.22.151"` |
 | `cluster_public_ip` | (optional) when set, the cluster apiServerFixedIP will be set to this address and CAPI will connect to the cluster via this address (typically used with CAPO when a Floating IP is bound to `cluster_virtual_ip`) | `""` |
-| `cluster_primary_interfaces` | list, (only for capm3) will default to [control_plane.capm3.primary_pool_interface] | `[]` |
+| `cluster_primary_interfaces` | list, (only for capm3) will default to [control_plane.capm3.networks.primary.interface] | `[]` |
 | `cluster_api_cert_extra_SANs` | (optional) list of extra subjectAltNames to be added to cluster api endpoint certificate, useful if you want to access the api through a NAT or reverse-proxy | `[]` |
 | `mgmt_cluster_ip` | management cluster external IP | `"11.11.11.11"` |
 | 'metallb_helm_extra_ca_certs' | Additional CA certs to be trusted for pulling metallb helm artifacts (one string in PEM-format, with one or more certificates) | "" |
@@ -69,20 +69,15 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `capv.template_clone_mode` | possible values: "fullClone", "linkedClone" | `"fullClone"` |
 | `capm3.use_os_image_server_service_urls` | boolean conditioning the machine_image_url to http://os-image-server-<image_key>.os-images.svc.cluster.local:8080/<filename>, to be used in [libvirt-metal](https://gitlab.com/sylva-projects/sylva-elements/container-images/libvirt-metal/-/tree/main) management cluster | `false` |
 | `capm3.image_provisioning_host` | hostname/IP on which os-image-server is serving images, defaults to mgmt_cluster_ip value | `"11.11.11.11"` |
-| `capm3.primary_pool_name` |  | `"primary-pool"` |
-| `capm3.primary_pool_network` |  | `"172.20.36.128"` |
-| `capm3.primary_pool_gateway` |  | `"172.20.36.129"` |
-| `capm3.primary_pool_end` |  | `"172.20.36.150"` |
-| `capm3.primary_pool_start` |  | `"172.20.36.140"` |
-| `capm3.primary_pool_prefix` |  | `"26"` |
-| `capm3.primary_pool_interface` |  | `""` |
-| `capm3.provisioning_pool_name` | optional network definition if needed for the provisioning phase in the case when Ironic is not reachable from the primary interface |  |
-| `capm3.provisioning_pool_network` |  |  |
-| `capm3.provisioning_pool_gateway` |  |  |
-| `capm3.provisioning_pool_end` |  |  |
-| `capm3.provisioning_pool_start` |  |  |
-| `capm3.provisioning_pool_prefix` |  |  |
-| `capm3.provisioning_pool_interface` |  |  |
+| `capm3.networks` | definition of networks provisioned in metal3 IPPools |  |
+| `capm3.networks.primary` | primary network definition used to expose the cluster VIP |  |
+| `capm3.networks.primary.network` |  | `"172.20.36.128"` |
+| `capm3.networks.primary.gateway` |  | `"172.20.36.129"` |
+| `capm3.networks.primary.end` |  | `"172.20.36.150"` |
+| `capm3.networks.primary.start` |  | `"172.20.36.140"` |
+| `capm3.networks.primary.prefix` |  | `"26"` |
+| `capm3.networks.primary.interface` |  | `""` |
+| `capm3.networks.primary.routes` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
 | `capm3.dns_servers` | list of IPv4 DNS servers to be used by BM CP & MD nodes | `[1.1.1.1, 8.8.8.8]` |
 | `capm3.os_image_selector` | OS image selector for CAPO CP & MD nodes (dict)<br>see [OS image selection](#os-image-selection) | {} |
 | `capm3.image_key` | key of image used for CAPO CP & MD nodes (string)<br>see [OS image selection](#os-image-selection) |  |
@@ -92,8 +87,6 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `capm3.machine_image_checksum_type` | checksum type for BM CP & MD node image<br>see [OS image selection](#os-image-selection) |  |
 | `capm3.nodeReuse` | boolean conditioning CAPM3 Machine controller to pick the same pool of BMHs' that were released during the upgrade operation, see [Metal3MachineTemplate.spec.nodeReuse](https://github.com/metal3-io/metal3-docs/blob/main/design/cluster-api-provider-metal3/node_reuse.md#node-reuse) | `true` |
 | `capm3.label_sync_prefixes` | comma separated list of label prefixes that should be copied from BareMetalHosts to nodes (see https://github.com/Nordix/metal3-docs/blob/main/design/sync-labels-bmh-to-node.md) | `{}` |
-| `capm3.networkData.provisioning_pool_interface` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
-| `capm3.networkData.primary_pool_interface` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
 | `baremetal_host_default.credentials.username` | BMC inteface username | `""` |
 | `baremetal_host_default.credentials.password` | BMC inteface password | `""` |
 | `baremetal_host_default.bmh_metadata.labels` |  | `{}` |
@@ -176,10 +169,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `control_plane.capm3.machine_image_checksum_type` | checksum type for BM CP node image<br>see [OS image selection](#os-image-selection) |  |
 | `control_plane.capm3.hostSelector.matchLabels.cluster-role` |  | `"control-plane"` |
 | `control_plane.capm3.nodeReuse` | boolean conditioning CAPM3 Machine controller to pick the same pool of CP BMHs' that were released during the upgrade operation, see [Metal3MachineTemplate.spec.nodeReuse](https://github.com/metal3-io/metal3-docs/blob/main/design/cluster-api-provider-metal3/node_reuse.md#node-reuse) | `true` |
-| `control_plane.capm3.networkData.provisioning_pool_interface` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
-| `control_plane.capm3.networkData.primary_pool_interface` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
-| `control_plane.capm3.provisioning_pool_interface` |  | `"bond0"` |
-| `control_plane.capm3.primary_pool_interface` |  | `""` |
+| `control_plane.capm3.networks.primary.interface` |  | `""` |
 | `control_plane.network_interfaces` |  | `{}` |
 | `machine_deployment_default.replicas` | default number of worker nodes for each MachineDeployment | `0` |
 | `machine_deployment_default.metadata.labels` |  | `{}` |
@@ -225,10 +215,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `machine_deployment_default.capm3.machine_image_checksum_type` | checksum type for BM MD node image<br>see [OS image selection](#os-image-selection) |  |
 | `machine_deployment_default.capm3.hostSelector.matchLabels.cluster-role` |  | `"worker"` |
 | `machine_deployment_default.capm3.nodeReuse` | boolean conditioning CAPM3 Machine controller to pick the same pool of MD BMHs' that were released during the upgrade operation, see [Metal3MachineTemplate.spec.nodeReuse](https://github.com/metal3-io/metal3-docs/blob/main/design/cluster-api-provider-metal3/node_reuse.md#node-reuse) | `true` |
-| `machine_deployment_default.capm3.networkData.provisioning_pool_interface` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
-| `machine_deployment_default.capm3.networkData.primary_pool_interface` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
-| `machine_deployment_default.capm3.provisioning_pool_interface` |  | `"bond0"` |
-| `machine_deployment_default.capm3.primary_pool_interface` |  | `""` |
+| `machine_deployment_default.capm3.networks.primary.interface` |  | `""` |
 | `machine_deployment_default.network_interfaces` | set of default values for MachineDeployments network interfaces | `{}` |
 | `machine_deployment_default.machine_deployment_spec` | set of default fields for MachineDeployment.spec | `{}` |
 | `machine_deployments` | set of MachineDeployments | `{}` |
