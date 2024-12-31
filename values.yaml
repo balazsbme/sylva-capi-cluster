@@ -194,8 +194,6 @@ baremetal_host_default:
 #    bmh_metadata:
 #      labels:
 #        cluster-role: control-plane
-#      annotations:
-#        sylvaproject.org/default-longhorn-disks-config: '[ { "path":"/var/longhorn/disks/disk_by-path_pci-0000:18:00.0-scsi-0:3:111:0", "storageReserved":0, "allowScheduling":true, "tags":[ "ssd", "fast" ] }, { "path":"/var/longhorn/disks/sde", "storageReserved":0, "allowScheduling":true, "tags":[ "hdd", "slow" ] } ]'  # additional longhorn disks, will result in mounting each /dev/xxx disk at /var/longhorn/disks/xxx (e.g /var/longhorn/disks/sde, /var/longhorn/disks/disk_by-path_pci-0000:18:00.0-scsi-0:3:111:0)
 #    bmh_spec:
 #      online: true
 #      externallyProvisioned: false
@@ -213,6 +211,19 @@ baremetal_hosts: {}
 #    credentials:
 #      username: admin1
 #      password: admin1
+#    longhorn_disk_config:
+#      - path: "/var/longhorn/disks/disk_by-path_pci-0000:18:00.0-scsi-0:3:111:0"
+#        storageReserved: 0
+#        allowScheduling: true
+#        tags:
+#          - ssd
+#          - fast
+#      - path: "/var/longhorn/disks/sde"
+#        storageReserved: 0
+#        allowScheduling: true
+#        tags:
+#          - hdd
+#          - slow
 #    bmh_metadata:
 #      labels:
 #        snmp-enabled: "true"                           # label used as Kyverno policy selector for computing Prometheus ConfigMap based on BMH annotations
