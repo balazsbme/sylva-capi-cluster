@@ -5,6 +5,7 @@
 {{- $config_template_resource_name := index . 3 -}}
 {{- $machine_deployment_name := index . 4 -}}
 clusterName: {{ $envAll.Values.name }}
+version: {{ $envAll.k8s_version }}
 replicas: {{ $machine_deployment_def.replicas }}
 selector:
   matchLabels:
