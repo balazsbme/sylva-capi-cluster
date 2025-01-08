@@ -139,6 +139,19 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
           pod-security.kubernetes.io/enforce: privileged
           pod-security.kubernetes.io/audit: privileged
           pod-security.kubernetes.io/warn: privileged
+      {{- if .Values.metallb.bgp_lbs.frr.enabled }}
+      ---
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        namespace: metallb-system
+        name: bgpextras
+      data:
+        extras: |
+      {{- range .Values.metallb.bgp_lbs.l3_options.bgp_peers }}
+          route-map {{ .peer_address }}-in permit 20
+      {{- end }}
+      {{- end }}   
       ---
       apiVersion: helm.cattle.io/v1
       kind: HelmChart
@@ -173,7 +186,7 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
               key: node-role.kubernetes.io/control-plane
           speaker:
             frr:
-              enabled: false
+              enabled: {{ .Values.metallb.bgp_lbs.frr.enabled }}
             nodeSelector:
               node-role.kubernetes.io/control-plane: "true"
             tolerations:

@@ -52,6 +52,8 @@ metallb:
             - my-custom-pool # additional IP pools to be advertised to this peer
   
   bgp_lbs: # add your metallb-l3 config if required
+    frr:
+      enabled: true
     l3_options:
       bgp_peers:
         - name: peerName

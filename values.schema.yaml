@@ -1508,6 +1508,12 @@ properties:
         type: object
         additionalProperties: false
         properties:
+          frr:
+            type: object
+            additionalProperties: false
+            properties:
+              enabled:
+                type: boolean
           address_pools: # -------------------------------
             $ref: "#/$defs/metallb_address_pools"
           l3_options: # -------------------------------
