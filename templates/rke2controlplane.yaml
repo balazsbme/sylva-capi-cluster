@@ -28,6 +28,25 @@ metadata:
 spec:
   version: {{ .Values.k8s_version }}
   replicas: {{ ternary "1" .Values.control_plane_replicas (eq .Values.capi_providers.infra_provider "capd") }}
+#  privateRegistriesConfig:
+#    mirrors:
+#      "docker.io":
+#        endpoint:
+#          - https://172.20.136.39/proxy_cache_docker.io
+#    configs:
+#      "https://172.20.136.39:443":
+#        authSecret:
+#          apiVersion: v1
+#          kind: Secret
+#          namespace: sylva-system
+#          name: registry-secret
+#        tls:
+#          tlsConfigsecret:
+#            apiVersion: v1
+#            kind: Secret
+#            namespace: sylva-system
+#            name: registry-secret
+#          insecureSkipVerify: false
   infrastructureRef:
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
     apiVersion: {{ include "getApiVersion" "DockerMachineTemplate" }}

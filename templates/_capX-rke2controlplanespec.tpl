@@ -34,6 +34,8 @@ serverConfig:
     {{- end }}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
+  - 'echo "embedded-registry: true" >> /etc/rancher/rke2/config.yaml'
+  - 'echo -e "mirrors:\n  \"*\":\n" > /etc/rancher/rke2/registries.yaml'
 files: []
   {{/* workaround for the fact that CABPR v0.2.0 RKE2ControlPlane.spec.agentConfig.nodeAnnotations does not result in node annotations for CAPO infra; see https://gitlab.com/sylva-projects/sylva-core/-/issues/417#note_1696524256 */}}
   {{- $cp_rke2_nodeAnnotations := mergeOverwrite (deepCopy .Values.rke2.nodeAnnotations) (.Values.control_plane.rke2.nodeAnnotations | default dict) -}}
