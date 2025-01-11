@@ -669,9 +669,4 @@ Create a script to install the CNI manifests and Metallb
         $kubectl -n kube-system patch helmchart --type merge -p '{"metadata":{"finalizers": [], "annotations":{"helmcharts.helm.cattle.io/unmanaged":""}}}' rke2-calico rke2-calico-crd
         $kubectl -n kube-system delete helmchart.helm.cattle.io rke2-calico
     fi
-    # Check if the cluster-vip was previously deployed without loadBalancerClass and update if necessary
-    if [[ $($kubectl -n kube-system get svc cluster-vip -o jsonpath='{ .spec.loadBalancerClass }') != "sylva.org/metallb-class" ]]; then
-        $kubectl -n kube-system delete service cluster-vip
-        $kubectl apply -f /opt/rke2/sylva-manifests/cluster-vip.yaml
-    fi
 {{- end }}
