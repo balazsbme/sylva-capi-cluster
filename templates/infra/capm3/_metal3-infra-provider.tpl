@@ -2,12 +2,14 @@
 cluster-kind: Metal3Cluster
 machinetemplate-kind: Metal3MachineTemplate
 controlplane:
+  controlplane-def-overlay: capm3-controlplane-def-overlay
   x-cluster-resource-overlay: metal3-cluster-resource-overlay
   additional-resources: capm3-controlplane-additional-resources
   machinetemplate-resource-overlay: Metal3MachineTemplate-resource-CP-overlay
   machinetemplate-name-spec-preprocess: Metal3MachineTemplateSpec-remove-url-hostname
   controlplane-resource-overlay: {{ printf "capm3-%s-controlplane-resource-overlay" .bootstrap_provider }}
 machinedeployment:
+  machinedeployment-def-overlay: capm3-machinedeployment-def-overlay
   additional-resources: capm3-machinedeployment-additional-resources
   machinetemplate-resource-overlay: Metal3MachineTemplate-resource-MD-overlay
   # machinetemplate-name-spec-preprocess: Metal3MachineTemplateSpec-remove-url-hostname
@@ -16,9 +18,25 @@ machinedeployment:
 {{- end -}}
 
 
+{{- define "capm3-controlplane-def-overlay" -}}
+  {{- $envAll := index . 0 -}}
+  {{- $controlplane_def := index . 1 -}}
+
+{{- include "capm3-sylva-longhorn-disks" . -}}
+
+{{- end -}}
+
+{{- define "capm3-machinedeployment-def-overlay" -}}
+  {{- $envAll := index . 0 -}}
+  {{- $machinedeployment_def := index . 1 -}}
+
+{{- include "capm3-sylva-longhorn-disks" . -}}
+
+{{- end -}}
+
 {{- define "capm3-controlplane-additional-resources" -}}
   {{- $envAll := index . 0 -}}
-  {{- $control_plane_def := index . 1 -}}
+  {{- $controlplane_def := index . 1 -}}
 
   {{- include "Metal3DataTemplate-CP" . -}}
 
@@ -32,19 +50,18 @@ machinedeployment:
 
 {{- end -}}
 
-
 {{- define "capm3-machinedeployment-additional-resources" -}}
   {{- $envAll := index . 0 -}}
-  {{- $machine_deployment_def := index . 1 -}}
+  {{- $machinedeployment_def := index . 1 -}}
 
-  {{- tuple $envAll $machine_deployment_def.machinedeployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.capm3.provisioning_pool_interface $machine_deployment_def.capm3.primary_pool_interface $machine_deployment_def.capm3 $machine_deployment_def.labels | include "Metal3DataTemplate-MD" -}}
+  {{- tuple $envAll $machinedeployment_def.machinedeployment_name $machinedeployment_def.network_interfaces $machinedeployment_def.capm3.provisioning_pool_interface $machinedeployment_def.capm3.primary_pool_interface $machinedeployment_def.capm3 $machinedeployment_def.labels | include "Metal3DataTemplate-MD" -}}
 
 {{- end -}}
 
 
 {{- define "capm3-machinedeployment-resource-overlay" -}}
   {{- $envAll := first . -}}
-  {{- $machine_deployment_def := index . 1 -}}
+  {{- $machinedeployment_def := index . 1 -}}
 
 # TODO: check if CAPV could use MachineDeployment.spec.template.spec.failureDomain equal to VSphereDeploymentZone.infrastructure.cluster.x-k8s.io name
 # since VSphereMachine does support it

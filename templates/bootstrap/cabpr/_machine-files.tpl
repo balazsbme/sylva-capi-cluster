@@ -1,25 +1,4 @@
 {{/*
-Create the registry hosts .toml file
-*/}}
-{{- define "registry_mirrors" -}}
-{{- $registryMirrors := get .Values "registry_mirrors" | default dict -}}
-{{- $defaultSettings := get $registryMirrors "default_settings" | default dict -}}
-{{- range $registry, $mirrors := get $registryMirrors "hosts_config" | default dict }}
-- path: /etc/containerd/registry.d/{{ $registry }}/hosts.toml
-  owner: root
-  permissions: "0644"
-  content: |
-    server = "https://{{ $registry }}"
-    {{- range $_, $config := $mirrors }}
-    [host."{{ $config.mirror_url }}"]
-    {{- range $setting,$value := mergeOverwrite (deepCopy $defaultSettings) (get $config "registry_settings" | default dict) }}
-      {{ $setting }} = {{ $value | toJson }}
-{{- end }}
-{{- end }}
-{{- end }}
-{{ end }}
-
-{{/*
 Create the RKE2 containerd config .toml file
 */}}
 {{- define "rke2_config_toml" -}}
@@ -31,95 +10,6 @@ Create the RKE2 containerd config .toml file
   # adapted to use /etc/containerd/registry.d directory for registry configuration (to be consistent with kubeadm)
   content: |
 {{ .Files.Get "files/rke2.config.toml" | b64enc | indent 4 }}
-{{- end }}
-
-{{/*
-Create the Kubernetes manifest for kubeadm VIP .yaml file
-*/}}
-{{- define "kubernetes_kubeadm_vip" -}}
-- path: /etc/kubernetes/manifests/kube-vip.yaml
-  owner: root:root
-  permissions: "0644"
-  content: |
-    apiVersion: v1
-    kind: Pod
-    metadata:
-      creationTimestamp: null
-      name: kube-vip
-      namespace: kube-system
-    spec:
-      containers:
-      - args:
-        - manager
-        env:
-        - name: svc_enable
-          value: "true"
-        - name: svc_election
-          value: "false"
-        - name: svc_leasename
-          value: "plndr-cp-lock"
-        - name: vip_leasename
-          value: "plndr-cp-lock"
-        - name: vip_arp
-          value: "true"
-        - name: port
-          value: "6443"
-        - name: vip_cidr
-          value: "32"
-        - name: cp_enable
-          value: "true"
-        - name: cp_namespace
-          value: kube-system
-        - name: vip_ddns
-          value: "false"
-        - name: vip_leaderelection
-          value: "true"
-        - name: vip_leaseduration
-          value: "5"
-        - name: vip_renewdeadline
-          value: "3"
-        - name: vip_retryperiod
-          value: "1"
-        - name: address
-          value: {{ .Values.cluster_virtual_ip }}
-        {{- if .Values.kube_vip.bgp_lbs }}
-        - name: bgp_enable
-          value: "true"
-        {{- range $key, $value := .Values.kube_vip.bgp_lbs }}
-        - name: {{ $key }}
-          value: {{ $value }}
-        {{- end }}
-        {{- end }}
-        - name: prometheus_server
-          value: :2112
-        # Renovate Bot needs additional information to detect the kube-vip version:
-        # renovate: registryUrl=https://ghcr.io image=kube-vip/kube-vip
-        image: {{ .Values.images.kube_vip.repository }}:{{ .Values.images.kube_vip.tag }}
-        imagePullPolicy: Always
-        name: kube-vip
-        resources: {}
-        securityContext:
-          capabilities:
-            add:
-            - NET_ADMIN
-            - NET_RAW
-        volumeMounts:
-        - mountPath: /etc/kubernetes/admin.conf
-          name: kubeconfig
-        - mountPath: /etc/hosts
-          name: etchosts
-      hostNetwork: true
-      volumes:
-      - hostPath:
-          path: {{ (include "k8s-version-match" (tuple ">=1.29.0" .Values.k8s_version) | eq "true") | ternary "/etc/kubernetes/kube-vip.admin.conf" "/etc/kubernetes/admin.conf" }}
-        name: kubeconfig
-      - hostPath:
-          path: /etc/kube-vip.hosts
-        name: etchosts
-- path: /etc/kube-vip.hosts
-  owner: "root:root"
-  permissions: "0644"
-  content: 127.0.0.1 localhost kubernetes
 {{- end }}
 
 {{/*
@@ -389,20 +279,6 @@ Create a service file to enable access to API service
 {{- end }}
 
 {{/*
-Create the containerd proxy.conf file
-*/}}
-{{- define "containerd_proxy_conf" }}
-- path: /etc/systemd/system/containerd.service.d/proxy.conf
-  owner: root
-  permissions: "0644"
-  content: |
-    [Service]
-    Environment="HTTP_PROXY={{ .Values.proxies.http_proxy }}"
-    Environment="HTTPS_PROXY={{ .Values.proxies.https_proxy }}"
-    Environment="NO_PROXY={{ .Values.proxies.no_proxy }}"
-{{- end }}
-
-{{/*
 Create the RKE2-server containerd proxy settings file
 */}}
 {{- define "rke2_server_containerd_proxy" }}
@@ -511,58 +387,6 @@ Configure rke2-kubelet-config-file
     {{ . | toYaml | nindent 4 }}
     {{ end }}
 {{- end }}
-
-
-{{/*
-Create the machine files defined from external files through chart values .additional_files
-*/}}
-{{- define "additional_files" -}}
-{{- $envAll := index . 0 -}}
-{{- $additional_files := index . 1 -}}
-{{- range $file, $file_specs := $additional_files }}
-- owner: {{ $file_specs.owner }}
-  permissions: {{ $file_specs.permissions | quote }}
-  {{- if $file_specs.path }}
-  path: {{ $file_specs.path }}
-  {{- else }}
-  path: {{ $file }}
-  {{- end }}
-  {{- if $file_specs.content }}
-    {{- if $file_specs.encoding }}
-  encoding: {{ $file_specs.encoding }}
-  content: |
-{{ $file_specs.content | indent 4 }}
-    {{- else }}
-      {{/*********** protect $file_specs.content from unwanted evaluation
-      Helm supports only Base64 & Base32 encoding, https://helm.sh/docs/chart_template_guide/function_list/#encoding-functions
-      out of which CABPK & CABPR only support base64 */}}
-  encoding: base64
-  content: |
-{{ $file_specs.content | b64enc | indent 4 }}
-    {{- end }}
-  {{- else if $file_specs.content_file }}
-    {{- if not ($envAll.Files.Glob ($file_specs.content_file | clean)) }}
-      {{- fail (printf "no such file exists: %s" $file_specs.content_file) -}}
-    {{- end }}
-    {{- if $file_specs.encoding }}
-  encoding: {{ $file_specs.encoding }}
-  content: |
-{{ $envAll.Files.Get $file_specs.content_file | indent 4 }}
-    {{- else }}
-      {{/*********** protect $file_specs.content_file contents from unwanted evaluation
-      Helm supports only Base64 & Base32 encoding, https://helm.sh/docs/chart_template_guide/function_list/#encoding-functions
-      out of which CABPK & CABPR only support base64 */}}
-  encoding: base64
-  content: |
-{{ $envAll.Files.Get $file_specs.content_file | b64enc | indent 4 }}
-    {{- end }}
-  {{- else if $file_specs.content_k8s_secret }}
-  contentFrom:
-    secret: {{ $file_specs.content_k8s_secret | toJson }}
-  {{- end }}
-{{- end }}
-{{ end }}
-
 
 {{/*
 Create the kubernetes audit policy file defined from  policy rules defines in user values

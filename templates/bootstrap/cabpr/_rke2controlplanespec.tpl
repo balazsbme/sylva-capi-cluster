@@ -110,7 +110,8 @@ spec:
     - set -e
     - timeout 900 /opt/rke2/sylva-manifests/manifests-install.sh
     {{- if $envAll.Values.enable_longhorn }}
-    - | {{ tuple $envAll.Values.capi_providers.infra_provider "cabpr" "cp" | include "shell-longhorn-node-metadata" | nindent 6 }}
+      {{- $kubectl_command := "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml" }}
+    - | {{ tuple $control_plane_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 6 }}
     {{- end }}
   {{- if $cp_additional_commands.post_bootstrap_commands }}
     {{ $cp_additional_commands.post_bootstrap_commands | toYaml | nindent 4 }}

@@ -76,7 +76,8 @@ spec:
     postKubeadmCommands:
       - set -e
       {{- if $envAll.Values.enable_longhorn }}
-      - | {{ tuple $envAll.Values.capi_providers.infra_provider "cabpk" "cp" | include "shell-longhorn-node-metadata" | nindent 8 }}
+        {{- $kubectl_command := "kubectl --kubeconfig /etc/kubernetes/admin.conf" }}
+      - | {{ tuple $controlplane_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 8 }}
       {{- end }}
     {{- if $controlplane_def.additional_commands.post_bootstrap_commands }}
       {{- $controlplane_def.additional_commands.post_bootstrap_commands | toYaml | nindent 6 }}

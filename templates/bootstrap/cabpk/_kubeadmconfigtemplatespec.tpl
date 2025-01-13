@@ -44,6 +44,7 @@ spec:
       postKubeadmCommands:
         - set -e
         {{- if $envAll.Values.enable_longhorn }}
-        - | {{ tuple $machine_infra_provider "cabpk" "md" | include "shell-longhorn-node-metadata" | nindent 10 }}
+          {{- $kubectl_command := "kubectl --kubeconfig /etc/kubernetes/kubelet.conf" }}
+        - | {{ tuple $machine_deployment_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 10 }}
         {{- end }}
 {{- end }}

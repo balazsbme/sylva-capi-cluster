@@ -75,7 +75,8 @@ spec:
       postRKE2Commands:
         - set -e
         {{- if $envAll.Values.enable_longhorn }}
-        - | {{ tuple $machine_deployment_def.infra_provider "cabpr" "md" | include "shell-longhorn-node-metadata" | nindent 10 }}
+          {{- $kubectl_command := "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig" }}
+        - | {{ tuple $machine_deployment_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 10 }}
         {{- end }}
         {{- if $md_additional_commands.post_bootstrap_commands }}
           {{ $md_additional_commands.post_bootstrap_commands | toYaml | nindent 8 }}

@@ -60,7 +60,6 @@ metadata:
   namespace: {{ $envAll.Release.Namespace }}
   labels:
     role: control-plane
-{{/* $controlplane_def.labels | toYaml | indent 4 */}} #TODO ?
   annotations:
     "helm.sh/resource-policy": keep
 spec:
@@ -80,8 +79,6 @@ kind: {{ $controlplane_def.controlplane_resource_kind }}
 metadata:
   name: {{ $controlplane_def.controlplane_resource_name }}
   namespace: {{ $envAll.Release.Namespace }}
-  #labels:
-{{/* $controlplane_def.labels | toYaml | indent 4 */}} #TODO ?
 {{- if $envAll.Values.prevent_deletion }}
   annotations:
     "helm.sh/resource-policy": keep

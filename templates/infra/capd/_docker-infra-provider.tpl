@@ -7,6 +7,7 @@ controlplane:
   x-cluster-resource-overlay: DockerCluster-resource-overlay
   controlplane-resource-overlay: {{ printf "capd-%s-controlplane-resource-overlay" .bootstrap_provider }}
 machinedeployment:
+  machinedeployment-def-overlay: capd-machinedeployment-def-overlay
   machinetemplate-resource-overlay: DockerMachineTemplate-resource-MD-overlay
   configtemplate-resource-overlay: {{ printf "capd-%s-configtemplate-resource-overlay" .bootstrap_provider }}
   machinedeployment-resource-overlay: capd-machinedeployment-resource-overlay
@@ -15,9 +16,19 @@ machinedeployment:
 
 {{- define "capd-controlplane-def-overlay" -}}
   {{- $envAll := first . -}}
-  {{- $control_plane_def := index . 1 -}}
+  {{- $controlplane_def := index . 1 -}}
 
 control_plane_replicas: 1
+{{- include "capd-sylva-longhorn-disks" . -}}
+
+{{- end -}}
+
+
+{{- define "capd-machinedeployment-def-overlay" -}}
+  {{- $envAll := first . -}}
+  {{- $machinedeployment_def := index . 1 -}}
+
+{{- include "capd-sylva-longhorn-disks" . -}}
 
 {{- end -}}
 
@@ -35,7 +46,7 @@ control_plane_replicas: 1
 
 {{- define "DockerCluster-resource-overlay" -}}
   {{- $envAll := index . 0 -}}
-  {{- $control_plane_def := index . 1 -}}
+  {{- $controlplane_def := index . 1 -}}
 
   {{- if eq $envAll.Values.capi_providers.bootstrap_provider "cabpr" }}
 spec:

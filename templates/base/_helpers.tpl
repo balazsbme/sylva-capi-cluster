@@ -1,4 +1,270 @@
 {{/*
+Expand the name of the chart.
+*/}}
+{{- define "sylva-capi-cluster.name" -}}
+{{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{/*
+Create a default fully qualified app name.
+We truncate at 63 chars because some Kubernetes name fields are limited to this (by the DNS naming spec).
+If release name contains chart name it will be used as a full name.
+*/}}
+{{- define "sylva-capi-cluster.fullname" -}}
+{{- if .Values.fullnameOverride }}
+{{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
+{{- else }}
+{{- $name := default .Chart.Name .Values.nameOverride }}
+{{- if contains $name .Release.Name }}
+{{- .Release.Name | trunc 63 | trimSuffix "-" }}
+{{- else }}
+{{- printf "%s-%s" .Release.Name $name | trunc 63 | trimSuffix "-" }}
+{{- end }}
+{{- end }}
+{{- end }}
+
+{{/*
+Create chart name and version as used by the chart label.
+*/}}
+{{- define "sylva-capi-cluster.chart" -}}
+{{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{/*
+Common labels
+*/}}
+{{- define "sylva-capi-cluster.labels" -}}
+helm.sh/chart: {{ include "sylva-capi-cluster.chart" . }}
+{{ include "sylva-capi-cluster.selectorLabels" . }}
+{{- if .Chart.AppVersion }}
+app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+{{- end }}
+app.kubernetes.io/managed-by: {{ .Release.Service }}
+{{- end }}
+
+{{/*
+Selector labels
+*/}}
+{{- define "sylva-capi-cluster.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "sylva-capi-cluster.name" . }}
+app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end }}
+
+{{/*
+Kernel inotify limits for node
+*/}}
+{{- define "kernel-inotify-limits" -}}
+echo "fs.inotify.max_user_watches = 1048576" >> /etc/sysctl.conf
+echo "fs.inotify.max_user_instances = 1024" >> /etc/sysctl.conf
+sysctl --system
+{{- end }}
+
+{{- define "shell-longhorn-mounts" -}}
+# handle longhorn disk mounts defined via Metal3DataTemplate based on BareMetalHost annotations
+sylva_longhorn_disks_base64e="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"
+sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
+
+if [ -n "$sylva_longhorn_disks" ] ; then
+  echo "processing Longhorn disk mounts defined by sylvaproject.org/default-longhorn-disks-config BMH annotation"
+  disk_mount_paths=$(echo "$sylva_longhorn_disks" | jq -r '.[].path')
+  for mnt in $disk_mount_paths; do
+    disk=$(echo "$mnt" | awk -F"/var/longhorn/disks/" '{print $2}' | tr _ /)
+    dev=/dev/$disk
+    echo "longhorn disk $dev -> $mnt"
+
+    # partition disk if not already partitioned
+    if [ -z "$(lsblk "$dev" -o FSTYPE -n)" ]; then
+      mkfs.ext4 $dev
+    else
+      echo "$dev is not empty:"
+      lsblk "$dev"
+    fi
+
+    mkdir -p $mnt
+    echo "$dev $mnt ext4 defaults 0 0" >> /etc/fstab
+    mount --target $mnt
+  done
+fi
+{{- end -}}
+
+{{/*
+
+"control-plane-rollout-strategy" Named template
+
+Produces (kubeadmcontrolplane|rke2controlplane).spec.rolloutStrategy
+
+*/}}
+{{- define "control-plane-rollout-strategy" -}}
+{{- $rolloutStrategy := .Values.control_plane.rolloutStrategy | default dict -}}
+{{/* for baremetal, we default maxSurge to 0, to have out-of-the-box support for rolling update without spare hardware */}}
+{{/* (we don't do this if control_plane_replicas is 1, it would not make sense) */}}
+{{- if (and (not $rolloutStrategy) (.Values.capi_providers.infra_provider | eq "capm3") (not (.Values.control_plane_replicas | int | eq 1))) -}}
+  {{- $rolloutStrategy = dict "type" "RollingUpdate" "rollingUpdate" (dict "maxSurge" 0) -}}
+{{- end -}}
+{{- if .Values.capi_providers.bootstrap_provider | eq "cabpr" -}}
+{{/* RKE2ControlPlane.spec.rolloutStrategy.type field is required in --api-version=controlplane.cluster.x-k8s.io/v1beta1, as it has no default value. */}}
+rolloutStrategy: {{ $rolloutStrategy | default (dict "type" "RollingUpdate") | toYaml | nindent 2 -}}
+{{- else -}}
+{{/* KubeadmControlPlane.spec.rolloutStrategy field is not required in --api-version=controlplane.cluster.x-k8s.io/v1beta1 */}}
+  {{- if $rolloutStrategy }}
+rolloutStrategy: {{ $rolloutStrategy | toYaml | nindent 2 -}}
+  {{- end -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
+transform_dict_to_list: Transform a dict (key: values )in a list of item (key=value)
+
+Use this function, when the target field is a list and you want the values in your helm chart to be a dict.
+This will allow better override of helm chart value and benefit from the functionnality of mergeOverwrite.
+
+Usage:
+
+    $source_list | include "transform_dict_to_list" | fromYamlArray
+
+If dict has key
+
+Values:
+
+    source_list:
+      one: thing
+      two: stuff
+
+Template:
+
+{{- tuple $source_list | include "transform_dict_to_list" | fromYamlArray }}
+
+Result:
+
+    - one=thing
+    - two=stuff
+
+If dict is empty
+
+Values:
+
+    source_list: {}
+
+Template:
+
+{{- tuple $source_list | include "transform_dict_to_list" | fromYamlArray }}
+
+
+*/}}
+
+{{- define "transform_dict_to_list" }}
+{{- $current_list := list -}}
+{{ range $dict_key, $dict_value := . }}
+{{ $current_list = append $current_list (printf "%s=%v" $dict_key $dict_value) }}
+{{ end }}
+
+{{- $current_list | toYaml -}}
+
+{{- end }}
+
+{{/*
+Define the source for the <customized default disks JSON> Longhorn configuration depending on infrastructure provider
+and annotate node with `node.longhorn.io/default-disks-config: <customized default disks JSON>`
+depending on bootstrap provider and role, and label node with `node.longhorn.io/create-default-disk: config`,
+only for Kubeadm bootstrap provider, due to the fact that in RKE2 templates we've got
+
+  cluster:
+    rke2:
+      nodeLabels: {}
+
+    control_plane:
+      rke2:
+        nodeLabels: {}
+
+    machine_deployment_default:
+      rke2:
+        nodeLabels: {}
+
+    machine_deployments:
+      md0:
+        rke2:
+          nodeLabels: {}
+
+available as chart values that could provide different values, so RKE2ControlPlane.spec.agentConfig.nodeAnnotations
+native way of setting node annotations could collide with these cloud-init `kubectl label node $(hostname)` commands
+
+Usage:
+
+    tuple .Values.capi_providers.infra_provider .Values.capi_providers.bootstrap_provider "cp" | include "shell-longhorn-node-metadata"
+
+Result:
+
+    sylva_longhorn_disks_base64e="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"  # only for capm3
+    sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)    # only for capm3
+    kubectl annotate node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"
+    kubectl label node $(hostname) node.longhorn.io/create-default-disk=config  # only for cabpk
+
+Notes:
+- the $sylva_longhorn_disks contents varies depending on the infra_provider, at this time it's only implemented for CAPM3
+
+- for CABPR CP nodes to run `kubectl` during cloud-init (/var/lib/cloud/instance/scripts/runcmd) we use:
+    /var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml annotate node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"
+  and for CABPR MD nodes:
+    /var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig annotate node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"
+
+- for CABPK CP nodes:
+    kubectl --kubeconfig /etc/kubernetes/admin.conf annotate node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"
+    kubectl --kubeconfig /etc/kubernetes/admin.conf label node $(hostname) node.longhorn.io/create-default-disk=config
+  and for CABPK MD nodes:
+    kubectl --kubeconfig /etc/kubernetes/kubelet.conf annotate node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"
+    kubectl --kubeconfig /etc/kubernetes/kubelet.conf label node $(hostname) node.longhorn.io/create-default-disk=config
+
+*/}}
+{{- define "shell-longhorn-node-metadata" -}}
+{{- $controlplane_or_machinedeployment_def := index . 0 -}}
+{{- $kubectl_command := index . 1 -}}
+
+  {{- if (hasKey $controlplane_or_machinedeployment_def "sylva_longhorn_disks") -}}
+    {{- $controlplane_or_machinedeployment_def.sylva_longhorn_disks -}}
+  {{- else }}
+sylva_longhorn_disks="{{ printf "Not implemented for %s, please add storage devices, mount them and annotate node manually" (upper $controlplane_or_machinedeployment_def.infra_provider) }}"
+  {{- end }}
+
+{{/* Wait for nodes prior to annotate them, TODO: we should use "kubectl wait --for=create --timeout 5s" instead, once k8s v1.31 is used or https://github.com/kubernetes/kubernetes/pull/125868 gets backported */}}
+max_wait_secs=300
+start_time=$(date +%s)
+
+while true; do
+  current_time=$(date +%s)
+  if [ `expr $current_time - $start_time` -gt $max_wait_secs ]; then
+    echo "$(date -Iseconds) Waited for node \"$(hostname)\" to exist for $max_wait_secs seconds without luck. Exiting loop to set Longhorn disks label/annotation. Returning with error."
+    exit 1
+  fi
+  echo "$(date -Iseconds) trying to get current Node"
+  if timeout 5s {{ $kubectl_command }} get node $(hostname) --request-timeout "5s" > /dev/null ; then
+    echo "$(date -Iseconds) trying to label local node"
+    if timeout 5s {{ $kubectl_command }} label --overwrite node $(hostname) node.longhorn.io/create-default-disk=config ; then
+      echo "$(date -Iseconds) kubectl label ok"
+    else
+      echo "$(date -Iseconds) kubectl label nok, retrying..."
+      sleep 2
+      continue
+    fi
+
+    echo "$(date -Iseconds) trying to annotate local node"
+    if timeout 5s {{ $kubectl_command }} annotate --overwrite node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks" ; then
+      echo "$(date -Iseconds) kubectl annotate ok"
+    else
+      echo "$(date -Iseconds) kubectl annotate nok, retrying..."
+      sleep 2
+      continue
+    fi
+    break
+  else
+    echo "$(date -Iseconds) failed to list nodes, retrying..."
+    sleep 2
+  fi
+done
+echo "successfully ensured Longhorn disks label and annotation"
+
+{{- end -}}
+
+{{/*
 
 "in-resource-groups"
 
@@ -25,6 +291,36 @@ usage:
   {{/* return an empty string, which will evaluate as false */}}
   {{- end -}}
 {{- end -}}
+
+{{/*
+
+"quote-dict-values"
+
+A Helm template function used to iterate over a dictionary and quote each of its values, before returning it.
+
+usage:
+
+  tuple .Values.kubelet_extra_args | include "quote-dict-values"
+
+*/}}
+
+{{- define "quote-dict-values" -}}
+{{- $args := . | default dict -}}
+{{- $quotedArgs := dict -}}
+{{- range $key, $value := $args }}
+  {{- if or (kindIs "float64" $value) (kindIs "int64" $value) (kindIs "bool" $value) }}
+    {{- $quotedArgs = set $quotedArgs $key (quote $value) }}
+  {{- else if kindIs "string" $value }}
+    {{- $quotedArgs = set $quotedArgs $key $value }}
+  {{- else if kindIs "slice" $value }}
+    {{- $joinedList := join "," $value }}
+    {{- $quotedArgs = set $quotedArgs $key $joinedList }}
+  {{- else }}
+    {{- fail (printf "Type '%s' of the value in key '%s' is not allowed" (typeOf $value) $key) }}
+  {{- end }}
+{{- end }}
+{{- $quotedArgs | toYaml }}
+{{- end }}
 
 
 {{/*

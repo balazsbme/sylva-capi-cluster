@@ -136,18 +136,23 @@ another XCluster of the $machinedeployment_def.infra_provider type (DockerCluste
 on top of the XCluster of the $envAll.Values.capi_providers.infra_provider type, created in templates/cluster.yaml,
 both owned by one common Cluster.cluster.x-k8s.io resource */}}
 {{ if not (eq $machinedeployment_def.infra_provider $envAll.Values.capi_providers.infra_provider) }}
-  {{- $cluster_resource_kind := $provider_config | dig "cluster-kind" nil -}}
-  {{- $cluster_resource_spec_template := $provider_config | dig "cluster-spec" nil -}}
-  {{- if and $cluster_resource_kind $cluster_resource_spec_template -}}
----
-apiVersion: {{ include "getApiVersion" $cluster_resource_kind }}
-kind: {{ $cluster_resource_kind }}
-metadata:
-  name: {{ $envAll.Values.name }}
-  namespace: {{ $envAll.Release.Namespace }}
-  labels: {{ $machinedeployment_def.labels | toYaml | nindent 4 }}
-spec:  {{- tuple $envAll $machine_deployment_name $machinedeployment_def | include $cluster_resource_spec_template | nindent 2 }}
+  {{- $controlplane_def := dict -}}
+  {{- $_ := index $provider_config.infra "cluster-kind" | set $controlplane_def "cluster_resource_kind" -}}
+  {{- $_ := .Values.name | set $controlplane_def "cluster_resource_name" -}}
+
+  {{- $x_cluster_resource := tuple . $controlplane_def | include "XClusterResourceBase" | fromYaml -}}
+  {{- $overlay := $provider_config.infra | dig "controlplane" "x-cluster-resource-overlay" nil -}}
+  {{- if $overlay -}}
+    {{- tuple $x_cluster_resource (tuple . $controlplane_def | include $overlay | fromYaml) | include "power-merge" -}}
   {{- end -}}
+  {{- $overlay := $provider_config.bootstrap | dig "controlplane" "x-cluster-resource-overlay" nil -}}
+  {{- if $overlay -}}
+    {{- tuple $x_cluster_resource (tuple . $controlplane_def | include $overlay | fromYaml) | include "power-merge" -}}
+  {{- end }}
+
+---
+{{ $x_cluster_resource | toYaml }}
+
 {{ end }}
 
 ---

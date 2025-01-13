@@ -16,7 +16,7 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
 {{- define "controlplane" -}}
   {{- $provider_config := include "controlplane-providers" .Values.capi_providers | fromYaml -}}
 
-  {{- $controlplane_def := dict -}}
+  {{- $controlplane_def := deepCopy .Values.capi_providers -}}
   {{- $controlplane_def := mergeOverwrite $controlplane_def .Values.control_plane -}}
   {{- $_ := set $controlplane_def "control_plane_replicas" .Values.control_plane_replicas -}}
 
@@ -24,7 +24,6 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
   {{- $_ := set $controlplane_def "labels" dict -}}
   {{- $_ := mergeOverwrite $controlplane_def.labels (deepCopy ($controlplane_def | dig "metadata" "labels" dict)) -}}
   {{- $_ := mergeOverwrite $controlplane_def.labels (include "sylva-capi-cluster.labels" . | fromYaml) -}}
-
 
   {{- /*********** Merge append the control_plane.additional_commands with additional_commands */ -}}
   {{- $control_plane_additional_commands := deepCopy (.Values.additional_commands | default dict) -}}

@@ -1,7 +1,6 @@
 {{- define "provisioning-ippool" -}}
 ---
 # NOTE: API explained at https://github.com/metal3-io/ip-address-manager/blob/main/docs/api.md#ippool
-# TODO: review templating
 apiVersion: {{ include "getApiVersion" "IPPool" }}
 kind: IPPool
 metadata:

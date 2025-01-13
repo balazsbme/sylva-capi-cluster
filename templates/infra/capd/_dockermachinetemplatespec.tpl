@@ -2,7 +2,6 @@
   {{- $envAll := index . 0 -}}
   {{- $def := index . 1 -}}
 
-# TODO : we should not remove labels. Should we ?
 metadata:
   labels: null
 spec: {{ include "DockerMachineTemplateSpec" . | nindent 2 }}
