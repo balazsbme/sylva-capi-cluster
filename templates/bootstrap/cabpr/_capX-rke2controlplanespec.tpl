@@ -1,4 +1,4 @@
-{{- define "capd-cabpr-controlplane-resource-hook" }}
+{{- define "capd-cabpr-controlplane-resource-overlay" }}
   {{- $envAll := index . 0 -}}
   {{- $control_plane_def := index . 1 -}}
 
@@ -23,7 +23,7 @@ spec:
     - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
 {{- end }}
 
-{{- define "capo-cabpr-controlplane-resource-hook" }}
+{{- define "capo-cabpr-controlplane-resource-overlay" }}
   {{- $envAll := index . 0 -}}
   {{- $control_plane_def := index . 1 -}}
 
@@ -49,7 +49,7 @@ spec:
   {{- end }}
 {{- end }}
 
-{{- define "capv-cabpr-controlplane-resource-hook" }}
+{{- define "capv-cabpr-controlplane-resource-overlay" }}
   {{- $envAll := index . 0 -}}
   {{- $control_plane_def := index . 1 -}}
 
@@ -66,7 +66,7 @@ spec:
     - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
 {{- end }}
 
-{{- define "capm3-cabpr-controlplane-resource-hook" }}
+{{- define "capm3-cabpr-controlplane-resource-overlay" }}
   {{- $envAll := index . 0 -}}
   {{- $control_plane_def := index . 1 -}}
 

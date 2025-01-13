@@ -1,4 +1,4 @@
-{{- define "base-RKE2ControlPlaneSpec" }}
+{{- define "RKE2ControlPlane-resource-overlay" }}
   {{- $envAll := index . 0 -}}
   {{- $control_plane_def := index . 1 -}}
 
@@ -119,7 +119,8 @@ spec:
 
 {{- end }}
 
-{{- define "cabpr-post-controlplane-resource-hook" -}}
+{{/* Convert dict `key: value` to list `key=value` */}}
+{{- define "cabpr-post-controlplane-resource" -}}
   {{- $_ := set .spec.agentConfig.kubelet "extraArgs" (. | dig "spec" "agentConfig" "kubelet" "extraArgs" dict | include "transform_dict_to_list" | fromYamlArray) -}}
   {{- $_ := set .spec.agentConfig "nodeLabels" (. | dig "spec" "agentConfig" "nodeLabels" dict | include "transform_dict_to_list" | fromYamlArray) -}}
   {{- $_ := set .spec.agentConfig "nodeTaints" (. | dig "spec" "agentConfig" "nodeTaints" dict | include "transform_dict_to_list" | fromYamlArray) -}}

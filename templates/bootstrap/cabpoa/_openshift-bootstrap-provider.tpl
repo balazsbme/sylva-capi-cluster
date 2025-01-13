@@ -1,18 +1,17 @@
-{{- define "cabpoa-controlplane-bootstrap-provider" -}}
+{{- define "cabpoa-bootstrap-provider" -}}
 controlplane-kind: AgentControlPlane
-controlplane-resource: AgentControlPlaneResource-hook
-cluster-resource: cabpoa-cluster-resource-hook
-additional-resources: cabpoa-controlplane-additional-resources-hook
-{{- end -}}
-
-{{- define "cabpoa-machinedeployment-bootstrap-provider" -}}
 configtemplate-kind: AgentBootstrapConfigTemplate
-configtemplate-resource: OpenShiftAgentBootstrapConfigTemplateSpec
-machinedeployment-resource: cabpoa-machinedeployment-resource-hook
+controlplane:
+  controlplane-resource-overlay: AgentControlPlane-resource-overlay
+  cluster-resource-overlay: cabpoa-cluster-resource-overlay
+  additional-resources: cabpoa-controlplane-additional-resources
+machinedeployment:
+  machinedeployment-resource-overlay: cabpoa-machinedeployment-resource-overlay
+  configtemplate-resource-overlay: AgentBootstrapConfigTemplate-resource-overlay
 {{- end -}}
 
 
-{{- define "cabpoa-controlplane-additional-resources-hook" -}}
+{{- define "cabpoa-controlplane-additional-resources" -}}
   {{- $envAll := index . 0 -}}
   {{- $control_plane_def := index . 1 -}}
 
@@ -74,14 +73,14 @@ data:
   .dockerconfigjson: {{ $openshiftPullSecret }}
 {{- end -}}
 
-{{- define "cabpoa-cluster-resource-hook" -}}
+{{- define "cabpoa-cluster-resource-overlay" -}}
 spec:
   clusterNetwork:
     serviceDomain: null
 {{- end -}}
 
 
-{{- define "cabpoa-machinedeployment-resource-hook" -}}
+{{- define "cabpoa-machinedeployment-resource-overlay" -}}
   {{- $envAll := index . 0 -}}
   {{- $control_plane_def := index . 1 -}}
 

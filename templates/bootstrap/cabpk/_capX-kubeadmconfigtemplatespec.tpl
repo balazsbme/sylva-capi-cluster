@@ -1,4 +1,4 @@
-{{- define "capd-cabpk-configtemplate-resource-hook" }}
+{{- define "capd-cabpk-configtemplate-resource-overlay" }}
 spec:
   template:
     spec:
@@ -10,7 +10,7 @@ spec:
           name: {{`'{{ ds.meta_data.name }}'`}}
 {{- end }}
 
-{{- define "capo-cabpk-configtemplate-resource-hook" }}
+{{- define "capo-cabpk-configtemplate-resource-overlay" }}
 spec:
   template:
     spec:
@@ -21,7 +21,7 @@ spec:
           name: {{`'{{ ds.meta_data.name }}'`}}
 {{- end }}
 
-{{- define "capv-cabpk-configtemplate-resource-hook" }}
+{{- define "capv-cabpk-configtemplate-resource-overlay" }}
 spec:
   template:
     spec:
@@ -40,7 +40,7 @@ spec:
         - update-ca-certificates
 {{- end }}
 
-{{- define "capm3-cabpk-configtemplate-resource-hook" }}
+{{- define "capm3-cabpk-configtemplate-resource-overlay" }}
   {{- $envAll := index . 0 -}}
   {{- $machine_deployment_def := index . 1 -}}
   
@@ -54,8 +54,8 @@ spec:
           name: {{`'{{ ds.meta_data.name }}'`}}
       (append)preKubeadmCommands:
         - hostname {{`"{{ ds.meta_data.local_hostname }}"`}}
-        - | {{ tuple "false" $envAll.Values.capm3.dns_servers | include "shell-opensuse-dns" | nindent 4 }}
+        - | {{ tuple "false" $envAll.Values.capm3.dns_servers | include "shell-opensuse-dns" | nindent 10 }}
         {{- if $envAll.Values.enable_longhorn }}
-        - | {{ include "shell-longhorn-mounts" $envAll | nindent 4 }}
+        - | {{ include "shell-longhorn-mounts" $envAll | nindent 10 }}
         {{- end }}
 {{- end }}

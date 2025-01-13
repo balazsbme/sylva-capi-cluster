@@ -1,4 +1,4 @@
-{{- define "capd-cabpr-configtemplate-resource-hook" }}
+{{- define "capd-cabpr-configtemplate-resource-overlay" }}
   {{- $envAll := index . 0 -}}
   {{- $machinedeployment_def := index . 1 -}}
 
@@ -9,7 +9,7 @@ spec:
         - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
 {{- end }}
 
-{{- define "capo-cabpr-configtemplate-resource-hook" }}
+{{- define "capo-cabpr-configtemplate-resource-overlay" }}
   {{- $envAll := index . 0 -}}
   {{- $machinedeployment_def := index . 1 -}}
 
@@ -27,7 +27,7 @@ spec:
         - 'echo "node-ip: {{`"{{ ds.ec2_metadata.local_ipv4  }}"`}}" >> /etc/rancher/rke2/config.yaml'
 {{- end }}
 
-{{- define "capv-cabpr-configtemplate-resource-hook" }}
+{{- define "capv-cabpr-configtemplate-resource-overlay" }}
   {{- $envAll := index . 0 -}}
   {{- $machinedeployment_def := index . 1 -}}
 
@@ -44,7 +44,7 @@ spec:
         - sleep 30 # fix to give OS time to become ready, per https://github.com/rancher-sandbox/cluster-api-provider-rke2/blob/main/samples/vmware/rke2configtemplate.yaml
 {{- end }}
 
-{{- define "capm3-cabpr-configtemplate-resource-hook" }}
+{{- define "capm3-cabpr-configtemplate-resource-overlay" }}
   {{- $envAll := index . 0 -}}
   {{- $machinedeployment_def := index . 1 -}}
 

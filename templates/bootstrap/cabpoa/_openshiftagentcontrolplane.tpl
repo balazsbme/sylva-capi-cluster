@@ -1,4 +1,4 @@
-{{- define "AgentControlPlaneResource-hook" -}}
+{{- define "AgentControlPlane-resource-overlay" -}}
   {{- $envAll := index . 0 -}}
   {{- $control_plane_def := index . 1 -}}
 
@@ -43,4 +43,16 @@ spec:
     ingressVIPs:
       - {{ $envAll.Values.openshift.ingressVIP }}
     {{- end }}
+{{- end }}
+
+{{- define "capm3-cabpoa-controlplane-resource-overlay" }}
+  {{- $envAll := index . 0 -}}
+  {{- $control_plane_def := index . 1 -}}
+
+{{- end }}
+
+{{- define "capm3-cabpoa-configtemplate-resource-overlay" }}
+  {{- $envAll := index . 0 -}}
+  {{- $control_plane_def := index . 1 -}}
+
 {{- end }}

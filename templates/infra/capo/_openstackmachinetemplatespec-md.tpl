@@ -75,7 +75,7 @@ return: |
               vnicType: direct
               description: secondary
 */}}
-{{- define "OpenStackMachineTemplateSpec-machinedeployment-hook" -}}
+{{- define "OpenStackMachineTemplate-resource-MD-overlay" -}}
 {{- $envAll := index . 0 -}}
 {{- $machine_deployment_def := index . 1 -}}
 

@@ -1,26 +1,22 @@
-{{- define "capm3-controlplane-infra-provider" -}}
+{{- define "capm3-infra-provider" -}}
 cluster-kind: Metal3Cluster
-x-cluster-resource: metal3-cluster-resource-hook
-additional-resources: capm3-controlplane-additional-resources-hook
 machinetemplate-kind: Metal3MachineTemplate
-machinetemplate-resource: Metal3MachineTemplateResource-controlplane-hook
-machinetemplate-name-prehook: Metal3MachineTemplateSpec-remove-url-hostname
-controlplane-resource: {{ printf "capm3-%s-controlplane-resource-hook" .bootstrap_provider }}
-{{- end -}}
-
-{{- define "capm3-machinedeployment-infra-provider" -}}
-additional-resources: capm3-machinedeployment-additional-resources
-machinetemplate-kind: Metal3MachineTemplate
-machinetemplate-resource: Metal3MachineTemplateResource-machinedeployment-hook
-machinetemplate-name-prehook: Metal3MachineTemplateSpec-remove-url-hostname
-configtemplate-resource: {{ printf "capm3-%s-configtemplate-resource-hook" .bootstrap_provider }}
-machinedeployment-resource: capm3-machinedeployment-resource
-cluster-kind: Metal3Cluster
-x-cluster-resource: metal3-cluster-resource-hook
+controlplane:
+  x-cluster-resource-overlay: metal3-cluster-resource-overlay
+  additional-resources: capm3-controlplane-additional-resources
+  machinetemplate-resource-overlay: Metal3MachineTemplate-resource-CP-overlay
+  machinetemplate-name-spec-preprocess: Metal3MachineTemplateSpec-remove-url-hostname
+  controlplane-resource-overlay: {{ printf "capm3-%s-controlplane-resource-overlay" .bootstrap_provider }}
+machinedeployment:
+  additional-resources: capm3-machinedeployment-additional-resources
+  machinetemplate-resource-overlay: Metal3MachineTemplate-resource-MD-overlay
+  # machinetemplate-name-spec-preprocess: Metal3MachineTemplateSpec-remove-url-hostname
+  configtemplate-resource-overlay: {{ printf "capm3-%s-configtemplate-resource-overlay" .bootstrap_provider }}
+  machinedeployment-resource-overlay: capm3-machinedeployment-resource-overlay
 {{- end -}}
 
 
-{{- define "capm3-controlplane-additional-resources-hook" -}}
+{{- define "capm3-controlplane-additional-resources" -}}
   {{- $envAll := index . 0 -}}
   {{- $control_plane_def := index . 1 -}}
 
@@ -46,7 +42,7 @@ x-cluster-resource: metal3-cluster-resource-hook
 {{- end -}}
 
 
-{{- define "capm3-machinedeployment-resource" -}}
+{{- define "capm3-machinedeployment-resource-overlay" -}}
   {{- $envAll := first . -}}
   {{- $machine_deployment_def := index . 1 -}}
 
@@ -56,7 +52,7 @@ x-cluster-resource: metal3-cluster-resource-hook
 {{- end -}}
 
 
-{{- define "metal3-cluster-resource-hook" -}}
+{{- define "metal3-cluster-resource-overlay" -}}
   {{- $envAll := first . -}}
   {{- $controlplane_def := index . 1 -}}
 

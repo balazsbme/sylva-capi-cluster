@@ -1,9 +1,13 @@
 {{- define "machinedeployment-providers" -}}
 
-infra:
-{{- include (printf "%s-machinedeployment-infra-provider" .infra_provider) . | nindent 2 }}
-bootstrap:
-{{ include (printf "%s-machinedeployment-bootstrap-provider" .bootstrap_provider) . | nindent 2 -}}
+{{- $infra := include (printf "%s-infra-provider" .infra_provider) . | fromYaml -}}
+{{- $bootstrap := include (printf "%s-bootstrap-provider" .bootstrap_provider) . | fromYaml -}}
+
+{{- $_ := required (printf "The infra machinedeployment overlay must provide x-machinetemplate resource kind using `machinetemplate-kind` property in `%s-infra-provider` named-template" .infra_provider) (index $infra "machinetemplate-kind") -}}
+{{- $_ := required (printf "The bootstrap machinedeployment overlay must provide x-configtemplate resource kind using `configtemplate-kind` property in `%s-bootstrap-provider` named-template" .bootstrap_provider) (index $bootstrap "configtemplate-kind") -}}
+
+infra: {{- $infra | toYaml | nindent 2 }}
+bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
 
 {{- end -}}
 
@@ -47,15 +51,15 @@ bootstrap:
       {{- $_ := set $machinedeployment_def "additional_commands" $machine_deployment_additional_commands -}}
 
       {{/*********** Overwrite machinedeployment_def regarding the infrastructure using templates provided as parameter */}}
-      {{- $hook := $provider_config.infra | dig "machinedeployment-def" nil -}}
-      {{- if $hook -}}
-        {{- tuple $machinedeployment_def (tuple $envAll $machinedeployment_def | include $hook | fromYaml) | include "power-merge" -}}
+      {{- $overlay := $provider_config.infra | dig "machinedeployment" "machinedeployment-def-overlay" nil -}}
+      {{- if $overlay -}}
+        {{- tuple $machinedeployment_def (tuple $envAll $machinedeployment_def | include $overlay | fromYaml) | include "power-merge" -}}
       {{- end -}}
 
       {{/*********** Overwrite machinedeployment_def regarding the bootstrap using templates provided as parameter */}}
-      {{- $hook := $provider_config.bootstrap | dig "machinedeployment-def" nil -}}
-      {{- if $hook -}}
-        {{- tuple $machinedeployment_def (tuple $envAll $machinedeployment_def | include $hook | fromYaml) | include "power-merge" -}}
+      {{- $overlay := $provider_config.bootstrap | dig "machinedeployment" "machinedeployment-def-overlay" nil -}}
+      {{- if $overlay -}}
+        {{- tuple $machinedeployment_def (tuple $envAll $machinedeployment_def | include $overlay | fromYaml) | include "power-merge" -}}
       {{- end -}}
 
       {{/* TODO : move somewhere else (specific part for hack multi infra) */}}
@@ -67,27 +71,27 @@ bootstrap:
       {{- $_ := index $provider_config.bootstrap "configtemplate-kind" | set $machinedeployment_def "configtemplate_resource_kind" -}}
 
 
-      {{- $addition_resources_template := $provider_config.infra | dig "additional-resources" nil -}}
+      {{- $addition_resources_template := $provider_config.infra | dig "machinedeployment" "additional-resources" nil -}}
       {{- if $addition_resources_template }}
 {{ tuple $envAll $machinedeployment_def | include $addition_resources_template }}
       {{- end -}}
 
-      {{- $addition_resources_template := $provider_config.bootstrap | dig "additional-resources" nil -}}
+      {{- $addition_resources_template := $provider_config.bootstrap | dig "machinedeployment" "additional-resources" nil -}}
       {{- if $addition_resources_template }}
 {{ tuple $envAll $machinedeployment_def | include $addition_resources_template }}
       {{- end -}}
 
 
       {{- $machinetemplate_resource := tuple $envAll $machinedeployment_def | include "MachineTemplateResourceBase-MD" | fromYaml -}}
-      {{- $hook := $provider_config.infra | dig "machinetemplate-resource" nil -}}
-      {{- if $hook -}}
-        {{- tuple $machinetemplate_resource (tuple $envAll $machinedeployment_def | include $hook | fromYaml) | include "power-merge" -}}
+      {{- $overlay := $provider_config.infra | dig "machinedeployment" "machinetemplate-resource-overlay" nil -}}
+      {{- if $overlay -}}
+        {{- tuple $machinetemplate_resource (tuple $envAll $machinedeployment_def | include $overlay | fromYaml) | include "power-merge" -}}
       {{- end -}}
 
       {{- $machinetemplate_resource_spec_for_name := $machinetemplate_resource.spec -}}
-      {{- $machinetemplate_resource_name_prehook := $provider_config.infra | dig "machinetemplate-name-prehook" nil -}}
-      {{- if $machinetemplate_resource_name_prehook -}}
-        {{- $machinetemplate_resource_spec_for_name := $machinetemplate_resource_spec_for_name | include $machinetemplate_resource_name_prehook -}}
+      {{- $machinetemplate_name_spec_preprocess := $provider_config.infra | dig "machinedeployment" "machinetemplate-name-spec-preprocess" nil -}}
+      {{- if $machinetemplate_name_spec_preprocess -}}
+        {{- $machinetemplate_resource_spec_for_name := $machinetemplate_resource_spec_for_name | include $machinetemplate_name_spec_preprocess -}}
       {{- end -}}
       {{- $_ := set $machinetemplate_resource.metadata "name" (printf "%s-md-%s-%s" $envAll.Values.name $machinedeployment_def.machinedeployment_name ($machinetemplate_resource_spec_for_name | toYaml | sha1sum | trunc 10)) }}
       {{- $_ := set $machinedeployment_def "machinetemplate_resource_name" $machinetemplate_resource.metadata.name -}}
@@ -96,15 +100,15 @@ bootstrap:
       {{/* Generate XConfigTemplate resource */}}
       {{- $configtemplate_resource := tuple $envAll $machinedeployment_def | include "ConfigTemplateResourceBase" | fromYaml -}}
 
-      {{- $hook := $provider_config.bootstrap | dig "configtemplate-resource" nil -}}
-      {{- if $hook -}}
-        {{- tuple $configtemplate_resource (tuple $envAll $machinedeployment_def | include $hook | fromYaml) | include "power-merge" -}}
+      {{- $overlay := $provider_config.bootstrap | dig "machinedeployment" "configtemplate-resource-overlay" nil -}}
+      {{- if $overlay -}}
+        {{- tuple $configtemplate_resource (tuple $envAll $machinedeployment_def | include $overlay | fromYaml) | include "power-merge" -}}
       {{- end -}}
-      {{- $hook := $provider_config.infra | dig "configtemplate-resource" nil -}}
-      {{- if $hook -}}
-        {{- tuple $configtemplate_resource (tuple $envAll $machinedeployment_def | include $hook | fromYaml) | include "power-merge" -}}
+      {{- $overlay := $provider_config.infra | dig "machinedeployment" "configtemplate-resource-overlay" nil -}}
+      {{- if $overlay -}}
+        {{- tuple $configtemplate_resource (tuple $envAll $machinedeployment_def | include $overlay | fromYaml) | include "power-merge" -}}
       {{- end }}
-      {{- $hook := $provider_config.bootstrap | dig "post-configtemplate-resource" nil -}}
+      {{- $hook := $provider_config.bootstrap | dig "machinedeployment" "post-configtemplate-resource" nil -}}
       {{- if $hook -}}
         {{- $_ := $configtemplate_resource | include $hook -}}
       {{- end }}
@@ -115,18 +119,17 @@ bootstrap:
 
       {{- $machinedeployment_resource := tuple $envAll $machinedeployment_def | include "MachineDeploymentResourceBase" | fromYaml -}}
       {{- tuple $machinedeployment_resource.spec ($machinedeployment_def.machine_deployment_spec | default dict) | include "power-merge" }}
-      {{- $hook := $provider_config.infra | dig "machinedeployment-resource" nil -}}
-      {{- if $hook -}}
-        {{- tuple $machinedeployment_resource (tuple $envAll $machinedeployment_def | include $hook | fromYaml) | include "power-merge" -}}
+      {{- $overlay := $provider_config.infra | dig "machinedeployment" "machinedeployment-resource-overlay" nil -}}
+      {{- if $overlay -}}
+        {{- tuple $machinedeployment_resource (tuple $envAll $machinedeployment_def | include $overlay | fromYaml) | include "power-merge" -}}
       {{- end -}}
-      {{- $hook := $provider_config.bootstrap | dig "machinedeployment-resource" nil -}}
-      {{- if $hook -}}
-        {{- tuple $machinedeployment_resource (tuple $envAll $machinedeployment_def | include $hook | fromYaml) | include "power-merge" -}}
+      {{- $overlay := $provider_config.bootstrap | dig "machinedeployment" "machinedeployment-resource-overlay" nil -}}
+      {{- if $overlay -}}
+        {{- tuple $machinedeployment_resource (tuple $envAll $machinedeployment_def | include $overlay | fromYaml) | include "power-merge" -}}
       {{- end }}
 
 ---
 {{ $machinedeployment_resource | toYaml }}
-
 
 {{/*********** Implement mixed CP & MD infra providers trick, if the two differ, by creating
 another XCluster of the $machinedeployment_def.infra_provider type (DockerCluster/OpenStackCluster/VSphereCluster/Metal3Cluster)

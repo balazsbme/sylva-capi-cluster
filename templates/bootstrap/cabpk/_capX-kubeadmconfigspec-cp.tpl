@@ -1,4 +1,4 @@
-{{- define "capd-cabpk-controlplane-resource-hook" }}
+{{- define "capd-cabpk-controlplane-resource-overlay" }}
 spec:
   replicas: 1
   kubeadmConfigSpec:
@@ -23,7 +23,7 @@ spec:
     ntp: null
 {{- end }}
 
-{{- define "capo-cabpk-controlplane-resource-hook" }}
+{{- define "capo-cabpk-controlplane-resource-overlay" }}
   {{- $envAll := first . -}}
   {{- $controlplane_def := index . 1 -}}
 
@@ -53,7 +53,7 @@ spec:
           {{- end }}
 {{- end }}
 
-{{- define "capv-cabpk-controlplane-resource-hook" }}
+{{- define "capv-cabpk-controlplane-resource-overlay" }}
   {{- $envAll := first . -}}
   {{- $controlplane_def := index . 1 -}}
 
@@ -98,7 +98,7 @@ spec:
         sudo: ALL=(ALL) NOPASSWD:ALL
 {{- end }}
 
-{{- define "capm3-cabpk-controlplane-resource-hook" }}
+{{- define "capm3-cabpk-controlplane-resource-overlay" }}
   {{- $envAll := first . -}}
   {{- $controlplane_def := index . 1 -}}
 

@@ -1,20 +1,16 @@
-{{- define "capo-controlplane-infra-provider" -}}
-machinetemplate-kind: OpenStackMachineTemplate
-machinetemplate-resource: OpenStackMachineTemplateResource-controlplane-hook
+{{- define "capo-infra-provider" -}}
 cluster-kind: OpenStackCluster
-x-cluster-resource: openstack-cluster-resource-hook
-controlplane-resource: {{ printf "capo-%s-controlplane-resource-hook" .bootstrap_provider }}
-{{- end -}}
-
-{{- define "capo-machinedeployment-infra-provider" -}}
-machinedeployment-def: capo-machinedeployment-def-hook
-additional-resources: capo-machinedeployment-additional-resources
 machinetemplate-kind: OpenStackMachineTemplate
-machinetemplate-resource: OpenStackMachineTemplateSpec-machinedeployment-hook
-configtemplate-resource: {{ printf "capo-%s-configtemplate-resource-hook" .bootstrap_provider }}
-machinedeployment-resource: capo-machinedeployment-resource-hook
-cluster-kind: OpenStackCluster
-cluster-spec: openstack-cluster-resource-hook
+controlplane:
+  x-cluster-resource-overlay: OpenStackCluster-resource-overlay
+  machinetemplate-resource-overlay: OpenStackMachineTemplate-resource-CP-overlay
+  controlplane-resource-overlay: {{ printf "capo-%s-controlplane-resource-overlay" .bootstrap_provider }}
+machinedeployment:
+  machinedeployment-def-overlay: capo-machinedeployment-def-overlay
+  additional-resources: capo-machinedeployment-additional-resources
+  machinetemplate-resource-overlay: OpenStackMachineTemplate-resource-MD-overlay
+  configtemplate-resource-overlay: {{ printf "capo-%s-configtemplate-resource-overlay" .bootstrap_provider }}
+  machinedeployment-resource-overlay: capo-machinedeployment-resource-overlay
 {{- end -}}
 
 
@@ -30,7 +26,7 @@ cluster-spec: openstack-cluster-resource-hook
 {{- end -}}
 
 
-{{- define "capo-machinedeployment-def-hook" -}}
+{{- define "capo-machinedeployment-def-overlay" -}}
   {{- $envAll := index . 0 -}}
   {{- $machine_deployment_def := index . 1 -}}
 
@@ -48,7 +44,7 @@ capo:
 {{- end -}}
 
 
-{{- define "capo-machinedeployment-resource-hook" -}}
+{{- define "capo-machinedeployment-resource-overlay" -}}
   {{- $envAll := index . 0 -}}
   {{- $machine_deployment_def := index . 1 -}}
 
@@ -60,7 +56,7 @@ spec:
   {{ end }}
 {{- end -}}
 
-{{- define "openstack-cluster-resource-hook" -}}
+{{- define "OpenStackCluster-resource-overlay" -}}
   {{- $envAll := index . 0 -}}
   {{- $controlplane_def := index . 1 -}}
 

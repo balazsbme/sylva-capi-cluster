@@ -1,4 +1,4 @@
-{{ define "OpenStackMachineTemplateResource-controlplane-hook" }}
+{{ define "OpenStackMachineTemplate-resource-CP-overlay" }}
 {{- $envAll := index . 0 -}}
 {{- $control_plane_def := index . 1 -}}
 

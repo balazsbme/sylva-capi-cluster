@@ -1,4 +1,4 @@
-{{- define "base-RKE2ConfigTemplateSpec" }}
+{{- define "RKE2ConfigTemplate-resource-overlay" }}
   {{- $envAll := index . 0 -}}
   {{- $machine_deployment_def := index . 1 -}}
 
@@ -89,7 +89,8 @@ spec:
 
 {{- end }}
 
-{{- define "cabpr-post-configtemplate-resource-hook" -}}
+{{/* Convert dict `key: value` to list `key=value` */}}
+{{- define "cabpr-post-configtemplate-resource" -}}
   {{- $_ := set .spec.template.spec.agentConfig.kubelet "extraArgs" (. | dig "spec" "template" "spec" "agentConfig" "kubelet" "extraArgs" dict | include "transform_dict_to_list" | fromYamlArray) -}}
   {{- $_ := set .spec.template.spec.agentConfig "nodeLabels" (. | dig "spec" "template" "spec" "agentConfig" "nodeLabels" dict | include "transform_dict_to_list" | fromYamlArray) -}}
   {{- $_ := set .spec.template.spec.agentConfig "nodeTaints" (. | dig "spec" "template" "spec" "agentConfig" "nodeTaints" dict | include "transform_dict_to_list" | fromYamlArray) -}}

@@ -1,4 +1,4 @@
-{{- define "KubeadmConfigTemplateResource-hook" }}
+{{- define "KubeadmConfigTemplate-resource-overlay" }}
   {{- $envAll := index . 0 -}}
   {{- $machine_deployment_def := index . 1 -}}
 

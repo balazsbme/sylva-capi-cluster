@@ -69,10 +69,10 @@ function compare {
     DIFF_OUTPUT=$(diff -r --side-by-side --suppress-common-lines "$REF_DIR" "$NEW_DIR")
     
     if [ -z "$DIFF_OUTPUT" ]; then
-        echo -e "\n--- $VALUES_DIR: ${GREEN}Succeeded.${NC}"
+        echo -e "│${GREEN}Succeeded.${NC}"
     else
-        echo -e "\n--- $VALUES_DIR: ${RED}Failed.${NC}"
-        echo "$DIFF_OUTPUT"
+        echo -e "│${RED}Failed.${NC}"
+        echo "$DIFF_OUTPUT" | sed -e 's#^#│\t#g'
 
         rm -rf "$OUTPUT_DIR/$VALUES_DIR"
         mkdir -p "$OUTPUT_DIR/$VALUES_DIR/ref"
@@ -98,14 +98,18 @@ for VALUES_DIR in "$TEST_VALUES_DIR"/*/; do
         NEW=$(mktemp)
         REF_DIR=$(mktemp -d)
         NEW_DIR=$(mktemp -d)
+
+        echo -e "\n┌── $VALUES_DIR"
         
-        helm template cluster "$REF_CODEBASE" --values "$VALUES_DIR/values.yaml" > "$REF"
-        helm template cluster . --values "$VALUES_DIR/values.yaml" > "$NEW"
+        helm template cluster "$REF_CODEBASE" --values "$VALUES_DIR/values.yaml" 2> >(sed -e 's#^#│\t#g') > "$REF"
+        helm template cluster . --values "$VALUES_DIR/values.yaml" 2> >(sed -e 's#^#│\t#g') > "$NEW"
         
         prepare "$REF" "$REF_DIR"
         prepare "$NEW" "$NEW_DIR"
         compare "$VALUES_DIR" "$REF_DIR" "$NEW_DIR" "$REF" "$NEW"
         
+        echo -e "└──"
+
         rm -r "$REF_DIR" "$NEW_DIR" "$REF" "$NEW"
     fi
 done

@@ -1,4 +1,4 @@
-{{- define "DockerMachineTemplateResource-CP-hook" }}
+{{- define "DockerMachineTemplate-resource-CP-overlay" }}
   {{- $envAll := index . 0 -}}
   {{- $def := index . 1 -}}
 
@@ -9,7 +9,7 @@ spec: {{ include "DockerMachineTemplateSpec" . | nindent 2 }}
 
 {{- end }}
 
-{{- define "DockerMachineTemplateResource-MD-hook" }}
+{{- define "DockerMachineTemplate-resource-MD-overlay" }}
   {{- $envAll := index . 0 -}}
   {{- $def := index . 1 -}}
 

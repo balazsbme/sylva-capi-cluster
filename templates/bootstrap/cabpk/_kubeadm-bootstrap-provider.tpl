@@ -1,15 +1,15 @@
-{{- define "cabpk-controlplane-bootstrap-provider" -}}
+{{- define "cabpk-bootstrap-provider" -}}
 controlplane-kind: KubeadmControlPlane
-controlplane-resource: base-kubeadmConfigSpec-CP
-{{- end -}}
-
-{{- define "cabpk-machinedeployment-bootstrap-provider" -}}
-machinedeployment-def: "cabpk-machinedeployment-def-hook"
 configtemplate-kind: KubeadmConfigTemplate
-configtemplate-resource: KubeadmConfigTemplateResource-hook
+controlplane:
+  controlplane-resource-overlay: KubeadmControlPlane-resource-overlay
+machinedeployment:
+  machinedeployment-def-overlay: cabpk-machinedeployment-def-overlay
+  configtemplate-resource-overlay: KubeadmConfigTemplate-resource-overlay
 {{- end -}}
 
-{{- define "cabpk-machinedeployment-def-hook" -}}
+
+{{- define "cabpk-machinedeployment-def-overlay" -}}
   {{- $envAll := first . -}}
   {{- $machine_deployment_def := index . 1 -}}
 

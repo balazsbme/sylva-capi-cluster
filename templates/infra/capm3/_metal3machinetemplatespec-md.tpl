@@ -1,4 +1,4 @@
-{{ define "Metal3MachineTemplateResource-machinedeployment-hook" }}
+{{ define "Metal3MachineTemplate-resource-MD-overlay" }}
 {{- $envAll := index . 0 -}}
 {{- $machine_deployment_def := index . 1 -}}
 

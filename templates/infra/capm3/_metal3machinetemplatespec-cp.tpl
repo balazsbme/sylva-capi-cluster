@@ -1,4 +1,4 @@
-{{ define "Metal3MachineTemplateResource-controlplane-hook" }}
+{{ define "Metal3MachineTemplate-resource-CP-overlay" }}
 {{- $envAll := index . 0 -}}
 {{- $control_plane_def := index . 1 -}}
 

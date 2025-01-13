@@ -1,9 +1,15 @@
 {{- define "controlplane-providers" -}}
 
-infra:
-{{- include (printf "%s-controlplane-infra-provider" .infra_provider) . | nindent 2 }}
-bootstrap:
-{{ include (printf "%s-controlplane-bootstrap-provider" .bootstrap_provider) . | nindent 2 -}}
+{{- $infra := include (printf "%s-infra-provider" .infra_provider) . | fromYaml -}}
+{{- $bootstrap := include (printf "%s-bootstrap-provider" .bootstrap_provider) . | fromYaml -}}
+
+{{- $_ := required (printf "The infra controlplane overlay must provide x-cluster resource kind using `cluster-kind` property in `%s-infra-provider` named-template" .infra_provider) (index $infra "cluster-kind") -}}
+{{- $_ := required (printf "The infra controlplane overlay must provide x-machinetemplate resource kind using `machinetemplate-kind` property in `%s-infra-provider` named-template" .infra_provider) (index $infra "machinetemplate-kind") -}}
+
+{{- $_ := required (printf "The infra controlplane overlay must provide x-controlplane resource kind using `controlplane-kind` property in `%s-bootstrap-provider` named-template" .bootstrap_provider) (index $bootstrap "controlplane-kind") -}}
+
+infra: {{- $infra | toYaml | nindent 2 }}
+bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
 
 {{- end -}}
 
@@ -28,15 +34,15 @@ bootstrap:
   {{- $_ := set $controlplane_def "additional_commands" $control_plane_additional_commands -}}
 
   {{- /*********** Overwrite controlplane_def regarding the infrastructure using templates provided as parameter */ -}}
-  {{- $hook := $provider_config.infra | dig "controlplane-def" nil -}}
-  {{- if $hook -}}
-    {{- tuple $controlplane_def (include $hook (tuple . $controlplane_def) | fromYaml) | include "power-merge" -}}
+  {{- $overlay := $provider_config.infra | dig "controlplane" "controlplane-def-overlay" nil -}}
+  {{- if $overlay -}}
+    {{- tuple $controlplane_def (include $overlay (tuple . $controlplane_def) | fromYaml) | include "power-merge" -}}
   {{- end -}}
 
   {{- /*********** Overwrite controlplane_def regarding the bootstrap using templates provided as parameter */ -}}
-  {{- $hook := $provider_config.bootstrap | dig "controlplane-def" nil -}}
-  {{- if $hook -}}
-    {{- tuple $controlplane_def (include $hook (tuple . $controlplane_def) | fromYaml) | include "power-merge" -}}
+  {{- $overlay := $provider_config.bootstrap | dig "controlplane" "controlplane-def-overlay" nil -}}
+  {{- if $overlay -}}
+    {{- tuple $controlplane_def (include $overlay (tuple . $controlplane_def) | fromYaml) | include "power-merge" -}}
   {{- end -}}
 
   {{- $_ := index $provider_config.infra "cluster-kind" | set $controlplane_def "cluster_resource_kind" -}}
@@ -51,13 +57,13 @@ bootstrap:
   {{- if (tuple . "cluster-resource" | include "in-resource-groups") -}}
 
     {{- $cluster_resource := tuple . $controlplane_def | include "ClusterResourceBase" | fromYaml -}}
-    {{- $hook := $provider_config.infra | dig "cluster-resource" nil -}}
-    {{- if $hook -}}
-      {{- tuple $cluster_resource (tuple . $controlplane_def | include $hook | fromYaml) | include "power-merge" -}}
+    {{- $overlay := $provider_config.infra | dig "controlplane" "cluster-resource-overlay" nil -}}
+    {{- if $overlay -}}
+      {{- tuple $cluster_resource (tuple . $controlplane_def | include $overlay | fromYaml) | include "power-merge" -}}
     {{- end -}}
-    {{- $hook := $provider_config.bootstrap | dig "cluster-resource" nil -}}
-    {{- if $hook -}}
-      {{- tuple $cluster_resource (tuple . $controlplane_def | include $hook | fromYaml) | include "power-merge" -}}
+    {{- $overlay := $provider_config.bootstrap | dig "controlplane" "cluster-resource-overlay" nil -}}
+    {{- if $overlay -}}
+      {{- tuple $cluster_resource (tuple . $controlplane_def | include $overlay | fromYaml) | include "power-merge" -}}
     {{- end }}
 
 ---
@@ -67,39 +73,39 @@ bootstrap:
   {{- if tuple . "base" | include "in-resource-groups" }}
 
     {{- $x_cluster_resource := tuple . $controlplane_def | include "XClusterResourceBase" | fromYaml -}}
-    {{- $hook := $provider_config.infra | dig "x-cluster-resource" nil -}}
-    {{- if $hook -}}
-      {{- tuple $x_cluster_resource (tuple . $controlplane_def | include $hook | fromYaml) | include "power-merge" -}}
+    {{- $overlay := $provider_config.infra | dig "controlplane" "x-cluster-resource-overlay" nil -}}
+    {{- if $overlay -}}
+      {{- tuple $x_cluster_resource (tuple . $controlplane_def | include $overlay | fromYaml) | include "power-merge" -}}
     {{- end -}}
-    {{- $hook := $provider_config.bootstrap | dig "x-cluster-resource" nil -}}
-    {{- if $hook -}}
-      {{- tuple $x_cluster_resource (tuple . $controlplane_def | include $hook | fromYaml) | include "power-merge" -}}
+    {{- $overlay := $provider_config.bootstrap | dig "controlplane" "x-cluster-resource-overlay" nil -}}
+    {{- if $overlay -}}
+      {{- tuple $x_cluster_resource (tuple . $controlplane_def | include $overlay | fromYaml) | include "power-merge" -}}
     {{- end }}
 
 ---
 {{ $x_cluster_resource | toYaml }}
 
-    {{- $addition_resources_template := $provider_config.infra | dig "additional-resources" nil -}}
+    {{- $addition_resources_template := $provider_config.infra | dig "controlplane" "additional-resources" nil -}}
     {{- if $addition_resources_template }}
 {{ tuple . $controlplane_def | include $addition_resources_template }}
     {{- end -}}
 
-    {{- $addition_resources_template := $provider_config.bootstrap | dig "additional-resources" nil -}}
+    {{- $addition_resources_template := $provider_config.bootstrap | dig "controlplane" "additional-resources" nil -}}
     {{- if $addition_resources_template }}
 {{ tuple . $controlplane_def | include $addition_resources_template }}
     {{- end -}}
 
 
     {{- $machinetemplate_resource := tuple . $controlplane_def | include "MachineTemplateResourceBase-CP" | fromYaml -}}
-    {{- $hook := $provider_config.infra | dig "machinetemplate-resource" nil -}}
-    {{- if $hook -}}
-      {{- tuple $machinetemplate_resource (tuple . $controlplane_def | include $hook | fromYaml) | include "power-merge" -}}
+    {{- $overlay := $provider_config.infra | dig "controlplane" "machinetemplate-resource-overlay" nil -}}
+    {{- if $overlay -}}
+      {{- tuple $machinetemplate_resource (tuple . $controlplane_def | include $overlay | fromYaml) | include "power-merge" -}}
     {{- end -}}
 
     {{- $machinetemplate_resource_spec_for_name := $machinetemplate_resource.spec -}}
-    {{- $machinetemplate_resource_name_prehook := $provider_config.infra | dig "machinetemplate-name-prehook" nil -}}
-    {{- if $machinetemplate_resource_name_prehook -}}
-      {{- $machinetemplate_resource_spec_for_name := $machinetemplate_resource_spec_for_name | include $machinetemplate_resource_name_prehook -}}
+    {{- $machinetemplate_name_spec_preprocess := $provider_config.infra | dig "controlplane" "machinetemplate-name-spec-preprocess" nil -}}
+    {{- if $machinetemplate_name_spec_preprocess -}}
+      {{- $machinetemplate_resource_spec_for_name := $machinetemplate_resource_spec_for_name | include $machinetemplate_name_spec_preprocess -}}
     {{- end -}}
     {{- $_ := set $machinetemplate_resource.metadata "name" (printf "%s-cp-%s" .Values.name ($machinetemplate_resource_spec_for_name | toYaml | sha1sum | trunc 10)) }}
     {{- $_ := set $controlplane_def "machinetemplate_resource_name" $machinetemplate_resource.metadata.name }}
@@ -110,15 +116,15 @@ bootstrap:
 
     {{- $controlplane_resource := tuple . $controlplane_def | include "ControlPlaneResourceBase" | fromYaml }}
 
-    {{- $hook := $provider_config.bootstrap | dig "controlplane-resource" nil -}}
-    {{- if $hook -}}
-      {{- tuple $controlplane_resource (tuple . $controlplane_def | include $hook | fromYaml) | include "power-merge" -}}
+    {{- $overlay := $provider_config.bootstrap | dig "controlplane" "controlplane-resource-overlay" nil -}}
+    {{- if $overlay -}}
+      {{- tuple $controlplane_resource (tuple . $controlplane_def | include $overlay | fromYaml) | include "power-merge" -}}
     {{- end -}}
-    {{- $hook := $provider_config.infra | dig "controlplane-resource" nil -}}
-    {{- if $hook -}}
-      {{- tuple $controlplane_resource (tuple . $controlplane_def | include $hook | fromYaml) | include "power-merge" -}}
+    {{- $overlay := $provider_config.infra | dig "controlplane" "controlplane-resource-overlay" nil -}}
+    {{- if $overlay -}}
+      {{- tuple $controlplane_resource (tuple . $controlplane_def | include $overlay | fromYaml) | include "power-merge" -}}
     {{- end -}}
-    {{- $hook := $provider_config.bootstrap | dig "post-controlplane-resource" nil -}}
+    {{- $hook := $provider_config.bootstrap | dig "controlplane" "post-controlplane-resource" nil -}}
     {{- if $hook -}}
       {{- $_ := $controlplane_resource | include $hook -}}
     {{- end }}

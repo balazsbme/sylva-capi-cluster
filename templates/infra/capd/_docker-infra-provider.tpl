@@ -1,23 +1,19 @@
-{{- define "capd-controlplane-infra-provider" -}}
-controlplane-def: capd-controlplane-def-hook
-machinetemplate-kind: DockerMachineTemplate
-machinetemplate-resource: DockerMachineTemplateResource-CP-hook
+{{- define "capd-infra-provider" -}}
 cluster-kind: DockerCluster
-x-cluster-resource: docker-cluster-resource-hook
-controlplane-resource: {{ printf "capd-%s-controlplane-resource-hook" .bootstrap_provider }}
-{{- end -}}
-
-{{- define "capd-machinedeployment-infra-provider" -}}
 machinetemplate-kind: DockerMachineTemplate
-machinetemplate-resource: DockerMachineTemplateResource-MD-hook
-configtemplate-resource: {{ printf "capd-%s-configtemplate-resource-hook" .bootstrap_provider }}
-machinedeployment-resource: capd-machinedeployment-resource
-cluster-kind: DockerCluster
-x-cluster-resource: docker-cluster-resource-hook
+controlplane:
+  controlplane-def-overlay: capd-controlplane-def-overlay
+  machinetemplate-resource-overlay: DockerMachineTemplate-resource-CP-overlay
+  x-cluster-resource-overlay: DockerCluster-resource-overlay
+  controlplane-resource-overlay: {{ printf "capd-%s-controlplane-resource-overlay" .bootstrap_provider }}
+machinedeployment:
+  machinetemplate-resource-overlay: DockerMachineTemplate-resource-MD-overlay
+  configtemplate-resource-overlay: {{ printf "capd-%s-configtemplate-resource-overlay" .bootstrap_provider }}
+  machinedeployment-resource-overlay: capd-machinedeployment-resource-overlay
 {{- end -}}
 
 
-{{- define "capd-controlplane-def-hook" -}}
+{{- define "capd-controlplane-def-overlay" -}}
   {{- $envAll := first . -}}
   {{- $control_plane_def := index . 1 -}}
 
@@ -26,7 +22,7 @@ control_plane_replicas: 1
 {{- end -}}
 
 
-{{- define "capd-machinedeployment-resource" -}}
+{{- define "capd-machinedeployment-resource-overlay" -}}
   {{- $envAll := first . -}}
   {{- $machine_deployment_def := index . 1 -}}
 
@@ -37,7 +33,7 @@ control_plane_replicas: 1
 {{- end -}}
 
 
-{{- define "docker-cluster-resource-hook" -}}
+{{- define "DockerCluster-resource-overlay" -}}
   {{- $envAll := index . 0 -}}
   {{- $control_plane_def := index . 1 -}}
 

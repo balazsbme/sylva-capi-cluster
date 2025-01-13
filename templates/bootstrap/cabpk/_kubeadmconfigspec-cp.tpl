@@ -1,4 +1,4 @@
-{{- define "base-kubeadmConfigSpec-CP" }}
+{{- define "KubeadmControlPlane-resource-overlay" }}
   {{- $envAll := first . -}}
   {{- $controlplane_def := index . 1 -}}
 
