@@ -1,7 +1,3 @@
-{{- include "pre-delete-hook" . -}}
-
-{{- include "delete-hook" . -}}
-
 {{- include "controlplane" . -}}
 
 {{- include "machinedeployments" . -}}

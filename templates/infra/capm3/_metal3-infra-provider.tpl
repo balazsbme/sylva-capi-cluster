@@ -48,6 +48,10 @@ machinedeployment:
 {{ include "primary-ippool" $envAll -}}
   {{- end -}}
 
+  {{- if (tuple $envAll "baremetal-hosts" | include "in-resource-groups") -}}
+{{ include "baremetal-hosts" (tuple $envAll $controlplane_def) -}}
+  {{- end -}}
+
 {{- end -}}
 
 {{- define "capm3-machinedeployment-additional-resources" -}}

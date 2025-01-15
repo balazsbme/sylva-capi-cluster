@@ -3,6 +3,7 @@ cluster-kind: VSphereCluster
 machinetemplate-kind: VSphereMachineTemplate
 controlplane:
   x-cluster-resource-overlay: VSphereCluster-resource-overlay
+  additional-resources: capv-controlplane-additional-resources
   machinetemplate-resource-overlay: VSphereMachineTemplate-resource-CP-overlay
   controlplane-resource-overlay: {{ printf "capv-%s-controlplane-resource-overlay" .bootstrap_provider }}
 machinedeployment:
@@ -48,4 +49,15 @@ spec:
     name: {{ $envAll.Values.name }}
   server: {{ $envAll.Values.capv.server }}
   thumbprint: {{ $envAll.Values.capv.tlsThumbprint }}
+{{- end -}}
+
+
+{{- define "capv-controlplane-additional-resources" -}}
+  {{- $envAll := index . 0 -}}
+  {{- $controlplane_def := index . 1 -}}
+
+  {{- if (tuple . "base" | include "in-resource-groups") -}}
+{{- include "capv-secret" $envAll -}}
+  {{ end }}
+
 {{- end -}}

@@ -1,5 +1,4 @@
-{{- if and (tuple . "base" | include "in-resource-groups")
-           (eq .Values.capi_providers.infra_provider "capv") }}
+{{- define "capv-secret" -}}
 apiVersion: v1
 kind: Secret
 metadata:
@@ -8,4 +7,4 @@ metadata:
 stringData:
   password: {{ .Values.capv.password }}
   username: {{ .Values.capv.username }}
-{{ end }}
+{{- end -}}

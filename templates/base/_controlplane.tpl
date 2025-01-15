@@ -131,6 +131,10 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
 ---
 {{ $controlplane_resource | toYaml }}
 
-  {{- end -}}
+  {{- end }}
+
+{{ include "delete-hook" . -}}
+
+{{ include "pre-delete-hook" . -}}
 
 {{- end -}}
