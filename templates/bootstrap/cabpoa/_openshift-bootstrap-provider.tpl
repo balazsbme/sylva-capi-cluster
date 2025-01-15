@@ -76,7 +76,7 @@ data:
 {{- define "cabpoa-cluster-resource-overlay" -}}
 spec:
   clusterNetwork:
-    serviceDomain: null
+    (delete)serviceDomain: null
 {{- end -}}
 
 

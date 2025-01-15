@@ -3,7 +3,7 @@
   {{- $def := index . 1 -}}
 
 metadata:
-  labels: null
+  (delete)labels: null
 spec: {{ include "DockerMachineTemplateSpec" . | nindent 2 }}
 
 {{- end }}

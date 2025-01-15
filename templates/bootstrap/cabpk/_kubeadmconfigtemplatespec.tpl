@@ -7,6 +7,9 @@
   {{- $machine_additional_files := $machine_deployment_def.additional_files -}}
   {{- $machine_infra_provider := $machine_deployment_def.infra_provider -}}
 
+  {{- $md_additional_commands := deepCopy ($envAll.Values.additional_commands | default dict) -}}
+  {{- tuple $md_additional_commands $machine_deployment_def.additional_commands | include "merge-append" }}
+
 spec:
   template:
     spec:
@@ -21,6 +24,9 @@ spec:
         - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
         - | {{ include "kernel-inotify-limits" $envAll | nindent 10 }}
         - | {{ include "containerd-config.toml-registry-config" $envAll | nindent 10 }}
+        {{- if $md_additional_commands.pre_bootstrap_commands }}
+          {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 8 }}
+        {{- end }}
       files:
       {{- $kubeadmctfiles := list -}}
       {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") -}}

@@ -1,6 +1,5 @@
 {{- define "capd-cabpk-controlplane-resource-overlay" }}
 spec:
-  replicas: 1
   kubeadmConfigSpec:
     initConfiguration:
       nodeRegistration:
@@ -20,7 +19,7 @@ spec:
       controllerManager:
         extraArgs:
           enable-hostpath-provisioner: "true"
-    ntp: null
+    (delete)ntp: null
 {{- end }}
 
 {{- define "capo-cabpk-controlplane-resource-overlay" }}

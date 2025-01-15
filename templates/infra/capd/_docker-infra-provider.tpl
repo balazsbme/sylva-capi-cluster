@@ -19,7 +19,7 @@ machinedeployment:
   {{- $controlplane_def := index . 1 -}}
 
 control_plane_replicas: 1
-{{- include "capd-sylva-longhorn-disks" . -}}
+{{ include "capd-sylva-longhorn-disks" . }}
 
 {{- end -}}
 

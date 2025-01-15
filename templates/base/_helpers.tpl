@@ -447,10 +447,13 @@ Result:
         {{- else if (hasPrefix "(prepend)" $key) -}}
             {{- $key = trimPrefix "(prepend)" $key -}}
             {{- $opp = "prepend" -}}
+        {{- else if (hasPrefix "(delete)" $key) -}}
+            {{- $key = trimPrefix "(delete)" $key -}}
+            {{- $opp = "delete" -}}
         {{- end -}}
 
-        {{- if (eq $value nil) -}}
-            {{- /* remove the key from the result if src has explicit nil value */}}
+        {{- if (eq $opp "delete") -}}
+            {{- /* remove the key from the result if src has (delete) instruction */}}
             {{- $_ := unset $result $key -}}
         {{- else if (hasKey $dst $key) }}
             {{- if (eq (kindOf $value) (kindOf (get $dst $key))) }}

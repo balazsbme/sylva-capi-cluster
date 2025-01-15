@@ -75,13 +75,12 @@ function compare {
         echo "$DIFF_OUTPUT" | sed -e 's#^#│\t#g'
 
         rm -rf "$OUTPUT_DIR/$VALUES_DIR"
-        mkdir -p "$OUTPUT_DIR/$VALUES_DIR/ref"
-        mkdir -p "$OUTPUT_DIR/$VALUES_DIR/new"
+        mkdir -p "$OUTPUT_DIR/$VALUES_DIR"
 
         cp "$REF" "$OUTPUT_DIR/$VALUES_DIR/ref.yaml"
         cp "$NEW" "$OUTPUT_DIR/$VALUES_DIR/new.yaml"
-        cp -pri "$REF_DIR/" "$OUTPUT_DIR/$VALUES_DIR/ref"
-        cp -pri "$NEW_DIR/" "$OUTPUT_DIR/$VALUES_DIR/new"
+        mv "$REF_DIR" "$OUTPUT_DIR/$VALUES_DIR/ref"
+        mv "$NEW_DIR" "$OUTPUT_DIR/$VALUES_DIR/new"
     fi
 }
 
@@ -110,7 +109,7 @@ for VALUES_DIR in "$TEST_VALUES_DIR"/*/; do
         
         echo -e "└──"
 
-        rm -r "$REF_DIR" "$NEW_DIR" "$REF" "$NEW"
+        rm -rf "$REF_DIR" "$NEW_DIR" "$REF" "$NEW"
     fi
 done
 
