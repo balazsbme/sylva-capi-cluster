@@ -32,7 +32,7 @@ spec:
     ntp: {{ $envAll.Values.ntp | toYaml | nindent 8 }}
     {{- end }}
   serverConfig:
-    cni: {{ $envAll.Values.cni.default_provider }}
+    cni: none
     disableComponents:
       pluginComponents:
         - rke2-ingress-nginx
@@ -86,6 +86,7 @@ spec:
       {{- $rke2cpfiles = include "kubernetes_rke2_api_vip_rule" $envAll | append $rke2cpfiles  -}}
       {{- $rke2cpfiles = include "rke2_config_toml" $envAll | append $rke2cpfiles  -}}
   {{- if (eq $envAll.Values.cni.default_provider "calico") }}
+      {{- $rke2cpfiles = include "rke2_calico_helm_charts" $envAll | append $rke2cpfiles -}}
       {{- $rke2cpfiles = include "rke2_calico_helm_chart_config" $envAll | append $rke2cpfiles -}}
   {{- end }}
       {{- $rke2cpfiles = include "rke2_coredns_helm_chart_config" $envAll | append $rke2cpfiles -}}

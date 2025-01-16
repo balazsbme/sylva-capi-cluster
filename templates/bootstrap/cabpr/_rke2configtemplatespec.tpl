@@ -29,7 +29,6 @@ spec:
         nodeTaints: {{ mergeOverwrite (deepCopy ($envAll.Values.rke2.nodeTaints | default dict )) (deepCopy ($machine_deployment_def.nodeTaints | default dict)) (deepCopy (tuple $envAll "nodeTaints" $machine_deployment_def.node_class | include "get_node_class_argument" | fromYaml)) | toYaml | nindent 10 }}
         kubelet:
           extraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) (dict "config" "/var/lib/rancher/rke2/server/kubelet-configuration-file.yaml") (deepCopy $machine_deployment_def.kubelet_extra_args) (deepCopy (tuple $envAll "kubelet_extra_args" $machine_deployment_def.node_class | include "get_node_class_argument" | fromYaml)) | include "quote-dict-values" | nindent 12 }}
-
         {{- if $envAll.Values.ntp }}
         ntp: {{ $envAll.Values.ntp | toYaml | nindent 10 }}
         {{- end }}

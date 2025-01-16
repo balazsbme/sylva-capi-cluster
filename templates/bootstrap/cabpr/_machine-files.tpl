@@ -37,12 +37,12 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         namespace: metallb-system
       spec:
         bootstrap: true
-        chart: {{ .Values.metallb_helm_oci_url | default "metallb" }}
-        repo: {{ empty .Values.metallb_helm_oci_url | ternary "https://metallb.github.io/metallb" "" }}
-        version: {{ .Values.metallb_helm_version }}
+        chart: {{ .Values.helm_oci_url.metallb | default "metallb" }}
+        repo: {{ empty .Values.helm_oci_url.metallb | ternary "https://metallb.github.io/metallb" "" }}
+        version: {{ .Values.helm_versions.metallb }}
         targetNamespace: metallb-system
-        {{- if .Values.metallb_helm_extra_ca_certs }}
-        repoCA: |- {{ .Values.metallb_helm_extra_ca_certs | nindent 10 }}
+        {{- if (or .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.metallb)  }}
+        repoCA: |- {{ empty .Values.helm_extra_ca_certs.metallb | ternary .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.metallb | nindent 10 }}
         {{- end }}
         valuesContent: |-
           {{- if .Values.set_lb_class }}
@@ -142,7 +142,7 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
       spec:
         ipAddressPools: {{ .advertised_pools | toYaml | nindent 8 }}
         {{- if .node_selectors }}
-        node_selectors: {{ .node_selectors | toYaml | nindent 8 }}
+        nodeSelectors: {{ .node_selectors | toYaml | nindent 8 }}
         {{- end }}
         {{- if .interface }}
         interface: {{ .interface }}
@@ -176,6 +176,29 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
         addresses: {{ .addresses | toYaml | nindent 8 }}
     {{- end -}}
     {{- range .Values.metallb.bgp_lbs.l3_options.bgp_peers }}
+      {{- if hasKey . "password" }}
+        {{- if hasKey . "passwordSecret" }}
+          {{- printf "Specifying both 'passwpord' and 'passwordSecret' for bgpPeer %s is forbidden. Please chose only one of them" .name | fail }}
+        {{- else }}
+      {{/* Create a secret containing the password to be used by bgppeer.spec.passwordSecret */}}
+      ---
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: bgppeer-{{ .name }}-pass
+        namespace: metallb-system
+        labels:
+          app.kubernetes.io/managed-by: Helm
+        annotations:
+          meta.helm.sh/release-name: metallb-resources
+          meta.helm.sh/release-namespace: metallb-system
+      type: kubernetes.io/basic-auth
+      data:
+        password: {{ .password | b64enc }}
+        {{- end }}
+        {{- $_ := set . "passwordSecret" (printf "bgppeer-%s-pass" .name) }}
+        {{- $_ := unset . "password" }}
+      {{- end }}
       ---
       apiVersion: metallb.io/v1beta2
       kind: BGPPeer
@@ -191,6 +214,9 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
         myASN: {{ .local_asn }}
         peerASN: {{ .peer_asn }}
         peerAddress: {{ .peer_address }}
+        {{- if hasKey . "passwordSecret" }}
+        passwordSecret: {{ .passwordSecret }}
+        {{- end }}
       ---
       apiVersion: metallb.io/v1beta1
       kind: BGPAdvertisement
@@ -305,11 +331,53 @@ Create the RKE2-agent containerd proxy settings file
 {{- end }}
 
 {{/*
+Create Calico helm charts
+*/}}
+{{- define "rke2_calico_helm_charts" }}
+- path: /opt/rke2/sylva-manifests/rke2-calico-crd.yaml
+  owner: root:root
+  permissions: "0644"
+  content: |
+    apiVersion: helm.cattle.io/v1
+    kind: HelmChart
+    metadata:
+      name: rke2-calico-crd
+      namespace: kube-system
+    spec:
+      bootstrap: true
+      chart: {{ index .Values.helm_oci_url "calico-crd" | default "rke2-calico-crd" }}
+      repo: {{ empty (index .Values.helm_oci_url "calico-crd") | ternary "https://rke2-charts.rancher.io" "" }}
+      version: {{ index .Values.helm_versions "calico-crd" }}
+      targetNamespace: kube-system
+      {{- if (or .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.calico) }}
+      repoCA: |- {{ empty .Values.helm_extra_ca_certs.calico | ternary .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.calico | nindent 10 }}
+      {{- end }}
+- path: /opt/rke2/sylva-manifests/rke2-calico.yaml
+  owner: root:root
+  permissions: "0644"
+  content: |
+    apiVersion: helm.cattle.io/v1
+    kind: HelmChart
+    metadata:
+      name: rke2-calico
+      namespace: kube-system
+    spec:
+      bootstrap: true
+      chart: {{ .Values.helm_oci_url.calico | default "rke2-calico" }}
+      repo: {{ empty .Values.helm_oci_url.calico | ternary "https://rke2-charts.rancher.io" "" }}
+      version: {{ .Values.helm_versions.calico }}
+      targetNamespace: kube-system
+      {{- if (or .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.calico) }}
+      repoCA: |- {{ empty .Values.helm_extra_ca_certs.calico | ternary .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.calico | nindent 10 }}
+      {{- end }}
+{{- end }}
+
+{{/*
 Configure rke2-calico HelmChart to tolerate node.cloudprovider.kubernetes.io/uninitialized and node.kubernetes.io/not-ready,
 enable wireguard, set mtu for capm3 clusters and configure the nodeAddressAutodetection
 */}}
 {{- define "rke2_calico_helm_chart_config" }}
-- path: /var/lib/rancher/rke2/server/manifests/rke2-calico-config.yaml
+- path: /opt/rke2/sylva-manifests/rke2-calico-config.yaml
   owner: root:root
   permissions: "0644"
   content: |
@@ -320,35 +388,7 @@ enable wireguard, set mtu for capm3 clusters and configure the nodeAddressAutode
       namespace: kube-system
     spec:
       valuesContent: |-
-        tolerations:
-        - effect: NoExecute
-          key: node.kubernetes.io/not-ready
-          operator: Exists
-        - effect: NoSchedule
-          key: node.kubernetes.io/not-ready
-          operator: Exists
-        - effect: NoSchedule
-          key: node.cloudprovider.kubernetes.io/uninitialized
-          operator: Exists
-        {{- if .Values.cni.calico.wireguard_enabled }}
-        felixConfiguration:
-          wireguardEnabled: true
-        {{- end }}
-        installation:
-          controlPlaneTolerations:
-            - key: "node.cloudprovider.kubernetes.io/uninitialized"
-              effect: "NoSchedule"
-              value: "true"
-          calicoNetwork:
-        {{- if .Values.capi_providers.infra_provider | eq "capm3" }}
-            mtu: {{ .Values.capm3.network_interfaces.mtu }}
-        {{- end }}
-            nodeAddressAutodetectionV4:
-              {{- if .Values.cni.calico.autodetection_method }}
-              {{ .Values.cni.calico.autodetection_method | toYaml }}
-              {{ else }}
-               canReach: {{ not (empty .Values.mgmt_cluster_ip) | ternary .Values.mgmt_cluster_ip .Values.cluster_virtual_ip }}
-              {{- end }}
+        {{ .Values.cni.calico.helm_values | toYaml | nindent 8 }}
 {{- end }}
 
 {{/*
@@ -421,6 +461,14 @@ Create a script to install the CNI manifests and Metallb
     # (nodes that come up after the first one will have "server: https://<VIP>:9345" in /etc/rancher/rke2/config.yaml)
     kubectl="/var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml"
     if ! grep -q "^server: " /etc/rancher/rke2/config.yaml; then
+        echo "Installing CNI"
+        {{- if (eq .Values.cni.default_provider "calico") }}
+        $kubectl apply -f /opt/rke2/sylva-manifests/rke2-calico-crd.yaml
+        while ! $kubectl get -n kube-system job helm-install-rke2-calico-crd ; do sleep 5; done
+        $kubectl -n kube-system wait job helm-install-rke2-calico-crd --for=condition=Complete --timeout=300s
+        {{- end }}
+        $kubectl apply -f /opt/rke2/sylva-manifests/rke2-{{ .Values.cni.default_provider}}-config.yaml
+        $kubectl apply -f /opt/rke2/sylva-manifests/rke2-{{ .Values.cni.default_provider }}.yaml
         echo "Waiting for Calico to be ready..."
         while ! $kubectl get -n kube-system job helm-install-rke2-{{ .Values.cni.default_provider }} ; do sleep 5; done
         $kubectl -n kube-system wait job helm-install-rke2-{{ .Values.cni.default_provider }} --for=condition=Complete --timeout=600s
@@ -437,11 +485,16 @@ Create a script to install the CNI manifests and Metallb
         {{- end }}
         echo "Creating kubernetes-vip service"
         $kubectl apply -f /opt/rke2/sylva-manifests/cluster-vip.yaml
-        echo "Cleanup helm.cattle.io resources for metallb"
+        echo "Cleanup helm.cattle.io resources for metallb and calico"
         $kubectl -n metallb-system delete cm chart-content-metallb
         $kubectl -n metallb-system delete secret chart-values-metallb
         $kubectl -n metallb-system delete secret -l name=metallb,owner=helm
         $kubectl -n metallb-system patch helmchart --type merge -p '{"metadata":{"finalizers": [], "annotations":{"helmcharts.helm.cattle.io/unmanaged":""}}}' metallb
         $kubectl -n metallb-system delete helmchart metallb
+        $kubectl -n kube-system delete cm chart-content-rke2-calico chart-content-rke2-calico-crd
+        $kubectl -n kube-system delete secret chart-values-rke2-calico chart-values-rke2-calico-crd
+        $kubectl -n kube-system delete secret -l 'name in (rke2-calico, rke2-calico-crd)',owner=helm
+        $kubectl -n kube-system patch helmchart --type merge -p '{"metadata":{"finalizers": [], "annotations":{"helmcharts.helm.cattle.io/unmanaged":""}}}' rke2-calico rke2-calico-crd
+        $kubectl -n kube-system delete helmchart.helm.cattle.io rke2-calico
     fi
 {{- end }}

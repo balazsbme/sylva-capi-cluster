@@ -13,8 +13,6 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `air_gapped` | can be set to true to do an RKE2 deployment disconnected from the Internet | `false` |
 | `cis_profile` | CIS profile to be used. Curently supported only for rke2 clusters. "cis-1.23" for 1.25-1.28, "cis" for 1.25+. Using the generic "cis" profile will ensure that the cluster passes the CIS benchmark associated with the Kubernetes version that RKE2 is running | `""` |
 | `cni.default_provider` | default CNI provider | `"calico"` |
-| `cni.calico.wireguard_enabled` | enable Calico encryption | `"true"` |
-| `cni.calico.autodetection_method` | specify [calico autodetection method](https://docs.tigera.io/calico/latest/networking/ipam/ip-autodetection#change-the-autodetection-method) to bind interface | `{}` |
 | `k8s_version` | kubernetes version to be used; add "+rke2r1" for cabpr (RKE2) clusters | `"v1.24.12"` |
 | `capi_providers.infra_provider` | capd, capo, capm3 or capv | mandatory |
 | `capi_providers.bootstrap_provider` | cabpr (RKE2), cabpk (kubeadm) or capbpoa(OpenShift) | mandatory |
@@ -27,8 +25,6 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `cluster_primary_interfaces` | list, (only for capm3) will default to [control_plane.capm3.primary_pool_interface] | `[]` |
 | `cluster_api_cert_extra_SANs` | (optional) list of extra subjectAltNames to be added to cluster api endpoint certificate, useful if you want to access the api through a NAT or reverse-proxy | `[]` |
 | `mgmt_cluster_ip` | management cluster external IP | `"11.11.11.11"` |
-| `metallb_helm_oci_url` | OCI registry endpoint for MetalLB chart used in RKE2 deployments; leave it unset/empty for non-OCI based deployments (with Internet access) | `"oci://replace_me"` |
-| `metallb_helm_version` |  | `"0.13.9"` |
 | 'metallb_helm_extra_ca_certs' | Additional CA certs to be trusted for pulling metallb helm artifacts (one string in PEM-format, with one or more certificates) | "" |
 | `etcd.quota-backend-bytes`|configure the quota of the backend db size (etcd recommendations min: "2147483648", max: "8589934592" )|`"4294967296"`|
 | `etcd.auto-compaction-mode`| set to automatically compact the keyspace ["periodic"|"revision"]| `"periodic"` |

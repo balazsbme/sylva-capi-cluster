@@ -1,4 +1,4 @@
-{{- define "AgentControlPlane-resource-overlay" -}}
+{{- define "OpenshiftAssistedControlPlane-resource-overlay" -}}
   {{- $envAll := index . 0 -}}
   {{- $control_plane_def := index . 1 -}}
 
@@ -13,14 +13,14 @@ spec:
       apiVersion: {{ include "getApiVersion" $control_plane_def.machinetemplate_resource_kind }}
       kind: {{ $control_plane_def.machinetemplate_resource_kind }}
       name: {{ $control_plane_def.machinetemplate_resource_name }}
-  agentBootstrapConfigSpec:
-    {{- /* agentBootstrapConfigSpec have an additionalNTPSources, so set the second arg to true */}}
+  openshiftAssistedConfigSpec:
+    {{- /* openshiftAssistedConfigSpec have an additionalNTPSources, so set the second arg to true */}}
     {{ tuple $envAll true | include "openshiftCommonBootstrapSpec" | nindent 4 }}
     nmStateConfigLabelSelector:
       matchLabels:
         sylva.org/nmstate: {{ $envAll.Values.name }}-control-plane
-  agentConfigSpec:
-    {{- /* agentConfigSpec does not need additionalNTPSources */}}
+  config:
+    {{- /* config does not need additionalNTPSources */}}
     {{ tuple $envAll false | include "openshiftCommonBootstrapSpec" | nindent 4 }}
     {{- if $hasRegistryMirrors }}
     imageRegistryRef:

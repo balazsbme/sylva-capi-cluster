@@ -7,6 +7,67 @@ cluster_pods_cidrs:
 cluster_services_cidrs:
 - 100.73.0.0/16
 
+cni:
+  calico:
+    helm_values:
+      tolerations:
+      - effect: NoExecute
+        key: node.kubernetes.io/not-ready
+        operator: Exists
+      - effect: NoSchedule
+        key: node.kubernetes.io/not-ready
+        operator: Exists
+      - effect: NoSchedule
+        key: node.cloudprovider.kubernetes.io/uninitialized
+        operator: Exists
+      global:
+        clusterCIDR: 100.72.0.0/16
+        clusterCIDRv4: 100.72.0.0/16
+        clusterDNS: 100.72.0.10
+        clusterDomain: sylva
+        serviceCIDR: 100.73.0.0/16
+      installation:
+        calicoNetwork:
+          bgp: Enabled
+          mtu: 1400
+          nodeAddressAutodetectionV4:
+            kubernetes: NodeInternalIP
+        registry: UseDefault
+      felixConfiguration:
+        wireguardEnabled: true
+
+metallb:
+  l2_lbs: # add your metallb-l2 config if required
+    address_pools:
+      - name: my-custom-pool
+        addresses:
+          - 10.122.22.151/32
+          - 10.10.10.10-10.10.10.120
+    l2_options:
+      advertisements:
+        - node_selectors:
+            - kubernetes.io/hostname: hostB #  to limit the set of nodes for a given advertisement, the node selector must be set
+          interface: eth1  # interfaces selector can also be used together with node_selectors
+          advertised_pools:
+            - my-custom-pool # additional IP pools to be advertised to this peer
+  
+  bgp_lbs: # add your metallb-l3 config if required
+    l3_options:
+      bgp_peers:
+        - name: peerName
+          local_asn: 64511  # example only, must be updated
+          peer_asn: 64510  # example only, must be updated
+          peer_address: 10.122.22.129
+          password: bgp-peer-password
+          advertised_pools:
+            - lbpool  # default IP pool used for kube-api and ingress exposure
+            - my-custom-pool  # additional IP pools to be advertised to this peer
+    address_pools:
+      - name: my-custom-pool
+        addresses:
+          - 10.122.22.151/32
+          - 10.10.10.10-10.10.10.120
+
 os_images:
   ubuntu-jammy-plain-rke2-1-26-9:
     archive-size: "1934658667"

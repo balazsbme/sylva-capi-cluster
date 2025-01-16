@@ -119,4 +119,6 @@ spec:
       {{- if $envAll.Values.enable_longhorn }}
       - | {{ include "shell-longhorn-mounts" $envAll | nindent 8 }}
       {{- end }}
+    (append)postKubeadmCommands:
+      - | {{ include "clean-ironic-efi-boot-options" . | nindent 8 }}
 {{- end }}

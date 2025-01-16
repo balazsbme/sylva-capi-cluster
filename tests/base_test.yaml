@@ -1,8 +1,8 @@
 ---
-suite: test base
+suite: Base test
 tests:
-  - it: should merge maps correctly
-    template: resources.yaml
+  - it: Cluster resources are generated as expected
+    template: cluster.yaml
     values:
       - ../test-values/base/values.yaml
     asserts:

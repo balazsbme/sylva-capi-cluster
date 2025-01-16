@@ -1,13 +1,13 @@
 {{- define "cabpoa-bootstrap-provider" -}}
-controlplane-kind: AgentControlPlane
-configtemplate-kind: AgentBootstrapConfigTemplate
+controlplane-kind: OpenshiftAssistedControlPlane
+configtemplate-kind: OpenshiftAssistedConfigTemplate
 controlplane:
-  controlplane-resource-overlay: AgentControlPlane-resource-overlay
+  controlplane-resource-overlay: OpenshiftAssistedControlPlane-resource-overlay
   cluster-resource-overlay: cabpoa-cluster-resource-overlay
   additional-resources: cabpoa-controlplane-additional-resources
 machinedeployment:
   machinedeployment-resource-overlay: cabpoa-machinedeployment-resource-overlay
-  configtemplate-resource-overlay: AgentBootstrapConfigTemplate-resource-overlay
+  configtemplate-resource-overlay: OpenshiftAssistedConfigTemplate-resource-overlay
 {{- end -}}
 
 
