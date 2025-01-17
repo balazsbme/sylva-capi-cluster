@@ -47,7 +47,7 @@
   {{- $sylva_longhorn_disk_config := get $bmh_def "longhorn_disk_config" -}}
 
   {{- if $sylva_longhorn_annotation }}
-    {{- fail (printf "longhorn annotations 'bmh_metadata.annotations.sylvaproject.org/default-longhorn-disks-config' defined are obselete and no more supported starting from 1.4.x versions. Please refer to the Sylva Longhorn documentation to define the 'baremetal_hosts.xxx.longhorn_disk_config' instaed.") -}}
+    {{- fail "longhorn annotations 'bmh_metadata.annotations.sylvaproject.org/default-longhorn-disks-config' defined are obselete and no more supported starting from 1.4.x versions. Please refer to the Sylva Longhorn documentation to define the 'baremetal_hosts.xxx.longhorn_disk_config' instaed." -}}
   {{- end }}
 
   {{- if $envAll.Values.enable_longhorn }}
@@ -127,7 +127,7 @@ spec: {{ $bmh_spec | toYaml | nindent 2 }}
 
 {{/*********** Having added each BMH having no Longhorn disk specification in a list, check it not as long as list of BMHs, if 'enable_longhorn: true' */}}
 {{- if and $envAll.Values.enable_longhorn (eq (len $no_longhorn_disk_bmh_list) (len $envAll.Values.baremetal_hosts)) -}}
-  {{- fail (printf "'enable_longhorn: true' is used, but none of the baremetal_host_default or baremetal_hosts entries is configured with 'longhorn_disk_config' for specifying Longhorn disks config. Please refer to Sylva Longhorn documentation") -}}
+  {{- fail "'enable_longhorn: true' is used, but none of the baremetal_host_default or baremetal_hosts entries is configured with 'longhorn_disk_config' for specifying Longhorn disks config. Please refer to Sylva Longhorn documentation" -}}
 {{- end -}}
 
 {{- end }}
