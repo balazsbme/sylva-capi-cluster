@@ -22,37 +22,43 @@ machinedeployment:
   {{- $envAll := index . 0 -}}
   {{- $controlplane_def := index . 1 -}}
 
-{{- include "capm3-sylva-longhorn-disks" . -}}
+  {{- include "capm3-sylva-longhorn-disks" . }}
 
 {{- end -}}
+
 
 {{- define "capm3-machinedeployment-def-overlay" -}}
   {{- $envAll := index . 0 -}}
   {{- $machinedeployment_def := index . 1 -}}
 
-{{- include "capm3-sylva-longhorn-disks" . -}}
+  {{- include "capm3-sylva-longhorn-disks" . }}
 
 {{- end -}}
+
 
 {{- define "capm3-controlplane-additional-resources" -}}
   {{- $envAll := index . 0 -}}
   {{- $controlplane_def := index . 1 -}}
 
-  {{- include "Metal3DataTemplate-CP" . -}}
+  {{- if (tuple $envAll "base" | include "in-resource-groups") }}
+    {{- include "Metal3DataTemplate-CP" . -}}
 
-  {{- if ne $envAll.Values.agent_config_format "ignition" -}}
-    {{/* The followings are for "cloud-config" systems, skip for "ignition" systems */}}
-    {{- if $envAll.Values.capm3.provisioning_pool_name -}}
-      {{- include "provisioning-ippool" $envAll }}
-    {{- end }}
-{{ include "primary-ippool" $envAll -}}
+    {{- if ne $envAll.Values.agent_config_format "ignition" -}}
+      {{/* The followings are for "cloud-config" systems, skip for "ignition" systems */}}
+      {{- if $envAll.Values.capm3.provisioning_pool_name -}}
+        {{- include "provisioning-ippool" $envAll -}}
+      {{- end -}}
+
+      {{- include "primary-ippool" $envAll -}}
+    {{- end -}}
   {{- end -}}
 
   {{- if (tuple $envAll "baremetal-hosts" | include "in-resource-groups") -}}
-{{ include "baremetal-hosts" (tuple $envAll $controlplane_def) -}}
+    {{- include "baremetal-hosts" (tuple $envAll $controlplane_def) -}}
   {{- end -}}
 
 {{- end -}}
+
 
 {{- define "capm3-machinedeployment-additional-resources" -}}
   {{- $envAll := index . 0 -}}

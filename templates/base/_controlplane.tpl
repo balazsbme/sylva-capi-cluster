@@ -82,6 +82,18 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
 {{ $cluster_resource | toYaml }}
   {{- end -}}
 
+
+  {{- $addition_resources_template := $provider_config.infra | dig "controlplane" "additional-resources" nil -}}
+  {{- if $addition_resources_template }}
+{{ tuple . $controlplane_def | include $addition_resources_template }}
+  {{- end -}}
+
+  {{- $addition_resources_template := $provider_config.bootstrap | dig "controlplane" "additional-resources" nil -}}
+  {{- if $addition_resources_template }}
+{{ tuple . $controlplane_def | include $addition_resources_template }}
+  {{- end -}}
+
+
   {{- if tuple . "base" | include "in-resource-groups" }}
 
     {{- /* Init X-Cluster resource */ -}}
@@ -105,16 +117,6 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
 ---
 # {{ $debug_x_cluster_resource }}
 {{ $x_cluster_resource | toYaml }}
-
-    {{- $addition_resources_template := $provider_config.infra | dig "controlplane" "additional-resources" nil -}}
-    {{- if $addition_resources_template }}
-{{ tuple . $controlplane_def | include $addition_resources_template }}
-    {{- end -}}
-
-    {{- $addition_resources_template := $provider_config.bootstrap | dig "controlplane" "additional-resources" nil -}}
-    {{- if $addition_resources_template }}
-{{ tuple . $controlplane_def | include $addition_resources_template }}
-    {{- end -}}
 
     {{- /* Init MachineTemplate resource */ -}}
     {{- $machinetemplate_resource := tuple . $controlplane_def | include "MachineTemplateResourceBase-CP" | fromYaml -}}

@@ -35,8 +35,7 @@ spec:
       {{- end }}
     {{- end }}
   {{- end }}
-
-{{- end -}}
+{{ end }}
 
 
 {{- define "primary-ippool" -}}
@@ -69,10 +68,10 @@ spec:
             {{- $preAllocationsExist = true }}
           {{- end }}
     {{ printf "%s-%s" (printf "%s-%s" $envAll.Values.name $bmh_name) (printf "%s-%s" $envAll.Values.name $envAll.Values.capm3.primary_pool_name) }}: {{ $ip }}
-        {{ else }}
+        {{- else }}
           {{ printf "[ERROR] Pre-allocated primary IP %s is not inside the primary network allocation range %s-%s" $ip $envAll.Values.capm3.primary_pool_start $envAll.Values.capm3.primary_pool_end | fail }}
         {{- end }}
       {{- end }}
     {{- end }}
   {{- end }}
-{{- end -}}
+{{ end }}
