@@ -2520,12 +2520,10 @@
               "pattern": "[a-f0-9]*"
             },
             "os": {
-              "type": "string",
-              "pattern": "[ubuntu|opensuse]"
+              "type": "string"
             },
             "os-release": {
-              "type": "string",
-              "pattern": "[jammy|noble|15.5|15.6]"
+              "type": "string"
             },
             "sha256": {
               "type": "string",
