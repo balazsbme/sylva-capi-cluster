@@ -163,7 +163,7 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
     {{- /* Call post hook from bootstrap provider */ -}}
     {{- $hook := $provider_config.bootstrap | dig "controlplane" "post-controlplane-resource" nil -}}
     {{- if $hook -}}
-      {{- $debug_controlplane_resource = printf "%s | %s(boostrap post-controlplane-resource)" $debug_controlplane_resource $hook -}}
+      {{- $debug_controlplane_resource = printf "%s | %s(bootstrap post-controlplane-resource)" $debug_controlplane_resource $hook -}}
       {{- $_ := $controlplane_resource | include $hook -}}
     {{- end }}
 

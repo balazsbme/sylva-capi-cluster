@@ -120,7 +120,7 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
       {{- /* Call post hook from bootstrap provider */ -}}
       {{- $hook := $provider_config.bootstrap | dig "machinedeployment" "post-configtemplate-resource" nil -}}
       {{- if $hook -}}
-        {{- $debug_configtemplate_resource = printf "%s | %s(boostrap post-configtemplate-resource)" $debug_configtemplate_resource $hook -}}
+        {{- $debug_configtemplate_resource = printf "%s | %s(bootstrap post-configtemplate-resource)" $debug_configtemplate_resource $hook -}}
         {{- $_ := $configtemplate_resource | include $hook -}}
       {{- end }}
 
