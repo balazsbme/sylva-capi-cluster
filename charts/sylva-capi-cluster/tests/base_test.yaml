@@ -2,7 +2,7 @@
 suite: Base test
 tests:
   - it: Cluster resources are generated as expected
-    template: cluster.yaml
+    template: resources.yaml
     values:
       - ../test-values/base/values.yaml
     asserts:
