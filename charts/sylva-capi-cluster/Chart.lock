@@ -1,0 +1,6 @@
+dependencies:
+- name: sylva-capi-cluster-base
+  repository: file://../sylva-capi-cluster-base
+  version: 0.0.0
+digest: sha256:59a585a37df937370f2b7d248f1b9b635793e005f37676bdb6f18cc35c90a783
+generated: "2025-01-21T15:32:30.432007+01:00"

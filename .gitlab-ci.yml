@@ -51,6 +51,14 @@ include:
   rules:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
 
+.template-helm-base:
+  parallel:
+    matrix:
+      - CHART_DIR:
+        - charts/sylva-capi-cluster
+        - charts/sylva-capi-cluster-base
+
+
 avoid-typo-on-bootstrap:
   extends: .lint-base
   script:

@@ -101,7 +101,7 @@ for VALUES_DIR in "$TEST_VALUES_DIR"/*/; do
         echo -e "\n┌── $VALUES_DIR"
         
         helm template cluster "$REF_CODEBASE" --values "$VALUES_DIR/values.yaml" 2> >(sed -e 's#^#│\t#g') > "$REF"
-        helm template cluster . --values "$VALUES_DIR/values.yaml" 2> >(sed -e 's#^#│\t#g') > "$NEW"
+        helm template cluster charts/sylva-capi-cluster --values "$VALUES_DIR/values.yaml" 2> >(sed -e 's#^#│\t#g') > "$NEW"
         
         prepare "$REF" "$REF_DIR"
         prepare "$NEW" "$NEW_DIR"

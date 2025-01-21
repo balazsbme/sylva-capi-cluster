@@ -964,6 +964,9 @@ properties:
   sylva-library:
     type: object
 
+  sylva-capi-cluster-base:
+    type: object
+
   name:  # -------------------------------
     type: string
     format: hostname
