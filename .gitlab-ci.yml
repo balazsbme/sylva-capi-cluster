@@ -12,7 +12,6 @@ workflow:
 
 variables:
   GITLEAKS_ARGS: '--verbose --log-opts=$CI_COMMIT_SHA'
-  TEST_VALUES: "--values $CHART_DIR/test-values/base/values.yaml"
   ADDITIONNAL_REPO_CHARTS: "sylva-library=https://gitlab.com/api/v4/projects/56163211/packages/helm/base"
   SYLVA_CORE_BRANCH:
     value: main
@@ -54,10 +53,9 @@ include:
 .template-helm-base:
   parallel:
     matrix:
-      - CHART_DIR:
-        - charts/sylva-capi-cluster
-        - charts/sylva-capi-cluster-base
-
+      - CHART_DIR: charts/sylva-capi-cluster
+        TEST_VALUES: "--values $CHART_DIR/test-values/base/values.yaml"
+      - CHART_DIR: charts/sylva-capi-cluster-base
 
 avoid-typo-on-bootstrap:
   extends: .lint-base
