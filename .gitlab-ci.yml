@@ -4,7 +4,7 @@ stages:
   - deploy
 
 default:
-  image: registry.gitlab.com/sylva-projects/sylva-elements/container-images/ci-image:v1.0.53
+  image: registry.gitlab.com/sylva-projects/sylva-elements/container-images/ci-image:v1.0.56
 
 workflow:
   rules:
@@ -23,7 +23,7 @@ include:
     ref: 2.6.1
     file: "templates/gitlab-ci-gitleaks.yml"
   - project: 'renovate-bot/renovate-runner'
-    ref: v19.49.2
+    ref: v19.84.1
     file: '/templates/renovate-config-validator.gitlab-ci.yml'
     rules:
       - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
@@ -40,7 +40,7 @@ include:
           paths:
             - renovate.json
   - project: 'sylva-projects/sylva-elements/ci-tooling/ci-templates'
-    ref: 1.0.32
+    ref: 1.0.33
     file:
       - 'templates/release-notes.yml'
       - 'templates/helm-tooling.yml'
