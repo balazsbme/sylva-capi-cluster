@@ -3,6 +3,7 @@ cluster-kind: OpenStackCluster
 machinetemplate-kind: OpenStackMachineTemplate
 controlplane:
   x-cluster-resource-overlay: OpenStackCluster-resource-overlay
+  additional-resources: capo-controlplane-additional-resources
   machinetemplate-resource-overlay: OpenStackMachineTemplate-resource-CP-overlay
   controlplane-resource-overlay: {{ printf "capo-%s-controlplane-resource-overlay" .bootstrap_provider }}
 machinedeployment:
@@ -11,6 +12,15 @@ machinedeployment:
   machinetemplate-resource-overlay: OpenStackMachineTemplate-resource-MD-overlay
   configtemplate-resource-overlay: {{ printf "capo-%s-configtemplate-resource-overlay" .bootstrap_provider }}
   machinedeployment-resource-overlay: capo-machinedeployment-resource-overlay
+{{- end -}}
+
+
+{{- define "capo-controlplane-additional-resources" -}}
+  {{- $envAll := index . 0 -}}
+  {{- $controlplane_def := index . 1 -}}
+
+{{ include "OpenStackIdentityReferenceSecret" (tuple . (printf "%s-capo-cloud-config" .Values.name) $envAll.Values.capo.clouds_yaml) }}
+
 {{- end -}}
 
 

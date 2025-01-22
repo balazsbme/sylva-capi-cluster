@@ -80,16 +80,17 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
 ---
 # {{ $debug_cluster_resource }}
 {{ $cluster_resource | toYaml }}
-  {{- end -}}
-
+  {{- end }}
 
   {{- $addition_resources_template := $provider_config.infra | dig "controlplane" "additional-resources" nil -}}
   {{- if $addition_resources_template }}
+    {{- $_ := set $controlplane_def "debug" (printf "+ %s(infra additional-resources)" $addition_resources_template) }}
 {{ tuple . $controlplane_def | include $addition_resources_template }}
   {{- end -}}
 
   {{- $addition_resources_template := $provider_config.bootstrap | dig "controlplane" "additional-resources" nil -}}
   {{- if $addition_resources_template }}
+    {{- $_ := set $controlplane_def "debug" (printf "+ %s(bootstrap additional-resources)" $addition_resources_template) }}
 {{ tuple . $controlplane_def | include $addition_resources_template }}
   {{- end -}}
 

@@ -1,11 +1,14 @@
-{{- if and (tuple . "base" | include "in-resource-groups")
-           (eq .Values.capi_providers.infra_provider "capd")
-           (eq .Values.capi_providers.bootstrap_provider "cabpr") }}
+{{ define "capd-rke2-lb-config" }}
+  {{- $envAll := index . 0 -}}
+  {{- $controlplane_def := index . 1 -}}
+
+---
+# {{ $controlplane_def.debug }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: {{ .Values.name }}-lb-config
-  namespace: {{ .Release.Namespace }}
+  name: {{ $envAll.Values.name }}-lb-config
+  namespace: {{ $envAll.Release.Namespace }}
 data:
   value: |-
     # file built based on https://github.com/kubernetes-sigs/cluster-api/commit/6ac336af578367a279018aba03eaedcac83f0e30
@@ -56,5 +59,4 @@ data:
       {{ "{{" }}range $server, $address := .BackendServers{{ "}}" }}
       server {{ "{{" }} $server {{ "}}" }} {{ "{{" }} $address {{ "}}" }}:9345 check check-ssl verify none
       {{ "{{" }}- end{{ "}}" }}
-      
 {{ end }}

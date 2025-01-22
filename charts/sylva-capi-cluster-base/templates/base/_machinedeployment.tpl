@@ -67,13 +67,15 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
       {{- $_ := index $provider_config.bootstrap "configtemplate-kind" | set $machinedeployment_def "configtemplate_resource_kind" -}}
 
 
-      {{- $addition_resources_template := $provider_config.infra | dig "machinedeployment" "additional-resources" nil -}}
+      {{- $addition_resources_template := $provider_config.infra | dig "machinedeployment" "additional-resources" nil }}
       {{- if $addition_resources_template }}
+        {{- $_ := set $machinedeployment_def "debug" (printf "+ %s(infra additional-resources)" $addition_resources_template) }}
 {{ tuple $envAll $machinedeployment_def | include $addition_resources_template }}
       {{- end -}}
 
-      {{- $addition_resources_template := $provider_config.bootstrap | dig "machinedeployment" "additional-resources" nil -}}
+      {{- $addition_resources_template := $provider_config.bootstrap | dig "machinedeployment" "additional-resources" nil }}
       {{- if $addition_resources_template }}
+        {{- $_ := set $machinedeployment_def "debug" (printf "+ %s(bootstrap additional-resources)" $addition_resources_template) }}
 {{ tuple $envAll $machinedeployment_def | include $addition_resources_template }}
       {{- end -}}
 

@@ -5,6 +5,7 @@ controlplane:
   controlplane-def-overlay: capd-controlplane-def-overlay
   machinetemplate-resource-overlay: DockerMachineTemplate-resource-CP-overlay
   x-cluster-resource-overlay: DockerCluster-resource-overlay
+  additional-resources: capd-controlplane-additional-resources
   controlplane-resource-overlay: {{ printf "capd-%s-controlplane-resource-overlay" .bootstrap_provider }}
 machinedeployment:
   machinedeployment-def-overlay: capd-machinedeployment-def-overlay
@@ -23,6 +24,17 @@ control_plane_replicas: 1
 
 {{- end -}}
 
+
+{{- define "capd-controlplane-additional-resources" -}}
+  {{- $envAll := index . 0 -}}
+  {{- $controlplane_def := index . 1 -}}
+
+  {{- if and (tuple $envAll "base" | include "in-resource-groups")
+             (eq $controlplane_def.bootstrap_provider "cabpr") }}
+    {{- include "capd-rke2-lb-config" . }}
+  {{- end -}}
+
+{{- end -}}
 
 {{- define "capd-machinedeployment-def-overlay" -}}
   {{- $envAll := first . -}}
