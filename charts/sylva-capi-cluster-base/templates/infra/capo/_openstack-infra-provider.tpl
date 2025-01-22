@@ -19,7 +19,7 @@ machinedeployment:
   {{- $envAll := index . 0 -}}
   {{- $controlplane_def := index . 1 -}}
 
-{{ include "OpenStackIdentityReferenceSecret" (tuple . (printf "%s-capo-cloud-config" .Values.name) $envAll.Values.capo.clouds_yaml) }}
+{{ include "OpenStackIdentityReferenceSecret" (tuple $envAll (printf "%s-capo-cloud-config" $envAll.Values.name) $envAll.Values.capo.clouds_yaml) }}
 
 {{- end -}}
 
