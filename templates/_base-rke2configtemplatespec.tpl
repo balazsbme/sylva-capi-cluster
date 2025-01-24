@@ -42,6 +42,9 @@ preRKE2Commands:
   - export HTTPS_PROXY={{ $envAll.Values.proxies.https_proxy }}
   - export NO_PROXY={{ $envAll.Values.proxies.no_proxy }}
   {{- end }}
+  {{- if $envAll.Values.enable_longhorn }}
+  - | {{ tuple $machine_infra_provider (mergeOverwrite (deepCopy $envAll.Values.capo) (deepCopy $machine_deployment_def.capo)) | include "shell-longhorn-mounts" | nindent 4 }}
+  {{- end }}
   {{- include "rke2-alias-commands" (tuple "md") | nindent 2 }}
   {{/*
   Verify if the local binaries are the same version as the requested one
@@ -72,6 +75,6 @@ files:
 postRKE2Commands:
   - set -e
   {{- if $envAll.Values.enable_longhorn }}
-  - | {{ tuple $machine_infra_provider "cabpr" "md" | include "shell-longhorn-node-metadata" | nindent 4 }}
+  - | {{ tuple $machine_infra_provider "cabpr" "md" (mergeOverwrite (deepCopy $envAll.Values.capo) (deepCopy $machine_deployment_def.capo)) | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}
 {{- end }}

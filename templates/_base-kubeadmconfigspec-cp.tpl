@@ -33,6 +33,9 @@ preKubeadmCommands:
   - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
   - | {{ include "kernel-inotify-limits" . | nindent 4 }}
   - | {{ include "containerd-config.toml-registry-config" . | nindent 4 }}
+  {{- if .Values.enable_longhorn }}
+  - | {{ tuple .Values.capi_providers.infra_provider (mergeOverwrite (deepCopy .Values.capo) (deepCopy .Values.control_plane.capo)) | include "shell-longhorn-mounts" | nindent 4 }}
+  {{- end }}
 files:
 {{ $kubeadmcpfiles := list }}
 {{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") (eq .Values.capi_providers.infra_provider "capm3") }}
@@ -58,6 +61,6 @@ files:
 postKubeadmCommands:
   - set -e
   {{- if .Values.enable_longhorn }}
-  - | {{ tuple .Values.capi_providers.infra_provider "cabpk" "cp" | include "shell-longhorn-node-metadata" | nindent 4 }}
+  - | {{ tuple .Values.capi_providers.infra_provider "cabpk" "cp" (mergeOverwrite (deepCopy .Values.capo) (deepCopy .Values.control_plane.capo)) | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}
 {{- end }}

@@ -38,16 +38,9 @@ agentConfig:
     extraArgs:
       provider-id: "metal3://{{`{{ ds.meta_data.providerid }}`}}"
   nodeName: {{`"{{ ds.meta_data.local_hostname }}"`}}
-  {{- if .Values.enable_longhorn }}
-  nodeLabels:
-    node.longhorn.io/create-default-disk: "config"
-  {{- end }}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
   - | {{ tuple "false" .Values.capm3.dns_servers | include "shell-opensuse-dns" | nindent 4 }}
-  {{- if .Values.enable_longhorn }}
-  - | {{ include "shell-longhorn-mounts" . | nindent 4 }}
-  {{- end }}
 files: []
 postRKE2Commands:
   - | {{ include "clean-ironic-efi-boot-options" . | nindent 4 }}

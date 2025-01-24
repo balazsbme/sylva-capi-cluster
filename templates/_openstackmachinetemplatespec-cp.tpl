@@ -66,4 +66,8 @@ rootVolume:
   sizeGiB: {{ (mergeOverwrite (deepCopy .Values.capo.rootVolume) (.Values.control_plane.capo.rootVolume | default dict)).diskSize | int }}
   type: {{ (mergeOverwrite (deepCopy .Values.capo.rootVolume) (.Values.control_plane.capo.rootVolume | default dict)).volumeType }}
 {{ end }}
+{{- if (or .Values.capo.additionalBlockDevices .Values.control_plane.capo.additionalBlockDevices) }}
+additionalBlockDevices:
+{{- concat (.Values.capo.additionalBlockDevices | default list) (.Values.control_plane.capo.additionalBlockDevices | default list) | toYaml | nindent 2 }}
+{{- end }}
 {{ end }}

@@ -47,6 +47,12 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `capo.clouds_yaml.clouds.capo_cloud.verify` | boolean for server cert check | `false` |
 | `capo.cacert` | cert used to validate CA of OpenStack APIs | `"sylva-tag"` |
 | `capo.resources_tag` | tag set for OpenStack resources | `"sylva-tag"` |
+| `capo.additionalBlockDevices` | list of specifications for additional block devices to attach to the server instance | `["replace_me"]` |
+| `capo.additionalBlockDevices[X].name` | name of the block device. If the block device is a volume, the Cinder volume will be named as a combination of the machine name and this name | `"replace_me"` |
+| `capo.additionalBlockDevices[X].sizeGiB` | size of the block device in gibibytes (GiB) | `"replace_me"` |
+| `capo.additionalBlockDevices[X].storage.type` | type of block device to create. It can be either "Volume" or "Local" | `"replace_me"` |
+| `capo.additionalBlockDevices[X].storage.volume.availabilityZone.name` | the name of a volume availability zone to use | `"replace_me"` |
+| `capo.additionalBlockDevices[X].storage.volume.type` | the Cinder volume type of the volume | `"replace_me"` |
 | `capo.extra.allowed_address_pairs` | list of allowed address pairs config configured on control plane node interface | `[]` |
 | `capv.username` | vSphere username | `"replace_me"` |
 | `capv.password` | vSphere password | `"replace_me"` |

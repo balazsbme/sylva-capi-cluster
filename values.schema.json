@@ -374,6 +374,12 @@
               "type": "string"
             }
           }
+        },
+        "additionalBlockDevices": {
+          "type": "array"
+        },
+        "default_longhorn_disks_config": {
+          "type": "string"
         }
       }
     },
@@ -1101,6 +1107,12 @@
                 }
               }
             },
+            "additionalBlockDevices": {
+              "type": "array"
+            },
+            "default_longhorn_disks_config": {
+              "type": "string"
+            },
             "failure_domain": {
               "type": "string"
             },
@@ -1475,6 +1487,12 @@
               "type": "string"
             }
           }
+        },
+        "additionalBlockDevices": {
+          "type": "array"
+        },
+        "default_longhorn_disks_config": {
+          "type": "string"
         },
         "control_plane_az": {
           "type": "array",
@@ -2241,6 +2259,12 @@
                   "type": "string"
                 }
               }
+            },
+            "additionalBlockDevices": {
+              "type": "array"
+            },
+            "default_longhorn_disks_config": {
+              "type": "string"
             },
             "server_group_id": {
               "$ref": "#/$defs/openstack-uuid"
