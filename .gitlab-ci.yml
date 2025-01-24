@@ -39,7 +39,7 @@ include:
           paths:
             - renovate.json
   - project: 'sylva-projects/sylva-elements/ci-tooling/ci-templates'
-    ref: 1.0.33
+    ref: feat/helm-publish
     file:
       - 'templates/release-notes.yml'
       - 'templates/helm-tooling.yml'
@@ -56,6 +56,7 @@ include:
       - CHART_DIR: charts/sylva-capi-cluster
         TEST_VALUES: "--values $CHART_DIR/test-values/base/values.yaml"
       - CHART_DIR: charts/sylva-capi-cluster-base
+        HELM_PUBLISH_DISABLED: false
 
 avoid-typo-on-bootstrap:
   extends: .lint-base
