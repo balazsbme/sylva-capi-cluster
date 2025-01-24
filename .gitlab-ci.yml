@@ -1,6 +1,7 @@
 ---
 stages:
   - test
+  - publish
   - deploy
 
 default:
@@ -56,7 +57,7 @@ include:
       - CHART_DIR: charts/sylva-capi-cluster
         TEST_VALUES: "--values $CHART_DIR/test-values/base/values.yaml"
       - CHART_DIR: charts/sylva-capi-cluster-base
-        HELM_PUBLISH_DISABLED: false
+        HELM_PUBLISH_DISABLED: "false"
 
 avoid-typo-on-bootstrap:
   extends: .lint-base
