@@ -1,0 +1,9 @@
+dependencies:
+- name: sylva-library
+  repository: https://gitlab.com/api/v4/projects/56163211/packages/helm/base
+  version: 0.1.9
+- name: sylva-capi-cluster-base
+  repository: file://../sylva-capi-cluster-base
+  version: 0.0.0
+digest: sha256:ec993fafa2337d7fb2e18dcbf0066b953f7d1111dfbc5e29629b1a8adabb9fd1
+generated: "2025-01-24T17:36:41.301056+01:00"
