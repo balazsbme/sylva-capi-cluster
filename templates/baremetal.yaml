@@ -47,7 +47,7 @@
   {{- $sylva_longhorn_disk_config := get $bmh_def "longhorn_disk_config" -}}
 
   {{- if $sylva_longhorn_annotation }}
-    {{- fail "longhorn annotations 'bmh_metadata.annotations.sylvaproject.org/default-longhorn-disks-config' defined are obselete and no more supported starting from 1.4.x versions. Please refer to the Sylva Longhorn documentation to define the 'baremetal_hosts.xxx.longhorn_disk_config' instaed." -}}
+    {{- fail "longhorn annotations 'bmh_metadata.annotations.sylvaproject.org/default-longhorn-disks-config' defined are obsolete and no more supported starting from 1.4.x versions. Please refer to the Sylva Longhorn documentation to define the 'baremetal_hosts.xxx.longhorn_disk_config' instead." -}}
   {{- end }}
 
   {{- if $envAll.Values.enable_longhorn }}
