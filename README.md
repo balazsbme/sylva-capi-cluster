@@ -226,8 +226,6 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `metallb.bgp_lbs` | add your metallb-l3 config if required | `{}` |
 | `metallb.l2_lbs` | add your metallb-l2 additional config if required | `{}` |
 | `calico_autodetection_method` | specify [calico autodetection method](https://docs.tigera.io/calico/latest/networking/ipam/ip-autodetection#change-the-autodetection-method) to bind interface | `{}` |
-| `set_lb_class` | boolean conditioning [MetalLB support for `LoadBalancerClass`](https://metallb.universe.tf/installation/#setting-the-loadbalancer-class), passing the chart value `loadBalancerClass` to MetalLB chart values and to `Service.spec.loadBalancerClass` of Sylva services. Needed when using multiple load balancer implementations in the same cluster | `false` |
-| `loadBalancerClass` | set the name of the `loadBalancerClass` (.e.g `sylva.org/metallb-class`) | `""` |
 | `prevent_deletion` | prevents deletion of the Helm chart by having a pre-delete Helm hook Job designed to always fail and add specific annotations ( on Cluster and RKE2ControlPlan/KubeadmControlPlane resources) which avoid removal during Helm chart updates  | `false` |
 | `openshift.ingressVIP` | ingress VIP for applications (required for OpenShift multi-controller cluster) | `""` |
 | `openshift.version` |  | `"4.17.0"` |
