@@ -174,8 +174,6 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
           speaker:
             frr:
               enabled: false
-            nodeSelector:
-              node-role.kubernetes.io/control-plane: "true"
             tolerations:
             - key: node.cloudprovider.kubernetes.io/uninitialized
               value: "true"
