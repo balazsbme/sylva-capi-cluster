@@ -42,7 +42,7 @@ control_plane_replicas: 1
 cluster_virtual_ip: 172.27.0.100 # use the .100 (or any other that wouldn't be assigned by Docker) IP from the local kind subnet, returned by: docker network inspect -f '{{json .}}' kind | jq -r .IPAM.Config[0].Subnet
 
 machine_deployment_default:
-  node_class: test-capo-kubeadm
+  node_class: test_capo_kubeadm
   capo:
     security_group_names:
     - capo-cluster-security-group-workers
@@ -61,7 +61,7 @@ machine_deployments:
       labels:
         foo: bar
 
-default_node_class: test-capo-kubeadm
+default_node_class: test_capo_kubeadm
 node_classes:
   test_capo_kubeadm:
     non_hugepages_minimum_memory_gb: 2
