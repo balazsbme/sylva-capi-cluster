@@ -202,23 +202,6 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
       spec:
         addresses:
           - {{ .Values.cluster_virtual_ip }}/32
-      ---
-      apiVersion: metallb.io/v1beta1
-      kind: L2Advertisement
-      metadata:
-        name: l2advertisement
-        namespace: metallb-system
-        labels:
-          app.kubernetes.io/managed-by: Helm
-        annotations:
-          meta.helm.sh/release-name: metallb-resources
-          meta.helm.sh/release-namespace: metallb-system
-      spec:
-        ipAddressPools:
-        - lbpool
-{{- if eq .Values.capi_providers.infra_provider "capm3" }}
-        interfaces: {{ .Values.cluster_primary_interfaces | default (list .Values.control_plane.capm3.primary_pool_interface) | required "we need one of: .cluster_primary_interfaces, control_plane.capm3.primary_pool_interface" | toYaml | nindent 10 }}
-{{- end }}
 {{- if .Values.metallb.l2_lbs }}
   {{- range .Values.metallb.l2_lbs.address_pools }}
       ---
@@ -252,8 +235,11 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         {{- if .node_selectors }}
         nodeSelectors: {{ .node_selectors | toYaml | nindent 8 }}
         {{- end }}
-        {{- if .interface }}
-        interface: {{ .interface }}
+        {{- if .interfaces }}
+        interfaces:
+          {{- range .interfaces }}
+          - {{ . }}
+          {{- end }}
         {{- end }}
   {{- end }}
 {{- end }}
