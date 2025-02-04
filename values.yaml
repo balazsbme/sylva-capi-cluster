@@ -69,9 +69,6 @@ helm_extra_ca_certs: # Additional CA certs to be trusted for pulling helm artifa
   metallb: ""
   calico: ""
 
-set_lb_class: false
-loadBalancerClass: ""
-
 etcd:
   # default sylva etcd values, should avoid "panic: etcdserver: mvcc: database space exceeded"
   quota-backend-bytes: "4294967296"  # default is 2GB max recommended is 8GB  reference: https://etcd.io/blog/2023/how_to_debug_large_db_size_issue/
