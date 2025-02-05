@@ -113,6 +113,7 @@ echo "No update" > /var/lib/grub-init
 if [ -f "/var/lib/misc-sylva/cpus_config" ]; then
   kernel_cpus=$(grep kernel_cpus /var/lib/misc-sylva/cpus_config | cut -d":" -f 2 | sed 's/^ //')
   status=$(grep status /var/lib/misc-sylva/cpus_config | cut -d":" -f 2 | sed 's/^ //')
+  echo "reservedSystemCPUs: \"$kernel_cpus\"" 
   if echo "$status" | grep -q "error" ; then
     echo "CPU isolation error "$status
     echo "Cloud init error"
