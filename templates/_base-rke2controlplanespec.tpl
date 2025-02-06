@@ -93,6 +93,8 @@ files:
 {{- end }}
 postRKE2Commands:
   - set -e
+  - | {{ tuple . .Values.control_plane.node_class "control-plane" | include "kubelet_reserved_system_cpus" | nindent 4 }}
+
   - timeout 900 /opt/rke2/sylva-manifests/manifests-install.sh
   {{- if .Values.enable_longhorn }}
   - | {{ tuple .Values.capi_providers.infra_provider "cabpr" "cp" | include "shell-longhorn-node-metadata" | nindent 4 }}

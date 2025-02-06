@@ -106,6 +106,7 @@ echo "No update" > /var/lib/grub-init
 {{- define "kubelet_reserved_system_cpus" -}}
 {{- $envAll := index . 0 }}
 {{- $node_class_name := index . 1 }}
+{{- $node_type := index . 2 }}
 {{- $grub := tuple $envAll "kernel_cmdline" $node_class_name | include "get_node_class_argument" | fromYaml }}
 {{- $grub_reserved_system_cores := ($grub.reserved_system_cores | int) | default 0 }}
 {{- $default_msg := "To dedicate cpu set for OS system daemon and kubernetes system daemon you can configure value: node_class/kernel_cmdline/reserved_system_cores" -}}
@@ -120,7 +121,10 @@ if [ -f "/var/lib/misc-sylva/cpus_config" ]; then
     exit 1
   else
     echo "reservedSystemCPUs: \"$kernel_cpus\"" >> /var/lib/rancher/rke2/server/kubelet-configuration-file.yaml
-    systemctl restart rke2-agent
+    if [ "$node_type" = "control-node" ]; then
+      systemctl restart rke2-server
+    elif [ "$node_type" = "worker" ]; then
+      systemctl restart rke2-agent
   fi
 else
   echo {{ $default_msg }}
