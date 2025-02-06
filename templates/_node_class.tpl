@@ -121,10 +121,11 @@ if [ -f "/var/lib/misc-sylva/cpus_config" ]; then
     exit 1
   else
     echo "reservedSystemCPUs: \"$kernel_cpus\"" >> /var/lib/rancher/rke2/server/kubelet-configuration-file.yaml
-    if [ "$node_type" = "control-node" ]; then
-      systemctl restart rke2-server
-    elif [ "$node_type" = "worker" ]; then
-      systemctl restart rke2-agent
+    {{- if eq $node_type "control-plane" }}
+    systemctl restart rke2-server
+    {{- else }}
+    systemctl restart rke2-agent
+    {{- end }}
   fi
 else
   echo {{ $default_msg }}
