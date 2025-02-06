@@ -448,7 +448,7 @@ $defs:
 
       image_provisioning_host:  # -------------------------------
         type: string
-        format: ipv4
+        format: hostname
 
       os_image_selector:  # -------------------------------
         # (validation is done in Helm templating)
