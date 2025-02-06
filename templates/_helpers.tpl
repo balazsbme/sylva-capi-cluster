@@ -522,7 +522,7 @@ checksum: {{ $os_image_info | dig "sha256" "" | required (printf "%s: no sha256 
 =======
   {{- if $def.image_key -}}
     {{- $os_image_info := $envAll.Values.os_images | dig $def.image_key "" | required (printf "%s: nothing in os_images for image_key %s" $context $def.image_key) }}
-    {{- $base_os_image_server_url := "https://images.sylva" -}}
+    {{- $base_os_image_server_url := "https://images.172.18.0.2.nip.io" -}}
 checksum: {{ $os_image_info | dig "sha256" "" | required (printf "%s: no sha256 in os_images.%s" $context $def.image_key) }}
 >>>>>>> 3f527d3 (Retest DNS instead of IP)
 checksumType: sha256
