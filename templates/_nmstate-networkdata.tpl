@@ -18,7 +18,7 @@ It will fail if:
 {{- $matching_machine_group_values := dict }}
 {{- $machine_groups := dict "control-plane" $envAll.Values.control_plane }}
 {{- range $md_name, $md_values := $envAll.Values.machine_deployments }}
-    {{- $md_merged_values := mergeOverwrite $envAll.Values.machine_deployment_default $md_values }}
+    {{- $md_merged_values := mergeOverwrite (deepCopy $envAll.Values.machine_deployment_default) $md_values }}
     {{- $machine_groups = merge $machine_groups (dict $md_name $md_merged_values) }}
 {{- end }}
 
