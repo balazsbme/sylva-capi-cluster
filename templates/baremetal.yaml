@@ -110,8 +110,8 @@ metadata:
     helm.toolkit.fluxcd.io/driftDetection: disabled
 type: Opaque
 stringData:
-  username: {{ $bmh_credentials.username }}
-  password: {{ $bmh_credentials.password }}
+  username: {{ $bmh_credentials.username | quote }}
+  password: {{ $bmh_credentials.password | quote }}
 ---
 apiVersion: metal3.io/v1alpha1
 kind: BareMetalHost
