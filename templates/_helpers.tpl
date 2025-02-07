@@ -393,7 +393,7 @@ or:
   {{- $image_key := tuple $def $envAll.Values $envAll.Values.os_images $context | include "compute-image-key" -}}
 
   {{- if and $image_key $def.image_name -}}
-    {{- fail (printf "%s: both .image_key/.os_selector and .image_name are set or inherited, you need to use only one" $context) -}}
+    {{- fail (printf "%s: both .image_key/.os_image_selector and .image_name are set or inherited, you need to use only one" $context) -}}
   {{- end -}}
 image:
   {{ if $image_key -}}
@@ -499,7 +499,7 @@ which would produce:
   {{- $image_key := tuple $def $envAll.Values $envAll.Values.os_images $context | include "compute-image-key" -}}
 
   {{- if and $image_key $def.machine_image_url -}}
-    {{- fail (printf "%s: both .image_key and .machine_image_url are set or inherited, need to choose one (set the other to '')" $context) -}}
+    {{- fail (printf "%s: both .image_key/.os_image_selector and .machine_image_url are set or inherited, need to choose one (set the other to '')" $context) -}}
   {{- end -}}
   {{- if $image_key -}}
     {{- $os_image_info := $envAll.Values.os_images | dig $image_key "" | required (printf "%s: nothing in os_images for image_key %s" $context $image_key) }}
