@@ -155,9 +155,7 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         repoCA: |- {{ empty .Values.helm_extra_ca_certs.metallb | ternary .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.metallb | nindent 10 }}
         {{- end }}
         valuesContent: |-
-          {{- if .Values.set_lb_class }}
-          loadBalancerClass: {{ .Values.loadBalancerClass }}
-          {{- end }}
+          loadBalancerClass: "sylva.org/metallb-class"
           controller:
             nodeSelector:
               node-role.kubernetes.io/control-plane: "true"
@@ -202,23 +200,6 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
       spec:
         addresses:
           - {{ .Values.cluster_virtual_ip }}/32
-      ---
-      apiVersion: metallb.io/v1beta1
-      kind: L2Advertisement
-      metadata:
-        name: l2advertisement
-        namespace: metallb-system
-        labels:
-          app.kubernetes.io/managed-by: Helm
-        annotations:
-          meta.helm.sh/release-name: metallb-resources
-          meta.helm.sh/release-namespace: metallb-system
-      spec:
-        ipAddressPools:
-        - lbpool
-{{- if eq .Values.capi_providers.infra_provider "capm3" }}
-        interfaces: {{ .Values.cluster_primary_interfaces | default (list .Values.control_plane.capm3.primary_pool_interface) | required "we need one of: .cluster_primary_interfaces, control_plane.capm3.primary_pool_interface" | toYaml | nindent 10 }}
-{{- end }}
 {{- if .Values.metallb.l2_lbs }}
   {{- range .Values.metallb.l2_lbs.address_pools }}
       ---
@@ -369,9 +350,7 @@ Create the Kubernetes manifest for RKE2 VIP .yaml file
         # kube-proxy uses rke2-proxy that may fall-back to the VIP to access the API,
         # which could create a dead lock if endpoints are not up-to-date
         type: LoadBalancer
-        {{- if .Values.set_lb_class }}
-        loadBalancerClass: {{ .Values.loadBalancerClass }}
-        {{- end }}
+        loadBalancerClass: "sylva.org/metallb-class"
         loadBalancerIP: {{ .Values.cluster_virtual_ip }}
         ports:
         - name: rke2-proxy
