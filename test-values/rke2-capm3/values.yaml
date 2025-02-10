@@ -1,5 +1,7 @@
 name: management-cluster
 
+k8s_version: v1.26.9+rke2r1
+
 cluster_virtual_ip: 192.168.130.30
 
 cluster_pods_cidrs:
@@ -74,15 +76,66 @@ os_images:
     compression: gz
     filename: ubuntu-jammy-plain-rke2-1.26.9.raw
     flavor: plain
+    hardened: "false"
     image-format: raw
     k8s-flavor: rke2
-    k8s-version: 1.26.9-rke2r1
+    k8s-version: 1.26.9+rke2r1
     md5: 136faa9a2705fe093c0ecf6d9e3e7eef
     os: ubuntu
     os-release: jammy
     sha256: 747d497a07c7e52b5f12212f392da753e75a45bea2e7814507dacb9f5db3ff4f
-    size: "6190202880"
     uri: oci://registry.gitlab.com/sylva-projects/sylva-elements/diskimage-builder/ubuntu-jammy-plain-rke2-1.26.9:0.1.6
+  ubuntu-jammy-plain-kubeadm-1-26-9:
+    archive-size: "1934658667"
+    compression: gz
+    filename: ubuntu-jammy-plain-kubeadm-1.26.9.raw
+    flavor: plain
+    hardened: "false"
+    image-format: raw
+    k8s-flavor: kubeadm
+    k8s-version: 1.26.9+rke2r1
+    md5: 136faa9a2705fe093c0ecf6d9e3e7eef
+    os: ubuntu
+    os-release: jammy
+    sha256: 747d497a07c7e52b5f12212f392da753e75a45bea2e7814507dacb9f5db3ff4f
+    uri: oci://registry.gitlab.com/sylva-projects/sylva-elements/diskimage-builder/ubuntu-jammy-plain-kubeadm-1.26.9:0.1.6
+  ubuntu-jammy-plain-rke2-1-27-10:
+    archive-size: "1934658667"
+    compression: gz
+    filename: ubuntu-jammy-hardened-rke2-1.27.10.raw
+    flavor: plain
+    hardened: "false"
+    image-format: raw
+    k8s-flavor: kubeadm
+    k8s-version: 1.27.10+rke2r1
+    md5: 392da753e75a45bea2e7814507dacb9f5
+    os: ubuntu
+    os-release: jammy
+    sha256: 747d497a07c7e52b5f12212f392da753e75a45bea2e7814507dacb9f5db3ff4f
+    uri: oci://registry.gitlab.com/sylva-projects/sylva-elements/diskimage-builder/ubuntu-jammy-plain-rke2-1.26.9:0.1.6
+  opensuse-15-6-hardened-rke2-1-26-9:
+    archive-size: "1675573797"
+    commit-id: 85108e1bdd126bf81c5f8e6ca79b412829765dd6
+    commit-tag: 0.3.9
+    compression: gz
+    filename: opensuse-15-6-hardened-rke2-1-26-9.raw
+    flavor: hardened
+    hardened: "true"
+    image-format: raw
+    k8s-flavor: rke2
+    k8s-version: 1.26.9+rke2r1
+    md5: 27b75aabee84db9065013c52b6ea8e88
+    os: opensuse
+    os-release: "15.6"
+    sha256: e74888e4c909a2e273a1ce7221ae1b7d6d42529c69f33f2c1fe7e788f0470b35
+    size: "22000000000"
+    cosign_publickey: |
+      -----BEGIN PUBLIC KEY-----
+      MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEcuuLszwy0u7y394KY6GW1BgjfaU6
+      aK7e95MV+ikZnRfR5EHtqEk1tScNhMqQJMpuFs3QH1TVBr6TIWVLx5cUtg==
+      -----END PUBLIC KEY-----
+    uri: oci://172.20.136.39/proxy_cache_registry.gitlab.com/sylva-projects/sylva-elements/diskimage-builder/opensuse-15-6-hardened-rke2-1-30-7:0.3.9
+
 
 capi_providers:
   bootstrap_provider: cabpr
@@ -95,10 +148,8 @@ capm3:
   dns_servers:
   - 192.168.130.1
   image_provisioning_host: 2.2.2.2
-  machine_image_checksum: http://192.168.130.1/ubuntu-jammy-plain-rke2-1.26.9.raw.sha256sum
-  machine_image_checksum_type: sha256
-  machine_image_format: raw
-  machine_image_url: http://192.168.130.1/ubuntu-jammy-plain-rke2-1.26.9.raw
+  os_image_selector:
+    os: opensuse
   nodeReuse: false
   label_sync_prefixes: node-label,sylva.org
   provisioning_pool_end: 192.168.133.120
@@ -157,7 +208,9 @@ machine_deployments:
   md0:
     capm3:
       image_key: ubuntu-jammy-plain-rke2-1-26-9
-      machine_image_url: ""
+      os_image_selector:
+        os: ubuntu
+        hardened: false
       failure_domain: region0
       hostSelector:
         matchLabels:
