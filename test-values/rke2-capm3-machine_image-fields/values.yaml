@@ -1,0 +1,265 @@
+name: management-cluster
+
+cluster_virtual_ip: 192.168.130.30
+
+cluster_pods_cidrs:
+- 100.72.0.0/16
+cluster_services_cidrs:
+- 100.73.0.0/16
+
+cni:
+  calico:
+    helm_values:
+      tolerations:
+      - effect: NoExecute
+        key: node.kubernetes.io/not-ready
+        operator: Exists
+      - effect: NoSchedule
+        key: node.kubernetes.io/not-ready
+        operator: Exists
+      - effect: NoSchedule
+        key: node.cloudprovider.kubernetes.io/uninitialized
+        operator: Exists
+      global:
+        clusterCIDR: 100.72.0.0/16
+        clusterCIDRv4: 100.72.0.0/16
+        clusterDNS: 100.72.0.10
+        clusterDomain: sylva
+        serviceCIDR: 100.73.0.0/16
+      installation:
+        calicoNetwork:
+          bgp: Enabled
+          mtu: 1400
+          nodeAddressAutodetectionV4:
+            kubernetes: NodeInternalIP
+        registry: UseDefault
+      felixConfiguration:
+        wireguardEnabled: true
+
+metallb:
+  l2_lbs: # add your metallb-l2 config if required
+    address_pools:
+      - name: my-custom-pool
+        addresses:
+          - 10.122.22.151/32
+          - 10.10.10.10-10.10.10.120
+    l2_options:
+      advertisements:
+        - node_selectors:
+            - kubernetes.io/hostname: hostB #  to limit the set of nodes for a given advertisement, the node selector must be set
+          interface: eth1  # interfaces selector can also be used together with node_selectors
+          advertised_pools:
+            - my-custom-pool # additional IP pools to be advertised to this peer
+
+  bgp_lbs: # add your metallb-l3 config if required
+    l3_options:
+      bgp_peers:
+        - name: peerName
+          local_asn: 64511  # example only, must be updated
+          peer_asn: 64510  # example only, must be updated
+          peer_address: 10.122.22.129
+          password: bgp-peer-password
+          advertised_pools:
+            - lbpool  # default IP pool used for kube-api and ingress exposure
+            - my-custom-pool  # additional IP pools to be advertised to this peer
+    address_pools:
+      - name: my-custom-pool
+        addresses:
+          - 10.122.22.151/32
+          - 10.10.10.10-10.10.10.120
+
+os_images:
+  ubuntu-jammy-plain-rke2-1-26-9:
+    archive-size: "1934658667"
+    compression: gz
+    filename: ubuntu-jammy-plain-rke2-1.26.9.raw
+    flavor: plain
+    image-format: raw
+    k8s-flavor: rke2
+    k8s-version: 1.26.9-rke2r1
+    md5: 136faa9a2705fe093c0ecf6d9e3e7eef
+    os: ubuntu
+    os-release: jammy
+    sha256: 747d497a07c7e52b5f12212f392da753e75a45bea2e7814507dacb9f5db3ff4f
+    size: "6190202880"
+    uri: oci://registry.gitlab.com/sylva-projects/sylva-elements/diskimage-builder/ubuntu-jammy-plain-rke2-1.26.9:0.1.6
+
+capi_providers:
+  bootstrap_provider: cabpr
+  infra_provider: capm3
+
+control_plane_replicas: 1
+enable_longhorn: true
+
+capm3:
+  dns_servers:
+  - 192.168.130.1
+  image_provisioning_host: 2.2.2.2
+  machine_image_checksum: http://192.168.130.1/ubuntu-jammy-plain-rke2-1.26.9.raw.sha256sum
+  machine_image_checksum_type: sha256
+  machine_image_format: raw
+  machine_image_url: http://192.168.130.1/ubuntu-jammy-plain-rke2-1.26.9.raw
+  nodeReuse: false
+  label_sync_prefixes: node-label,sylva.org
+  provisioning_pool_end: 192.168.133.120
+  provisioning_pool_gateway: 192.168.133.1
+  provisioning_pool_name: provisioning-pool
+  provisioning_pool_network: 192.168.133.0
+  provisioning_pool_prefix: "24"
+  provisioning_pool_start: 192.168.133.100
+  primary_pool_end: 192.168.130.120
+  primary_pool_gateway: 192.168.130.1
+  primary_pool_name: primary-pool
+  primary_pool_network: 192.168.130.0
+  primary_pool_prefix: "24"
+  primary_pool_start: 192.168.130.100
+
+control_plane:
+  capm3:
+    provisioning_pool_interface: ens3
+    primary_pool_interface: ens4
+    hostSelector:
+      matchLabels:
+        cluster-role: control-plane
+  network_interfaces:
+    bond0:
+      type: bond
+      interfaces:
+        - nic1
+        - nic2
+      vlans:
+        - id: 13
+    nic1:
+      type: phy
+      vlans:
+        - id: 13
+    nic2:
+      type: phy
+  rke2:
+    additionalUserData:
+      config:
+        users:
+        - groups: users
+          lock_passwd: false
+          name: ubuntu
+          passwd: $6$az/68ndzFuJ4Hkoe$XCLHm86/ZeiLzrwkQ5aW86oMfeAYoeYiNC0/D9bplykJLgQT9ysLKooPtuALUce.a46a4Cx0wNGUCcoBxKrmM1
+          shell: /bin/bash
+          ssh_authorized_keys:
+          - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC7cJ3mClKB18E2LwtxrBwLC0myd6ZKW2vP2GtcWvJ4VveKwEIx9OfNxkPgj1qbi8UgPGD7C0fzcJX3yGdp/8G8KQP8ayJAOFYoJHxtbKobPCktILy5tRvAE5ApbSaM3KiX+O5Z4o6gMYSBm6tn0QtcDrh4RsvDHrnwewKdU61Hveiq/BoP29VCNgLGbXNISqxRtWxYC5OLDIJBxAHOklROlR8bk3+FyaenwkwCF7j9xwhoZr5vjm+uTs4tsNiQYWtCAV/i8NuC0yHhvtXuDu7PKRLNy1Jdr5L/n7REQIxS8p6jquYdiT7469bN1VOha6/RTMqbDEdicIRWDGn+jBoaqo+qXKxESw9o+lnOGx+QjvZ5OlcML0ivxjC1IwXhyg6b59LOmVv6m3K5sc+MCt0Oa/8DPZ/dKgXawIISOSgvkvGd1EdOpP5+4RRixHy9wJDPyQzxWP/ADXxSI8Wd5soW4267wnmQ9NYgUozSm+iFlSeV+8ihFQHFLFAKN86hWVE=
+          sudo: ALL=(ALL) NOPASSWD:ALL
+
+machine_deployment_default:
+  network_interfaces:
+    nic3:
+      type: phy
+
+machine_deployments:
+  md0:
+    capm3:
+      image_key: ubuntu-jammy-plain-rke2-1-26-9
+      machine_image_url: ""
+      failure_domain: region0
+      hostSelector:
+        matchLabels:
+          cluster-role: worker
+      provisioning_pool_interface: ens3
+      primary_pool_interface: ens4
+    infra_provider: capm3
+    metadata:
+      labels:
+        node-role.kubernetes.io/worker: ""
+    network_interfaces:
+      bond0:
+        type: bond
+        interfaces:
+          - nic1
+          - nic2
+        vlans:
+          - id: 13
+      nic1:
+        type: phy
+        vlans:
+        - id: 13
+      nic2:
+        type: phy
+    replicas: 1
+    rke2:
+      additionalUserData:
+        config:
+          users:
+          - groups: users
+            lock_passwd: false
+            name: ubuntu
+            passwd: $6$gwLxr/rEczCWRnTM$S/6h7fR.Mqu3DeTqiRAtk/eHHCauTykzkHnuuwNxJhpTAYfnXtiO9QNXUR4.KsVaEdhdJzeBRIZViAHFv91.v1
+            shell: /bin/bash
+            ssh_authorized_keys:
+            - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC7cJ3mClKB18E2LwtxrBwLC0myd6ZKW2vP2GtcWvJ4VveKwEIx9OfNxkPgj1qbi8UgPGD7C0fzcJX3yGdp/8G8KQP8ayJAOFYoJHxtbKobPCktILy5tRvAE5ApbSaM3KiX+O5Z4o6gMYSBm6tn0QtcDrh4RsvDHrnwewKdU61Hveiq/BoP29VCNgLGbXNISqxRtWxYC5OLDIJBxAHOklROlR8bk3+FyaenwkwCF7j9xwhoZr5vjm+uTs4tsNiQYWtCAV/i8NuC0yHhvtXuDu7PKRLNy1Jdr5L/n7REQIxS8p6jquYdiT7469bN1VOha6/RTMqbDEdicIRWDGn+jBoaqo+qXKxESw9o+lnOGx+QjvZ5OlcML0ivxjC1IwXhyg6b59LOmVv6m3K5sc+MCt0Oa/8DPZ/dKgXawIISOSgvkvGd1EdOpP5+4RRixHy9wJDPyQzxWP/ADXxSI8Wd5soW4267wnmQ9NYgUozSm+iFlSeV+8ihFQHFLFAKN86hWVE=
+              root@BM-35
+            sudo: ALL=(ALL) NOPASSWD:ALL
+
+baremetal_hosts:
+  server1:
+    bmh_metadata:
+      labels:
+        cluster-role: control-plane
+    bmh_spec:
+      bmc:
+        address: redfish-virtualmedia://192.168.133.1:5000/redfish/v1/Systems/1
+        disableCertificateVerification: true
+      bootMACAddress: "52:54:00:01:00:01"
+      bootMode: legacy
+      description: Mgmt Ctrl Plane
+      externallyProvisioned: false
+      online: true
+      rootDeviceHints:
+        deviceName: /dev/vda
+    credentials:
+      password: SylvaPass
+      username: root
+    interface_mappings:
+      nic1:
+        mac_address: 52:54:00:01:00:01
+      nic2:
+        mac_address: 52:54:00:01:00:02
+    ip_preallocations:
+      primary: 192.168.130.105
+      provisioning: 192.168.133.105
+  server2:
+    longhorn_disk_config:
+      - path: "/var/longhorn/disks/sde"
+        storageReserved: 0
+        allowScheduling: true
+        tags:
+          - hdd
+          - slow
+      - path: "/var/longhorn/disks/disk_by-path_pci-0000:18:00.0-scsi-0:3:111:0"
+        storageReserved: 0
+        allowScheduling: true
+        tags:
+          - ssd
+          - fast
+    bmh_metadata:
+      labels:
+        cluster-role: worker
+    bmh_spec:
+      bmc:
+        address: redfish-virtualmedia://192.168.133.2:5000/redfish/v1/Systems/1
+        disableCertificateVerification: true
+      bootMACAddress: "52:54:00:01:00:02"
+      bootMode: legacy
+      description: Mgmt worker
+      externallyProvisioned: false
+      online: true
+      rootDeviceHints:
+        deviceName: /dev/vda
+    credentials:
+      password: SylvaPass
+      username: root
+    interface_mappings:
+      nic1:
+        inspection_name: ens3
+      nic2:
+        inspection_name: ens4
+    ip_preallocations:
+      primary: 192.168.130.106
+      provisioning: 192.168.133.106
