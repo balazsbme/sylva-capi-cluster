@@ -360,46 +360,51 @@ It reads a dict correponding to merging the different levels
 of .capo .control_plane.capo .machine_deployment_defaults.capo, .machine_deploymets.*.capo
 and produces either 'image.filter.name' or 'image.id'.
 
-- "image.id" is produced if the passed dict contains "image_key", in that case the ID is read from .Values.os_images.<image_key>.openstack_glance_uuid
-  - an error is raised if ".Values.os_images" has no key equal to "image_key", or if the dict for that key has no "openstack_glance_uuid" key
+- "image.id" is produced if the passed dict contains "os_image_selector" or "image_key"
+  - for "os_image_selector", an image matching the selector is searched in .Values.os_images
+  - then the image UUID is read from .Values.os_images.<image_key>.openstack_glance_uuid
+  - an error is raised if ".Values.os_images" has no matching image (or if openstack_glance_uuid is absent from the entry)
 - or else "image.filter.name" is produced if the passed dict contains "image_name"
 - an error is raised if the dict contains none of these
 
 It is called, for instance:
 
-{{ include "capo-image" (tuple $envAll ".capo/.control_plane.capo" (mergeOverwrite (deepcopy .Values.capo) (deepcopy .Values.control_plane.capo))) }}
-
-                                        ^ only for error messages
+{{ include "capo-image" (tuple $envAll ".capo/.control_plane.capo"  (mergeOverwrite (deepcopy .Values.capo) (deepcopy .Values.control_plane.capo))) }}
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                        used only for error messages
 
 which would produce:
 
   image:
-    filter:
-      name: my-image
+    id: <openstack-image-uuid>
 
 or:
 
   image:
-    id: <openstack-image-uuid>
+    filter:
+      name: my-image
 
 */}}
 {{- define "capo-image" -}}
   {{- $envAll := index . 0 -}}
   {{- $context := index . 1 -}}{{/* this is just used to display useful error messages */}}
   {{- $def := index . 2 -}}
-  {{- if and $def.image_key $def.image_name -}}
-    {{- fail (printf "%s: both .image_key and .image_name are set or inherited, need to choose one (set the other to '')" $context) -}}
+
+  {{- $image_key := tuple $def $envAll.Values $envAll.Values.os_images $context | include "compute-image-key" -}}
+
+  {{- if and $image_key $def.image_name -}}
+    {{- fail (printf "%s: both .image_key/.os_image_selector and .image_name are set or inherited, you need to use only one" $context) -}}
   {{- end -}}
 image:
-  {{ if $def.image_key -}}
+  {{ if $image_key -}}
   id: {{ $envAll.Values.os_images
-                | dig $def.image_key ""
-                | required (printf "%s: nothing in os_images for image_key %s" $context $def.image_key)
+                | dig $image_key ""
+                | required (printf "%s: nothing in os_images for image key %s" $context $image_key)
                 | dig "openstack_glance_uuid" ""
-                | required (printf "%s: no openstack_glance_uuid in os_images.%s" $context $def.image_key) -}}
+                | required (printf "%s: no openstack_glance_uuid in os_images.%s" $context $image_key) -}}
   {{ else -}}
   filter:
-    name: {{ $def | dig "image_name" "" | required "%s: neither image_key or image_name was specified" -}}
+    name: {{ $def | dig "image_name" "" | required (printf "%s: neither image_key or image_name was specified" $context) -}}
   {{ end -}}
 {{- end -}}
 
@@ -490,23 +495,26 @@ which would produce:
   {{- $envAll := index . 0 -}}
   {{- $context := index . 1 -}}{{/* this is just used to display useful error messages */}}
   {{- $def := index . 2 -}}
-  {{- if and $def.image_key $def.machine_image_url -}}
-    {{- fail (printf "%s: both .image_key and .machine_image_url are set or inherited, need to choose one (set the other to '')" $context) -}}
+
+  {{- $image_key := tuple $def $envAll.Values $envAll.Values.os_images $context | include "compute-image-key" -}}
+
+  {{- if and $image_key $def.machine_image_url -}}
+    {{- fail (printf "%s: both .image_key/.os_image_selector and .machine_image_url are set or inherited, need to choose one (set the other to '')" $context) -}}
   {{- end -}}
-  {{- if $def.image_key -}}
-    {{- $os_image_info := $envAll.Values.os_images | dig $def.image_key "" | required (printf "%s: nothing in os_images for image_key %s" $context $def.image_key) }}
-    {{- $base_os_image_server_url := ternary ( printf "http://os-image-server-%s.os-images.svc.cluster.local:8080" $def.image_key ) ( printf "http://%s" ($envAll.Values.capm3.image_provisioning_host | default $envAll.Values.mgmt_cluster_ip) ) $envAll.Values.capm3.use_os_image_server_service_urls -}}
-checksum: {{ $os_image_info | dig "sha256" "" | required (printf "%s: no sha256 in os_images.%s" $context $def.image_key) }}
+  {{- if $image_key -}}
+    {{- $os_image_info := $envAll.Values.os_images | dig $image_key "" | required (printf "%s: nothing in os_images for image_key %s" $context $image_key) }}
+    {{- $base_os_image_server_url := ternary ( printf "http://os-image-server-%s.os-images.svc.cluster.local:8080" $image_key ) ( printf "http://%s" ($envAll.Values.capm3.image_provisioning_host | default $envAll.Values.mgmt_cluster_ip) ) $envAll.Values.capm3.use_os_image_server_service_urls -}}
+checksum: {{ $os_image_info | dig "sha256" "" | required (printf "%s: no sha256 in os_images.%s" $context $image_key) }}
 checksumType: sha256
-format: {{ $os_image_info | dig "image-format" "" | required (printf "%s: no image-format in os_images.%s" $context $def.image_key) }}
-url: {{ $base_os_image_server_url }}/{{ $os_image_info | dig "filename" "" | required (printf "%s: no filename in os_images.%s" $context $def.image_key) }}
+format: {{ $os_image_info | dig "image-format" "" | required (printf "%s: no image-format in os_images.%s" $context $image_key) }}
+url: {{ $base_os_image_server_url }}/{{ $os_image_info | dig "filename" "" | required (printf "%s: no filename in os_images.%s" $context $image_key) }}
   {{- else if and $def.machine_image_checksum $def.machine_image_checksum_type $def.machine_image_format $def.machine_image_url -}}
 checksum: {{ $def.machine_image_checksum }}
 checksumType: {{ $def.machine_image_checksum_type }}
 format: {{ $def.machine_image_format }}
 url: {{ $def.machine_image_url }}
   {{- else -}}
-    {{- fail (printf "%s: neither .image_key or the pair of .machine_image_checksum, .machine_image_checksum_type, .machine_image_format, .machine_image_url are set or inherited, need to define one." $context) -}}
+    {{- fail (printf "%s: neither .os_image_selector, .image_key or the set of .machine_image_(checksum,checksum_type,format,url) are set or inherited, you need to define something to specificy the OS image to use." $context) -}}
   {{- end -}}
 {{- end -}}
 
