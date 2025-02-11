@@ -74,7 +74,7 @@ os_images:
   ubuntu-jammy-plain-rke2-1-26-9:
     archive-size: "1934658667"
     compression: gz
-    filename: ubuntu-jammy-plain-rke2-1.26.9.raw
+    filename: ubuntu-jammy-plain-rke2-1-26-9.raw
     flavor: plain
     hardened: "false"
     image-format: raw
@@ -88,7 +88,7 @@ os_images:
   ubuntu-jammy-plain-kubeadm-1-26-9:
     archive-size: "1934658667"
     compression: gz
-    filename: ubuntu-jammy-plain-kubeadm-1.26.9.raw
+    filename: ubuntu-jammy-plain-kubeadm-1-26-9.raw
     flavor: plain
     hardened: "false"
     image-format: raw
