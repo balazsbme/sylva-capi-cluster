@@ -53,7 +53,7 @@ Update grub to configure hugepage and add extra option to GRUB_CMDLINE_LINUX
 {{- if or (or (eq $hugepages_enabled true) (ne $grub_extra_options "")) (ne $grub_system_cores 0) -}}
 if [ ! -f "/var/lib/grub-init" ]; then
   {{- if (ne $grub_system_cores 0) }}
-  /var/lib/python/define_isolated_cpus.py --reserved-system-cores {{ $grub_system_cores }}  --output-file /var/lib/misc-sylva/cpus_config
+  /opt/rke2/sylva-manifests/define_isolated_cpus.py --reserved-system-cores {{ $grub_system_cores }}  --output-file /var/lib/misc-sylva/cpus_config
   {{- end }}
   touch "/var/lib/grub-init"
   total_ram=$(awk '/MemTotal/ { printf "%.0f", $2/1024 }' /proc/meminfo)
@@ -102,36 +102,4 @@ fi
 echo "No update" > /var/lib/grub-init
 {{- end -}}
 {{- end }}
-
-{{- define "kubelet_reserved_system_cpus" -}}
-{{- $envAll := index . 0 }}
-{{- $node_class_name := index . 1 }}
-{{- $node_type := index . 2 }}
-{{- $grub := tuple $envAll "kernel_cmdline" $node_class_name | include "get_node_class_argument" | fromYaml }}
-{{- $grub_reserved_system_cores := ($grub.reserved_system_cores | int) | default 0 }}
-{{- $default_msg := "To dedicate cpu set for OS system daemon and kubernetes system daemon you can configure value: node_class/kernel_cmdline/reserved_system_cores" -}}
-{{- if (ne $grub_reserved_system_cores 0) }}
-if [ -f "/var/lib/misc-sylva/cpus_config" ]; then
-  kernel_cpus=$(grep kernel_cpus /var/lib/misc-sylva/cpus_config | cut -d":" -f 2 | sed 's/^ //')
-  status=$(grep status /var/lib/misc-sylva/cpus_config | cut -d":" -f 2 | sed 's/^ //')
-  echo "reservedSystemCPUs: \"$kernel_cpus\"" 
-  if echo "$status" | grep -q "error" ; then
-    echo "CPU isolation error "$status
-    echo "Cloud init error"
-    exit 1
-  else
-    echo "reservedSystemCPUs: \"$kernel_cpus\"" >> /var/lib/rancher/rke2/server/kubelet-configuration-file.yaml
-    {{- if eq $node_type "control-plane" }}
-    systemctl restart rke2-server
-    {{- else }}
-    systemctl restart rke2-agent
-    {{- end }}
-  fi
-else
-  echo {{ $default_msg }}
-fi
-{{- else }}
-echo {{ $default_msg }}
-{{- end }}
-{{- end -}}
 
