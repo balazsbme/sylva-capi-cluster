@@ -194,6 +194,7 @@ this named template _modifies_ it's first parameters, which will contains the re
   {{- end -}}
 {{- end -}}
 
+{{/* Convert gateway from internal gateway representation (plain ipv4 as a string) to Metal3DataTemplate.spec.networkData.networks.ipv4.routes.gateway compatible format */}}
 {{- define "interpret-gateway" -}}
   {{- $routes := index . 0 -}}
   {{- $updated_routes := list -}}
