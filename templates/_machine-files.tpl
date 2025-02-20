@@ -253,11 +253,8 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         {{- if .node_selectors }}
         nodeSelectors: {{ .node_selectors | toYaml | nindent 8 }}
         {{- end }}
-        {{- if .interfaces }}
-        interfaces:
-          {{- range .interfaces }}
-          - {{ . }}
-          {{- end }}
+        {{- if .interface }}
+        interface: {{ .interface }}
         {{- end }}
   {{- end }}
 {{- end }}
