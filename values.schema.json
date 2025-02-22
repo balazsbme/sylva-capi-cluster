@@ -2717,6 +2717,46 @@
           "capi_providers": {
             "properties": {
               "bootstrap_provider": {
+                "const": "cabpoa"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "openshift": {
+            "required": [
+              "releaseImage",
+              "baseDomain",
+              "version"
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "control_plane_replicas": {
+                      "minimum": 3
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "ingressVIP"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "capi_providers": {
+            "properties": {
+              "bootstrap_provider": {
                 "const": "cabpr"
               }
             }
