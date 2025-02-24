@@ -90,6 +90,7 @@ echo "--- Cloning repository..."
 git clone -q git@gitlab.com:sylva-projects/sylva-elements/helm-charts/sylva-capi-cluster.git "$REF_CODEBASE"
 WORK_DIR=$(pwd)
 cd "$REF_CODEBASE" && git checkout -q "$COMMIT_OR_BRANCH" && cd "$WORK_DIR"
+helm dependencies update "$REF_CODEBASE"
 
 for VALUES_DIR in "$TEST_VALUES_DIR"/*/; do
     if [ -d "$VALUES_DIR" ]; then
