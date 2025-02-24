@@ -31,7 +31,9 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `etcd.auto-compaction-retention`| compaction interval in min or hour (example: 30m or 12h) | `"12h"` |
 | `capd.docker_host_socket` | host path extra mount for CAPD controller | `"/var/run/docker.sock"` |
 | `capd.image_name` | image used for CABPR (RKE2) CAPD CP & MD nodes | `"registry.gitlab.com/sylva-projects/sylva-elements/container-images/rke2-in-docker:v1-24-12-rke2r1"` |
-| `capo.image_name` | image used for CAPO CP & MD nodes | `"replace_me"` |
+| `capo.os_image_selector` | OS image selector for CP & MD nodes (dict)<br>see [OS image selection](#os-image-selection) | {} |
+| `capo.image_key` | key of image used for CP & MD nodes (string)<br>see [OS image selection](#os-image-selection) |  |
+| `capo.image_name` | name of image used for CP & MD nodes (string)<br>see [OS image selection](#os-image-selection) |  |
 | `capo.flavor_name` |  | `"m1.large"` |
 | `capo.rootVolume` | Let this parameter empty if you don't intend to use root volume for CAPO CP & MD nodes | `{}` |
 | `capo.control_plane_az` | list of OpenStack availability zones to deploy control planes nodes to, otherwise all would be candidates | `["replace_me"]` |
@@ -67,7 +69,6 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `capv.template_clone_mode` | possible values: "fullClone", "linkedClone" | `"fullClone"` |
 | `capm3.use_os_image_server_service_urls` | boolean conditioning the machine_image_url to http://os-image-server-<image_key>.os-images.svc.cluster.local:8080/<filename>, to be used in [libvirt-metal](https://gitlab.com/sylva-projects/sylva-elements/container-images/libvirt-metal/-/tree/main) management cluster | `false` |
 | `capm3.image_provisioning_host` | hostname/IP on which os-image-server is serving images, defaults to mgmt_cluster_ip value | `"11.11.11.11"` |
-| `capm3.image_key` | image used for CP & MD nodes. Key of `os_images` dictionary (typically populated by sylva-core from  the `os-images-info` ConfigMap). If this is set, all `capm3.machine_image_*` must not be set. | `"replace_me"` |
 | `capm3.primary_pool_name` |  | `"primary-pool"` |
 | `capm3.primary_pool_network` |  | `"172.20.36.128"` |
 | `capm3.primary_pool_gateway` |  | `"172.20.36.129"` |
@@ -83,10 +84,12 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `capm3.provisioning_pool_prefix` |  |  |
 | `capm3.provisioning_pool_interface` |  |  |
 | `capm3.dns_servers` | list of IPv4 DNS servers to be used by BM CP & MD nodes | `[1.1.1.1, 8.8.8.8]` |
-| `capm3.machine_image_url` | URL for BM CP & MD node image on a webserver | `"http://55.55.55.55/ubuntu-22.04-plain.qcow2"` |
-| `capm3.machine_image_format` | format for BM CP & MD node image | `"qcow2"` |
-| `capm3.machine_image_checksum` | checksum for BM CP & MD node image, hosted on a webserver | `"http://55.55.55.55/ubuntu-22.04-plain.qcow2.sha256sum"` |
-| `capm3.machine_image_checksum_type` | checksum type for BM CP & MD node image | `"md5"` |
+| `capm3.os_image_selector` | OS image selector for CAPO CP & MD nodes (dict)<br>see [OS image selection](#os-image-selection) | {} |
+| `capm3.image_key` | key of image used for CAPO CP & MD nodes (string)<br>see [OS image selection](#os-image-selection) |  |
+| `capm3.machine_image_url` | URL for BM CP & MD node image on a webserver<br>see [OS image selection](#os-image-selection) | `"http://55.55.55.55/ubuntu-22.04-plain.qcow2"` |
+| `capm3.machine_image_format` | format for BM CP & MD node image<br>see [OS image selection](#os-image-selection) |  |
+| `capm3.machine_image_checksum` | checksum for BM CP & MD node image, hosted on a webserver<br>see [OS image selection](#os-image-selection) |  |
+| `capm3.machine_image_checksum_type` | checksum type for BM CP & MD node image<br>see [OS image selection](#os-image-selection) |  |
 | `capm3.nodeReuse` | boolean conditioning CAPM3 Machine controller to pick the same pool of BMHs' that were released during the upgrade operation, see [Metal3MachineTemplate.spec.nodeReuse](https://github.com/metal3-io/metal3-docs/blob/main/design/cluster-api-provider-metal3/node_reuse.md#node-reuse) | `true` |
 | `capm3.label_sync_prefixes` | comma separated list of label prefixes that should be copied from BareMetalHosts to nodes (see https://github.com/Nordix/metal3-docs/blob/main/design/sync-labels-bmh-to-node.md) | `{}` |
 | `capm3.networkData.provisioning_pool_interface` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
@@ -154,6 +157,9 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `control_plane.additional_files.x.owner` | the ownership of the CAPI CP Machine file, e.g. "root:root" | `""` |
 | `control_plane.additional_files.x.path` | (optional, defaults additional_files entry x) the full path on disk where to store the CAPI CP Machine file | `""` |
 | `control_plane.additional_files.x.permissions` | the permissions to assign to the CAPI CP Machine file, e.g. "0640" | `""` |
+| `control_plane.capo.os_image_selector` | OS image selector for CP nodes (dict)<br>see [OS image selection](#os-image-selection) | {} |
+| `control_plane.capo.image_key` | key of image used for CP nodes (string)<br>see [OS image selection](#os-image-selection) |  |
+| `control_plane.capo.image_name` | name of image used for CP nodes (string)<br>see [OS image selection](#os-image-selection) |  |
 | `control_plane.capo.flavor_name` |  | `"m1.large"` |
 | `control_plane.capo.rootVolume` | (optional) Let this parameter empty if you don't intend to use root volume for CAPO CP nodes | `{}` |
 | `control_plane.capo.server_group_id` | generated by heat-operator in sylva | `"replace_me"` |
@@ -162,7 +168,12 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `control_plane.capv.diskGiB` | disk size for CP vSphereMachineTemplate | `50` |
 | `control_plane.capv.memoryMiB` | memory size for CP vSphereMachineTemplate | `8192` |
 | `control_plane.capv.numCPUs` | CPUs for CP vSphereMachineTemplate | `4` |
-| `control_plane.capm3.image_key` | image used for CP nodes. Key of `os_images` dictionary (typically populated by sylva-core from  the `os-images-info` ConfigMap) | `"replace_me"` |
+| `control_plane.capm3.os_image_selector` | OS image selector for CAPO CP nodes (dict)<br>see [OS image selection](#os-image-selection) | {} |
+| `control_plane.capm3.image_key` | key of image used for CAPO CP nodes (string)<br>see [OS image selection](#os-image-selection) |  |
+| `control_plane.capm3.machine_image_url` | URL for BM CP node image on a webserver<br>see [OS image selection](#os-image-selection) | `"http://55.55.55.55/ubuntu-22.04-plain.qcow2"` |
+| `control_plane.capm3.machine_image_format` | format for BM CP node image<br>see [OS image selection](#os-image-selection) |  |
+| `control_plane.capm3.machine_image_checksum` | checksum for BM CP node image, hosted on a webserver<br>see [OS image selection](#os-image-selection) |  |
+| `control_plane.capm3.machine_image_checksum_type` | checksum type for BM CP node image<br>see [OS image selection](#os-image-selection) |  |
 | `control_plane.capm3.hostSelector.matchLabels.cluster-role` |  | `"control-plane"` |
 | `control_plane.capm3.nodeReuse` | boolean conditioning CAPM3 Machine controller to pick the same pool of CP BMHs' that were released during the upgrade operation, see [Metal3MachineTemplate.spec.nodeReuse](https://github.com/metal3-io/metal3-docs/blob/main/design/cluster-api-provider-metal3/node_reuse.md#node-reuse) | `true` |
 | `control_plane.capm3.networkData.provisioning_pool_interface` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
@@ -190,7 +201,9 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `machine_deployment_default.additional_files.x.owner` | the ownership of the CAPI MD Machine file, e.g. "root:root" | `""` |
 | `machine_deployment_default.additional_files.x.path` | (optional, defaults additional_files entry x) the full path on disk where to store the CAPI MD Machine file | `""` |
 | `machine_deployment_default.additional_files.x.permissions` | the permissions to assign to the CAPI MD Machine file, e.g. "0640" | `""` |
-| `machine_deployment_default.capo.image_name` |  | `""` |
+| `machine_deployment_default.capo.os_image_selector` | OS image selector for MD nodes (dict)<br>see [OS image selection](#os-image-selection) | {} |
+| `machine_deployment_default.capo.image_key` | key of image used for MD nodes (string)<br>see [OS image selection](#os-image-selection) |  |
+| `machine_deployment_default.capo.image_name` | name of image used for MD nodes (string)<br>see [OS image selection](#os-image-selection) |  |
 | `machine_deployment_default.capo.flavor_name` |  | `"m1.large"` |
 | `machine_deployment_default.capo.server_group_id` | generated by heat-operator in sylva | `"replace_me"` |
 | `machine_deployment_default.capo.security_group_names` | OpenStack SG for worker nodes | `[]` |
@@ -204,7 +217,12 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `machine_deployment_default.capv.diskGiB` | disk size for MD vSphereMachineTemplate | `50` |
 | `machine_deployment_default.capv.memoryMiB` | memory size for MD vSphereMachineTemplate | `8192` |
 | `machine_deployment_default.capv.numCPUs` | CPUs for MD vSphereMachineTemplate | `4` |
-| `machine_deployment_default.capm3.image_key` | image used for MD nodes. Key of `os_images` dictionary (typically populated by sylva-core from  the `os-images-info` ConfigMap) | `"replace_me"` |
+| `machine_deployment_default.capm3.os_image_selector` | OS image selector for CAPO MD nodes (dict)<br>see [OS image selection](#os-image-selection) | {} |
+| `machine_deployment_default.capm3.image_key` | key of image used for CAPO MD nodes (string)<br>see [OS image selection](#os-image-selection) |  |
+| `machine_deployment_default.capm3.machine_image_url` | URL for BM MD node image on a webserver<br>see [OS image selection](#os-image-selection) | `"http://55.55.55.55/ubuntu-22.04-plain.qcow2"` |
+| `machine_deployment_default.capm3.machine_image_format` | format for BM MD node image<br>see [OS image selection](#os-image-selection) |  |
+| `machine_deployment_default.capm3.machine_image_checksum` | checksum for BM MD node image, hosted on a webserver<br>see [OS image selection](#os-image-selection) |  |
+| `machine_deployment_default.capm3.machine_image_checksum_type` | checksum type for BM MD node image<br>see [OS image selection](#os-image-selection) |  |
 | `machine_deployment_default.capm3.hostSelector.matchLabels.cluster-role` |  | `"worker"` |
 | `machine_deployment_default.capm3.nodeReuse` | boolean conditioning CAPM3 Machine controller to pick the same pool of MD BMHs' that were released during the upgrade operation, see [Metal3MachineTemplate.spec.nodeReuse](https://github.com/metal3-io/metal3-docs/blob/main/design/cluster-api-provider-metal3/node_reuse.md#node-reuse) | `true` |
 | `machine_deployment_default.capm3.networkData.provisioning_pool_interface` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
@@ -226,8 +244,6 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `metallb.bgp_lbs` | add your metallb-l3 config if required | `{}` |
 | `metallb.l2_lbs` | add your metallb-l2 additional config if required | `{}` |
 | `calico_autodetection_method` | specify [calico autodetection method](https://docs.tigera.io/calico/latest/networking/ipam/ip-autodetection#change-the-autodetection-method) to bind interface | `{}` |
-| `set_lb_class` | boolean conditioning [MetalLB support for `LoadBalancerClass`](https://metallb.universe.tf/installation/#setting-the-loadbalancer-class), passing the chart value `loadBalancerClass` to MetalLB chart values and to `Service.spec.loadBalancerClass` of Sylva services. Needed when using multiple load balancer implementations in the same cluster | `false` |
-| `loadBalancerClass` | set the name of the `loadBalancerClass` (.e.g `sylva.org/metallb-class`) | `""` |
 | `prevent_deletion` | prevents deletion of the Helm chart by having a pre-delete Helm hook Job designed to always fail and add specific annotations ( on Cluster and RKE2ControlPlan/KubeadmControlPlane resources) which avoid removal during Helm chart updates  | `false` |
 | `openshift.ingressVIP` | ingress VIP for applications (required for OpenShift multi-controller cluster) | `""` |
 | `openshift.version` |  | `"4.17.0"` |
@@ -427,55 +443,142 @@ templates/_Xmachinetemplate-md.tpl
 
 </details>
 
-> NOTE: some notable mention for this kind of values is the image to be used on the cluster nodes, for which depending on the infrastructure provider we are dealing with different concepts (an image reference for CAPO & CAPV, a container image for CAPD and an URL for CAPM3). Such an `machine_deployment_default.<infra_provider>`/`.machine_deployments.X.<infra_provider>`  OS image override comes useful when a specific MD needs to use a different image and/or is on a different infrastructure (has `.machine_deployments.X.infra_provider` different than `.capi_providers.infra_provider`). These options are:
+## OS image selection
+
+Depending on the infra of the cluster, there are different mechanisms to choose the disk image
+used to deploy the operating system of the Kubernetes nodes.
+
+To allow using different images for CP nodes and nodes of each MD, OS image selection is available in three locations:
+
+- base: `.<infra_provider>` (e.g. `.capo`)
+- control plane: `control_plane.<infra_provider>` (e.g `control_plane.capo`)
+- MD default: `.machine_deployment_default.<infra_provider>` (e.g. `machine_deployment_default.capo`)
+- per-MD: `.machine_deployments.X.<infra_provider>` (e.g. `machine_deployments.xxxxx.capo`)
+
+**This section is essentially for OpenStack and Baremetal clusters**, for which
+this chart, along with units of sylva-core/sylva-units, provides a mostly automated way of
+selecting images, allowing those images to be automatically pulled from Sylva (or third-party)
+OCI artifact repositories, and then automatically selected and injected in CAPI resources.
+
+For other infra providers, e.g. vSphere, no similar mechanism exists and users have to manually push
+images to the adequate backend and fill in their values whatever is applicable to tell Sylva to use
+them via `image_name`.
+
+For CAPO and CAPM3, there are 3 ways to select an OS image:
+
+- by specifying an OS image selector `os_image_selector` (the **recommended** way, see below)
+- by specifying an OS image key (a key from the `os_images` dictionnary, or when see from sylva-units of the `sylva_diskimagebuilder_images` dictionary)
+- the "legacy" way:
+
+  - for CAPO, specifying the Glance image name with `image_name`
+  - for CAPM3, specifying the image URL and other parameters (`machine_image_url` + `machine_image_format` + `machine_image_checksum` + `machine_image_checksum_type`)
+
+To facilitate backwards compatibility `os_image_selector` and `image_key` can be mixed (as long as they specifiy the same image), including with inheritance between the different levels (base, control plane, MD default, per-MD).  However the legacy approach cannot be used at the same time as `os_image_selector`/`image_key`.
+
+### OS image selector (CAPO and CAPM3)
+
+An "**OS Image selector**" is a simple dictionary specifying criteria that an OS image need to meet
+to be selected.
+
+For instance `capo.os_image_selector` is a place where such a selector can be used,
+which in this case will be used to select the OS image used for an OpenStack deployment.
+
+```yaml
+capo:
+  os_image_selector: # << an OS image selector
+    os: ubuntu
+    hardened: false
+```
+
+The key of such an image selector are matched against the annotations of the OCI artifacts in which
+OS images are distributed.
+
+An OS image selector can use the following keys:
+
+- `os` (e.g. `ubuntu`, `opensuse`)
+- `os-release` (e.g. `jammy`, `15.6`)
+- `flavor` (e.g. `plain`, `hardened`)
+- `hardened` (`true` `false`)
+
+The following keys could also be used; however since `sylva-capi-cluster` automatically sets them based on your other parameters, **you should not set them** (unless you know what you're doing):
+
+- `k8s-flavor` (e.g. `kubeadm`, `rke2`)
+- `k8s-version` (e.g. `1.30.7`, `1.29.11+rke2r1`)
+
+Given a set of OS images, an OS image will match a selector only if there is a match **for all keys**.
+
+(see Sylva documentation portal for more advanced uses)
+
+### OS image selector inheritance
+
+Inheritance is supported for the different levels: multiple levels can specify an `os_image_selector`, and the keys of higer levels are inherited by the lower layers.
+
+For instance:
+
+```yaml
+cluster:
+capo:
+  os_image_selector: # <<<<< base OS image selector
+    os: sles
+    hardened: false
+
+control_plane:
+  capo:
+    os_image_selector:
+      hardened: true  # <<< override for CP nodes
+
+machine_deployemnts:
+  #...
+  special-md:
+    capo:
+      os_image_selector:
+        os: ubuntu         # <<< override for nodes of MD special-md
+  # ...
+```
+
+Such a configuration would result in using:
+
+- for CP nodes, `sles` as the `os` with `hardened: true`
+- for nodes of MD special-md, `ubuntu` as the `os` with `hardened: false`
+- for other nodes (nodes of any other MD): `sles` as the `os`, without hardening
+
+### `image_key` (CAPO and CAPM3)
+
+When `image_key` is used, it has to be a key of the `os_images` dictionnary.
+
+Keeping in mind that in the typical case where this chart is used from sylva-units, the `os_images` dictionary
+is base on a merge of sylva-units `sylva_diskimagebuilder_images` and `os_images` dictionaries.
+
+### vSphere (CAPV)
+
+For vSphere only `image_name` can be used.
+
+Example:
 
 ```yaml
 
-# Docker/OpenStack/vSphere/Metal3 image definition for both CP & MD
-capd:
-  image_name: registry.gitlab.com/sylva-projects/sylva-elements/container-images/rke2-in-docker:v1-24-12-rke2r1
-capo:
-  image_name: "Ubuntu 20.04"
 capv:
   image_name: "Ubuntu 20.04 Packer"
-capm3:
-  machine_image_url: http://55.55.55.55/ubuntu-22.04-plain.qcow2 # URL for BM CP & MD node image on a webserver
-  machine_image_format: qcow2 # format for BM CP & MD node image
-  machine_image_checksum: http://55.55.55.55/ubuntu-22.04-plain.qcow2.sha256sum # checksum for BM CP & MD node image, hosted on a webserver
-  machine_image_checksum_type: md5 # checksum type for BM CP & MD node image
 
-control_plane: # Docker/OpenStack/vSphere image name for CP only
-  capd:
-    image_name: "replace_me"
-  capo:
-    image_name: "replace_me"
+control_plane:
   capv:
-    image_name: "replace_me"
-  capm3: # Metal3 image definition for CP only
-    machine_image_url: "replace_me" # URL for BM CP image on a webserver
-    machine_image_format: qcow2 # format for BM CP node image
-    machine_image_checksum: "replace_me" # checksum for BM CP node image, hosted on a webserver
-    machine_image_checksum_type: md5 # checksum type for BM CP node image
+    image_name: "Ubuntu image 2 CP nodes"
 
-machine_deployment_default: # OpenStack/vSphere image name for all MDs
-  capo:
-    image_name: "Ubuntu 22.04 Packer"
-  capv:
-    image_name: "Ubuntu 22.04 Packer"
-  capm3: # Metal3 image definition for all MDs
-    machine_image_url: "replace_me" # URL for BM MD node image on a webserver
-    machine_image_format: qcow2 # format for BM MD node image
-    machine_image_checksum: "replace_me" # checksum for BM MD node image, hosted on a webserver
-    machine_image_checksum_type: md5 # checksum type for BM MD node image
+# machine_deployment_default:
+#  capv:
+#    image_name: "Ubuntu 22.04 Packer"  # not overridden
 
 machine_deployments: # OpenStack/vSphere image name for specifc MD only (no MD for CAPD)
   md0:
-    infra_provider: capo
-    capo:
-      image_name: "Ubuntu 20.04 Packer CIS"
-  md1:
-    infra_provider: capv
     capv:
-      image_name: "Ubuntu 22.04 Packer CIS"
+      image_name: "Ubuntu 22.04 Packer special for MD0"
+```
 
+### CAPD
+
+For CAPD only `image_name` can be used.
+
+```yaml
+capd:
+  image_name: registry.gitlab.com/sylva-projects/sylva-elements/container-images rke2-in-docker:v1-24-12-rke2r1
 ```

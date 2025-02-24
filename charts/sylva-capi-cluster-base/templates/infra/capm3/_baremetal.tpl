@@ -1,7 +1,7 @@
 {{- define "baremetal-hosts" -}}
   {{- $envAll := index . 0 -}}
   {{- $controlplane_def := index . 1 -}}
-  
+
   {{- $no_longhorn_disk_bmh_list := list -}}
   {{- range $bmh_name, $bmh_data := $envAll.Values.baremetal_hosts }}
 
@@ -33,7 +33,7 @@
     {{- $_ := set $annotations "sylvaproject.org/baremetal-host-name" $bmh_name -}}
     {{- $_ := set $annotations "sylvaproject.org/cluster-name" $envAll.Values.name -}}
     {{- if (hasKey $annotations "disk") -}}
-      {{- fail (printf "baremetal_hosts.%s.bmh_metadata.annotations.disk is not accepted, as the Longhorn defaultDataPath configuration is now obsolete. Please use '(baremetal_host_default|baremetal_hosts.x).longhorn_disk_config' for specifying Longhorn disks config" $bmh_name) -}} 
+      {{- fail (printf "baremetal_hosts.%s.bmh_metadata.annotations.disk is not accepted, as the Longhorn defaultDataPath configuration is now obsolete. Please use '(baremetal_host_default|baremetal_hosts.x).longhorn_disk_config' for specifying Longhorn disks config" $bmh_name) -}}
     {{- end -}}
 
     {{/*********** Check if the required annotations are set when snmp is enabled */}}
@@ -48,9 +48,9 @@
     {{- $sylva_longhorn_disk_config := get $bmh_def "longhorn_disk_config" -}}
 
     {{- if $sylva_longhorn_annotation }}
-      {{- fail "longhorn annotations 'bmh_metadata.annotations.sylvaproject.org/default-longhorn-disks-config' defined are obselete and no more supported starting from 1.4.x versions. Please refer to the Sylva Longhorn documentation to define the 'baremetal_hosts.xxx.longhorn_disk_config' instaed." -}}
+      {{- fail "longhorn annotations 'bmh_metadata.annotations.sylvaproject.org/default-longhorn-disks-config' defined are obsolete and no more supported starting from 1.4.x versions. Please refer to the Sylva Longhorn documentation to define the 'baremetal_hosts.xxx.longhorn_disk_config' instead." -}}
     {{- end }}
-  
+
     {{- if $envAll.Values.enable_longhorn }}
       {{- if $sylva_longhorn_disk_config -}}
         {{- $_ := set $annotations "sylvaproject.org/default-longhorn-disks-config" ($sylva_longhorn_disk_config | toJson | b64enc) -}}
@@ -111,8 +111,8 @@ metadata:
     helm.toolkit.fluxcd.io/driftDetection: disabled
 type: Opaque
 stringData:
-  username: {{ $bmh_credentials.username }}
-  password: {{ $bmh_credentials.password }}
+  username: {{ $bmh_credentials.username | quote }}
+  password: {{ $bmh_credentials.password | quote }}
 ---
 apiVersion: metal3.io/v1alpha1
 kind: BareMetalHost

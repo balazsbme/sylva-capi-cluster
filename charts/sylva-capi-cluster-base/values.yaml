@@ -69,9 +69,6 @@ helm_extra_ca_certs: # Additional CA certs to be trusted for pulling helm artifa
   metallb: ""
   calico: ""
 
-set_lb_class: false
-loadBalancerClass: ""
-
 etcd:
   # default sylva etcd values, should avoid "panic: etcdserver: mvcc: database space exceeded"
   quota-backend-bytes: "4294967296"  # default is 2GB max recommended is 8GB  reference: https://etcd.io/blog/2023/how_to_debug_large_db_size_issue/
@@ -159,6 +156,7 @@ capm3:
   - 8.8.8.8
   use_os_image_server_service_urls: false # Set to true in the case of libvirt-metal
   # image_provisioning_host: .Values.mgmt_cluster_ip # The hostname/IP on which os-image-server is serving images for this cluster's hosts
+  # os_image_selector: # see TBC link to doc on OS image selectors
   # image_key: replace_me # image used for CAPM3 CP & MD nodes (key of .Values.capm3.os_images)
   # machine_image_url: http://55.55.55.55/ubuntu-22.04-plain.qcow2 # URL for BM CP & MD node image on a webserver
   # machine_image_format: qcow2 # format for BM CP & MD node image
@@ -383,8 +381,9 @@ control_plane:
   capd: {}
     # image_name: <replace_me> # image used for CAPD CP nodes
   capo: {}
-    # image_name: replace_me # image used for CAPO CP nodes
+    # os_image_selector: # see TBC link to doc on OS image selectors
     # image_key: replace_me # image used for CAPO CP & MD nodes (key of .Values.os_images)
+    # image_name: replace_me # image used for CAPO CP nodes
     # flavor_name: m1.large
     # rootVolume:
     #   diskSize: 20 # Size of the VMs root disk
@@ -397,6 +396,7 @@ control_plane:
     # memoryMiB: 8192  # memory size for vSphereMachineTemplate of CAPV CP nodes
     # numCPUs: 4 # CPUs for vSphereMachineTemplate
   capm3:
+    # os_image_selector: # see TBC link to doc on OS image selectors
     # image_key: replace_me # image used for CAPM3 CP nodes (key of .Values.os_images)
     # machine_image_url: # URL for BM CP image on a webserver
     # machine_image_format: qcow2 # format for BM CP node image
@@ -507,8 +507,9 @@ machine_deployment_default: # set of default values for MachineDeployments
     # rootVolume:
     #   diskSize: 20 # Size of the VMs root disk
     #   volumeType: '__DEFAULT__' # Type of volume to be created
-    # image_name: "" # image for all CAPO MD nodes
+    # os_image_selector: # see TBC link to doc on OS image selectors
     # image_key: replace_me # image used for CAPO CP & MD nodes (key of .Values.os_images)
+    # image_name: "" # image for all CAPO MD nodes
     # server_group_id: 7fb8d72f-f25c-4ada-ab49-9a4fba4b6d91 # the OpenStack server group ID where nodes belong to
     # security_group_name: 1876a1b1-488c-44ea-835c-055a7a17c0e7 # the OpenStack security group name assigned to nodes
   capv: {} # hardware profile for CAPV MD nodes
@@ -517,6 +518,7 @@ machine_deployment_default: # set of default values for MachineDeployments
     # numCPUs: 4 # CPUs for vSphereMachineTemplate
     # image_name: "" # image for all CAPV MD nodes
   capm3:
+    # os_image_selector: # see TBC link to doc on OS image selectors
     # image_key: replace_me # image used for CAPM3 MD nodes (key of .Values.os_images)
     # machine_image_url: # URL for BM MD node image on a webserver
     # machine_image_format: qcow2 # format for BM MD node image
@@ -552,6 +554,7 @@ machine_deployments: {} # set of MachineDeployments
   #     labels:
   #       mdLabel: mdLabelValue0
   #   capm3:
+  #     os_image_selector: # see TBC link to doc on OS image selectors
   #     image_key: replace_me # image used for this CAPM3 MD nodes (key of .Values.os_images)
   #     machine_image_url: # URL for BM MD node image on a webserver
   #     machine_image_format: qcow2 # format for BM MD node image
@@ -724,8 +727,9 @@ machine_deployments: {} # set of MachineDeployments
   #             region_name: replace_me # $OS_REGION_NAME
   #             verify: false # boolean for server cert check
   #     network_id: 6bc87ec1-821b-4ee5-bd88-01151a45f3b3
-  #     image_name: "" # image for this specific nodes
+  #     os_image_selector: # see TBC link to doc on OS image selectors
   #     image_key: replace_me # image used for CAPO CP & MD nodes (key of .Values.os_images)
+  #     image_name: "" # image for this specific nodes
   #     server_group_id: 9f445ee4-1658-49d5-af99-a8b41906d252 # the OpenStack server group ID where these nodes belong to
   #     security_group_name: cef7168b-d62c-4ad6-a706-a477369155fc # the OpenStack security group name assigned to these nodes
 

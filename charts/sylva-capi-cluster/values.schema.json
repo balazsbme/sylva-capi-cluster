@@ -355,6 +355,9 @@
         "image_name": {
           "type": "string"
         },
+        "os_image_selector": {
+          "type": "object"
+        },
         "image_key": {
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
@@ -507,6 +510,9 @@
           "type": "string",
           "format": "ipv4"
         },
+        "os_image_selector": {
+          "type": "object"
+        },
         "image_key": {
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
@@ -588,6 +594,9 @@
         "image_provisioning_host": {
           "type": "string",
           "format": "ipv4"
+        },
+        "os_image_selector": {
+          "type": "object"
         },
         "image_key": {
           "type": "string",
@@ -1081,6 +1090,9 @@
             "image_name": {
               "type": "string"
             },
+            "os_image_selector": {
+              "type": "object"
+            },
             "image_key": {
               "type": "string",
               "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
@@ -1459,6 +1471,9 @@
         "image_name": {
           "type": "string"
         },
+        "os_image_selector": {
+          "type": "object"
+        },
         "image_key": {
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
@@ -1637,6 +1652,9 @@
         "image_provisioning_host": {
           "type": "string",
           "format": "ipv4"
+        },
+        "os_image_selector": {
+          "type": "object"
         },
         "image_key": {
           "type": "string",
@@ -1877,12 +1895,6 @@
           "type": "string"
         }
       }
-    },
-    "set_lb_class": {
-      "type": "boolean"
-    },
-    "loadBalancerClass": {
-      "type": "string"
     },
     "enable_longhorn": {
       "type": "boolean"
@@ -2224,6 +2236,9 @@
           "properties": {
             "image_name": {
               "type": "string"
+            },
+            "os_image_selector": {
+              "type": "object"
             },
             "image_key": {
               "type": "string",
@@ -2595,18 +2610,6 @@
               "network_id",
               "clouds_yaml",
               "resources_tag"
-            ],
-            "oneOf": [
-              {
-                "required": [
-                  "image_name"
-                ]
-              },
-              {
-                "required": [
-                  "image_key"
-                ]
-              }
             ]
           }
         }
@@ -2684,6 +2687,11 @@
               {
                 "required": [
                   "machine_image_url"
+                ]
+              },
+              {
+                "required": [
+                  "os_image_selector"
                 ]
               }
             ]

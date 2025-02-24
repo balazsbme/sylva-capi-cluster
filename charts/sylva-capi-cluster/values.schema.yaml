@@ -328,6 +328,10 @@ $defs:
       image_name:  # -------------------------------
         type: string
 
+      os_image_selector:  # -------------------------------
+        # (validation is done in Helm templating)
+        type: object
+
       image_key:  # -------------------------------
         type: string  #
         pattern: "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
@@ -435,6 +439,10 @@ $defs:
       image_provisioning_host:  # -------------------------------
         type: string
         format: ipv4
+
+      os_image_selector:  # -------------------------------
+        # (validation is done in Helm templating)
+        type: object
 
       image_key:  # -------------------------------
         type: string
@@ -1383,12 +1391,6 @@ properties:
       calico: # -------------------------------
         type: string
 
-  set_lb_class:  # -------------------------------
-    type: boolean
-
-  loadBalancerClass:  # -------------------------------
-    type: string
-
   enable_longhorn:
     type: boolean
 
@@ -1902,11 +1904,6 @@ allOf:
             - network_id
             - clouds_yaml
             - resources_tag
-          oneOf:
-            - required:
-              - image_name
-            - required:
-              - image_key
 
   ########## things we can enforce when infra_provider is capv ########
 
@@ -1960,6 +1957,8 @@ allOf:
             - image_key
           - required:
             - machine_image_url
+          - required:
+            - os_image_selector
         baremetal_hosts:  # -------------------------------
           # with capm3 we need baremetal_hosts to have at least one item
           minProperties: 1

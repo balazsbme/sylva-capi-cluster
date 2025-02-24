@@ -9,7 +9,9 @@ capi_providers:
   bootstrap_provider: cabpk
 
 capo:
-  image_key: ubuntu-jammy-plain-kubeadm-1-26-9
+  os_image_selector:
+    os: ubuntu
+    hardened: true
   ssh_key_name: my-ssh-key
   network_id: 8c174480-57ec-4162-81fe-5487db9002f7
   clouds_yaml:
@@ -46,7 +48,7 @@ control_plane:
     server_group_id: 2af435f0-e4a4-4584-af7f-1034ae87b008
 
 # kubernetes version to be used
-k8s_version: v1.26.9 # add "+rke2r1" for cabpr (RKE2) clusters
+k8s_version: v1.27.10 # add "+rke2r1" for cabpr (RKE2) clusters
 
 # Nodes number for controlplane and workers
 control_plane_replicas: 1
@@ -63,7 +65,9 @@ machine_deployment_default:
 machine_deployments:
   md0:
     capo:
-      image_key: ubuntu-jammy-plain-kubeadm-1-26-9
+      os_image_selector:
+        os: ubuntu
+        hardened: false
     replicas: 1
     machine_deployment_spec:
       strategy:
@@ -76,6 +80,8 @@ machine_deployments:
   md1:
     replicas: 1
     capo:
+      os_image_selector:
+        hardened: false
       image_key: ubuntu-jammy-plain-kubeadm-1-27-10
 
 os_images:
@@ -85,8 +91,21 @@ os_images:
     openstack_glance_uuid: be83aabb-358c-4127-a9f2-add1b84b2d1d
   ubuntu-jammy-plain-kubeadm-1-26-9:
     openstack_glance_uuid: abcdefab-123a-0001-abcd-abcdef123456
+    os: ubuntu
+    k8s-version: 1.26.9
+    k8s-flavor: kubeadm
   ubuntu-jammy-plain-kubeadm-1-27-10:
     openstack_glance_uuid: abcdefab-123a-0002-abcd-abcdef123456
+    os: ubuntu
+    k8s-version: 1.27.10
+    k8s-flavor: kubeadm
+    hardened: false
+  ubuntu-jammy-hardened-kubeadm-1-27-10:
+    openstack_glance_uuid: abcdefab-123a-0002-abcd-abcdef123456
+    os: ubuntu
+    k8s-version: 1.27.10
+    k8s-flavor: kubeadm
+    hardened: true
 
 kube_vip:
   bgp_lbs:
