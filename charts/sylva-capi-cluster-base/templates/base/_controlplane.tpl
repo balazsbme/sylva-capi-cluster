@@ -1,3 +1,12 @@
+{{- /*
+
+  This template build specific overlays to apply to build the controlplane from infra and bootstrap provided as parameter.
+
+  A custom infra must provide a `xxx-infra-provider` named template which returns an object (please refer to README.md for more details)
+
+  A custom bootstrap must provide a `xxx-bootstrap-provider` named template which returns an object (please refer to README.md for more details)
+
+*/ -}}
 {{- define "controlplane-providers" -}}
 
 {{- $infra := include (printf "%s-infra-provider" .infra_provider) . | fromYaml -}}
@@ -13,6 +22,22 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
 
 {{- end -}}
 
+
+{{- /*
+
+  This template serves as a starting point for generating CAPI (Cluster API) resources specific
+  to the control plane component of a Kubernetes cluster.
+
+  It takes into account overlays from both the underlying infrastructure and the bootstrap process
+  when constructing these resources in sequence:
+  - `controlplane_def`: used as context to build other objects
+  - `cluster_resource`
+  - `additional_resources`
+  - `x_cluster_resource`
+  - `machinetemplate_resource`
+  - `controlplane_resource`
+
+*/ -}}
 {{- define "controlplane" -}}
   {{- $provider_config := include "controlplane-providers" .Values.capi_providers | fromYaml -}}
 
@@ -174,7 +199,7 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
 
   {{- end }}
 
-{{ include "delete-hook" . -}}
+{{ include "delete-hook" . }}
 
 {{ include "pre-delete-hook" . -}}
 

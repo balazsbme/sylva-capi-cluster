@@ -1,3 +1,10 @@
+{{- /*
+  This template build specific overlays to apply to build the worker nodes from infra and bootstrap provided as parameter.
+
+  A custom infra must provide a `xxx-infra-provider` named template which returns an object (please refer to README.md for more details)
+
+  A custom bootstrap must provide a `xxx-bootstrap-provider` named template which returns an object (please refer to README.md for more details)
+*/ -}}
 {{- define "machinedeployment-providers" -}}
 
 {{- $infra := include (printf "%s-infra-provider" .infra_provider) . | fromYaml -}}
@@ -12,6 +19,21 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
 {{- end -}}
 
 
+{{- /*
+
+  This template serves as a starting point for generating CAPI (Cluster API) resources specific
+  to the worker nodes of a Kubernetes cluster.
+
+  It takes into account overlays from both the underlying infrastructure and the bootstrap process
+  when constructing these resources in sequence:
+  - `machinedeployment_def`: used as context to build other objects
+  - `additional_resources`
+  - `machinedeployment_resource`
+  - `x_cluster_resource`: if the targeted infrastructure is not the same as the control plane one
+  - `machinetemplate_resource`
+  - `configtemplate_resource`
+
+*/ -}}
 {{- define "machinedeployments" -}}
   {{- $envAll := . }}
 
@@ -83,7 +105,7 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
       {{- /* Init MachineTemplate resource */ -}}
       {{- $machinetemplate_resource := tuple $envAll $machinedeployment_def | include "MachineTemplateResourceBase-MD" | fromYaml -}}
       {{- $debug_machinetemplate_resource := "machinetemplate_resource = MachineTemplateResourceBase-MD" -}}
-  
+
       {{- /* Apply overlay from infra provider */ -}}
       {{- $overlay := $provider_config.infra | dig "machinedeployment" "machinetemplate-resource-overlay" nil -}}
       {{- if $overlay -}}
