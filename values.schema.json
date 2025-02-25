@@ -174,7 +174,8 @@
             ],
             "properties": {
               "name": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 32
               },
               "gecos": {
                 "type": "string"

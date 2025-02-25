@@ -191,6 +191,7 @@ $defs:
           properties:
             name:  # -------------------------------
               type: string
+              maxLength: 32
             gecos:  # -------------------------------
               type: string
             groups:  # -------------------------------
