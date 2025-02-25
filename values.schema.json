@@ -132,7 +132,21 @@
               "type": "boolean"
             },
             "config": {
-              "type": "object"
+              "type": "object",
+              "properties": {
+                "users": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "maxLength": 32
+                      }
+                    }
+                  }
+                }
+              }
             }
           }
         },
@@ -160,7 +174,8 @@
             ],
             "properties": {
               "name": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 32
               },
               "gecos": {
                 "type": "string"
