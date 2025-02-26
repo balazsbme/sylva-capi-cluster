@@ -15,25 +15,25 @@ function clean {
 
     # sort keys and remove comments
     yq -i '. | sort_keys(..) | ... comments=""' "$FILE"
-    
+
     # remove sha1 from resource name
     yq -i '. | select(.kind == "OpenStackMachineTemplate" or .kind == "RKE2ConfigTemplate" or .kind == "DockerMachineTemplate" or .kind == "KubeadmConfigTemplate" or .kind == "OpenshiftAssistedConfigTemplate" or .kind == "Metal3DataTemplate" or .kind == "Metal3MachineTemplate").metadata.name |= sub("-[a-zA-Z0-9]*$", "-SHA1")' "$FILE"
-    
+
     # remove sha1 from machinedeployment
     yq -i '. | select(.kind == "MachineDeployment").spec.template.spec.bootstrap.configRef.name |= sub("-[a-zA-Z0-9]*$", "-SHA1") | select(.kind == "MachineDeployment").spec.template.spec.infrastructureRef.name |= sub("-[a-zA-Z0-9]*$", "-SHA1")' "$FILE"
-    
+
     # remove sha1 from RKE2ControlPlane
     yq -i '. | select(.kind == "RKE2ControlPlane").spec.infrastructureRef.name |= sub("-[a-zA-Z0-9]*$", "-SHA1")' "$FILE"
-    
+
     # remove sha1 from KubeadmControlPlane
     yq -i '. | select(.kind == "KubeadmControlPlane").spec.machineTemplate.infrastructureRef.name |= sub("-[a-zA-Z0-9]*$", "-SHA1")' "$FILE"
-    
+
     # remove sha1 from OpenshiftAssistedControlPlane
     yq -i '. | select(.kind == "OpenshiftAssistedControlPlane").spec.machineTemplate.infrastructureRef.name |= sub("-[a-zA-Z0-9]*$", "-SHA1")' "$FILE"
-    
+
     # remove sha1 from Metal3MachineTemplate
     yq -i '. | select(.kind == "Metal3MachineTemplate").spec.template.spec.dataTemplate.name |= sub("-[a-zA-Z0-9]*$", "-SHA1")' "$FILE"
-    
+
     # remove useless quote on annotation
     sed -i -e 's#"helm.sh/resource-policy"#helm.sh/resource-policy#g' "$FILE"
 }
@@ -42,14 +42,14 @@ function prepare {
     FILE=$1
     DST_DIR=$2
     clean "$FILE"
-    
+
     # extract resources in dedicated files to ease comparing and troubleshoot
     cat "$FILE" | yq e '. | select(.metadata | has("namespace")) | .apiVersion + " " + .kind + " " + .metadata.namespace + " " + .metadata.name' | grep -v -e "---" | while read -r line; do
         API_VERSION=$(echo "$line" | cut -d" " -f1)
         KIND=$(echo "$line" | cut -d" " -f2)
         NAMESPACE=$(echo "$line" | cut -d" " -f3)
         NAME=$(echo "$line" | cut -d" " -f4)
-        
+
         cat "$FILE" | yq e '. | select(.apiVersion == "'$API_VERSION'" and .kind == "'$KIND'" and .metadata.namespace == "'$NAMESPACE'" and .metadata.name == "'$NAME'")' > "${DST_DIR}/$KIND-$NAMESPACE-$NAME.yaml"
     done
 }
@@ -67,7 +67,7 @@ function compare {
 
     # Perform the comparison
     DIFF_OUTPUT=$(diff -r --side-by-side --suppress-common-lines "$REF_DIR" "$NEW_DIR")
-    
+
     if [ -z "$DIFF_OUTPUT" ]; then
         echo -e "│${GREEN}Succeeded.${NC}"
     else
@@ -100,14 +100,14 @@ for VALUES_DIR in "$TEST_VALUES_DIR"/*/; do
         NEW_DIR=$(mktemp -d)
 
         echo -e "\n┌── $VALUES_DIR"
-        
+
         helm template cluster "$REF_CODEBASE" --values "$VALUES_DIR/values.yaml" 2> >(sed -e 's#^#│\t#g') > "$REF"
         helm template cluster charts/sylva-capi-cluster --values "$VALUES_DIR/values.yaml" 2> >(sed -e 's#^#│\t#g') > "$NEW"
-        
+
         prepare "$REF" "$REF_DIR"
         prepare "$NEW" "$NEW_DIR"
         compare "$VALUES_DIR" "$REF_DIR" "$NEW_DIR" "$REF" "$NEW"
-        
+
         echo -e "└──"
 
         rm -rf "$REF_DIR" "$NEW_DIR" "$REF" "$NEW"

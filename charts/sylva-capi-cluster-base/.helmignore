@@ -25,7 +25,7 @@
 .gitlab/
 .gitlab-ci.yaml
 test-values
-tests
+/tests
 docs
 utils
 values.schema.yaml

@@ -59,6 +59,10 @@ include:
       - CHART_DIR: charts/sylva-capi-cluster-base
         HELM_PUBLISH_DISABLED: "false"
 
+helm-unit-tests:
+  before_script:
+    - sed -i 's/^type:/# type:/' Chart.yaml  # helm doesn't allow to generate template from library charts
+
 avoid-typo-on-bootstrap:
   extends: .lint-base
   script:

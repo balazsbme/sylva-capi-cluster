@@ -1,0 +1,136 @@
+---
+suite: Base test
+tests:
+  - it: return unchanged input
+    template: sylva-capi-cluster-base-test.yaml
+    set:
+      layer1:
+        one: thing
+        two: stuff
+        three:
+          - one
+          - two
+      layer2: {}
+    documentSelector:
+      path: metadata.name
+      value: dummy-cm
+    asserts:
+      - equal:
+          path: data.test_power_merge.one
+          value: thing
+      - equal:
+          path: data.test_power_merge.two
+          value: stuff
+      - equal:
+          path: data.test_power_merge.three
+          value:
+            - one
+            - two
+
+  - it: delete the property
+    template: sylva-capi-cluster-base-test.yaml
+    documentSelector:
+      path: metadata.name
+      value: dummy-cm
+    set:
+      layer1:
+        one: thing
+        two: stuff
+      layer2:
+        one: other thing
+        (delete)two: null
+    asserts:
+      - equal:
+          path: data.test_power_merge.one
+          value: other thing
+      - notExists:
+          path: data.test_power_merge.two
+
+  - it: add the property
+    template: sylva-capi-cluster-base-test.yaml
+    documentSelector:
+      path: metadata.name
+      value: dummy-cm
+    set:
+      layer1:
+        one: thing
+      layer2:
+        two: stuff
+    asserts:
+      - equal:
+          path: data.test_power_merge
+          value:
+            one: thing
+            two: stuff
+
+  - it: overwrite the array
+    template: sylva-capi-cluster-base-test.yaml
+    documentSelector:
+      path: metadata.name
+      value: dummy-cm
+    set:
+      layer1:
+        one:
+          - thing
+      layer2:
+        one:
+          - stuff
+    asserts:
+      - equal:
+          path: data.test_power_merge.one
+          value:
+            - stuff
+
+  - it: append the value
+    template: sylva-capi-cluster-base-test.yaml
+    documentSelector:
+      path: metadata.name
+      value: dummy-cm
+    set:
+      layer1:
+        one:
+          - thing
+      layer2:
+        (append)one:
+          - stuff
+    asserts:
+      - equal:
+          path: data.test_power_merge.one
+          value:
+            - thing
+            - stuff
+
+  - it: prepend the value
+    template: sylva-capi-cluster-base-test.yaml
+    documentSelector:
+      path: metadata.name
+      value: dummy-cm
+    set:
+      layer1:
+        one:
+          - thing
+      layer2:
+        (prepend)one:
+          - stuff
+    asserts:
+      - equal:
+          path: data.test_power_merge.one
+          value:
+            - stuff
+            - thing
+
+  - it: overwrite the value
+    template: sylva-capi-cluster-base-test.yaml
+    documentSelector:
+      path: metadata.name
+      value: dummy-cm
+    set:
+      layer1:
+        one:
+          - thing
+      layer2:
+        one: stuff
+    asserts:
+      - equal:
+          path: data.test_power_merge.one
+          value: stuff
