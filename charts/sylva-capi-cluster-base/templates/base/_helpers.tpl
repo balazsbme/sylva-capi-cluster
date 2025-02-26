@@ -427,7 +427,97 @@ Result:
     {{- $dst := $result }}
 {{- end }}
 
+{{/*
+power-merge template: like mergeOverwrite, but use a DSL on source to decide how each property is merged.
 
+
+(delete) to delete a property
+
+    dst:
+      one: thing
+      two: stuff
+
+    src:
+      (delete)one: null
+      two: stuff
+
+    result:
+      two: stuff
+
+
+(append) to append a value to an array
+
+    dst:
+      one:
+        - thing
+
+    src:
+      (append)one:
+        - stuff
+
+    result:
+      one:
+        - thing
+        - stuff
+
+
+(prepend) to prepend a value to an array
+
+    dst:
+      one:
+        - thing
+
+    src:
+      (prepend)one:
+        - stuff
+
+    result:
+      one:
+        - stuff
+        - thing
+
+
+
+
+Usage:
+
+    tuple $dst $src | include "power-merge"
+
+Values:
+
+    dest:
+      one: thing
+      two:
+       - a
+       - b
+
+    source1:
+      one: stuff
+      (append)two:
+       - a
+       - c
+
+    source2:
+      one: other
+      (prepend)two:
+       - d
+
+Template:
+
+{{- tuple .Values.dest .Values.source1 .Values.source2 | include "power-merge" }}
+{{ .Values.dest | toYaml }}
+
+Result:
+
+    one: other
+    two:
+    - d
+    - a
+    - b
+    - a
+    - c
+
+*/}}
 {{- define "power-merge" }}
     {{- $dst := first . }}
     {{- range $src := rest . }}

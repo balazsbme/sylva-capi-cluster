@@ -61,7 +61,8 @@ include:
 
 helm-unit-tests:
   before_script:
-    - sed -i 's/^type:/# type:/' Chart.yaml  # helm doesn't allow to generate template from library charts
+    - sed -i 's/^type:/# type:/' $CHART_DIR/Chart.yaml  # helm doesn't allow to generate template from library charts
+    - cat $CHART_DIR/Chart.yaml
 
 avoid-typo-on-bootstrap:
   extends: .lint-base

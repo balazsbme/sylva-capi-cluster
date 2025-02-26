@@ -1,8 +1,9 @@
 ---
 suite: Base test
+templates:
+  - tests/sylva-capi-cluster-base-test.yaml
 tests:
   - it: return unchanged input
-    template: sylva-capi-cluster-base-test.yaml
     set:
       layer1:
         one: thing
@@ -28,7 +29,6 @@ tests:
             - two
 
   - it: delete the property
-    template: sylva-capi-cluster-base-test.yaml
     documentSelector:
       path: metadata.name
       value: dummy-cm
@@ -47,7 +47,6 @@ tests:
           path: data.test_power_merge.two
 
   - it: add the property
-    template: sylva-capi-cluster-base-test.yaml
     documentSelector:
       path: metadata.name
       value: dummy-cm
@@ -64,7 +63,6 @@ tests:
             two: stuff
 
   - it: overwrite the array
-    template: sylva-capi-cluster-base-test.yaml
     documentSelector:
       path: metadata.name
       value: dummy-cm
@@ -82,7 +80,6 @@ tests:
             - stuff
 
   - it: append the value
-    template: sylva-capi-cluster-base-test.yaml
     documentSelector:
       path: metadata.name
       value: dummy-cm
@@ -101,7 +98,6 @@ tests:
             - stuff
 
   - it: prepend the value
-    template: sylva-capi-cluster-base-test.yaml
     documentSelector:
       path: metadata.name
       value: dummy-cm
@@ -120,7 +116,6 @@ tests:
             - thing
 
   - it: overwrite the value
-    template: sylva-capi-cluster-base-test.yaml
     documentSelector:
       path: metadata.name
       value: dummy-cm
