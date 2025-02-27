@@ -507,7 +507,7 @@ which would produce:
 checksum: {{ $os_image_info | dig "sha256" "" | required (printf "%s: no sha256 in os_images.%s" $context $image_key) }}
 checksumType: sha256
 format: {{ $os_image_info | dig "image-format" "" | required (printf "%s: no image-format in os_images.%s" $context $image_key) }}
-url: {{ $base_os_image_server_url }}/{{ $os_image_info | dig "filename" "" | required (printf "%s: no filename in os_images.%s" $context $image_key) }}
+url: {{ $base_os_image_server_url }}/{{ $def.image_key }}
   {{- else if and $def.machine_image_checksum $def.machine_image_checksum_type $def.machine_image_format $def.machine_image_url -}}
 checksum: {{ $def.machine_image_checksum }}
 checksumType: {{ $def.machine_image_checksum_type }}
