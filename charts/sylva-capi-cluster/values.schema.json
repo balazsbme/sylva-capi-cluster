@@ -1505,9 +1505,6 @@
         "version": {
           "type": "string"
         },
-        "releaseImage": {
-          "type": "string"
-        },
         "sshAuthorizedKey": {
           "type": "string"
         },
@@ -1521,6 +1518,14 @@
         },
         "pullSecret": {
           "type": "string"
+        },
+        "additionalEnabledCapabilities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 0,
+          "description": "For more details, visit: https://docs.redhat.com/en/documentation/openshift_container_platform/4.18/html/installation_overview/cluster-capabilities#enabling-cluster-capabilities_cluster-capabilities"
         }
       }
     },
