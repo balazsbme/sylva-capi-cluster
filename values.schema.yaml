@@ -840,6 +840,7 @@ $defs:
 
       capo:  # -------------------------------
         type: object
+        additionalProperties: false
         properties:
           <<: *capo-common-properties
 
