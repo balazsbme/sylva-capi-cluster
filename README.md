@@ -235,8 +235,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `calico_autodetection_method` | specify [calico autodetection method](https://docs.tigera.io/calico/latest/networking/ipam/ip-autodetection#change-the-autodetection-method) to bind interface | `{}` |
 | `prevent_deletion` | prevents deletion of the Helm chart by having a pre-delete Helm hook Job designed to always fail and add specific annotations ( on Cluster and RKE2ControlPlan/KubeadmControlPlane resources) which avoid removal during Helm chart updates  | `false` |
 | `openshift.ingressVIP` | ingress VIP for applications (required for OpenShift multi-controller cluster) | `""` |
-| `openshift.version` |  | `"4.17.0"` |
-| `openshift.releaseImage` | OpenShift release image URL | `"quay.io/okd/scos-release:4.17.0-0.okd-scos-2024-09-24-104828"` |
+| `openshift.version` |  | `"4.19.0-ec.1-x86_64"` |
 | `openshift.baseDomain` |  | `"sylva"` |
 | `openshift.sshAuthorizedKey` | sshAuthorizedKey for OpenShift node user core | `""` |
 | `openshift.pullSecret` |  | a dummy secret for OKD |

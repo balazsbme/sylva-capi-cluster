@@ -15,12 +15,9 @@ template:
       cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
   spec:
     nodeDeletionTimeout: {{ $envAll.Values.nodeDeletionTimeout }}
-    version: >-
-      {{- if eq $envAll.Values.capi_providers.bootstrap_provider "cabpoa" }}
-      {{ $envAll.Values.openshift.version }}
-      {{- else }}
-      {{ $envAll.Values.k8s_version }}
-      {{- end }}
+    {{- if ne $envAll.Values.capi_providers.bootstrap_provider "cabpoa" }}
+    version: {{ $envAll.Values.k8s_version }}
+    {{- end }}
     clusterName: {{ $envAll.Values.name }}
 {{ if and (eq $machine_deployment_def.infra_provider "capo") $machine_deployment_def.capo.failure_domain }}
     failureDomain: {{ $machine_deployment_def.capo.failure_domain }}

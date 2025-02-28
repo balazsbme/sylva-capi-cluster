@@ -434,11 +434,11 @@ control_plane:
     #   macAddress:
     #     fromHostInterface: "eth1"   # optionally provide interface name from BareMetalHost hardware details to use MAC from
 openshift:
-  version: 4.17.0
-  releaseImage: quay.io/okd/scos-release:4.17.0-0.okd-scos-2024-09-24-104828
+  version: ""
   baseDomain: "sylva"
   sshAuthorizedKey: ""
   pullSecret: ""
+  additionalEnabledCapabilities: []
 
 machine_deployment_default: # set of default values for MachineDeployments
   replicas: 0 # default number of worker nodes for each MachineDeployment
