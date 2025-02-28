@@ -8,9 +8,13 @@ capi_providers:
 
 openshift:
   ingressVIP: 10.138.36.201
-  version: 4.17.0
-  releaseImage: quay.io/okd/scos-release:4.17.0-0.okd-scos-2024-09-24-104828
+  version: 4.19.0-okd-scos.ec.6
   baseDomain: lab.home
+  additionalEnabledCapabilities:
+    - marketplace
+    - NodeTuning
+    - Storage
+    - MachineAPI
   sshAuthorizedKey: "replace_me"
   #pullSecret: "replace_me"
   # For OKD install, the pullSecret can be omitted and a dummy default will be used by the templates.
@@ -23,10 +27,9 @@ cluster_pods_cidrs:
 
 capm3:
   machine_image_checksum_type: sha256
-  machine_image_format: live-iso
-  # for live-iso, the "machine_image_checksum" and "machine_image_url" serve no functional purpose and are merely placeholders
-  machine_image_checksum: https://foo/bar.sha256sum
-  machine_image_url: https://foo/bar
+  machine_image_format: qcow2
+  machine_image_checksum: https://cloud.centos.org/centos/scos/9/prod/streams/9.0.20250510-0/x86_64/sha256sum.txt
+  machine_image_url: https://cloud.centos.org/centos/scos/9/prod/streams/9.0.20250510-0/x86_64/scos-9.0.20250510-0-nutanix.x86_64.qcow2
   networks:
     primary:
       subnet: 10.138.36.128/25
