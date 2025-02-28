@@ -57,7 +57,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   replicas: {{ .Values.control_plane_replicas }}
-  version: {{ .Values.openshift.version }}
+  distributionVersion: {{ .Values.openshift.version }}
   machineTemplate:
     infrastructureRef:
       namespace: {{ .Release.Namespace }}
@@ -67,6 +67,9 @@ spec:
   openshiftAssistedConfigSpec:
     {{- /* openshiftAssistedConfigSpec have an additionalNTPSources, so set the second arg to true */}}
     {{ tuple . true | include "openshiftCommonBootstrapSpec" | nindent 4 }}
+    nodeRegistration:
+      kubeletExtraLabels:
+        - 'metal3.io/uuid="${METADATA_UUID}"'
     nmStateConfigLabelSelector:
       matchLabels:
         sylva.org/nmstate: {{ .Values.name }}-control-plane
@@ -77,11 +80,18 @@ spec:
     imageRegistryRef:
       name: {{ .Values.name }}-mirror-registry-config
     {{- end }}
-    releaseImage: {{ .Values.openshift.releaseImage }}
     {{- if dig "baseDomain" "" .Values.openshift | eq "" }}
       {{- fail (printf "openshift cluster requires openshift.baseDomain") }}
     {{- end }}
     baseDomain: {{ .Values.openshift.baseDomain }}
+    {{- /* cabpoa set baselineCapabilitySet to None; additionalEnabledCapabilities can be customized */}}
+    {{- if .Values.openshift.additionalEnabledCapabilities }}
+    capabilities:
+      additionalEnabledCapabilities:
+        {{- range .Values.openshift.additionalEnabledCapabilities }}
+        - {{ . }}
+        {{- end }}
+    {{- end }}
     {{- /* only multiple node will have a VIP, single node does not have VIP */}}
     {{- if gt (len .Values.baremetal_hosts) 1 }}
     # OpenShift need two VIPs, for kube api only on control nodes; one for workload services, on ALL nodes
