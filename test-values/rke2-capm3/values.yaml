@@ -164,6 +164,9 @@ capm3:
   primary_pool_network: 192.168.130.0
   primary_pool_prefix: "24"
   primary_pool_start: 192.168.130.100
+  network_interfaces:
+    cp_mtu: 1501
+    md_mtu: 1502
 
 control_plane:
   capm3:

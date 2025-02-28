@@ -1801,7 +1801,17 @@
             "bond_mode": {
               "$ref": "#/$defs/capm3-network-interfaces-bondMode"
             },
-            "mtu": {
+            "default_mtu": {
+              "type": "integer",
+              "min": 1280,
+              "max": 9000
+            },
+            "cp_mtu": {
+              "type": "integer",
+              "min": 1280,
+              "max": 9000
+            },
+            "md_mtu": {
               "type": "integer",
               "min": 1280,
               "max": 9000

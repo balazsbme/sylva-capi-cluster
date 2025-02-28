@@ -274,7 +274,7 @@ networkData:
     {{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
     {{- if not (eq $machine_network_interface_def.type "bond") }}
     - id: {{ $machine_network_interface_name }}
-      mtu: {{ $envAll.Values.capm3.network_interfaces.mtu }}
+      mtu: {{ $envAll.Values.capm3.network_interfaces.md_mtu | default $envAll.Values.capm3.network_interfaces.default_mtu }}
       macAddress:
         fromAnnotation:
           object: baremetalhost
@@ -286,7 +286,7 @@ networkData:
     {{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
     {{- if eq $machine_network_interface_def.type "bond" }}
     - id: {{ $machine_network_interface_name }}
-      mtu: {{ $envAll.Values.capm3.network_interfaces.mtu }}
+      mtu: {{ $envAll.Values.capm3.network_interfaces.md_mtu | default $envAll.Values.capm3.network_interfaces.default_mtu }}
       bondLinks:
         {{- range $bond_interfaces := $machine_network_interface_def.interfaces }}
         - {{ $bond_interfaces }}

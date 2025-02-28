@@ -69,7 +69,7 @@ interfaces:
   - name: {{ $host_network_interface_name }}
     type: {{ $machine_network_interface_values.type }}
     state: up
-    mtu: {{ $capm3_config.network_interfaces.mtu }}
+    mtu: {{ $capm3_config.network_interfaces.default_mtu }}
   {{- $mac_address := dig "interface_mappings" $machine_network_interface_name "mac_address" false $bmh_values -}}
   {{- if and $mac_address (eq $machine_network_interface_values.type "ethernet") }}
     {{- /* If mac address was provided in interface_mappings, use it as identifier (see https://nmstate.io/features/mac_identifier.html) */}}
