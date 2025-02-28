@@ -87,5 +87,5 @@ spec:
 spec:
   template:
     spec:
-      version: {{ $envAll.Values.openshift.version }}
+      (delete)version: null
 {{- end -}}
