@@ -88,13 +88,27 @@ interfaces:
 {{- range $machine_network_interface_name, $machine_network_interface_values := $machine_group.network_interfaces }}
   {{- /* If interface name was provided in interface_mappings, use it as identifier wherever we refer to physical interfaces */}}
   {{- $host_network_interface_name := dig "interface_mappings" $machine_network_interface_name "inspection_name" $machine_network_interface_name $bmh_values }}
+  {{- /* Try matching the interface to a network and update corresponding values */}}
+  {{- range $network_name, $network_def := $machine_group.capm3.networks }}
+    {{- if eq $machine_network_interface_name $network_def.interface }}
+      {{- if dig "ip_preallocations" $network_name "" $bmh_values }}
+        {{- $_ := set $machine_network_interface_values "preallocated_ip" (index $bmh_values.ip_preallocations $network_name) }}
+        {{- $_ := set $machine_network_interface_values "preallocated_prefix" ($network_def.prefix | required (printf "Network prefix for %s not found" $network_name)) }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+  {{- $mtu := tuple (dict "Values" (dict "capm3" $capm3_config))
+                    $machine_network_interface_name
+                    $machine_network_interface_values
+                    $machine_group.capm3.networks
+                    $machine_group.network_interfaces | include "calculate-mtu" }}
   {{- if eq $machine_network_interface_values.type "phy" }}
     {{- $_ := set $machine_network_interface_values "type" "ethernet" }}
   {{- end }}
   - name: {{ $host_network_interface_name }}
     type: {{ $machine_network_interface_values.type }}
-    state: up
-    mtu: {{ dig "mtu" $capm3_config.default_network_settings.mtu $machine_network_interface_values }}
+    state: up    
+    mtu: {{ $mtu }}
   {{- $mac_address := dig "interface_mappings" $machine_network_interface_name "mac_address" false $bmh_values -}}
   {{- if and $mac_address (eq $machine_network_interface_values.type "ethernet") }}
     {{- /* If mac address was provided in interface_mappings, use it as identifier (see https://nmstate.io/features/mac_identifier.html) */}}
@@ -112,17 +126,14 @@ interfaces:
       - {{ dig "interface_mappings" $bond_interface "name" $bond_interface $bmh_values }}
       {{- end }}
   {{- end }}
-  {{- range $network_name, $network_def := $machine_group.capm3.networks }}
-  {{- if and (eq $machine_network_interface_name $network_def.interface)
-             (dig "ip_preallocations" $network_name "" $bmh_values) }}
+  {{- if $machine_network_interface_values.preallocated_ip }}
     ipv4:
       address:
-        - ip: {{ index $bmh_values.ip_preallocations $network_name }}
-          prefix-length: {{ $network_def.prefix | required (printf "Network prefix for %s not found" $network_name) }}
+        - ip: {{ $machine_network_interface_values.preallocated_ip }}
+          prefix-length: {{ $machine_network_interface_values.preallocated_prefix }}
       enabled: true
       dhcp: false
       auto-dns: false
-  {{- end }}
   {{- end }}
   {{- if hasKey $machine_network_interface_values "vlans" }}
     {{- range $vlan := $machine_network_interface_values.vlans }}

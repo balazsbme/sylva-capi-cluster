@@ -60,14 +60,17 @@ return: |
 {{- $envAll := index . 0 -}}
 {{- $machine_network_interface_name := index . 1 -}}
 {{- $machine_network_interface_def  := index . 2 -}}
+{{- $machine_network_interfaces     := index . 3 -}}
+{{- $machine_networks               := index . 4 -}}
 {{- $machine_bond_vlan_list := list -}}
 {{- if hasKey $machine_network_interface_def "vlans" }}
   {{- range $vlan := $machine_network_interface_def.vlans }}
-     {{- $vland_id := cat $machine_network_interface_name "." $vlan.id | nospace | toYaml }}
-     {{- $machine_bond_vlan_dict := dict "id" $vland_id  -}}
+     {{- $vlan_id := cat $machine_network_interface_name "." $vlan.id | nospace | toYaml }}
+     {{- $machine_bond_vlan_dict := dict "id" $vlan_id  -}}
      {{- $_ := set $machine_bond_vlan_dict "vlanID" $vlan.id -}}
      {{- $_ := set $machine_bond_vlan_dict "vlanLink" $machine_network_interface_name -}}
-     {{- $_ := set $machine_bond_vlan_dict "mtu" (dig "mtu" $envAll.Values.capm3.default_network_settings.mtu $machine_network_interface_def) -}}
+     {{- $_ := set $machine_bond_vlan_dict "mtu" 
+         (tuple $envAll $vlan_id (omit $machine_network_interface_def "type") $machine_network_interfaces $machine_networks | include "calculate-mtu" | int) -}}
      {{- $_ := set $machine_bond_vlan_dict "macAddress" (dict "fromAnnotation" (
             dict "object" "baremetalhost"
                  "annotation" (printf "interface-mac.sylva.org/%s" (first $machine_network_interface_def.interfaces))
@@ -133,14 +136,17 @@ return: |
 {{- $envAll := index . 0 -}}
 {{- $machine_network_interface_name := index . 1 -}}
 {{- $machine_network_interface_def  := index . 2 -}}
+{{- $machine_network_interfaces     := index . 3 -}}
+{{- $machine_networks               := index . 4 -}}
 {{- $machine_interface_vlan_list := list -}}
 {{- if hasKey $machine_network_interface_def "vlans" }}
   {{- range $vlan := $machine_network_interface_def.vlans }}
-     {{- $vland_id := cat $machine_network_interface_name "." $vlan.id | nospace | toYaml }}
-     {{- $machine_interface_vlan_dict := dict "id" $vland_id  -}}
+     {{- $vlan_id := cat $machine_network_interface_name "." $vlan.id | nospace | toYaml }}
+     {{- $machine_interface_vlan_dict := dict "id" $vlan_id  -}}
      {{- $_ := set $machine_interface_vlan_dict "vlanID" $vlan.id -}}
      {{- $_ := set $machine_interface_vlan_dict "vlanLink" $machine_network_interface_name -}}
-     {{- $_ := set $machine_interface_vlan_dict "mtu" (dig "mtu" $envAll.Values.capm3.default_network_settings.mtu $machine_network_interface_def) -}}
+     {{- $_ := set $machine_interface_vlan_dict "mtu" 
+         (tuple $envAll $vlan_id (omit $machine_network_interface_def "type") $machine_network_interfaces $machine_networks | include "calculate-mtu" | int) -}}
      {{- $_ := set $machine_interface_vlan_dict "macAddress" ( dict "fromAnnotation" (
             dict "object" "baremetalhost"
                  "annotation" (printf "interface-mac.sylva.org/%s" $machine_network_interface_name)
@@ -207,3 +213,40 @@ this named template _modifies_ it's first parameters, which will contains the re
 {{ $updated_routes | toYaml }}
 {{- end -}}
   
+{{/* Calculate interface mtu from different levels */}}
+{{- define "calculate-mtu" -}}
+  {{- $envAll := index . 0 -}}
+  {{- $interface_name := index . 1 -}}
+  {{- $interface_def := index . 2 -}}
+  {{- $networks := index . 3 -}}
+  {{- $interfaces := index . 4 -}}
+  {{- $interface_mtu := "" -}}
+  {{- $parent_mtu := "" -}}
+  
+  {{- range $network_name, $network_def := $networks -}}    
+    {{- if eq $interface_name $network_def.interface -}}
+       {{- $interface_mtu = pluck "mtu" $envAll.Values.capm3.default_network_settings $network_def $interface_def | last -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{/* If the interface is part of a bond set the mtu to the bond mtu */}}
+  {{- if eq $interface_def.type "phy" -}}
+    {{- range $name, $def := $interfaces -}}
+      {{- if and (eq $def.type "bond") (has $interface_name $def.interfaces) -}}
+        {{- $interface_mtu = tuple $envAll $name $def $networks $interfaces | include "calculate-mtu" -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{/* If the interface has vlans attached adjust to the maximum mtu of the vlans */}}
+  {{- if hasKey $interface_def "vlans" -}}
+  {{- $vlan_mtu := 0 -}}
+    {{- range $vlan := $interface_def.vlans -}}
+      {{- $vlan_name := printf "%s.%s" $interface_name ($vlan.id | toString) -}}
+      {{- $vlan_mtu = tuple $envAll $vlan_name (omit $interface_def "vlans" "mtu") $networks $interfaces | include "calculate-mtu" -}}
+      {{- $interface_mtu = max $interface_mtu $vlan_mtu -}}
+    {{- end -}}
+  {{- end -}}
+
+{{ $interface_mtu | default $envAll.Values.capm3.default_network_settings.mtu }}
+{{- end -}}

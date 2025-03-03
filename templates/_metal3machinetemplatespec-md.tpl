@@ -260,7 +260,7 @@ networkData:
     {{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
     {{- if not (eq $machine_network_interface_def.type "bond") }}
     - id: {{ $machine_network_interface_name }}
-      mtu: {{ dig "mtu" $envAll.Values.capm3.default_network_settings.mtu $machine_network_interface_def }}
+      mtu: {{  tuple $envAll $machine_network_interface_name $machine_network_interface_def $machine_networks $machine_network_interfaces | include "calculate-mtu" }}
       macAddress:
         fromAnnotation:
           object: baremetalhost
@@ -272,7 +272,7 @@ networkData:
     {{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
     {{- if eq $machine_network_interface_def.type "bond" }}
     - id: {{ $machine_network_interface_name }}
-      mtu: {{ dig "mtu" $envAll.Values.capm3.default_network_settings.mtu $machine_network_interface_def }}
+      mtu: {{ tuple $envAll $machine_network_interface_name $machine_network_interface_def $machine_networks $machine_network_interfaces | include "calculate-mtu" }}
       bondLinks:
         {{- range $bond_interfaces := $machine_network_interface_def.interfaces }}
         - {{ $bond_interfaces }}
@@ -288,9 +288,9 @@ networkData:
     vlans:
     {{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
     {{- if eq $machine_network_interface_def.type "bond" }}
-{{ tuple $envAll $machine_network_interface_name $machine_network_interface_def | include "listOfVlansPerBond" | indent 4}}
+{{ tuple $envAll $machine_network_interface_name $machine_network_interface_def $machine_networks $machine_network_interfaces | include "listOfVlansPerBond" | indent 4}}
     {{- else }}
-{{ tuple $envAll $machine_network_interface_name $machine_network_interface_def | include "listOfVlansPerInterface" | indent 4}}
+{{ tuple $envAll $machine_network_interface_name $machine_network_interface_def $machine_networks $machine_network_interfaces | include "listOfVlansPerInterface" | indent 4}}
     {{- end }}
     {{- end }}
   networks:

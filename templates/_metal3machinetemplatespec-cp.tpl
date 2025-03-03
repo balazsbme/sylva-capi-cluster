@@ -54,7 +54,7 @@ networkData:
     {{- range $interface_name, $interface_def := .Values.control_plane.network_interfaces }}
     {{- if not (eq $interface_def.type "bond") }}
     - id: {{ $interface_name }}
-      mtu: {{ dig "mtu" $.Values.capm3.default_network_settings.mtu $interface_def }}
+      mtu: {{ tuple $ $interface_name $interface_def $networks $.Values.control_plane.network_interfaces | include "calculate-mtu" }}
       macAddress:
         fromAnnotation:
           object: baremetalhost
@@ -66,7 +66,7 @@ networkData:
     {{- range $interface_name, $interface_def := .Values.control_plane.network_interfaces }}
     {{- if eq $interface_def.type "bond" }}
     - id: {{ $interface_name }}
-      mtu: {{ dig "mtu" $.Values.capm3.default_network_settings.mtu $interface_def }}
+      mtu: {{ tuple $ $interface_name $interface_def $networks $.Values.control_plane.network_interfaces | include "calculate-mtu" }}
       bondLinks:
         {{- range $bond_interfaces := $interface_def.interfaces }}
         - {{ $bond_interfaces }}
@@ -82,9 +82,9 @@ networkData:
     vlans:
     {{- range $interface_name, $interface_def := .Values.control_plane.network_interfaces }}
     {{- if eq $interface_def.type "bond" }}
-{{ tuple $ $interface_name $interface_def | include "listOfVlansPerBond" | indent 4 }}
+{{ tuple $ $interface_name $interface_def $networks $.Values.control_plane.network_interfaces | include "listOfVlansPerBond" | indent 4 }}
     {{- else }}
-{{ tuple $ $interface_name $interface_def | include "listOfVlansPerInterface" | indent 4 }}
+{{ tuple $ $interface_name $interface_def $networks $.Values.control_plane.network_interfaces | include "listOfVlansPerInterface" | indent 4 }}
     {{- end }}
     {{- end }}
   networks:
