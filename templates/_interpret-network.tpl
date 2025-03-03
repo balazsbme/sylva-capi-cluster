@@ -201,14 +201,16 @@ this named template _modifies_ it's first parameters, which will contains the re
 {{- end -}}
 
 {{/* Convert gateway from internal gateway representation (plain ipv4 as a string) to Metal3DataTemplate.spec.networkData.networks.ipv4.routes.gateway compatible format */}}
-{{- define "interpret-gateway" -}}
+{{- define "interpret-routes" -}}
   {{- $routes := index . 0 -}}
   {{- $updated_routes := list -}}
   {{- range $route := $routes -}}
     {{- if kindIs "string" $route.gateway -}}
       {{- $_ := set $route "gateway" (dict "string" $route.gateway) -}}
     {{- end -}}
-    {{- $updated_routes = append $updated_routes $route -}}
+    {{- $_ := set $route "prefix" (regexSplit "/" $route.subnet -1 | last) -}}
+    {{- $_ := set $route "network" (regexSplit "/" $route.subnet -1 | first) -}}
+    {{- $updated_routes = append $updated_routes (omit $route "subnet") -}}
   {{- end -}}
 {{ $updated_routes | toYaml }}
 {{- end -}}

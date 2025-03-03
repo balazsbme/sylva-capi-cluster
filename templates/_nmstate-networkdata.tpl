@@ -93,7 +93,7 @@ interfaces:
     {{- if eq $machine_network_interface_name $network_def.interface }}
       {{- if dig "ip_preallocations" $network_name "" $bmh_values }}
         {{- $_ := set $machine_network_interface_values "preallocated_ip" (index $bmh_values.ip_preallocations $network_name) }}
-        {{- $_ := set $machine_network_interface_values "preallocated_prefix" ($network_def.prefix | required (printf "Network prefix for %s not found" $network_name)) }}
+        {{- $_ := set $machine_network_interface_values "preallocated_prefix" (regexSplit "/" $network_def.subnet -1 | last) }}
       {{- end }}
     {{- end }}
   {{- end }}
@@ -151,7 +151,7 @@ interfaces:
     ipv4:
       address:
         - ip: {{ index $bmh_values.ip_preallocations $network_name }}
-          prefix-length: {{ $network_def.prefix | required (printf "Network prefix for %s not found" $network_name) }}
+          prefix-length: {{ (regexSplit "/" $network_def.subnet -1 | last) }}
       enabled: true
       dhcp: false
       auto-dns: false
@@ -168,7 +168,7 @@ routes:
     {{- range $network_name, $network_def := $machine_group.capm3.networks }}
     {{- $host_network_interface_name := dig "interface_mappings" $network_def.interface "inspection_name" $network_def.interface $bmh_values }}
       {{- range $route := $network_def.routes }}
-    - destination: {{ printf "%s/%s" $route.network ($route.prefix | toString) }}
+    - destination: {{ $route.subnet }}
       next-hop-address: {{ $route.gateway }}
       next-hop-interface: {{ $host_network_interface_name }}
       {{- end }}

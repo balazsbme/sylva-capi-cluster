@@ -83,7 +83,7 @@ spec:
   pools:
   - start: {{ $network_def.start }}
     end: {{ $network_def.end }}
-  prefix: {{ $network_def.prefix }}
+  prefix: {{ regexSplit "/" $network_def.subnet -1 | last }}
   {{- $startIP := split "." $network_def.start }}
   {{- $endIP := split "." $network_def.end }}
   {{- $preAllocationsExist := false }}
