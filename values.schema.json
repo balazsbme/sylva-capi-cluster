@@ -993,7 +993,14 @@
           }
         },
         "ip_preallocations": {
-          "type": "object"
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            ".*": {
+              "type": "string",
+              "format": "ipv4"
+            }
+          }
         }
       }
     },
@@ -1749,6 +1756,11 @@
                 "interface": {
                   "type": "string",
                   "$ref": "#/$defs/linux-ifname"
+                },
+                "mtu": {
+                  "type": "integer",
+                  "min": 1280,
+                  "max": 9000
                 },
                 "routes": {
                   "$ref": "#/$defs/capm3-NetworkDataRoutev4"

@@ -782,6 +782,11 @@ $defs:
 
       ip_preallocations:  # -------------------------------
         type: object
+        additionalProperties: false
+        patternProperties:
+          '.*':
+            type: string
+            format: ipv4
 
   machine-deployment:
     type: object
@@ -1279,6 +1284,10 @@ properties:
               interface: # -------------------------------
                 type: string
                 $ref: "#/$defs/linux-ifname"
+              mtu: # -------------------------------
+                type: integer
+                min: 1280  # set to ipv6 minimum
+                max: 9000
               routes: # -------------------------------
                 $ref: "#/$defs/capm3-NetworkDataRoutev4"
 
