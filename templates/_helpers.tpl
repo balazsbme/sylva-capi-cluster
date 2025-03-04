@@ -126,7 +126,10 @@ if [ -n "$sylva_longhorn_disks" ] ; then
 
     mkdir -p $mnt
     echo "$dev $mnt ext4 defaults 0 0" >> /etc/fstab
-    mount --target $mnt
+    if ! mount --target $mnt; then
+        echo "Failed to mount $dev"
+        exit 1
+    fi
   done
 fi
 {{- end -}}
