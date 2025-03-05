@@ -291,7 +291,7 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
     {{- range .Values.metallb.bgp_lbs.l3_options.bgp_peers }}
       {{- if hasKey . "password" }}
         {{- if hasKey . "passwordSecret" }}
-          {{- printf "Specifying both 'passwpord' and 'passwordSecret' for bgpPeer %s is forbidden. Please chose only one of them" .name | fail }}
+          {{- printf "Specifying both 'password' and 'passwordSecret' for bgpPeer %s is forbidden. Please chose only one of them" .name | fail }}
         {{- else }}
       {{/* Create a secret containing the password to be used by bgppeer.spec.passwordSecret */}}
       ---
@@ -328,7 +328,8 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
         peerASN: {{ .peer_asn }}
         peerAddress: {{ .peer_address }}
         {{- if hasKey . "passwordSecret" }}
-        passwordSecret: {{ .passwordSecret }}
+        passwordSecret:
+          name: {{ .passwordSecret }}
         {{- end }}
       ---
       apiVersion: metallb.io/v1beta1
