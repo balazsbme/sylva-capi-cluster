@@ -134,6 +134,30 @@ if [ -n "$sylva_longhorn_disks" ] ; then
 fi
 {{- end -}}
 
+
+{{/*
+Checks if the provided disk path follows Longhorn requirements
+*/}}
+{{- define "validate-longhorn-disk-path" -}}
+{{- $path := index . 0 -}}
+{{- $forcePath := index . 1 | default false -}}
+
+{{- if and (not $forcePath) $path -}}
+  {{- if contains "disk_by-" $path -}}
+    {{- $diskByPattern := "^/var/longhorn/disks/disk_by-(uuid_|id_|partuuid_|sn_|path_(pci|virtio-pci)-).*$" -}}
+    {{- if not (regexMatch $diskByPattern $path) -}}
+      {{- fail (printf "Invalid disk_by path format: %s. Must match pattern: %s. Use forcePath: true to override." $path $diskByPattern) -}}
+    {{- end -}}
+  {{- else -}}
+    {{- $standardPattern := "^/var/longhorn/disks/((sd|vd)[a-z]|nvme[0-9]n[0-9])$" -}}
+    {{- if not (regexMatch $standardPattern $path) -}}
+      {{- fail (printf "Invalid disk path format: %s. Must match pattern: %s. Use forcePath: true to override." $path $standardPattern) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- end -}}
+
+
 {{- define "clean-ironic-efi-boot-options" -}}
 # clean extra ironic boot options to prevent their accumulation on some systems
 # removes all BootXXXX entries for "ironic1", except any such entry that would be used as BootCurrent
