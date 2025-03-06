@@ -2115,6 +2115,9 @@
                         "type": "string",
                         "format": "ipv4"
                       },
+                      "node_selectors": {
+                        "type": "array"
+                      },
                       "advertised_pools": {
                         "type": "array",
                         "minItems": 1,
