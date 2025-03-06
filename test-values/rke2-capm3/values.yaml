@@ -52,7 +52,7 @@ metallb:
           interface: eth1  # interfaces selector can also be used together with node_selectors
           advertised_pools:
             - my-custom-pool # additional IP pools to be advertised to this peer
-  
+
   bgp_lbs: # add your metallb-l3 config if required
     l3_options:
       bgp_peers:
@@ -280,6 +280,7 @@ baremetal_hosts:
   server2:
     longhorn_disk_config:
       - path: "/var/longhorn/disks/sde"
+        forcePath: false                               # if true, it will skip the validation for the longhorn_disk_config.path
         storageReserved: 0
         allowScheduling: true
         tags:

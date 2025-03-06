@@ -681,7 +681,7 @@ $defs:
             path:
               type: string
             forcePath:
-             type: boolean
+              type: boolean
             storageReserved:
               type: integer
               minimum: 0
