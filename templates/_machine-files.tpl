@@ -312,6 +312,9 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
         myASN: {{ .local_asn }}
         peerASN: {{ .peer_asn }}
         peerAddress: {{ .peer_address }}
+        {{- if .node_selectors }}
+        nodeSelectors: {{ .node_selectors | toYaml | nindent 8 }}
+        {{- end }}
         {{- if hasKey . "passwordSecret" }}
         passwordSecret:
           name: {{ .passwordSecret }}
