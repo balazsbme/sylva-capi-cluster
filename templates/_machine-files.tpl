@@ -673,5 +673,8 @@ Create a script to install the CNI manifests and Metallb
         $kubectl -n kube-system delete secret -l 'name in (rke2-calico, rke2-calico-crd)',owner=helm
         $kubectl -n kube-system patch helmchart --type merge -p '{"metadata":{"finalizers": [], "annotations":{"helmcharts.helm.cattle.io/unmanaged":""}}}' rke2-calico rke2-calico-crd
         $kubectl -n kube-system delete helmchart.helm.cattle.io rke2-calico
+        $kubectl annotate felixconfiguration default meta.helm.sh/release-name=rke2-calico
+        $kubectl annotate felixconfiguration default  meta.helm.sh/release-namespace=kube-system
+        $kubectl label  felixconfiguration default  app.kubernetes.io/managed-by=Helm
     fi
 {{- end }}
