@@ -880,6 +880,9 @@
               "path": {
                 "type": "string"
               },
+              "forcePath": {
+                "type": "boolean"
+              },
               "storageReserved": {
                 "type": "integer",
                 "minimum": 0
