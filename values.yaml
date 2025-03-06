@@ -163,7 +163,7 @@ capm3:
   # machine_image_checksum: http://55.55.55.55/ubuntu-22.04-plain.qcow2.sha256sum # checksum for BM CP & MD node image, hosted on a webserver
   # machine_image_checksum_type: md5 # checksum type for BM CP & MD node image
   nodeReuse: true # if true CAPM3 Machine controller will pick the same pool of BMHs' that were released during the upgrade operation
-  #label_sync_prefixes: node-label,sylva.org # comma separated list of labels that should be copied from BareMetalHosts to nodes 
+  #label_sync_prefixes: node-label,sylva.org # comma separated list of labels that should be copied from BareMetalHosts to nodes
   networkData:
     provisioning_pool_interface: {}
     primary_pool_interface: {}
@@ -211,6 +211,7 @@ baremetal_hosts: {}
 #      password: admin1
 #    longhorn_disk_config:
 #      - path: "/var/longhorn/disks/disk_by-path_pci-0000:18:00.0-scsi-0:3:111:0"
+#        forcePath: false                               # if true, it will skip the validation for the longhorn_disk_config.path
 #        storageReserved: 0
 #        allowScheduling: true
 #        tags:
