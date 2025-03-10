@@ -498,9 +498,14 @@ which would produce:
   {{- $envAll := index . 0 -}}
   {{- $context := index . 1 -}}{{/* this is just used to display useful error messages */}}
   {{- $def := index . 2 -}}
+  {{- $image_key := "" -}}
 
-  {{- $image_key := tuple $def $envAll.Values $envAll.Values.os_images $context | include "compute-image-key" -}}
-
+  {{/* For the moment, okd uses live-iso, so we skip this calculation */}}
+  {{- if not (eq $envAll.Values.capi_providers.bootstrap_provider "cabpoa") }}
+    {{- $image_key = tuple $def $envAll.Values $envAll.Values.os_images $context | include "compute-image-key" -}}
+  {{- else }}
+    {{- $image_key = "" }}
+  {{- end }}
   {{- if and $image_key $def.machine_image_url -}}
     {{- fail (printf "%s: both .image_key/.os_image_selector and .machine_image_url are set or inherited, need to choose one (set the other to '')" $context) -}}
   {{- end -}}
