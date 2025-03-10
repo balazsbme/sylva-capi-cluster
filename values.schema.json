@@ -1077,6 +1077,7 @@
         },
         "capo": {
           "type": "object",
+          "additionalProperties": false,
           "properties": {
             "image_name": {
               "type": "string"
