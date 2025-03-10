@@ -146,12 +146,12 @@ Checks if the provided disk path follows Longhorn requirements
   {{- if contains "disk_by-" $path -}}
     {{- $diskByPattern := "^/var/longhorn/disks/disk_by-(uuid_|id_|partuuid_|sn_|path_(pci|virtio-pci)-).*$" -}}
     {{- if not (regexMatch $diskByPattern $path) -}}
-      {{- fail (printf "Invalid disk path format for: %s. Must match pattern: %s. Use forcePath: true to override." $path $diskByPattern) -}}
+      {{- fail (printf "Invalid disk path format for: %s. Must match pattern: %s. IF YOU KNOW WHAT YOU ARE DOING, you can use 'forcePath: true' to override." $path $diskByPattern) -}}
     {{- end -}}
   {{- else -}}
     {{- $standardPattern := "^/var/longhorn/disks/((sd|vd)[a-z]|nvme[0-9]n[0-9])$" -}}
     {{- if not (regexMatch $standardPattern $path) -}}
-      {{- fail (printf "Invalid disk path format for: %s. Must match pattern: %s. Use forcePath: true to override." $path $standardPattern) -}}
+      {{- fail (printf "Invalid disk path format for: %s. Must match pattern: %s. IF YOU KNOW WHAT YOU ARE DOING, you can use 'forcePath: true' to override." $path $standardPattern) -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
