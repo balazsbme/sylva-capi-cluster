@@ -139,8 +139,8 @@ fi
 Checks if the provided disk path follows Longhorn requirements
 */}}
 {{- define "validate-longhorn-disk-path" -}}
-{{- $path := index . 0 -}}
-{{- $forcePath := index . 1 | default false -}}
+{{- $path := .path -}}
+{{- $forcePath := .forcePath | default false -}}
 
 {{- if and (not $forcePath) $path -}}
   {{- if contains "disk_by-" $path -}}
