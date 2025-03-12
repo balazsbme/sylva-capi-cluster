@@ -140,7 +140,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `audit_policies.rules[].resources[].resources` | Resources is a list of resources this rule applies to. | `[]` |
 | `audit_policies.rules[].resources[].resources_name` | ResourceNames is a list of resource instance names that the policy matches. Using this field. requires Resources to be specified. An empty list implies that every instance of the resource is matched. | `[]` |
 | `control_plane.kubelet_extra_args` |  | `anonymous-auth: "false"` |
-| `control_plane.rolloutStrategy` | dict mapped to (kubeadmcontrolplane|rke2controlplane).spec.rolloutStrategy | defaults to rollingUpdate with maxSurge 1 (maxSurge 0 for capm3/baremetal) |
+| `control_plane.rolloutStrategy` | dict mapped to `(kubeadmcontrolplane|rke2controlplane).spec.rolloutStrategy` | defaults to `rollingUpdate` with `maxSurge=1` (`maxSurge=0` for capm3/baremetal) |
 | `control_plane.rke2.additionalUserData` | mapped to `RKE2ControlPlane.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
 | `control_plane.rke2.nodeLabels` | dict specifying labels for CP nodes | `{}` |
 | `control_plane.rke2.nodeAnnotations` | dict specifying annotations for CP nodes | `{}` |
