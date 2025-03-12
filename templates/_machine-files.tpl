@@ -364,7 +364,8 @@ Create the Kubernetes manifest for RKE2 VIP .yaml file
         name: cluster-vip
         namespace: kube-system
         annotations:
-          metallb.universe.tf/allow-shared-ip: cluster-external-ip
+          metallb.io/allow-shared-ip: cluster-external-ip
+          metallb.io/loadBalancerIPs: {{ .Values.cluster_virtual_ip }}
       spec:
         # metallb will only start handling the VIP once it has a corresponding service with endpoints
         # but we don't want that the API access (6443) relies on kube-proxy, because on agent nodes,
@@ -372,7 +373,6 @@ Create the Kubernetes manifest for RKE2 VIP .yaml file
         # which could create a dead lock if endpoints are not up-to-date
         type: LoadBalancer
         loadBalancerClass: "sylva.org/metallb-class"
-        loadBalancerIP: {{ .Values.cluster_virtual_ip }}
         ports:
         - name: rke2-proxy
           port: 54321
