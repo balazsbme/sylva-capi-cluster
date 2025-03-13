@@ -33,6 +33,8 @@ serverConfig:
         - {{ $key }}={{ $value }}
       {{ end -}}
   {{- end }}
+  kubeAPIServer:
+    extraArgs: []
 preRKE2Commands:
   - | {{ tuple . .Values.control_plane.node_class | include "get_node_class_grub_command" | nindent 4 }}
   - | {{ include "kernel-inotify-limits" . | nindent 4 }}
