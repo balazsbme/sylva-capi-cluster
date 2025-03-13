@@ -62,8 +62,6 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
           speaker:
             frr:
               enabled: false
-            nodeSelector:
-              node-role.kubernetes.io/control-plane: "true"
             tolerations:
             - key: node.cloudprovider.kubernetes.io/uninitialized
               value: "true"
@@ -109,6 +107,9 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
 {{- if eq .Values.capi_providers.infra_provider "capm3" }}
         interfaces: {{ .Values.cluster_primary_interfaces | default (list .Values.control_plane.capm3.primary_pool_interface) | required "we need one of: .cluster_primary_interfaces, control_plane.capm3.primary_pool_interface" | toYaml | nindent 10 }}
 {{- end }}
+        nodeSelectors:
+          - matchLabels:
+              node-role.kubernetes.io/control-plane: "true"
 {{- if .Values.metallb.l2_lbs }}
   {{- range .Values.metallb.l2_lbs.address_pools }}
       ---
@@ -179,7 +180,7 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
     {{- range .Values.metallb.bgp_lbs.l3_options.bgp_peers }}
       {{- if hasKey . "password" }}
         {{- if hasKey . "passwordSecret" }}
-          {{- printf "Specifying both 'passwpord' and 'passwordSecret' for bgpPeer %s is forbidden. Please chose only one of them" .name | fail }}
+          {{- printf "Specifying both 'password' and 'passwordSecret' for bgpPeer %s is forbidden. Please chose only one of them" .name | fail }}
         {{- else }}
       {{/* Create a secret containing the password to be used by bgppeer.spec.passwordSecret */}}
       ---
@@ -216,7 +217,8 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
         peerASN: {{ .peer_asn }}
         peerAddress: {{ .peer_address }}
         {{- if hasKey . "passwordSecret" }}
-        passwordSecret: {{ .passwordSecret }}
+        passwordSecret:
+          name: {{ .passwordSecret }}
         {{- end }}
       ---
       apiVersion: metallb.io/v1beta1
@@ -252,7 +254,8 @@ Create the Kubernetes manifest for RKE2 VIP .yaml file
         name: cluster-vip
         namespace: kube-system
         annotations:
-          metallb.universe.tf/allow-shared-ip: cluster-external-ip
+          metallb.io/allow-shared-ip: cluster-external-ip
+          metallb.io/loadBalancerIPs: {{ .Values.cluster_virtual_ip }}
       spec:
         # metallb will only start handling the VIP once it has a corresponding service with endpoints
         # but we don't want that the API access (6443) relies on kube-proxy, because on agent nodes,
@@ -260,7 +263,6 @@ Create the Kubernetes manifest for RKE2 VIP .yaml file
         # which could create a dead lock if endpoints are not up-to-date
         type: LoadBalancer
         loadBalancerClass: "sylva.org/metallb-class"
-        loadBalancerIP: {{ .Values.cluster_virtual_ip }}
         ports:
         - name: rke2-proxy
           port: 54321
@@ -495,5 +497,8 @@ Create a script to install the CNI manifests and Metallb
         $kubectl -n kube-system delete secret -l 'name in (rke2-calico, rke2-calico-crd)',owner=helm
         $kubectl -n kube-system patch helmchart --type merge -p '{"metadata":{"finalizers": [], "annotations":{"helmcharts.helm.cattle.io/unmanaged":""}}}' rke2-calico rke2-calico-crd
         $kubectl -n kube-system delete helmchart.helm.cattle.io rke2-calico
+        $kubectl annotate felixconfiguration default meta.helm.sh/release-name=rke2-calico
+        $kubectl annotate felixconfiguration default  meta.helm.sh/release-namespace=kube-system
+        $kubectl label  felixconfiguration default  app.kubernetes.io/managed-by=Helm
     fi
 {{- end }}

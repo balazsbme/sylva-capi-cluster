@@ -19,6 +19,9 @@ spec:
     disableComponents:
       kubernetesComponents:
         - cloudController
+    kubeAPIServer:
+      extraArgs:
+        - "anonymous-auth=true"
   (append)preRKE2Commands:
     - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
 {{- end }}

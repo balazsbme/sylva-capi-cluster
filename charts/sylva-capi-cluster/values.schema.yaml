@@ -157,6 +157,15 @@ $defs:
 
           config:  # -------------------------------
             type: object
+            properties:
+              users:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                      maxLength: 32
 
       nodeLabels:  # -------------------------------
         $ref: "#/$defs/dict-with-strings"
@@ -182,6 +191,7 @@ $defs:
           properties:
             name:  # -------------------------------
               type: string
+              maxLength: 32
             gecos:  # -------------------------------
               type: string
             groups:  # -------------------------------
@@ -673,7 +683,7 @@ $defs:
               if:
                 pattern: ".*/disk.*by.*"
               then:
-                pattern: "/var/longhorn/disks/disk_by-(uuid_|path_pci-).*"
+                pattern: "/var/longhorn/disks/disk_by-(uuid_|id_|partuuid_|sn_|path_(pci|virtio-pci)-).*"
               else:
                 pattern: "/var/longhorn/disks/((sd|vd)[a-z]|nvme[0-9]n[0-9])"
             storageReserved:
@@ -848,6 +858,7 @@ $defs:
 
       capo:  # -------------------------------
         type: object
+        additionalProperties: false
         properties:
           <<: *capo-common-properties
 

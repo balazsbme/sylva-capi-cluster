@@ -82,7 +82,10 @@ if [ -n "$sylva_longhorn_disks" ] ; then
 
     mkdir -p $mnt
     echo "$dev $mnt ext4 defaults 0 0" >> /etc/fstab
-    mount --target $mnt
+    if ! mount --target $mnt; then
+        echo "Failed to mount $dev"
+        exit 1
+    fi
   done
 fi
 {{- end -}}
@@ -231,7 +234,7 @@ Notes:
     {{- $controlplane_or_machinedeployment_def.sylva_longhorn_disks -}}
   {{- else }}
 sylva_longhorn_disks="{{ printf "Not implemented for %s, please add storage devices, mount them and annotate node manually" (upper $controlplane_or_machinedeployment_def.infra_provider) }}"
-  {{- end }}
+  {{- end -}}
 
 {{/* Wait for nodes prior to annotate them, TODO: we should use "kubectl wait --for=create --timeout 5s" instead, once k8s v1.31 is used or https://github.com/kubernetes/kubernetes/pull/125868 gets backported */}}
 max_wait_secs=300
@@ -427,6 +430,7 @@ Result:
     {{- $dst := $result }}
 {{- end }}
 
+
 {{/*
 power-merge template: like mergeOverwrite, but use a DSL on source to decide how each property is merged.
 
@@ -475,8 +479,6 @@ power-merge template: like mergeOverwrite, but use a DSL on source to decide how
       one:
         - stuff
         - thing
-
-
 
 
 Usage:

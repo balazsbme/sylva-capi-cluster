@@ -45,6 +45,8 @@ spec:
           - {{ $key }}={{ $value }}
         {{ end -}}
     {{- end }}
+    kubeAPIServer:
+      extraArgs: []
   preRKE2Commands:
     - | {{ tuple $envAll $envAll.Values.control_plane.node_class | include "get_node_class_grub_command" | nindent 6 }}
     - | {{ include "kernel-inotify-limits" . | nindent 6 }}

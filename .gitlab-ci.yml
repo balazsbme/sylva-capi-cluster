@@ -5,7 +5,7 @@ stages:
   - deploy
 
 default:
-  image: registry.gitlab.com/sylva-projects/sylva-elements/container-images/ci-image:v1.1.0
+  image: registry.gitlab.com/sylva-projects/sylva-elements/container-images/ci-image:v1.1.1
 
 workflow:
   rules:
@@ -40,7 +40,7 @@ include:
           paths:
             - renovate.json
   - project: 'sylva-projects/sylva-elements/ci-tooling/ci-templates'
-    ref: 1.0.37
+    ref: 1.0.38
     file:
       - 'templates/release-notes.yml'
       - 'templates/helm-tooling.yml'
