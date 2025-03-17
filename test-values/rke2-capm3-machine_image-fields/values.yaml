@@ -107,7 +107,6 @@ capm3:
       start: 192.168.130.100
       end: 192.168.130.120
       gateway: 192.168.130.1
-      start: 192.168.130.100
       interface: nic1
     secondary:
       subnet: 192.168.133.0/24

@@ -29,11 +29,10 @@ capm3:
   machine_image_url: https://foo/bar
   networks:
     primary:
-      network: 10.138.36.128
+      subnet: 10.138.36.128/25
       gateway: 10.138.36.129
       start: 10.138.36.148
       end: 10.138.36.199
-      prefix: "25"
       interface: ens3
 
 control_plane:  # tweak network configuration as needed

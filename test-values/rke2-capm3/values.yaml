@@ -158,14 +158,12 @@ capm3:
       start: 192.168.130.100
       end: 192.168.130.120
       gateway: 192.168.130.1
-      start: 192.168.130.100
       interface: bond0.13
       mtu: 9000
     secondary:
       subnet: 192.168.133.0/24
       start: 192.168.133.100
       end: 192.168.133.120
-      start: 192.168.133.100
       interface: ens3
       routes:
         - network: 10.10.10.0
