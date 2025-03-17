@@ -98,7 +98,7 @@ spec:
   preAllocations:
             {{- $preAllocationsExist = true }}
           {{- end }}
-    {{ printf "%s-%s-%s-%s" $envAll.Values.name $bmh_name $envAll.Values.name $network_name }}: {{ $ip }}
+    {{ printf "%s-%s-%s-%s-pool" $envAll.Values.name $bmh_name $envAll.Values.name $network_name }}: {{ $ip }}
         {{ else }}
           {{ printf "[ERROR] Pre-allocated IP %s is not inside the %s network allocation range %s-%s " $ip $network_name $network_def.start $network_def.end | fail }}
         {{- end }}
