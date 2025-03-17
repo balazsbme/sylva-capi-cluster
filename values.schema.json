@@ -878,7 +878,8 @@
                 "type": "boolean"
               },
               "path": {
-                "type": "string"
+                "type": "string",
+                "pattern": "/var/longhorn/disks/.*"
               },
               "forcePath": {
                 "type": "boolean"
@@ -899,6 +900,52 @@
             },
             "required": [
               "path"
+            ],
+            "oneOf": [
+              {
+                "required": [
+                  "forcePath"
+                ],
+                "properties": {
+                  "forcePath": {
+                    "enum": [
+                      true
+                    ]
+                  }
+                }
+              },
+              {
+                "allOf": [
+                  {
+                    "properties": {
+                      "forcePath": {
+                        "enum": [
+                          false,
+                          null
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "path": {
+                            "pattern": "/var/longhorn/disks/disk_by-(uuid_|id_|partuuid_|sn_|path_(pci|virtio-pci)-).*"
+                          }
+                        }
+                      },
+                      {
+                        "properties": {
+                          "path": {
+                            "pattern": "/var/longhorn/disks/((sd|vd)[a-z]|nvme[0-9]n[0-9])"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
             ]
           }
         },
