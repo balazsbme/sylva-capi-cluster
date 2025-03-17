@@ -58,6 +58,7 @@ spec:
 # NOTE: API explained at https://github.com/metal3-io/ip-address-manager/blob/main/docs/api.md#ippool
 {{- $envAll := . }}
 {{- $networks := mergeOverwrite (deepCopy .Values.capm3.networks) (deepCopy (.Values.control_plane.capm3.networks | default dict)) }}
+{{- tuple $envAll $networks | include "validate-networks" }}
 {{- range $network_name, $network_def := $networks }}
 ---
 apiVersion: {{ include "getApiVersion" "IPPool" }}

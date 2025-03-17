@@ -250,3 +250,14 @@ this named template _modifies_ it's first parameters, which will contains the re
 
 {{ $interface_mtu | default $envAll.Values.capm3.default_network_settings.mtu }}
 {{- end -}}
+
+{{/* Validate network definitions that cannot be validated by the schema */}}
+{{- define "validate-networks" -}}
+{{- $envAll := index . 0 -}}
+{{- $networks := index . 1 -}}
+{{- range $network_name, $network_def := $networks -}}
+  {{- if not (hasKey $envAll.Values.capm3.networks $network_name) -}}
+    {{ printf "Network '%s' is not defined under Values.capm3.networks!" $network_name | fail }}
+  {{- end -}}
+{{- end -}}
+{{- end -}}

@@ -4,6 +4,7 @@
 {{- $machine_network_interfaces := index . 2 -}}
 {{- $machine_capm3_specs := index . 3 -}}
 {{- $machine_networks := $machine_capm3_specs.networks -}}
+{{- tuple $envAll $machine_networks | include "validate-networks" -}}
 nodeReuse: {{ pluck "nodeReuse" $envAll.Values.capm3 ($machine_capm3_specs | default dict) | last }}
 template:
   spec:
