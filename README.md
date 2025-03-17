@@ -170,6 +170,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `control_plane.capm3.hostSelector.matchLabels.cluster-role` |  | `"control-plane"` |
 | `control_plane.capm3.nodeReuse` | boolean conditioning CAPM3 Machine controller to pick the same pool of CP BMHs' that were released during the upgrade operation, see [Metal3MachineTemplate.spec.nodeReuse](https://github.com/metal3-io/metal3-docs/blob/main/design/cluster-api-provider-metal3/node_reuse.md#node-reuse) | `true` |
 | `control_plane.capm3.networks.primary.interface` |  | `""` |
+| `control_plane.capm3.networks.primary.routes` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
 | `control_plane.network_interfaces` |  | `{}` |
 | `machine_deployment_default.replicas` | default number of worker nodes for each MachineDeployment | `0` |
 | `machine_deployment_default.metadata.labels` |  | `{}` |
@@ -216,6 +217,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `machine_deployment_default.capm3.hostSelector.matchLabels.cluster-role` |  | `"worker"` |
 | `machine_deployment_default.capm3.nodeReuse` | boolean conditioning CAPM3 Machine controller to pick the same pool of MD BMHs' that were released during the upgrade operation, see [Metal3MachineTemplate.spec.nodeReuse](https://github.com/metal3-io/metal3-docs/blob/main/design/cluster-api-provider-metal3/node_reuse.md#node-reuse) | `true` |
 | `machine_deployment_default.capm3.networks.primary.interface` |  | `""` |
+| `machine_deployment_default.capm3.networks.primary.routes` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
 | `machine_deployment_default.network_interfaces` | set of default values for MachineDeployments network interfaces | `{}` |
 | `machine_deployment_default.machine_deployment_spec` | set of default fields for MachineDeployment.spec | `{}` |
 | `machine_deployments` | set of MachineDeployments | `{}` |
