@@ -13,7 +13,7 @@ control_plane:
     networks:
       primary:
         interface: ens4
-      provisioning:
+      secondary:
         interface: ens5
     hostSelector:
       matchLabels:
@@ -42,17 +42,15 @@ capm3:
   machine_image_checksum_type: sha256
   networks:
     primary:
-      network: 192.168.130.0
-      gateway: 192.168.130.1
+      subnet: 192.168.130.0/24
       start: 192.168.130.100
       end: 192.168.130.120
-      prefix: "24"
+      gateway: 192.168.130.1
       interface: ens3
-    provisioning:
-      network: 192.168.133.0
+    secondary:
+      subnet: 192.168.133.0/24
       start: 192.168.133.100
       end: 192.168.133.120
-      prefix: "24"
       interface: ens4
   dns_servers:
   - 192.168.130.1
@@ -110,7 +108,7 @@ baremetal_hosts:
         deviceName: /dev/vda
     ip_preallocations:
       primary: 192.168.130.105
-      provisioning: 192.168.133.105
+      secondary: 192.168.133.105
 
 machine_deployments:
   md0:

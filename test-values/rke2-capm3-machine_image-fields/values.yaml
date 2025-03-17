@@ -103,17 +103,16 @@ capm3:
   label_sync_prefixes: node-label,sylva.org
   networks:
     primary:
+      subnet: 192.168.130.0/24
+      start: 192.168.130.100
       end: 192.168.130.120
       gateway: 192.168.130.1
-      network: 192.168.130.0
-      prefix: "24"
       start: 192.168.130.100
       interface: nic1
     secondary:
-      end: 192.168.133.120
-      network: 192.168.133.0
-      prefix: "24"
+      subnet: 192.168.133.0/24
       start: 192.168.133.100
+      end: 192.168.133.120
       interface: ens3
       routes:
         - network: 10.10.10.0

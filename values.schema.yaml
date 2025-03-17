@@ -521,11 +521,15 @@ $defs:
       type: object
       additionalProperties: false
       required:
-        - subnet
+        - network
+        - prefix
         - gateway
       properties:
-        subnet: # -------------------------------
-          $ref: "#/$defs/ipv4-cidr-full"
+        network: # -------------------------------
+          type: string
+          format: ipv4
+        prefix: # -------------------------------
+          $ref: "#/$defs/ipv4-prefix"
         gateway: # -------------------------------
           type: string
           format: ipv4

@@ -168,7 +168,7 @@ routes:
     {{- range $network_name, $network_def := $machine_group.capm3.networks }}
     {{- $host_network_interface_name := dig "interface_mappings" $network_def.interface "inspection_name" $network_def.interface $bmh_values }}
       {{- range $route := $network_def.routes }}
-    - destination: {{ $route.subnet }}
+    - destination: {{ printf "%s/%s" $route.network ($route.prefix | toString) }}
       next-hop-address: {{ $route.gateway }}
       next-hop-interface: {{ $host_network_interface_name }}
       {{- end }}

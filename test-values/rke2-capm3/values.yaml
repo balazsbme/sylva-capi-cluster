@@ -153,10 +153,18 @@ capm3:
   nodeReuse: false
   label_sync_prefixes: node-label,sylva.org
   networks:
+    primary:
+      subnet: 192.168.130.0/24
+      start: 192.168.130.100
+      end: 192.168.130.120
+      gateway: 192.168.130.1
+      start: 192.168.130.100
+      interface: bond0.13
+      mtu: 9000
     secondary:
+      subnet: 192.168.133.0/24
+      start: 192.168.133.100
       end: 192.168.133.120
-      network: 192.168.133.0
-      prefix: "24"
       start: 192.168.133.100
       interface: ens3
       routes:
@@ -166,19 +174,12 @@ capm3:
           services:
             dns:
               - "10.20.30.1"
-    primary:
-      end: 192.168.130.120
-      gateway: 192.168.130.1
-      network: 192.168.130.0
-      prefix: "24"
-      start: 192.168.130.100
-      interface: nic1
 
 control_plane:
   capm3:
     networks:
       secondary:
-        interface: ens4
+        interface: nic2
         routes:
           - network: 100.10.10.0
             prefix: 24
@@ -194,12 +195,14 @@ control_plane:
         - nic2
       vlans:
         - id: 13
+      mtu: 9000
     nic1:
       type: phy
       vlans:
         - id: 13
     nic2:
       type: phy
+      mtu: 8000
   rke2:
     additionalUserData:
       config:
@@ -223,8 +226,9 @@ machine_deployment_default:
             prefix: 24
             gateway: 192.168.130.10
   network_interfaces:
-    nic1:
+    ens5:
       type: phy
+      mtu: 7000
 
 machine_deployments:
   md0:
@@ -252,6 +256,7 @@ machine_deployments:
           - nic2
         vlans:
           - id: 13
+        mtu: 9000
       nic1:
         type: phy
         vlans:
