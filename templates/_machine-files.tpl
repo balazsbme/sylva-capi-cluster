@@ -509,8 +509,8 @@ enable wireguard, set mtu for capm3 clusters and configure the nodeAddressAutode
     apiVersion: helm.cattle.io/v1
     kind: HelmChartConfig
     metadata:
-      name: rke2-calico
-      namespace: kube-system
+      name: calico
+      namespace: sylva-system
     spec:
       valuesContent: |-
         {{ .Values.cni.calico.helm_values | toYaml | nindent 8 }}
