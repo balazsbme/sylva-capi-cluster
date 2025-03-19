@@ -231,9 +231,9 @@ this named template _modifies_ it's first parameters, which will contains the re
 
   {{/* If the interface is part of a bond set the mtu to the bond mtu */}}
   {{- if eq $interface_def.type "phy" -}}
-    {{- range $name, $def := $interfaces -}}
-      {{- if and (eq $def.type "bond") (has $interface_name $def.interfaces) -}}
-        {{- $interface_mtu = tuple $envAll $name $def $networks $interfaces | include "calculate-mtu" -}}
+    {{- range $other_iface_name, $other_iface_def := $interfaces -}}
+      {{- if and (eq $other_iface_def.type "bond") ($other_iface_def.interfaces | has $interface_name) -}}
+        {{- $interface_mtu = tuple $envAll $other_iface_name $other_iface_def $networks $interfaces | include "calculate-mtu" -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}

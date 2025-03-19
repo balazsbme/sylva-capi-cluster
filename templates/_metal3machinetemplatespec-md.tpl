@@ -149,9 +149,6 @@ return: |
     spec:
       clusterName: workload-cluster
       metaData:
-        ipAddressesFromIPPool:
-        - key: provisioningIP
-          name: workload-cluster-provisioning-pool
         objectNames:
         - key: name
           object: baremetalhost

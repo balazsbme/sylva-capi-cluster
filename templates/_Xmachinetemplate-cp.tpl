@@ -65,7 +65,7 @@ apiVersion: {{ include "getApiVersion" "IPPool" }}
 kind: IPPool
 metadata:
   name: {{ printf "%s-%s-pool" $envAll.Values.name $network_name }}
-  namespace: {{ $.Release.Namespace }}
+  namespace: {{ $envAll.Release.Namespace }}
 spec:
   clusterName: {{ $envAll.Values.name }}
 {{/* namePPrefix was partially hardcoded until now, so we need to keep the same values for backward compatibility and upgrades since this field is immutable */}}
@@ -73,7 +73,7 @@ spec:
   {{- if eq $network_name "primary" }}
   {{- $prefix = "bmv4" }}
   {{- else if eq $network_name "provisioning" }}
-  {{- $prefix = "provi" }}
+  {{- $prefix = "prov" }}
   {{- else }}
   {{- $prefix = $network_name }}
   {{- end }}
@@ -100,7 +100,7 @@ spec:
           {{- end }}
     {{ printf "%s-%s-%s-%s-pool" $envAll.Values.name $bmh_name $envAll.Values.name $network_name }}: {{ $ip }}
         {{ else }}
-          {{ printf "[ERROR] Pre-allocated IP %s is not inside the %s network allocation range %s-%s " $ip $network_name $network_def.start $network_def.end | fail }}
+          {{ printf "[ERROR] Pre-allocated IP %s is not inside the '%s' network allocation range %s-%s " $ip $network_name $network_def.start $network_def.end | fail }}
         {{- end }}
       {{- end }}
     {{- end }}

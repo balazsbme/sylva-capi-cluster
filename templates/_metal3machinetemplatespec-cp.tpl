@@ -97,7 +97,9 @@ networkData:
       {{- if or $network_def.routes $network_def.gateway }}
         {{- $routes := list }}
         {{- if $network_def.gateway }}
-          {{- $routes = append ($network_def.routes | default list) (dict "gateway" (dict "fromIPPool" (printf "%s-%s-pool" $.Values.name $network_name)) "network" "0.0.0.0") }}
+          {{- $routes = append ($network_def.routes | default list)
+                               (dict "gateway" (dict "fromIPPool" (printf "%s-%s-pool" $.Values.name $network_name))
+                                     "network" "0.0.0.0") }}
         {{- else }}
           {{- $routes = $network_def.routes }}
         {{- end }}

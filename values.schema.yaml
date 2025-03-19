@@ -782,7 +782,7 @@ $defs:
 
       ip_preallocations:  # -------------------------------
         type: object
-        additionalProperties: false
+        propertyNames: '^[a-z0-9]([-a-z0-9]*[a-z0-9])?$'
         patternProperties:
           '.*':
             type: string
@@ -877,9 +877,9 @@ $defs:
         type: object
         properties:
           <<: *capm3-common-properties
-  
           networks:
             type: object
+            propertyNames: '^[a-z0-9]([-a-z0-9]*[a-z0-9])?$'
             patternProperties:
               '.*':   # -------------------------------
                 type: object
@@ -1254,6 +1254,7 @@ properties:
 
       networks:
         type: object
+        propertyNames: '^[a-z0-9]([-a-z0-9]*[a-z0-9])?$'
         patternProperties:
           '.*':   # -------------------------------
             type: object
