@@ -11,10 +11,11 @@
 spec:
   version: {{ $envAll.Values.k8s_version }}
   replicas: {{ $control_plane_def.control_plane_replicas }}
-  infrastructureRef:
-    apiVersion: {{ include "getApiVersion" $control_plane_def.machinetemplate_resource_kind }}
-    kind: {{ $control_plane_def.machinetemplate_resource_kind }}
-    name: {{ $control_plane_def.machinetemplate_resource_name }}
+  machineTemplate:
+    infrastructureRef:
+      apiVersion: {{ include "getApiVersion" $control_plane_def.machinetemplate_resource_kind }}
+      kind: {{ $control_plane_def.machinetemplate_resource_kind }}
+      name: {{ $control_plane_def.machinetemplate_resource_name }}
   agentConfig:
   {{- if $envAll.Values.cis_profile }}
     cisProfile: {{ $envAll.Values.cis_profile }}
