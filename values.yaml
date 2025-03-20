@@ -259,6 +259,7 @@ kubelet_extra_args:
   anonymous-auth: "false"
   eviction-hard: "imagefs.available<5%,nodefs.available<5%,memory.available<1Gi"
 rke2:
+  nodeTaints: {} # dict specifying taints for CP & MD nodes
   additionalUserData:
     # strict: true # if true, warnings are treated as error when parsing config section
     config: {} # dict specifying additional cloud-init configuration
@@ -342,6 +343,7 @@ control_plane:
     #rollingUpdate:
     #  maxSurge: # defaults to 1, except for capm3, where it defaults to 0
   rke2:
+    nodeTaints: {} # dict specifying taints for CP nodes
     additionalUserData:
       # strict: true # if true, warnings are treated as error when parsing config section
       config: {} # dict specifying additional cloud-init configuration
@@ -466,6 +468,7 @@ machine_deployment_default: # set of default values for MachineDeployments
     anonymous-auth: "false"
   # infra_provider: capo # capd, capo, capm3 or capv
   rke2:
+    nodeTaints: {} # dict specifying taints for each MD node
     additionalUserData:
       # strict: true # if true, warnings are treated as error when parsing config section
       config: {} # dict specifying additional cloud-init configuration
