@@ -34,6 +34,24 @@ Create the RKE2 containerd config .toml file
 {{- end }}
 
 {{/*
+Create the sylva-growparts-resize file
+*/}}
+{{- define "sylva-growparts-resize" -}}
+- path: "/usr/bin/sylva-growparts-resize"
+  owner: root:root
+  permissions: "0644"
+  content: |
+    growpart $(pvs --reportformat json | jq -rc '.report[].pv[] | select(.vg_name | contains(\"vg\")) | .pv_name' | sed 's/\\([0-9]\\+\\)$/ \\1/')
+    pvresize $(pvs --reportformat json | jq -rc '.report[].pv[] | select(.vg_name | contains(\"vg\")) | .pv_name')
+    {{- range $lv_key, $lv_value := $.lv_resize }}
+    lvextend /dev/vg/{{ $lv_key }} -L{{ $lv_value.size | int }}G
+    {{- end }}
+    {{- range $lv_key, $lv_value := $.lv_resize }}
+    resize2fs /dev/vg/{{ $lv_key }}
+    {{- end }}
+{{- end }}
+
+{{/*
 Create the Kubernetes manifest for kubeadm VIP .yaml file
 */}}
 {{- define "kubernetes_kubeadm_vip" -}}

@@ -11,6 +11,8 @@ files: []
 {{- end }}
 
 {{- define "capo-KubeadmConfigTemplateSpec" }}
+{{- $envAll := index . 0 -}}
+{{- $this_machine := index . 1 -}}
 joinConfiguration:
   nodeRegistration:
     kubeletExtraArgs:
@@ -18,7 +20,12 @@ joinConfiguration:
     name: {{`'{{ ds.meta_data.name }}'`}}
 ntp: {}
 preKubeadmCommands: []
+{{ if $this_machine.lv_resize }}
+files:
+{{ include "sylva-growparts-resize" $this_machine }}
+{{ else }}
 files: []
+{{- end }}
 {{- end }}
 
 {{- define "capv-KubeadmConfigTemplateSpec" }}

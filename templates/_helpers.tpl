@@ -80,23 +80,21 @@ systemctl restart containerd.service
 {{ end -}}
 
 {{/* 
-  If you try to resize one LV, you should probably resize all of them
-  TODO: make all lvs needed
+  This is capo specific applied logic
+  Checks if additionalVolumeSize is enough when trying to resize logical volumes (ephemoral storage application)
+  Could be enhanced if we define fixed initial rootVolume size (then we would always have fixed logical volume sizes)
 */}}
-{{- define "logical-volumes-resize-capo" }}
+{{- define "lv_resize_enough_storage" }}
   {{- $neededSize := 0 }}
     {{- range $lv_key, $lv_value := .lv_resize }}
       {{- if $lv_value.size }}
         {{- $neededSize = add $neededSize $lv_value.size | int }}
       {{- end }}
     {{- end }}
-  {{- if gt $neededSize ($.diskSize  | int) }}
-    {{- fail (printf "CAPO: Total size of logical volumes (%d) exceeds the disk size (%d)" $neededSize ($.diskSize | int)) }}
+  {{- if gt $neededSize ($.additionalVolumeSize  | int) }}
+    {{- fail (printf "CAPO: Total size of logical volumes (%d) exceeds additionalVolumeSize (%d)" $neededSize ($.additionalVolumeSize | int)) }}
   {{- end }}
-  {{- range $lv_key, $lv_value := .lv_resize }}
-  - sed -i 's|lvextend /dev/vg/{{ $lv_key }} -l [0-9]*%VG|lvextend /dev/vg/{{ $lv_key }} -L {{ $lv_value.size }}G|' /usr/bin/sylva-growparts
-  {{- end }}
-  - sudo sh /usr/bin/sylva-growparts-resize
+  {{- printf ("true") }}
 {{- end }}
 
 {{/*

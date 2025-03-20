@@ -82,6 +82,19 @@ return: |
 {{- $machine_network_interfaces := $machine_deployment_def.network_interfaces -}}
 {{- $machine_capo_specs := $machine_deployment_def.capo -}}
 flavor: {{ pluck "flavor_name" $envAll.Values.capo $machine_capo_specs | last }}
+{{- if $machine_deployment_def.additionalVolumeSize }}
+  {{- if (not $machine_deployment_def.lv_resize) }}
+    {{- fail "Error: additionalVolumeSize is set but lv_resize is missing. Please define lv_resize to make use of additionalVolumeSize." }}
+  {{- else }}
+additionalBlockDevices:
+- name: additionalDisk
+  sizeGiB: {{ $machine_deployment_def.additionalVolumeSize | int }}
+  storage:
+    type: Volume
+    volume:
+      type: ceph_ssd
+  {{- end }}
+{{- end }}
 identityRef:
   cloudName: capo_cloud
   name: {{ $machine_capo_specs.identity_ref_secret.name }}
