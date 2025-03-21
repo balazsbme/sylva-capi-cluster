@@ -299,3 +299,30 @@ this named template _modifies_ it's first parameters, which will contains the re
     {{- end -}}
   {{- end -}}
 {{- end -}}
+
+{{/* Validate a single gateway is defined */}}
+{{- define "validate-gateway" -}}
+{{- $machine_group := index . 0 -}}
+{{- $bmh_name := index . 1 -}}
+{{- $has_gateway := false }}
+  {{- range $network_name, $network_def := $machine_group.capm3.networks }}
+    {{- if $network_def.gateway }}
+      {{- if $has_gateway }}
+        {{- printf "Multiple gateways resulted from the computation for machine group %s for baremetalHost %s. This is not supported." $machine_group.machineGroupName $bmh_name | fail }}
+      {{- else }}
+        {{- $has_gateway = true }}
+      {{- end }}
+    {{- end }}
+    {{- if $network_def.routes }}
+      {{- range $route := $network_def.routes }}
+        {{- if eq $route.network "0.0.0.0" }}
+          {{- if $has_gateway }}
+            {{- printf "Multiple gateways resulted from the computation for machine group %s for baremetalHost %s. This is not supported." $machine_group.machineGroupName $bmh_name | fail }}
+          {{- else }}
+            {{- $has_gateway = true }}
+          {{- end }}
+        {{- end }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+{{- end -}}

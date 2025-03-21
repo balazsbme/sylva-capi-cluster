@@ -61,29 +61,6 @@ It takes as parameter:
 {{- $capm3_config := index . 3 -}}
 {{- $capi_provider := index . 4 -}}
 
-{{/* Validate only a single gateway is defined */}}
-{{- $has_gateway := false }}
-{{- range $network_name, $network_def := $machine_group.capm3.networks }}
-  {{- if $network_def.gateway }}
-    {{- if $has_gateway }}
-      {{- printf "Multiple gateways resulted from the computation for machine group %s for baremetalHost %s. This is not supported." $machine_group.machineGroupName $bmh_name | fail }}
-    {{- else }}
-      {{- $has_gateway = true }}
-    {{- end }}
-  {{- end }}
-  {{- if $network_def.routes }}
-    {{- range $route := $network_def.routes }}
-      {{- if eq $route.network "0.0.0.0" }}
-        {{- if $has_gateway }}
-          {{- printf "Multiple gateways resulted from the computation for machine group %s for baremetalHost %s. This is not supported." $machine_group.machineGroupName $bmh_name | fail }}
-        {{- else }}
-          {{- $has_gateway = true }}
-        {{- end }}
-      {{- end }}
-    {{- end }}
-  {{- end }}
-{{- end }}
-
 interfaces:
 {{- range $machine_network_interface_name, $machine_network_interface_values := $machine_group.network_interfaces }}
   {{- /* If interface name was provided in interface_mappings, use it as identifier wherever we refer to physical interfaces */}}
