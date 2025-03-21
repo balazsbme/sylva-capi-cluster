@@ -287,8 +287,8 @@ this named template _modifies_ it's first parameters, which will contains the re
 
 {{/* Validate network interfaces for duplicates */}}
 {{- define "validate-network-interfaces" -}}
-{{- $networks := index . 0 -}}
-{{- $interface_list := list -}}
+  {{- $networks := index . 0 -}}
+  {{- $interface_list := list -}}
   {{- range $network_name, $network_def := $networks -}}
     {{- if $network_def.interface -}}
       {{- if has $network_def.interface $interface_list -}}
