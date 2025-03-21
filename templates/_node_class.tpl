@@ -64,8 +64,8 @@ if [ ! -f "/var/lib/grub-init" ]; then
   sed -i -e '/GRUB_TIMEOUT=5/ d' /etc/default/grub
   current_grub_cmdline_linux_default=$(grep '^GRUB_CMDLINE_LINUX_DEFAULT=' /etc/default/grub | tail -1 | sed -e "s/^[^=]*=[\"']\\?//" -e "s/['\"]$//")
   sed -i -e '/^GRUB_CMDLINE_LINUX_DEFAULT=/ d' /etc/default/grub
-  echo "GRUB_RECORDFAIL_TIMEOUT=1" >> /etc/default/grub
-  echo "GRUB_CMDLINE_LINUX_DEFAULT=\"$current_grub_cmdline_linux_default $next_grub\"" >> /etc/default/grub
+  echo "GRUB_RECORDFAIL_TIMEOUT=1" | tee -a /etc/default/grub
+  echo "GRUB_CMDLINE_LINUX_DEFAULT=\"$current_grub_cmdline_linux_default $next_grub\"" | tee -a /etc/default/grub
 
   if type grub2-mkconfig >/dev/null; then
     GRUB_MKCONFIG="grub2-mkconfig"
