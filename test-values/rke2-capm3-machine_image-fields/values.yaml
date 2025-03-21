@@ -167,8 +167,11 @@ machine_deployments:
       hostSelector:
         matchLabels:
           cluster-role: worker
-      provisioning_pool_interface: ens3
-      primary_pool_interface: ens4
+      networks:
+        secondary:
+          interface: ens3
+        primary:
+          interface: ens4
     infra_provider: capm3
     metadata:
       labels:

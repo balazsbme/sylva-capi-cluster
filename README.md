@@ -77,7 +77,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `capm3.networks.primary.start` |  | `"172.20.36.140"` |
 | `capm3.networks.primary.prefix` |  | `"26"` |
 | `capm3.networks.primary.interface` |  | `""` |
-| `capm3.networks.primary.routes` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) | `{}` |
+| `capm3.networks.primary.routes` | [CAPM3 NetworkDataRoutev4 route format](https://github.com/metal3-io/cluster-api-provider-metal3/blob/9d9e9404d835cb7dabdd0a3bbab79ef12c8f36cf/api/v1beta1/metal3datatemplate_types.go#L350-L366) gateway can also be 1.2.3.4 | `{}` |
 | `capm3.dns_servers` | list of IPv4 DNS servers to be used by BM CP & MD nodes | `[1.1.1.1, 8.8.8.8]` |
 | `capm3.os_image_selector` | OS image selector for CAPO CP & MD nodes (dict)<br>see [OS image selection](#os-image-selection) | {} |
 | `capm3.image_key` | key of image used for CAPO CP & MD nodes (string)<br>see [OS image selection](#os-image-selection) |  |
