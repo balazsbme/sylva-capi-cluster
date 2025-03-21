@@ -302,9 +302,9 @@ this named template _modifies_ it's first parameters, which will contains the re
 
 {{/* Validate a single gateway is defined */}}
 {{- define "validate-gateway" -}}
-{{- $machine_group := index . 0 -}}
-{{- $bmh_name := index . 1 -}}
-{{- $has_gateway := false }}
+  {{- $machine_group := index . 0 -}}
+  {{- $bmh_name := index . 1 -}}
+  {{- $has_gateway := false }}
   {{- range $network_name, $network_def := $machine_group.capm3.networks }}
     {{- if $network_def.gateway }}
       {{- if $has_gateway }}
