@@ -201,7 +201,7 @@ this named template _modifies_ it's first parameters, which will contains the re
 {{- end -}}
 
 {{/* Convert gateway from internal gateway representation (plain ipv4 as a string) to Metal3DataTemplate.spec.networkData.networks.ipv4.routes.gateway compatible format */}}
-{{- define "interpret-gateway" -}}
+{{- define "routes-expand-gateway" -}}
   {{- $routes := index . 0 -}}
   {{- $updated_routes := list -}}
   {{- range $route := $routes -}}
@@ -279,7 +279,7 @@ this named template _modifies_ it's first parameters, which will contains the re
         {{- else }}
           {{- $routes = $network_def.routes }}
         {{- end }}
-  routes: {{ tuple $routes | include "interpret-gateway" | nindent 4 }}
+  routes: {{ tuple $routes | include "routes-expand-gateway" | nindent 4 }}
       {{- end }}
     {{- end }}
   {{- end }}
