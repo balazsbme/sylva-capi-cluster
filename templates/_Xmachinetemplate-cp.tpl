@@ -1,4 +1,5 @@
 {{- define "XMachineTemplate-CP" }}
+{{- $envAll := . }}
 ---
 {{ if eq .Values.capi_providers.infra_provider "capd" }}
 apiVersion: {{ include "getApiVersion" "DockerMachineTemplate" }}
@@ -56,7 +57,6 @@ spec:
 {{/* The followings are for "cloud-config" systems, skip for "ignition" systems */}}
 
 # NOTE: API explained at https://github.com/metal3-io/ip-address-manager/blob/main/docs/api.md#ippool
-{{- $envAll := . }}
 {{- $networks := mergeOverwrite (deepCopy .Values.capm3.networks) (deepCopy (.Values.control_plane.capm3.networks | default dict)) }}
 {{- tuple $envAll $networks | include "validate-networks" }}
 {{- range $network_name, $network_def := $networks }}
@@ -71,11 +71,11 @@ spec:
 {{/* namePPrefix was partially hardcoded until now, so we need to keep the same values for backward compatibility and upgrades since this field is immutable */}}
   {{- $prefix := "" }}
   {{- if eq $network_name "primary" }}
-  {{- $prefix = "bmv4" }}
+    {{- $prefix = "bmv4" }}
   {{- else if eq $network_name "provisioning" }}
-  {{- $prefix = "prov" }}
+    {{- $prefix = "prov" }}
   {{- else }}
-  {{- $prefix = $network_name }}
+    {{- $prefix = $network_name }}
   {{- end }}
   namePrefix: {{ $envAll.Values.name }}-{{ $prefix }}
   {{- if $network_def.gateway }}
