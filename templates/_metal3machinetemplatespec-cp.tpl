@@ -87,26 +87,9 @@ networkData:
 {{ tuple $ $interface_name $interface_def $networks $.Values.control_plane.network_interfaces | include "listOfVlansPerInterface" | indent 4 }}
     {{- end }}
     {{- end }}
+  {{- $networks := tuple . $networks | include "get-networks-definitions" }}
   networks:
-    ipv4:
-    {{- range $network_name, $network_def := $networks }}
-    {{- if $network_def.interface }}
-    - id: {{ $network_def.interface }}
-      ipAddressFromIPPool: {{ printf "%s-%s-pool" $.Values.name $network_name }}
-      link: {{ $network_def.interface }}
-      {{- if or $network_def.routes $network_def.gateway }}
-        {{- $routes := list }}
-        {{- if $network_def.gateway }}
-          {{- $routes = append ($network_def.routes | default list)
-                               (dict "gateway" (dict "fromIPPool" (printf "%s-%s-pool" $.Values.name $network_name))
-                                     "network" "0.0.0.0") }}
-        {{- else }}
-          {{- $routes = $network_def.routes }}
-        {{- end }}
-      routes: {{ tuple $routes | include "interpret-gateway" | nindent 8 }}
-      {{- end }}
-    {{- end }}
-    {{- end }}
+    ipv4: {{ $networks | nindent 6 }}
   services:
     dns: {{ .Values.capm3.dns_servers | toYaml | nindent 4 }}
   {{ end }} {{- /* if ne .Values.agent_config_format "ignition" */ -}}

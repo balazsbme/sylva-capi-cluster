@@ -994,7 +994,9 @@
         },
         "ip_preallocations": {
           "type": "object",
-          "additionalProperties": false,
+          "propertyNames": {
+            "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+          },
           "patternProperties": {
             ".*": {
               "type": "string",
@@ -1173,6 +1175,9 @@
             },
             "networks": {
               "type": "object",
+              "propertyNames": {
+                "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+              },
               "patternProperties": {
                 ".*": {
                   "type": "object",
@@ -1717,23 +1722,24 @@
         },
         "networks": {
           "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+          },
+          "required": [
+            "primary"
+          ],
           "patternProperties": {
             ".*": {
               "type": "object",
               "additionalProperties": false,
-              "if": {
-                "required": [
-                  "network"
-                ]
-              },
-              "then": {
-                "required": [
-                  "prefix",
-                  "start",
-                  "end"
-                ]
-              },
               "properties": {
+                "interface": {
+                  "type": "string",
+                  "$ref": "#/$defs/linux-ifname"
+                },
+                "routes": {
+                  "$ref": "#/$defs/capm3-NetworkDataRoutev4"
+                },
                 "subnet": {
                   "$ref": "#/$defs/ipv4-cidr-full"
                 },
@@ -1749,17 +1755,10 @@
                   "type": "string",
                   "format": "ipv4"
                 },
-                "interface": {
-                  "type": "string",
-                  "$ref": "#/$defs/linux-ifname"
-                },
                 "mtu": {
                   "type": "integer",
                   "min": 1280,
                   "max": 9000
-                },
-                "routes": {
-                  "$ref": "#/$defs/capm3-NetworkDataRoutev4"
                 }
               }
             }

@@ -504,7 +504,7 @@ $defs:
             additionalProperties: false
 
             # Only allow overriding the interface and routes, but not the network definition used to create the IPPool
-            properties:
+            properties: &capm3-networks-common-properties
               interface: # -------------------------------
                 type: string
                 $ref: "#/$defs/linux-ifname"
@@ -782,7 +782,8 @@ $defs:
 
       ip_preallocations:  # -------------------------------
         type: object
-        propertyNames: '^[a-z0-9]([-a-z0-9]*[a-z0-9])?$'
+        propertyNames:
+          pattern: '^[a-z0-9]([-a-z0-9]*[a-z0-9])?$'
         patternProperties:
           '.*':
             type: string
@@ -879,17 +880,14 @@ $defs:
           <<: *capm3-common-properties
           networks:
             type: object
-            propertyNames: '^[a-z0-9]([-a-z0-9]*[a-z0-9])?$'
+            propertyNames:
+              pattern: '^[a-z0-9]([-a-z0-9]*[a-z0-9])?$'
             patternProperties:
               '.*':   # -------------------------------
                 type: object
                 additionalProperties: false
                 properties:
-                  interface: # -------------------------------
-                    type: string
-                    $ref: "#/$defs/linux-ifname"
-                  routes: # -------------------------------
-                    $ref: "#/$defs/capm3-NetworkDataRoutev4"
+                  <<: *capm3-networks-common-properties
 
       network_interfaces:  # -------------------------------
         type: object
@@ -1254,20 +1252,17 @@ properties:
 
       networks:
         type: object
-        propertyNames: '^[a-z0-9]([-a-z0-9]*[a-z0-9])?$'
+        propertyNames:
+          pattern: '^[a-z0-9]([-a-z0-9]*[a-z0-9])?$'
+        required:
+          - primary
         patternProperties:
           '.*':   # -------------------------------
             type: object
             additionalProperties: false
-            if:
-              required:
-                - network
-            then:
-              required:
-                - prefix
-                - start
-                - end
             properties:
+              <<: *capm3-networks-common-properties
+
               subnet: # -------------------------------
                 $ref: "#/$defs/ipv4-cidr-full"
               gateway: # -------------------------------
@@ -1279,15 +1274,10 @@ properties:
               end: # -------------------------------
                 type: string
                 format: ipv4
-              interface: # -------------------------------
-                type: string
-                $ref: "#/$defs/linux-ifname"
               mtu: # -------------------------------
                 type: integer
                 min: 1280  # set to ipv6 minimum
                 max: 9000
-              routes: # -------------------------------
-                $ref: "#/$defs/capm3-NetworkDataRoutev4"
 
       label_sync_prefixes:  # -------------------------------
         type: string

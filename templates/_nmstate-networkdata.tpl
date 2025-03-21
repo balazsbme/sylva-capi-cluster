@@ -141,6 +141,7 @@ interfaces:
   - name: {{ $machine_network_interface_vlan_name }}
     type: vlan
     state: up
+    mtu: {{ $mtu }}
     vlan:
       base-iface: {{ $host_network_interface_name }}
       id: {{ $vlan.id }}
@@ -165,19 +166,22 @@ dns-resolver:
     server: {{ $capm3_config.dns_servers | toYaml | nindent 6 }}
 routes:
   config:
-    {{- range $network_name, $network_def := $machine_group.capm3.networks }}
-    {{- $host_network_interface_name := dig "interface_mappings" $network_def.interface "inspection_name" $network_def.interface $bmh_values }}
+  {{- range $network_name, $network_def := $machine_group.capm3.networks }}
+    {{- if $network_def.interface }}
+      {{- /* If interface name was provided in interface_mappings, use it as identifier wherever we refer to physical interfaces */}}
+      {{- $host_network_interface_name := dig "interface_mappings" $network_def.interface "inspection_name" $network_def.interface $bmh_values }}
       {{- range $route := $network_def.routes }}
-    - destination: {{ printf "%s/%d" $route.network $route.prefix }}
+    - destination: {{ printf "%s/%d" $route.network (int $route.prefix) }}
       next-hop-address: {{ $route.gateway }}
       next-hop-interface: {{ $host_network_interface_name }}
       {{- end }}
       {{- if $network_def.gateway }}
     - destination: 0.0.0.0/0
-      next-hop-address: '{{ $network_def.gateway }}'
+      next-hop-address: {{ $network_def.gateway }}
       next-hop-interface: {{ $host_network_interface_name }}
       {{- end }}
     {{- end }}
+  {{- end }}
 {{- end }}
 
 {{- define "getNMstateConfigInterfaces" -}}

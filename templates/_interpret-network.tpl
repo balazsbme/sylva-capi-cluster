@@ -220,7 +220,7 @@ this named template _modifies_ it's first parameters, which will contains the re
   {{- $interface_def := index . 2 -}}
   {{- $networks := index . 3 -}}
   {{- $interfaces := index . 4 -}}
-  {{- $interface_mtu := "" -}}
+  {{- $interface_mtu := $envAll.Values.capm3.default_network_settings.mtu -}}
   {{- $parent_mtu := "" -}}
   
   {{- range $network_name, $network_def := $networks -}}    
@@ -248,7 +248,7 @@ this named template _modifies_ it's first parameters, which will contains the re
     {{- end -}}
   {{- end -}}
 
-{{ $interface_mtu | default $envAll.Values.capm3.default_network_settings.mtu }}
+{{ $interface_mtu }}
 {{- end -}}
 
 {{/* Validate network definitions that cannot be validated by the schema */}}
@@ -260,4 +260,42 @@ this named template _modifies_ it's first parameters, which will contains the re
     {{ printf "Network '%s' is not defined under Values.capm3.networks!" $network_name | fail }}
   {{- end -}}
 {{- end -}}
+{{- end -}}
+
+{{/* Generate networks definitions for metal3machineTemplate */}}
+{{- define "get-networks-definitions" -}}
+{{- $envAll := index . 0 -}}
+{{- $networks := index . 1 -}}
+{{- tuple $networks | include "validate-network-interfaces" -}}
+  {{- range $network_name, $network_def := $networks -}} 
+    {{- if $network_def.interface }}
+- id: {{ $network_def.interface }}
+  ipAddressFromIPPool: {{ printf "%s-%s-pool" $envAll.Values.name $network_name }}
+  link: {{ $network_def.interface }}
+      {{- if or $network_def.routes $network_def.gateway }}
+        {{- $routes := list }}
+        {{- if $network_def.gateway }}
+          {{- $routes = append ($network_def.routes | default list) (dict "gateway" (dict "fromIPPool" (printf "%s-%s-pool" $envAll.Values.name $network_name)) "network" "0.0.0.0") }}
+        {{- else }}
+          {{- $routes = $network_def.routes }}
+        {{- end }}
+  routes: {{ tuple $routes | include "interpret-gateway" | nindent 4 }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+{{- end -}}
+
+{{/* Validate network interfaces for duplicates */}}
+{{- define "validate-network-interfaces" -}}
+{{- $networks := index . 0 -}}
+{{- $interface_list := list -}}
+  {{- range $network_name, $network_def := $networks -}}
+    {{- if $network_def.interface -}}
+      {{- if has $network_def.interface $interface_list -}}
+        {{- printf "Network validation failed: interface %s is set for multiple networks" $network_def.interface | fail -}}
+      {{- else -}}
+        {{- $interface_list := append $interface_list $network_def.interface -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
 {{- end -}}
