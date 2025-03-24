@@ -161,167 +161,22 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
   permissions: "0644"
   content: |
       ---
-      apiVersion: metallb.io/v1beta1
-      kind: IPAddressPool
+      apiVersion: helm.cattle.io/v1
+      kind: HelmChart
       metadata:
-        name: lbpool
+        name: metallb-resources
         namespace: metallb-system
-        labels:
-          app.kubernetes.io/managed-by: Helm
-        annotations:
-          meta.helm.sh/release-name: metallb-resources
-          meta.helm.sh/release-namespace: metallb-system
       spec:
-        addresses:
-          - {{ .Values.cluster_virtual_ip }}/32
-      ---
-      apiVersion: metallb.io/v1beta1
-      kind: L2Advertisement
-      metadata:
-        name: l2advertisement
-        namespace: metallb-system
-        labels:
-          app.kubernetes.io/managed-by: Helm
-        annotations:
-          meta.helm.sh/release-name: metallb-resources
-          meta.helm.sh/release-namespace: metallb-system
-      spec:
-        ipAddressPools:
-        - lbpool
-{{- if eq .Values.capi_providers.infra_provider "capm3" }}
-        interfaces: {{ .Values.cluster_primary_interfaces | default (list (.Values.control_plane.capm3.networks.primary | dig "interface" .Values.capm3.networks.primary.interface)) | required "we need one of: .cluster_primary_interfaces, capm3.networks.primary.interface or control_plane.capm3.networks.primary.interface" | toYaml | nindent 10 }}
-{{- end }}
-        nodeSelectors:
-          - matchLabels:
-              node-role.kubernetes.io/control-plane: "true"
-{{- if .Values.metallb.l2_lbs }}
-  {{- range .Values.metallb.l2_lbs.address_pools }}
-      ---
-      apiVersion: metallb.io/v1beta1
-      kind: IPAddressPool
-      metadata:
-        name: {{ .name }}
-        namespace: metallb-system
-        labels:
-          app.kubernetes.io/managed-by: Helm
-        annotations:
-          meta.helm.sh/release-name: metallb-resources
-          meta.helm.sh/release-namespace: metallb-system
-      spec:
-        addresses: {{ .addresses | toYaml | nindent 8 }}
-  {{- end -}}
-  {{- range .Values.metallb.l2_lbs.l2_options.advertisements }}
-      ---
-      apiVersion: metallb.io/v1beta1
-      kind: L2Advertisement
-      metadata:
-        name: {{ .name }}
-        namespace: metallb-system
-        labels:
-          app.kubernetes.io/managed-by: Helm
-        annotations:
-          meta.helm.sh/release-name: metallb-resources
-          meta.helm.sh/release-namespace: metallb-system
-      spec:
-        ipAddressPools: {{ .advertised_pools | toYaml | nindent 8 }}
-        {{- if .node_selectors }}
-        nodeSelectors: {{ .node_selectors | toYaml | nindent 8 }}
-        {{- end }}
-        {{- if .interfaces }}
-        interfaces:
-          {{- range .interfaces }}
-          - {{ . }}
-          {{- end }}
-        {{- end }}
-  {{- end }}
-{{- end }}
-{{- end }}
-
-{{/*
-Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
-*/}}
-{{- define "kubernetes_rke2_metallb_l3" -}}
-{{- if .Values.metallb.bgp_lbs }}
-- path: /opt/rke2/sylva-manifests/metallb-l3.yaml
-  owner: "root:root"
-  permissions: "0644"
-  content: |
-    {{- range .Values.metallb.bgp_lbs.address_pools }}
-      ---
-      apiVersion: metallb.io/v1beta1
-      kind: IPAddressPool
-      metadata:
-        name: {{ .name }}
-        namespace: metallb-system
-        labels:
-          app.kubernetes.io/managed-by: Helm
-        annotations:
-          meta.helm.sh/release-name: metallb-resources
-          meta.helm.sh/release-namespace: metallb-system
-      spec:
-        addresses: {{ .addresses | toYaml | nindent 8 }}
-    {{- end -}}
-    {{- range .Values.metallb.bgp_lbs.l3_options.bgp_peers }}
-      {{- if hasKey . "password" }}
-        {{- if hasKey . "passwordSecret" }}
-          {{- printf "Specifying both 'password' and 'passwordSecret' for bgpPeer %s is forbidden. Please chose only one of them" .name | fail }}
-        {{- else }}
-      {{/* Create a secret containing the password to be used by bgppeer.spec.passwordSecret */}}
-      ---
-      apiVersion: v1
-      kind: Secret
-      metadata:
-        name: bgppeer-{{ .name }}-pass
-        namespace: metallb-system
-        labels:
-          app.kubernetes.io/managed-by: Helm
-        annotations:
-          meta.helm.sh/release-name: metallb-resources
-          meta.helm.sh/release-namespace: metallb-system
-      type: kubernetes.io/basic-auth
-      data:
-        password: {{ .password | b64enc }}
-        {{- end }}
-        {{- $_ := set . "passwordSecret" (printf "bgppeer-%s-pass" .name) }}
-        {{- $_ := unset . "password" }}
-      {{- end }}
-      ---
-      apiVersion: metallb.io/v1beta2
-      kind: BGPPeer
-      metadata:
-        name: {{ .name }}
-        namespace: metallb-system
-        labels:
-          app.kubernetes.io/managed-by: Helm
-        annotations:
-          meta.helm.sh/release-name: metallb-resources
-          meta.helm.sh/release-namespace: metallb-system
-      spec:
-        myASN: {{ .local_asn }}
-        peerASN: {{ .peer_asn }}
-        peerAddress: {{ .peer_address }}
-        {{- if hasKey . "passwordSecret" }}
-        passwordSecret:
-          name: {{ .passwordSecret }}
-        {{- end }}
-      ---
-      apiVersion: metallb.io/v1beta1
-      kind: BGPAdvertisement
-      metadata:
-        name: {{ .name }}
-        namespace: metallb-system
-        labels:
-          app.kubernetes.io/managed-by: Helm
-        annotations:
-          meta.helm.sh/release-name: metallb-resources
-          meta.helm.sh/release-namespace: metallb-system
-      spec:
-        ipAddressPools: {{ .advertised_pools | toYaml | nindent 8 }}
-        peers:
-        - {{ .name }}
-    {{- end }}
-{{- end }}
-{{- end }}
+        chart: {{ index .Values.helm_oci_url "metallb-resources" | default "metallb-resources" }}
+        repo: {{ empty (index .Values.helm_oci_url "metallb-resources") | ternary "https://gitlab.com/api/v4/projects/62761003/packages/helm/base" "" }}
+        version: {{ index .Values.helm_versions "metallb-resources" }}
+        targetNamespace: metallb-system
+        {{ if (or .Values.helm_extra_ca_certs.default (index .Values.helm_extra_ca_certs "metallb-resources")) }}
+        repoCA: |- {{ empty (index .Values.helm_extra_ca_certs "metallb-resources") | ternary .Values.helm_extra_ca_certs.default (index .Values.helm_extra_ca_certs "metallb-resources") | nindent 10 }}
+        {{ end }}
+        valuesContent: |-
+          {{ .Values.metallb | toYaml | nindent 10 }}
+{{- end -}}
 
 {{/*
 Create the Kubernetes manifest for RKE2 VIP .yaml file
@@ -630,18 +485,17 @@ Create a script to install the CNI manifests and Metallb
         $kubectl -n metallb-system wait deployment metallb-controller --for=jsonpath='{.status.readyReplicas}'=1 --timeout=300s
         echo "Create/update metallb resources to be controlled by Helm"
         $kubectl apply -f /opt/rke2/sylva-manifests/metallb-resources.yaml
-        {{- if .Values.metallb.bgp_lbs }}
-        echo "Setting up MetalLB BGP sessions"
-        $kubectl apply -f /opt/rke2/sylva-manifests/metallb-l3.yaml
-        {{- end }}
         echo "Creating kubernetes-vip service"
         $kubectl apply -f /opt/rke2/sylva-manifests/cluster-vip.yaml
+        echo "Waiting for the vip to be advertised"
+        $kubectl -n kube-system wait svc cluster-vip --for=jsonpath='{.status.loadBalancer.ingress[0].ip}'='{{ .Values.cluster_virtual_ip }}'
         echo "Cleanup helm.cattle.io resources for metallb and calico"
-        $kubectl -n metallb-system delete cm chart-content-metallb
-        $kubectl -n metallb-system delete secret chart-values-metallb
+        $kubectl -n metallb-system delete cm chart-content-metallb chart-content-metallb-resources
+        $kubectl -n metallb-system delete secret chart-values-metallb chart-values-metallb-resources
         $kubectl -n metallb-system delete secret -l name=metallb,owner=helm
-        $kubectl -n metallb-system patch helmchart --type merge -p '{"metadata":{"finalizers": [], "annotations":{"helmcharts.helm.cattle.io/unmanaged":""}}}' metallb
-        $kubectl -n metallb-system delete helmchart metallb
+        $kubectl -n metallb-system delete secret -l name=metallb-resources,owner=helm
+        $kubectl -n metallb-system patch helmchart --type merge -p '{"metadata":{"finalizers": [], "annotations":{"helmcharts.helm.cattle.io/unmanaged":""}}}' metallb metallb-resources
+        $kubectl -n metallb-system delete helmchart metallb metallb-resources
         $kubectl -n kube-system delete cm chart-content-rke2-calico chart-content-rke2-calico-crd
         $kubectl -n kube-system delete secret chart-values-rke2-calico chart-values-rke2-calico-crd
         $kubectl -n kube-system delete secret -l 'name in (rke2-calico, rke2-calico-crd)',owner=helm
