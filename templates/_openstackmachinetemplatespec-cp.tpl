@@ -66,4 +66,11 @@ rootVolume:
   sizeGiB: {{ (mergeOverwrite (deepCopy .Values.capo.rootVolume) (.Values.control_plane.capo.rootVolume | default dict)).diskSize | int }}
   type: {{ (mergeOverwrite (deepCopy .Values.capo.rootVolume) (.Values.control_plane.capo.rootVolume | default dict)).volumeType }}
 {{ end }}
+
+# Configure Syslog to Redirect to Serial Console
+user_data: |
+  #cloud-config
+  runcmd:
+    - sed -i 's/#*.* \/dev\/ttyS0/.* \/dev\/ttyS0/' /etc/rsyslog.d/50-default.conf
+    - systemctl restart rsyslog
 {{ end }}
