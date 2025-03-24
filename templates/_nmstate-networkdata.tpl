@@ -126,13 +126,13 @@ interfaces:
       {{- range $network_name, $network_def := $machine_group.capm3.networks }}
         {{- if  and (eq $machine_network_interface_vlan_name $network_def.interface)
             (dig "ip_preallocations" $network_name "" $bmh_values) }}
-      ipv4:
-        address:
-          - ip: {{ index $bmh_values.ip_preallocations $network_name }}
-            prefix-length: {{ (regexSplit "/" $network_def.subnet -1 | last) }}
-        enabled: true
-        dhcp: false
-        auto-dns: false
+    ipv4:
+      address:
+        - ip: {{ index $bmh_values.ip_preallocations $network_name }}
+          prefix-length: {{ (regexSplit "/" $network_def.subnet -1 | last) }}
+      enabled: true
+      dhcp: false
+      auto-dns: false
         {{- end }}
       {{- end }}
     {{- end }}
