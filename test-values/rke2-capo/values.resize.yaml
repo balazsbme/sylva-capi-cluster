@@ -1,4 +1,4 @@
-# Default values for sylva-capi-cluster kubeadm-capd Sylva cluster.
+# Default values for sylva-capi-cluster rke2-capo Sylva cluster.
 # This is a YAML-formatted file.
 # Declare variables to be passed into your templates.
 
@@ -9,11 +9,9 @@ capi_providers:
   bootstrap_provider: cabpr
 
 capo:
-  image_key: ubuntu-jammy-plain-kubeadm-1-26-9
+  image_name: ubuntu-jammy-plain-rke2-1-26-9
   ssh_key_name: my-ssh-key
   network_id: 8c174480-57ec-4162-81fe-5487db9002f7
-  rootVolume:
-    diskSize: 100
   clouds_yaml:
     clouds:
       capo_cloud:
@@ -36,12 +34,18 @@ control_plane:
     server_group_id: 2af435f0-e4a4-4584-af7f-1034ae87b008
 
 # kubernetes version to be used
-k8s_version: v1.26.9 # add "+rke2r1" for cabpr (RKE2) clusters
+k8s_version: v1.26.9+rke2r1 # add "+rke2r1" for cabpr (RKE2) clusters
 
 # Nodes number for controlplane and workers
 control_plane_replicas: 1
 
 cluster_virtual_ip: 172.27.0.100 # use the .100 (or any other that wouldn't be assigned by Docker) IP from the local kind subnet, returned by: docker network inspect -f '{{json .}}' kind | jq -r .IPAM.Config[0].Subnet
+cluster_public_ip: 137.23.10.10 # emulate the usage of a floating ip
+
+cni:
+  calico:
+    autodetection_method:
+      canReach: 8.8.8.8
 
 machine_deployment_default:
   capo:
@@ -53,10 +57,6 @@ machine_deployment_default:
 machine_deployments:
   md1:
     replicas: 1
-    capo:
-      image_key: ubuntu-jammy-plain-kubeadm-1-27-10
-      rootVolume:
-        diskSize: 180
     additional_files:
       this:
         content: "test md1"
@@ -101,18 +101,43 @@ machine_deployments:
       lv_kubelet:
         size: 15
 
-os_images:
-  foo-image:
-    openstack_glance_uuid: abcdaabb-4567-7001-f2a9-b2d1d123457c
-  bar-image:
-    openstack_glance_uuid: be83aabb-358c-4127-a9f2-add1b84b2d1d
-  ubuntu-jammy-plain-kubeadm-1-26-9:
-    openstack_glance_uuid: abcdefab-123a-0001-abcd-abcdef123456
-  ubuntu-jammy-plain-kubeadm-1-27-10:
-    openstack_glance_uuid: abcdefab-123a-0002-abcd-abcdef123456
-
-kube_vip:
+metallb:
+  l2_lbs:
+    address_pools:
+      - name: my-custom-pool
+        addresses:
+          - 10.122.22.151/32
+          - 10.10.10.10-10.10.10.12
+    l2_options:
+      advertisements:
+        - name: my-custom-advertisement
+          node_selectors:
+            - kubernetes.io/hostname: hostB
+          interface: eth1
+          advertised_pools:
+            - my-custom-pool
   bgp_lbs:
-    bgp_routerid: 192.168.0.2
-    bgp_as: 65000
-    bgp_peers: 192.168.0.10:65000::false,192.168.0.11:65000::false
+    l3_options:
+      bgp_peers:
+        - name: test-peer-1
+          local_asn: 64512
+          peer_asn: 64512
+          peer_address: 192.168.1.1
+          advertised_pools:
+            - my-custom-pool-1
+        - name: test-peer-2
+          local_asn: 64512
+          peer_asn: 64511
+          peer_address: 192.168.2.1
+          advertised_pools:
+            - my-custom-pool-1
+            - my-custom-pool-2
+    address_pools:
+      - name: my-custom-pool-1
+        addresses:
+          - 192.168.1.224/27
+          - 172.18.1.248-172.18.1.250
+      - name: my-custom-pool-2
+        addresses:
+          - 192.168.155.150/32
+          - 192.168.155.151/32

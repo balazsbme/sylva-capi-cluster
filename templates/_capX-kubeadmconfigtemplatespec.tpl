@@ -47,6 +47,7 @@ files: []
 {{- end }}
 
 {{- define "capm3-KubeadmConfigTemplateSpec" }}
+{{- $envAll := index . 0 -}}
 joinConfiguration:
   nodeRegistration:
     kubeletExtraArgs:
@@ -55,8 +56,8 @@ joinConfiguration:
 ntp: {}
 preKubeadmCommands:
   - hostname {{`"{{ ds.meta_data.local_hostname }}"`}}
-  - | {{ tuple "false" .Values.capm3.dns_servers | include "shell-opensuse-dns" | nindent 4 }}
-  {{- if .Values.enable_longhorn }}
+  - | {{ tuple "false" $envAll.Values.capm3.dns_servers | include "shell-opensuse-dns" | nindent 4 }}
+  {{- if $envAll.Values.enable_longhorn }}
   - | {{ include "shell-longhorn-mounts" . | nindent 4 }}
   {{- end }}
 files: []
