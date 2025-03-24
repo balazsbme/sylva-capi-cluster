@@ -1,6 +1,7 @@
 apiVersion: v2
 name: sylva-capi-cluster
 description: A Helm chart for deploying ClusterAPI and ClusterAPI providers resources
+home: https://gitlab.com/sylva-projects/sylva-elements/helm-charts/sylva-capi-cluster
 
 # A chart can be either an 'application' or a 'library' chart.
 #
