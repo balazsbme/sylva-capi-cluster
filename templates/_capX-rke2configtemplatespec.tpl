@@ -8,6 +8,8 @@ files: []
 {{- end }}
 
 {{- define "capo-RKE2ConfigTemplateSpec" }}
+{{- $envAll := index . 0 -}}
+{{- $this_machine := index . 1 -}}
 agentConfig:
   kubelet:
     extraArgs:
@@ -17,7 +19,12 @@ agentConfig:
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
   - 'echo "node-ip: {{`"{{ ds.ec2_metadata.local_ipv4  }}"`}}" >> /etc/rancher/rke2/config.yaml'
+{{ if $this_machine.lv_resize }}
+files:
+{{ include "sylva-growparts-resize" $this_machine }}
+{{ else }}
 files: []
+{{- end }}
 {{- end }}
 
 {{- define "capv-RKE2ConfigTemplateSpec" }}
