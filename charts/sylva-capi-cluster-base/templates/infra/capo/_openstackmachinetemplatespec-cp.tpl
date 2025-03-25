@@ -5,6 +5,17 @@
 spec:
   template:
     spec:
+      {{ if $control_plane_def.additional_volume }}
+      additionalBlockDevices:
+      - name: additionalDisk
+        sizeGib: {{ $control_plane_def.additional_volume.sizeGiB }}
+        storage:
+          type: Volume
+          {{ if $control_plane_def.additional_volume.type }}
+          volume:
+            type: {{ $control_plane_def.additional_volume.type }}
+          {{ end }}
+      {{ end }}
       flavor: {{ pluck "flavor_name" $envAll.Values.capo ($control_plane_def.capo | default dict) | last }}
       configDrive: {{ pluck "configDrive" $envAll.Values.capo ($control_plane_def.capo | default dict) | last | default false }}
       identityRef:

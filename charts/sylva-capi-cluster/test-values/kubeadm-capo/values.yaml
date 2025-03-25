@@ -51,6 +51,8 @@ control_plane:
       network:
         id: 2af435f0-e4a4-4584-af7f-1034ae87b008
       vnicType: direct
+  additional_volume:
+    sizeGiB: 16
 
 # kubernetes version to be used
 k8s_version: v1.27.10 # add "+rke2r1" for cabpr (RKE2) clusters
