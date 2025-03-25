@@ -212,45 +212,7 @@ this named template _modifies_ it's first parameters, which will contains the re
   {{- end -}}
 {{ $updated_routes | toYaml }}
 {{- end -}}
-  
-{{/* Calculate interface mtu from different levels */}}
-{{- define "calculate-mtu" -}}
-  {{- $envAll := index . 0 -}}
-  {{- $interface_name := index . 1 -}}
-  {{- $interface_def := index . 2 -}}
-  {{- $networks := index . 3 -}}
-  {{- $interfaces := index . 4 -}}
-  {{- $interface_mtu := $envAll.Values.capm3.default_network_settings.mtu -}}
-  {{- $parent_mtu := "" -}}
-  
-  {{- range $network_name, $network_def := $networks -}}    
-    {{- if eq $interface_name $network_def.interface -}}
-       {{- $interface_mtu = pluck "mtu" $envAll.Values.capm3.default_network_settings $network_def $interface_def | last -}}
-    {{- end -}}
-  {{- end -}}
-
-  {{/* If the interface is part of a bond set the mtu to the bond mtu */}}
-  {{- if eq $interface_def.type "phy" -}}
-    {{- range $other_iface_name, $other_iface_def := $interfaces -}}
-      {{- if and (eq $other_iface_def.type "bond") ($other_iface_def.interfaces | has $interface_name) -}}
-        {{- $interface_mtu = tuple $envAll $other_iface_name $other_iface_def $networks $interfaces | include "calculate-mtu" -}}
-      {{- end -}}
-    {{- end -}}
-  {{- end -}}
-
-  {{/* If the interface has vlans attached adjust to the maximum mtu of the vlans */}}
-  {{- if hasKey $interface_def "vlans" -}}
-  {{- $vlan_mtu := 0 -}}
-    {{- range $vlan := $interface_def.vlans -}}
-      {{- $vlan_name := printf "%s.%s" $interface_name ($vlan.id | toString) -}}
-      {{- $vlan_mtu = tuple $envAll $vlan_name (omit $interface_def "vlans" "mtu") $networks $interfaces | include "calculate-mtu" -}}
-      {{- $interface_mtu = max $interface_mtu $vlan_mtu -}}
-    {{- end -}}
-  {{- end -}}
-
-{{ $interface_mtu }}
-{{- end -}}
-
+ 
 {{/* Validate network definitions that cannot be validated by the schema */}}
 {{- define "validate-networks" -}}
   {{- $envAll := index . 0 -}}
