@@ -36,6 +36,8 @@ control_plane:
     - capo-cluster-security-group-ctrl-plane
     - common_security_group_name
     server_group_id: 2af435f0-e4a4-4584-af7f-1034ae87b008
+  additional_volume:
+    sizeGiB: 16
 
   network_interfaces:
     secondary:
