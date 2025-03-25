@@ -85,7 +85,7 @@ interfaces:
   {{- end }}
   - name: {{ $host_network_interface_name }}
     type: {{ $machine_network_interface_values.type }}
-    state: up    
+    state: up
     mtu: {{ $mtu }}
   {{- $mac_address := dig "interface_mappings" $machine_network_interface_name "mac_address" false $bmh_values -}}
   {{- if and $mac_address (eq $machine_network_interface_values.type "ethernet") }}
