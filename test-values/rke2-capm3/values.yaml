@@ -280,6 +280,7 @@ baremetal_hosts:
   server2:
     longhorn_disk_config:
       - path: "/var/longhorn/disks/sde"
+        forcePath: false                               # if true, it will skip the validation for the longhorn_disk_config.path
         storageReserved: 0
         allowScheduling: true
         tags:
