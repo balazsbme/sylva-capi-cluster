@@ -85,6 +85,17 @@ return: |
 spec:
   template:
     spec:
+      {{ if $machine_deployment_def.additional_volume }}
+      additionalBlockDevices:
+      - name: additionalDisk
+        sizeGib: {{ $machine_deployment_def.additional_volume.sizeGiB }}
+        storage:
+          type: Volume
+          {{ if $machine_deployment_def.additional_volume.type }}
+          volume:
+            type: {{ $machine_deployment_def.additional_volume.type }}
+          {{ end }}
+      {{ end }}
       flavor: {{ pluck "flavor_name" $envAll.Values.capo $machine_capo_specs | last }}
       identityRef:
         cloudName: capo_cloud

@@ -856,6 +856,18 @@ $defs:
       additional_files: # -------------------------------
         $ref: "#/$defs/bootstrap-additional-files"
 
+      additional_volume:
+        type: object
+        additionalProperties: false
+        required:
+          - sizeGiB
+        properties:
+          sizeGiB:
+            type: integer
+            minimum: 0
+          type:
+            type: string
+
       capo:  # -------------------------------
         type: object
         additionalProperties: false
