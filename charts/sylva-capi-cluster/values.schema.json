@@ -380,6 +380,22 @@
         }
       }
     },
+    "additional_volume_definition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sizeGiB"
+      ],
+      "properties": {
+        "sizeGiB": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "type": {
+          "type": "string"
+        }
+      }
+    },
     "container-image": {
       "type": "object",
       "additionalProperties": false,
@@ -1155,20 +1171,7 @@
           "$ref": "#/$defs/bootstrap-additional-files"
         },
         "additional_volume": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "sizeGiB"
-          ],
-          "properties": {
-            "sizeGiB": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "type": {
-              "type": "string"
-            }
-          }
+          "$ref": "#/$defs/additional_volume_definition"
         },
         "capo": {
           "type": "object",
