@@ -297,6 +297,18 @@ $defs:
           permissions:  # -------------------------------
             type: string
 
+  additional_volume_definition:
+    type: object
+    additionalProperties: false
+    required:
+    - sizeGiB
+    properties:
+      sizeGiB:
+        type: integer
+        minimum: 0
+      type:
+        type: string
+
   container-image:
     type: object
     additionalProperties: false
@@ -857,16 +869,7 @@ $defs:
         $ref: "#/$defs/bootstrap-additional-files"
 
       additional_volume:
-        type: object
-        additionalProperties: false
-        required:
-          - sizeGiB
-        properties:
-          sizeGiB:
-            type: integer
-            minimum: 0
-          type:
-            type: string
+        $ref: "#/$defs/additional_volume_definition"
 
       capo:  # -------------------------------
         type: object
