@@ -27,18 +27,19 @@ capm3:
   # for live-iso, the "machine_image_checksum" and "machine_image_url" serve no functional purpose and are merely placeholders
   machine_image_checksum: https://foo/bar.sha256sum
   machine_image_url: https://foo/bar
-  primary_pool_network: 10.138.36.128
-  primary_pool_gateway: 10.138.36.129
-  primary_pool_start: 10.138.36.148
-  primary_pool_end: 10.138.36.199
-  primary_pool_prefix: "25"
+  networks:
+    primary:
+      subnet: 10.138.36.128/25
+      gateway: 10.138.36.129
+      start: 10.138.36.148
+      end: 10.138.36.199
+      interface: ens3
 
 control_plane:  # tweak network configuration as needed
   capm3:
     hostSelector:  # criteria for matching labels on BareMetalHost objects defined by baremetal_hosts value
       matchLabels:
         cluster-role: control-plane
-    primary_pool_interface: ens3
   network_interfaces:
     ens3:
       type: phy
@@ -48,7 +49,9 @@ machine_deployment_default:  # tweak as needed
     hostSelector:
       matchLabels:
         cluster-role: workers
-    primary_pool_interface: eth0
+    networks:
+      primary:
+        interface: eth0
 
 machine_deployments:
   md0:
