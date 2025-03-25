@@ -60,6 +60,7 @@ It takes as parameter:
 {{- $bmh_values := index . 2 -}}
 {{- $capm3_config := index . 3 -}}
 {{- $capi_provider := index . 4 -}}
+{{- $mtu := $capm3_config.default_network_settings.mtu -}}
 
 interfaces:
 {{- range $machine_network_interface_name, $machine_network_interface_values := $machine_group.network_interfaces }}
@@ -74,7 +75,7 @@ interfaces:
       {{- end }}
     {{- end }}
   {{- end }}
-  {{- $mtu := tuple (dict "Values" (dict "capm3" $capm3_config))
+  {{- $mtu = tuple (dict "Values" (dict "capm3" $capm3_config))
                     $machine_network_interface_name
                     $machine_network_interface_values
                     $machine_group.capm3.networks
@@ -115,6 +116,11 @@ interfaces:
   {{- if hasKey $machine_network_interface_values "vlans" }}
     {{- range $vlan := $machine_network_interface_values.vlans }}
     {{- $machine_network_interface_vlan_name := printf "%s.%s" $host_network_interface_name ($vlan.id | toString) }}
+    {{- $mtu = tuple (dict "Values" (dict "capm3" $capm3_config))
+                     $machine_network_interface_vlan_name
+                     $machine_network_interface_values
+                     $machine_group.capm3.networks
+                     $machine_group.network_interfaces | include "calculate-mtu" }}
   - name: {{ $machine_network_interface_vlan_name }}
     type: vlan
     state: up
