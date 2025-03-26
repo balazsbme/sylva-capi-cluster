@@ -2501,6 +2501,9 @@
     "additional_files": {
       "$ref": "#/$defs/bootstrap-additional-files"
     },
+    "additional_volume": {
+      "$ref": "#/$defs/additional_volume_definition"
+    },
     "prevent_deletion": {
       "type": "boolean"
     },
