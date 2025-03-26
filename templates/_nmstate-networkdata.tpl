@@ -41,6 +41,7 @@ It will fail if:
 {{ if not $matching_machine_group_values }}
   {{ printf "[ERROR] Unable to find cp/md definition for baremetalhost %s" $bmh_name | fail }}
 {{- end }}
+{{- $_ := set $matching_machine_group_values "capm3" (mergeOverwrite (deepCopy $envAll.Values.capm3) (deepCopy $matching_machine_group_values.capm3)) }}
 {{- $matching_machine_group_values | toJson -}}
 {{- end }}
 
@@ -59,17 +60,33 @@ It takes as parameter:
 {{- $bmh_values := index . 2 -}}
 {{- $capm3_config := index . 3 -}}
 {{- $capi_provider := index . 4 -}}
+{{- $mtu := $capm3_config.default_network_settings.mtu -}}
+
 interfaces:
 {{- range $machine_network_interface_name, $machine_network_interface_values := $machine_group.network_interfaces }}
   {{- /* If interface name was provided in interface_mappings, use it as identifier wherever we refer to physical interfaces */}}
   {{- $host_network_interface_name := dig "interface_mappings" $machine_network_interface_name "inspection_name" $machine_network_interface_name $bmh_values }}
+  {{- /* Try matching the interface to a network and update corresponding values */}}
+  {{- range $network_name, $network_def := $machine_group.capm3.networks }}
+    {{- if eq $machine_network_interface_name $network_def.interface }}
+      {{- if dig "ip_preallocations" $network_name "" $bmh_values }}
+        {{- $_ := set $machine_network_interface_values "preallocated_ip" (index $bmh_values.ip_preallocations $network_name) }}
+        {{- $_ := set $machine_network_interface_values "preallocated_prefix" (regexSplit "/" $network_def.subnet -1 | last) }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+  {{- $mtu = tuple (dict "Values" (dict "capm3" $capm3_config))
+                    $machine_network_interface_name
+                    $machine_network_interface_values
+                    $machine_group.capm3.networks
+                    $machine_group.network_interfaces | include "calculate-mtu" }}
   {{- if eq $machine_network_interface_values.type "phy" }}
     {{- $_ := set $machine_network_interface_values "type" "ethernet" }}
   {{- end }}
   - name: {{ $host_network_interface_name }}
     type: {{ $machine_network_interface_values.type }}
     state: up
-    mtu: {{ $capm3_config.network_interfaces.mtu }}
+    mtu: {{ $mtu }}
   {{- $mac_address := dig "interface_mappings" $machine_network_interface_name "mac_address" false $bmh_values -}}
   {{- if and $mac_address (eq $machine_network_interface_values.type "ethernet") }}
     {{- /* If mac address was provided in interface_mappings, use it as identifier (see https://nmstate.io/features/mac_identifier.html) */}}
@@ -81,27 +98,17 @@ interfaces:
   {{- end }}
   {{- if eq $machine_network_interface_values.type "bond" }}
     link-aggregation:
-      mode: {{ $machine_network_interface_values.bond_mode | default $capm3_config.network_interfaces.bond_mode }}
+      mode: {{ $machine_network_interface_values.bond_mode | default $capm3_config.default_network_settings.bond_mode }}
       port:
       {{- range $bond_interface := $machine_network_interface_values.interfaces }}
       - {{ dig "interface_mappings" $bond_interface "name" $bond_interface $bmh_values }}
       {{- end }}
   {{- end }}
-  {{- if and (eq $machine_network_interface_name $machine_group.capm3.provisioning_pool_interface)
-             (dig "ip_preallocations" "provisioning" "" $bmh_values) }}
+  {{- if $machine_network_interface_values.preallocated_ip }}
     ipv4:
       address:
-        - ip: {{ $bmh_values.ip_preallocations.provisioning }}
-          prefix-length: {{ $capm3_config.provisioning_pool_prefix | required "provisioning_pool_prefix not found" }}
-      enabled: true
-      dhcp: false
-      auto-dns: false
-  {{- else if and (eq $machine_network_interface_name $machine_group.capm3.primary_pool_interface)
-             (dig "ip_preallocations" "primary" "" $bmh_values) }}
-    ipv4:
-      address:
-        - ip: {{ $bmh_values.ip_preallocations.primary }}
-          prefix-length: {{ $capm3_config.primary_pool_prefix }}
+        - ip: {{ $machine_network_interface_values.preallocated_ip }}
+          prefix-length: {{ $machine_network_interface_values.preallocated_prefix }}
       enabled: true
       dhcp: false
       auto-dns: false
@@ -109,27 +116,30 @@ interfaces:
   {{- if hasKey $machine_network_interface_values "vlans" }}
     {{- range $vlan := $machine_network_interface_values.vlans }}
     {{- $machine_network_interface_vlan_name := printf "%s.%s" $host_network_interface_name ($vlan.id | toString) }}
+    {{- $mtu = tuple (dict "Values" (dict "capm3" $capm3_config))
+                     $machine_network_interface_vlan_name
+                     $machine_network_interface_values
+                     $machine_group.capm3.networks
+                     $machine_group.network_interfaces | include "calculate-mtu" }}
   - name: {{ $machine_network_interface_vlan_name }}
     type: vlan
     state: up
+    mtu: {{ $mtu }}
     vlan:
       base-iface: {{ $host_network_interface_name }}
       id: {{ $vlan.id }}
       protocol: 802.1q
-      {{- if or (eq $machine_network_interface_vlan_name $machine_group.capm3.provisioning_pool_interface)
-          (eq $machine_network_interface_vlan_name $machine_group.capm3.primary_pool_interface) }}
+      {{- range $network_name, $network_def := $machine_group.capm3.networks }}
+        {{- if  and (eq $machine_network_interface_vlan_name $network_def.interface)
+            (dig "ip_preallocations" $network_name "" $bmh_values) }}
     ipv4:
       address:
-      {{- if eq $machine_network_interface_vlan_name $machine_group.capm3.provisioning_pool_interface }}
-        - ip: {{ $bmh_values.ip_preallocations.provisioning }}
-          prefix-length: {{ $capm3_config.provisioning_pool_prefix }}
-      {{- else }}
-        - ip: {{ $bmh_values.ip_preallocations.primary }}
-          prefix-length: {{ $capm3_config.primary_pool_prefix }}
+        - ip: {{ index $bmh_values.ip_preallocations $network_name }}
+          prefix-length: {{ (regexSplit "/" $network_def.subnet -1 | last) }}
       enabled: true
       dhcp: false
       auto-dns: false
-      {{- end }}
+        {{- end }}
       {{- end }}
     {{- end }}
   {{- end }}
@@ -137,38 +147,24 @@ interfaces:
 dns-resolver:
   config:
     server: {{ $capm3_config.dns_servers | toYaml | nindent 6 }}
-    {{- if or $capm3_config.networkData.primary_pool_interface $machine_group.capm3.networkData.primary_pool_interface $capm3_config.networkData.provisioning_pool_interface $machine_group.capm3.networkData.provisioning_pool_interface }}
 routes:
   config:
-      {{- $primary_interface_routes := deepCopy ($capm3_config.networkData.primary_pool_interface | default dict) -}}
-      {{- tuple $primary_interface_routes $machine_group.capm3.networkData.primary_pool_interface | include "merge-append" }}
-      {{- range $primary_route := $primary_interface_routes.routes }}
-        {{- if hasKey $primary_route.gateway "fromIPPool" }}
-          {{- fail (printf "'.gateway.fromIPPool' usage in \n%s\n\nis incompatible with 'baremetal_hosts.%s.ip_preallocations' usage. Please use '.gateway.string' to define route's next-hop" ($primary_interface_routes | toYaml) $bmh_name) -}}
-        {{- else }}
-    - destination: {{ printf "%s/%s" $primary_route.network ($primary_route.prefix | toString) }}
-      next-hop-address: {{ $primary_route.gateway.string }}
-      next-hop-interface: {{ $machine_group.capm3.primary_pool_interface }}
-        {{- end }}
+  {{- range $network_name, $network_def := $machine_group.capm3.networks }}
+    {{- if $network_def.interface }}
+      {{- /* If interface name was provided in interface_mappings, use it as identifier wherever we refer to physical interfaces */}}
+      {{- $host_network_interface_name := dig "interface_mappings" $network_def.interface "inspection_name" $network_def.interface $bmh_values }}
+      {{- range $route := $network_def.routes }}
+    - destination: {{ printf "%s/%d" $route.network (int $route.prefix) }}
+      next-hop-address: {{ $route.gateway }}
+      next-hop-interface: {{ $host_network_interface_name }}
       {{- end }}
-      {{- $provisioning_interface_routes := deepCopy ($capm3_config.networkData.provisioning_pool_interface | default dict) -}}
-      {{- tuple $provisioning_interface_routes $machine_group.capm3.networkData.provisioning_pool_interface | include "merge-append" }}
-      {{- range $provisioning_route := $provisioning_interface_routes.routes }}
-        {{- if hasKey $provisioning_route.gateway "fromIPPool" }}
-          {{- fail (printf "'.gateway.fromIPPool' usage in \n%s\n\nis incompatible with 'baremetal_hosts.%s.ip_preallocations' usage. Please use '.gateway.string' to define route's next-hop" ($provisioning_interface_routes | toYaml) $bmh_name) -}}
-        {{- else }}
-    - destination: {{ printf "%s/%s" $provisioning_route.network ($provisioning_route.prefix | toString) }}
-      next-hop-address: {{ $provisioning_route.gateway.string }}
-      next-hop-interface: {{ $machine_group.capm3.provisioning_pool_interface }}
-        {{- end }}
-      {{- end }}
-    {{- else }}
-routes:
-  config:
+      {{- if $network_def.gateway }}
     - destination: 0.0.0.0/0
-      next-hop-address: '{{ $capm3_config.primary_pool_gateway }}'
-      next-hop-interface: {{ $machine_group.capm3.primary_pool_interface }}
+      next-hop-address: {{ $network_def.gateway }}
+      next-hop-interface: {{ $host_network_interface_name }}
+      {{- end }}
     {{- end }}
+  {{- end }}
 {{- end }}
 
 {{- define "getNMstateConfigInterfaces" -}}
