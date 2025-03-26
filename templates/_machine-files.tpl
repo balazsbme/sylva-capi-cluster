@@ -49,20 +49,20 @@ Create the RKE2 containerd config .toml file
 {{/*
 Create the conf files to send the logs to serial console ttyS0
 */}}
-{{- define "redirectConsole_to_ttyS0" -}}
+{{- define "redirectConsole_to_tty" -}}
 - path: /etc/systemd/journald.conf
   owner: root:root
   permissions: "0644"
   content: |
     [Journal]
     ForwardToConsole=yes
-    TTYPath=/dev/ttyS0
+    TTYPath=/dev/{{ .Values.console.console_tty }}
 
 - path: /etc/rsyslog.d/serial-console.conf
   owner: root:root
   permissions: "0644"
   content: |
-    *.*  /dev/ttyS0
+    *.*  /dev/{{ .Values.console.console_tty }}
 {{- end }}
 
 {{/*

@@ -988,8 +988,14 @@ required:
 
 properties:
 
-  redirectConsole:
-    type: boolean
+  console:
+    type: object
+    additionalProperties: false
+    properties:
+      redirectConsole:
+        type: boolean
+      console_tty:
+        type: string
 
   sylva-library:
     type: object
