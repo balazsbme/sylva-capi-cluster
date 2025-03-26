@@ -63,6 +63,6 @@ metadata:
 spec:
 {{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.capm3 | include "Metal3MachineTemplateSpec-MD" | indent 2 }}
 ---
-{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.capm3.provisioning_pool_interface $machine_deployment_def.capm3.primary_pool_interface $machine_deployment_def.capm3 $labels | include "Metal3DataTemplate-MD" }}
+{{ tuple $envAll $machine_deployment_name $machine_deployment_def.network_interfaces $machine_deployment_def.capm3 $labels | include "Metal3DataTemplate-MD" }}
 {{ end }}
 {{- end }}
