@@ -1874,6 +1874,9 @@ properties:
           - $ref: "#/$defs/node_class"
 
 
+  generateUnitTestData:  # -------------------------------
+    type: boolean
+
 allOf:
 
   ########## things we can enforce when infra_provider is capo ########

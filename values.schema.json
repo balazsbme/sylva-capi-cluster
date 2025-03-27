@@ -2557,6 +2557,9 @@
           ]
         }
       }
+    },
+    "generateUnitTestData": {
+      "type": "boolean"
     }
   },
   "allOf": [

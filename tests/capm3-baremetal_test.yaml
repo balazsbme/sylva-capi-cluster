@@ -1,0 +1,114 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+---
+suite: CPM3 Baremetal
+templates:
+  - baremetal.yaml
+set:
+  generateUnitTestData: true
+tests:
+  # Test fix of https://gitlab.com/sylva-projects/sylva-elements/helm-charts/sylva-capi-cluster/-/issues/184
+  - it: baremetal_host username and password are strings
+    values:
+      - ../test-values/rke2-capm3/values.yaml
+    set:
+      baremetal_hosts.server1.credentials.password: "123456789"
+      baremetal_hosts.server1.credentials.username: "0001"
+    asserts:
+      - equal:
+          path: stringData.password
+          value: "123456789"
+        documentSelector:
+          path: metadata.name
+          value: management-cluster-server1-secret
+      - equal:
+          path: stringData.username
+          value: "0001"
+        documentSelector:
+          path: metadata.name
+          value: management-cluster-server1-secret
+
+  - it: preprovisioning netdata secret includes bond0 config
+    values:
+      - ../test-values/rke2-capm3/values.yaml
+    asserts:
+      - containsDocument:
+          kind: Secret
+          apiVersion: v1
+          name: server1-preprovisioning-netdata
+          any: true  # may contain other docs
+      - documentSelector:
+          path: metadata.name
+          value: server1-preprovisioning-netdata
+        equal:
+          path: stringData.networkData.interfaces[0]
+          value:
+            name: bond0
+            type: bond
+            state: up
+            mtu: 1500
+            link-aggregation:
+              mode: 802.3ad
+              port:
+                - nic1
+                - nic2
+
+  - it: preprovisioning netdata secret includes bond0.vlan config for primary
+    values:
+      - ../test-values/rke2-capm3/values.yaml
+    asserts:
+      - containsDocument:
+          kind: Secret
+          apiVersion: v1
+          name: server1-preprovisioning-netdata
+          any: true  # may contain other docs
+      - documentSelector:
+          path: metadata.name
+          value: server1-preprovisioning-netdata
+        equal:
+          path: stringData.networkData.interfaces[1]
+          value:
+            name: bond0.13
+            type: vlan
+            state: up
+            vlan:
+              base-iface: bond0
+              id: 13
+              protocol: 802.1q
+            ipv4:
+              address:
+                - ip: 192.168.130.105
+                  prefix-length: 24
+              enabled: true
+              dhcp: false
+              auto-dns: false
+
+  # Test fix of https://gitlab.com/sylva-projects/sylva-core/-/issues/2205
+  - it: preprovisioning netdata secret includes bond0.vlan config for provisioning
+    values:
+      - ../test-values/rke2-capm3/values.yaml
+    asserts:
+      - containsDocument:
+          kind: Secret
+          apiVersion: v1
+          name: server1-preprovisioning-netdata
+          any: true  # may contain other docs
+      - documentSelector:
+          path: metadata.name
+          value: server1-preprovisioning-netdata
+        equal:
+          path: stringData.networkData.interfaces[2]
+          value:
+            name: bond0.24
+            type: vlan
+            state: up
+            vlan:
+              base-iface: bond0
+              id: 24
+              protocol: 802.1q
+            ipv4:
+              address:
+                - ip: 192.168.133.105
+                  prefix-length: 24
+              enabled: true
+              dhcp: false
+              auto-dns: false

@@ -116,8 +116,8 @@ capm3:
 
 control_plane:
   capm3:
-    provisioning_pool_interface: ens3
-    primary_pool_interface: ens4
+    provisioning_pool_interface: bond0.24
+    primary_pool_interface: bond0.13
     hostSelector:
       matchLabels:
         cluster-role: control-plane
@@ -129,6 +129,7 @@ control_plane:
         - nic2
       vlans:
         - id: 13
+        - id: 24
     nic1:
       type: phy
       vlans:
@@ -162,8 +163,8 @@ machine_deployments:
       hostSelector:
         matchLabels:
           cluster-role: worker
-      provisioning_pool_interface: ens3
-      primary_pool_interface: ens4
+      provisioning_pool_interface: bond0
+      primary_pool_interface: bond.13
     infra_provider: capm3
     metadata:
       labels:
@@ -198,6 +199,7 @@ machine_deployments:
             sudo: ALL=(ALL) NOPASSWD:ALL
 
 baremetal_hosts:
+
   server1:
     bmh_metadata:
       labels:
@@ -224,6 +226,7 @@ baremetal_hosts:
     ip_preallocations:
       primary: 192.168.130.105
       provisioning: 192.168.133.105
+
   server2:
     longhorn_disk_config:
       - path: "/var/longhorn/disks/sde"
