@@ -52,6 +52,9 @@ Update grub to configure hugepage and add extra option to GRUB_CMDLINE_LINUX
 {{- if or (eq $hugepages_enabled true) (ne $grub_extra_options "") -}}
 if [ ! -f "/var/lib/grub-init" ]; then
   touch "/var/lib/grub-init"
+  {{- if eq $envAll.Values.agent_config_format "ignition" }}
+  transactional-update shell << "EOF"
+  {{- end }}
   total_ram=$(awk '/MemTotal/ { printf "%.0f", $2/1024 }' /proc/meminfo)
   hugepages_mem=$(( 2 * {{ $hugepagesz_2M }} + 1024 * {{ $hugepagesz_1G }} ))
   system_mem=$(( 1024 * {{ $non_hugepages_minimum_memory_gb }} ))
@@ -78,9 +81,17 @@ if [ ! -f "/var/lib/grub-init" ]; then
     GRUB_CFG=/boot/grub/grub.cfg
   fi
   $GRUB_MKCONFIG -o $GRUB_CFG
-
+  
+  {{- if eq $envAll.Values.agent_config_format "ignition" }}
+EOF
+  {{- end }}
+  {{- if eq $envAll.Values.agent_config_format "cloud-init" }}
   echo "cloud-init clean issued at: $(date -Iseconds)"
   cloud-init clean --reboot
+  {{ else }}
+  echo "Reboot system to apply the new GRUB params. Issued at: $(date -Iseconds), system will reboot in 1 minute..."
+  shutdown -r +1
+  {{- end }}
   sleep 86400  # ensure that this script does not finish before the reboot is effective, to make sure that following modules won't be executed by cloud-init before it receives the SIGTERM signal
 fi
 {{- else -}}
