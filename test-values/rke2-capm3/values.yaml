@@ -177,7 +177,7 @@ control_plane:
   capm3:
     networks:
       secondary:
-        interface: nic2
+        interface: bond0.24
         routes:
           - network: 100.10.10.0
             prefix: 24
@@ -193,6 +193,7 @@ control_plane:
         - nic2
       vlans:
         - id: 13
+        - id: 24
       mtu: 9000
     nic1:
       type: phy
