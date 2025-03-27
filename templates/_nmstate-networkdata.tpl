@@ -123,6 +123,9 @@ interfaces:
       {{- if eq $machine_network_interface_vlan_name $machine_group.capm3.provisioning_pool_interface }}
         - ip: {{ $bmh_values.ip_preallocations.provisioning }}
           prefix-length: {{ $capm3_config.provisioning_pool_prefix }}
+      enabled: true
+      dhcp: false
+      auto-dns: false
       {{- else }}
         - ip: {{ $bmh_values.ip_preallocations.primary }}
           prefix-length: {{ $capm3_config.primary_pool_prefix }}

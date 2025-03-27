@@ -819,3 +819,8 @@ nodeDeletionTimeout: 0s
 
 timeouts:
   cluster_delete_hook_job_timeout: 300
+
+# This value is only used in unit tests
+# it generates additionnal data from templates
+# and should not be used otherwise as it generates invalid objects
+generateUnitTestData: false
