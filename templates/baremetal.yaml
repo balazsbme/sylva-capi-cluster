@@ -88,7 +88,11 @@ metadata:
 {{- end }}
 type: Opaque
 stringData:
+  {{- if $envAll.Values.generateUnitTestData }}
+  networkData: {{ $preprovisioningNetworkData | nindent 4 }}
+  {{- else }}
   networkData: | {{ $preprovisioningNetworkData | nindent 4 }}
+  {{- end }}
 {{- if eq $envAll.Values.capi_providers.bootstrap_provider "cabpoa" }}
   {{- $NMStateConfigInterfaces := include "getNMstateConfigInterfaces" (tuple $matching_machine_group_values $bmh_name $bmh_def $envAll.Values.capm3) }}
 ---

@@ -801,3 +801,8 @@ timeouts:
 # whether or not the chart should produce a post-upgrade hook
 # to set Cluster.spec.paused to false
 unset_cabpr_upgrade_cluster_paused: false
+
+# This value is only used in unit tests
+# it generates additionnal data from templates
+# and should not be used otherwise as it generates invalid objects
+generateUnitTestData: false
