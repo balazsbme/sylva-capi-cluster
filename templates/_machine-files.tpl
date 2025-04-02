@@ -563,7 +563,7 @@ Create additional_ca file and append it to additional_files
   owner: root:root
   permissions: "0640"
   content: |
-    {{ .Values.additional_ca | indent 4 }}
+    {{ .Values.additional_ca | nindent 4 }}
 {{- end }}
 
 {{/*
