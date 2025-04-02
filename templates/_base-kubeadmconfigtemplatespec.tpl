@@ -20,8 +20,10 @@ files:
 {{- end }}
 {{- if $envAll.Values.proxies.http_proxy }}
     {{-  $kubeadmctfiles = include "containerd_proxy_conf" $envAll | append $kubeadmctfiles -}}
+    
 {{- end }}
 {{- $additional_files := mergeOverwrite (deepCopy $envAll.Values.additional_files) $machine_additional_files }}
+{{- $additional_files = include "additional_ca" $envAll | append $additional_files -}}
 {{- if $additional_files }}
     {{- $kubeadmctfiles = tuple $envAll $additional_files | include "additional_files" | append $kubeadmctfiles -}}
 {{- end }}

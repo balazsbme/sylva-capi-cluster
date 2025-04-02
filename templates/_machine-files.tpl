@@ -555,6 +555,18 @@ Configure rke2-kubelet-config-file
 
 
 {{/*
+Create additional_ca file and append it to additional_files
+*/}}
+
+{{- define "additional_ca" }}
+- path: /usr/local/share/ca-certificates/ca.crt
+  owner: root:root
+  permissions: "0640"
+  content: |
+    {{ .Values.additional_ca | indent 4 }}
+{{- end }}
+
+{{/*
 Create the machine files defined from external files through chart values .additional_files
 */}}
 {{- define "additional_files" -}}

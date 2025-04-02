@@ -79,6 +79,7 @@ files:
     {{- $rke2cpfiles = include "rke2_coredns_helm_chart_config" . | append $rke2cpfiles -}}
 {{- end }}
 {{- $additional_files := mergeOverwrite (deepCopy .Values.additional_files) (deepCopy .Values.control_plane.additional_files) }}
+{{- $additional_files = include "additional_ca" . | append $additional_files -}}
 {{- if $additional_files }}
     {{- $rke2cpfiles = tuple . $additional_files | include "additional_files" | append $rke2cpfiles -}}
 {{- end }}

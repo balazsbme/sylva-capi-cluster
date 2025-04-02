@@ -45,6 +45,7 @@ files:
     {{-  $kubeadmcpfiles = include "containerd_proxy_conf" . | append $kubeadmcpfiles -}}
 {{- end }}
 {{- $additional_files := mergeOverwrite (deepCopy .Values.additional_files) (deepCopy .Values.control_plane.additional_files) }}
+{{- $additional_files = include "additional_ca" . | append $additional_files -}}
 {{- if $additional_files }}
     {{- $kubeadmcpfiles = tuple . $additional_files | include "additional_files" | append $kubeadmcpfiles -}}
 {{- end }}
