@@ -23,9 +23,9 @@ files:
     
 {{- end }}
 {{- $additional_files := mergeOverwrite (deepCopy $envAll.Values.additional_files) $machine_additional_files }}
-{{- $additional_files = include "additional_ca" $envAll | append $additional_files -}}
 {{- if $additional_files }}
     {{- $kubeadmctfiles = tuple $envAll $additional_files | include "additional_files" | append $kubeadmctfiles -}}
+    {{- $kubeadmctfiles = include "additional_ca" $envAll | append $kubeadmctfiles -}}
 {{- end }}
 {{- if $kubeadmctfiles }}
     {{- range $kubeadmctfiles -}}
