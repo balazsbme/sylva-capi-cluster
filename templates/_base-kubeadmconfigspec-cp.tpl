@@ -47,8 +47,8 @@ files:
 {{- $additional_files := mergeOverwrite (deepCopy .Values.additional_files) (deepCopy .Values.control_plane.additional_files) }}
 {{- if $additional_files }}
     {{- $kubeadmcpfiles = tuple . $additional_files | include "additional_files" | append $kubeadmcpfiles -}}
-    {{- $kubeadmcpfiles = include "additional_ca" . | append $kubeadmcpfiles -}}
 {{- end }}
+{{- $kubeadmcpfiles = include "additional_ca" . | append $kubeadmcpfiles -}}
 {{- if $kubeadmcpfiles -}}
   {{- range $kubeadmcpfiles -}}
     {{ . | indent 2 }}
