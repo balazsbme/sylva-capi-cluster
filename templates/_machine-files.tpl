@@ -559,10 +559,11 @@ Create additional_ca file and append it to additional_files
 */}}
 
 {{- define "additional_ca" -}}
-{{- $provider := .Values.capi_providers.infra_provider -}}
-{{- if eq (index .Values $provider).os_image_selector.os "ubuntu" }}
+{{- $machine := index . 0 -}}
+{{- $image_detail := index (mergeOverwrite (deepCopy .Values.capo) (deepCopy (index $machine "capo")))) "os_image_selector" -}}
+{{- if eq $image_detail.os "ubuntu" }}
 - path: /usr/local/share/ca-certificates/ca.crt
-{{- else if eq (index .Values $provider).os_image_selector.os "opensuse" }}
+{{- else if eq $image_detail.os "opensuse" }}
 - path: /etc/pki/trust/anchors/harbor.crt
 {{- else }}
 - path: /etc/pki/ca-trust/source/anchors/ca.crt
