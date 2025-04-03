@@ -564,15 +564,13 @@ Create additional_ca file and append it to additional_files
 {{- $image_detail :=  ternary $machine.capo $envAll.Values.capo (hasKey $machine.capo "os_image_selector") -}} 
 {{- if eq $image_detail.os_image_selector.os "ubuntu" }}
 - path: /usr/local/share/ca-certificates/ca.crt
-{{- else if eq $image_detail.os_image_selector.os "opensuse" }}
-- path: /etc/pki/trust/anchors/harbor.crt
-{{- else }}
-- path: /etc/pki/ca-trust/source/anchors/ca.crt
+{{- else  }}
+- path: /etc/pki/trust/anchors/ca.crt
 {{- end }}
   owner: root:root
   permissions: "0640"
   content: |
-    {{ $envAll.Values.additional_ca | nindent 4 }}
+    {{ $envAll.Values.additional_ca }}
 {{- end }}
 
 {{/*
