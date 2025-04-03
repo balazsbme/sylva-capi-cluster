@@ -37,6 +37,7 @@ agentConfig:
 preRKE2Commands:
   - | {{ tuple $envAll $machine_node_class | include "get_node_class_grub_command" | nindent 4 }}
   - | {{ include "kernel-inotify-limits" $envAll | nindent 4 }}
+  - | {{ include "update-certificate" (list . $machine_deployment_def) | nindent 4 }}
   {{- if $envAll.Values.proxies.http_proxy }}
   - export HTTP_PROXY={{ $envAll.Values.proxies.http_proxy }}
   - export HTTPS_PROXY={{ $envAll.Values.proxies.https_proxy }}
