@@ -559,7 +559,14 @@ Create additional_ca file and append it to additional_files
 */}}
 
 {{- define "additional_ca" -}}
+{{- $image_info = include "capo-image" (tuple . ".capo/.control_plane.capo" (mergeOverwrite (deepCopy .Values.capo) (deepCopy .Values.control_plane.capo))) }}
+{{- if eq $image_info.image.filter.name "ubuntu" }}
 - path: /usr/local/share/ca-certificates/ca.crt
+{{- else if eq $image_info.image.filter.name "opensuse" }}
+- path: /etc/pki/trust/anchors/harbor.crt
+{{- else }}
+- path: /etc/pki/ca-trust/source/anchors/ca.crt
+{{- end }}
   owner: root:root
   permissions: "0640"
   content: |
