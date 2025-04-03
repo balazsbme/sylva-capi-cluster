@@ -569,8 +569,6 @@ Create additional_ca file and append it to additional_files
   permissions: "0640"
   content: |
     {{- $envAll.Values.additional_ca | trim | nindent 4 }}
-{{- else }}
-[]
 {{- end }}
 {{- end }}
 
