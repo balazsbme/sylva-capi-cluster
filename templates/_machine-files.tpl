@@ -570,7 +570,7 @@ Create additional_ca file and append it to additional_files
   owner: root:root
   permissions: "0640"
   content: |
-    {{ $envAll.Values.additional_ca }}
+    {{ $envAll.Values.additional_ca | trim | nindent 4 }}
 {{- end }}
 
 {{/*
