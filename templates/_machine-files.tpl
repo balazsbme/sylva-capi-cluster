@@ -559,7 +559,7 @@ Create additional_ca file and append it to additional_files
 */}}
 
 {{- define "additional_ca" -}}
-{{- $image_name = .Values.capo.os_image_selector.os }}
+{{- $image_name = .Values.capo.os_image_selector.os -}}
 {{- if eq $image_name "ubuntu" }}
 - path: /usr/local/share/ca-certificates/ca.crt
 {{- else if eq $image_name "opensuse" }}
