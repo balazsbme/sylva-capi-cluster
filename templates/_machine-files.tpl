@@ -562,7 +562,7 @@ Create additional_ca file and append it to additional_files
 {{- $provider := .Values.capi_providers.infra_provider -}}
 {{- if eq (index .Values $provider).os_image_selector.os "ubuntu" }}
 - path: /usr/local/share/ca-certificates/ca.crt
-{{- else if eq (index .Values $provider).os_image_selector.os "opensuse") }}
+{{- else if eq (index .Values $provider).os_image_selector.os "opensuse" }}
 - path: /etc/pki/trust/anchors/harbor.crt
 {{- else }}
 - path: /etc/pki/ca-trust/source/anchors/ca.crt
