@@ -558,22 +558,6 @@ Configure rke2-kubelet-config-file
 Create additional_ca file and append it to additional_files
 */}}
 
-# {{- define "additional_ca" -}}
-# {{- $provider := .Values.capi_providers.infra_provider -}}
-# {{- if eq (index .Values $provider).os_image_selector.os "ubuntu" }}
-# - path: /usr/local/share/ca-certificates/ca.crt
-# {{- else if eq (index .Values $provider).os_image_selector.os "opensuse" }}
-# - path: /etc/pki/trust/anchors/harbor.crt
-# {{- else }}
-# - path: /etc/pki/ca-trust/source/anchors/ca.crt
-# {{- end }}
-#   owner: root:root
-#   permissions: "0640"
-#   content: |
-#     {{ .Values.additional_ca | nindent 4 }}
-# {{- end }}
-
-
 {{- define "additional_ca" -}}
 {{- $image_detail := include "capo-image" (tuple . ".capo/.control_plane.capo" (mergeOverwrite (deepCopy .Values.capo) (deepCopy .Values.control_plane.capo))) | fromYaml -}}
 {{- if eq $image_detail.image.filter.name "ubuntu" }}
