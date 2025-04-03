@@ -560,7 +560,7 @@ Create additional_ca file and append it to additional_files
 
 {{- define "additional_ca" -}}
 {{- $machine := index . 0 -}}
-{{- $image_detail := index (mergeOverwrite (deepCopy .Values.capo) (deepCopy (index $machine "capo")))) "os_image_selector" -}}
+{{- $image_detail := index (mergeOverwrite (deepCopy .Values.capo) (deepCopy (index $machine "capo")))  "os_image_selector" -}}
 {{- if eq $image_detail.os "ubuntu" }}
 - path: /usr/local/share/ca-certificates/ca.crt
 {{- else if eq $image_detail.os "opensuse" }}
