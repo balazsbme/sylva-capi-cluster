@@ -38,7 +38,6 @@ serverConfig:
 preRKE2Commands:
   - | {{ tuple . .Values.control_plane.node_class | include "get_node_class_grub_command" | nindent 4 }}
   - | {{ include "kernel-inotify-limits" . | nindent 4 }}
-  - | {{ include "update-certificate" (list . .Values.controlplane) | nindent 4 }}
   {{- if .Values.proxies.http_proxy }}
   - export HTTP_PROXY={{ .Values.proxies.http_proxy }}
   - export HTTPS_PROXY={{ .Values.proxies.https_proxy }}

@@ -59,20 +59,6 @@ echo "fs.inotify.max_user_instances = 1024" >> /etc/sysctl.conf
 sysctl --system
 {{- end }}
 
-{{/*
-Update certificate
-*/}}
-{{- define "update-certificate" -}}
-{{- $envAll := index . 0 -}}
-{{- $machine := index . 1 -}}
-{{- $image_detail :=  ternary $machine.capo $envAll.Values.capo (hasKey $machine.capo "os_image_selector") -}}
-{{- if eq $image_detail.os_image_selector.os "ubuntu" }}
-update-ca-certificates
-{{- else }}
-update-ca-trust
-{{- end }}
-{{- end }}
-
 
 {{- define "containerd-config.toml-registry-config" }}
 c=/etc/containerd/config.toml

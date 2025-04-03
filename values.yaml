@@ -372,7 +372,8 @@ control_plane:
   #             NbMi7DefaExqNdnm0A4pxz+H3EwBxZCPw+Ydz+IP\
   #             XPL6yIQySw=="
   additional_commands:
-    pre_bootstrap_commands: [] # set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider)
+    pre_bootstrap_commands:
+    - update-ca-certificates # set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider)
     post_bootstrap_commands: [] # set additional postKubeadmCommands (for cabpk bootstrap_provider) or postRKE2Commands (for cabpr bootstrap_provider)
   additional_files: {} # set of additional file declarations for machines, where contents can be injected from an external file
   capd: {}
