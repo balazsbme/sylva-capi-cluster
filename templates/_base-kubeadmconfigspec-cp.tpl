@@ -48,7 +48,7 @@ files:
 {{- if $additional_files }}
     {{- $kubeadmcpfiles = tuple . $additional_files | include "additional_files" | append $kubeadmcpfiles -}}
 {{- end }}
-{{- $kubeadmcpfiles = tuple . .Values.control_plane | include "additional_ca" | append $kubeadmcpfiles -}}
+{{- $kubeadmcpfiles = include "additional_ca" (list . .Values.control_plane) | append $kubeadmcpfiles -}}
 {{- if $kubeadmcpfiles -}}
   {{- range $kubeadmcpfiles -}}
     {{ . | indent 2 }}

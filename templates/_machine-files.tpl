@@ -559,7 +559,6 @@ Create additional_ca file and append it to additional_files
 */}}
 
 {{- define "additional_ca" -}}
-{{- $envAll := index . 0 -}}
 {{- $machine := index . 1 -}}
 {{- $image_detail := (mergeOverwrite (deepCopy $envAll.Values.capo) (deepCopy $machine.capo )) -}}
 {{- if eq $image_detail.os_image_selector.os "ubuntu" }}

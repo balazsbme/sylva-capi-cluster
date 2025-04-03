@@ -26,7 +26,7 @@ files:
 {{- if $additional_files }}
     {{- $kubeadmctfiles = tuple $envAll $additional_files | include "additional_files" | append $kubeadmctfiles -}}
 {{- end }}
-{{- $kubeadmctfiles = tuple . $envAll | include "additional_ca" | append $kubeadmctfiles -}}
+{{- $kubeadmctfiles = include "additional_ca" (list . $envAll) | append $kubeadmctfiles -}}
 {{- if $kubeadmctfiles }}
     {{- range $kubeadmctfiles -}}
         {{ . | indent 2 }}
