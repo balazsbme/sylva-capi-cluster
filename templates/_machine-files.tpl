@@ -561,7 +561,9 @@ Create additional_ca file and append it to additional_files
 {{- define "additional_ca" -}}
 {{- $envAll := index . 0 -}}
 {{- $machine := index . 1 -}}
-{{- $image_detail :=  ternary $machine.capo $envAll.Values.capo (hasKey $machine.capo "os_image_selector") -}} 
+{{- $provider := $envAll.Values.capi_providers.infra_provider -}}
+{{- if hasKey $envAll.Values "additional_ca" }}
+{{- $image_detail :=  ternary (index $machine $provider) (index $envAll.Values $provider) (hasKey (index $machine $provider) "os_image_selector") -}} 
 {{- if eq $image_detail.os_image_selector.os "ubuntu" }}
 - path: /usr/local/share/ca-certificates/ca.crt
 {{- else  }}
@@ -570,7 +572,10 @@ Create additional_ca file and append it to additional_files
   owner: root:root
   permissions: "0640"
   content: |
-    {{- $envAll.Values.additional_ca | trim | nindent 4 }}
+    {{- $envAll.Values.additional_ca | nindent 4 }}
+{{- else }}
+[]
+{{- end }}
 {{- end }}
 
 {{/*
