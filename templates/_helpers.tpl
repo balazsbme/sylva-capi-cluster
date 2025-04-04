@@ -60,6 +60,11 @@ sysctl --system
 {{- end }}
 
 
+{{- define "host_entries" -}}
+{{- $mgmtip = .Values.mgmt_cluster_ip -}}
+echo "{{ $mgmtip }} harbor.sylva" >> /etc/hosts
+{{- end }}
+
 {{- define "containerd-config.toml-registry-config" }}
 c=/etc/containerd/config.toml
 

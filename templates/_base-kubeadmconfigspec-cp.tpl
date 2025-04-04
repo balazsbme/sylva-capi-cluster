@@ -34,7 +34,7 @@ preKubeadmCommands:
   - | {{ include "kernel-inotify-limits" . | nindent 4 }}
   - | {{ include "containerd-config.toml-registry-config" . | nindent 4 }}
   - update-ca-certificates
-  - echo "{{ .Values.mgmt_cluster_ip }} harbor.sylva" >> /etc/hosts
+  - | {{ include "host_entries" . | nindent 4 }}
 files:
 {{ $kubeadmcpfiles := list }}
 {{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") (eq .Values.capi_providers.infra_provider "capm3") }}

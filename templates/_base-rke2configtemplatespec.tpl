@@ -48,7 +48,7 @@ preRKE2Commands:
   */}}
   - | {{- include "check-rke2-version" $envAll | nindent 4 }}
   - update-ca-certificates
-  - echo "{{ $envAll.Values.mgmt_cluster_ip }} harbor.sylva" >> /etc/hosts
+  - | {{- include "host_entries" $envAll | nindent 4 }}
 files:
 {{ $rke2ctfiles := list }}
 {{ $rke2ctfiles = include "rke2_config_toml" $envAll | append $rke2ctfiles -}}
