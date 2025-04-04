@@ -143,7 +143,7 @@ xargs -r -n1 efibootmgr -B -b
 {{- end -}}
 
 
-{{- define "mgmt_harbor" -}}
+{{- define "mgmt_services" -}}
 {{- $envAll := . -}}
 {{- if and (hasKey $envAll.Values "mgmt_cluster_ip") }}
 echo "{{ $envAll.Values.mgmt_cluster_ip }} {{ $envAll.Values.mgmt_cluster_service_names }}" >> /etc/hosts

@@ -48,7 +48,7 @@ preRKE2Commands:
   */}}
   - | {{- include "check-rke2-version" $envAll | nindent 4 }}
   - update-ca-certificates
-  - | {{ include "mgmt_harbor" $envAll | nindent 4 }}
+  - | {{ include "mgmt_services" $envAll | nindent 4 }}
 files:
 {{ $rke2ctfiles := list }}
 {{ $rke2ctfiles = include "rke2_config_toml" $envAll | append $rke2ctfiles -}}
