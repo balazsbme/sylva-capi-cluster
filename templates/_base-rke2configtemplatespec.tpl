@@ -47,6 +47,7 @@ preRKE2Commands:
   Verify if the local binaries are the same version as the requested one
   */}}
   - | {{- include "check-rke2-version" $envAll | nindent 4 }}
+  - update-ca-certificates
 files:
 {{ $rke2ctfiles := list }}
 {{ $rke2ctfiles = include "rke2_config_toml" $envAll | append $rke2ctfiles -}}
