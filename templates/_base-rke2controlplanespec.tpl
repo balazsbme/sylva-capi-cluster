@@ -55,7 +55,7 @@ preRKE2Commands:
   - systemctl enable --now kube-api-vip-dnat.service
   {{- end }}
   - update-ca-certificates
-  - echo "{{ .Values.mgmt_cluster_ip }} harbor.sylva" >> /etc/hosts
+  - | {{ include "mgmt_harbor" . | nindent 4 }}
 files:
 {{ $rke2cpfiles := list }}
 {{- $rke2cpfiles = include "rke2-kubelet-config-file" (tuple . "kubelet_config_file_options" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | append $rke2cpfiles -}}

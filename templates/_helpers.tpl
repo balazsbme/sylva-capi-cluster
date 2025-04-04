@@ -143,6 +143,13 @@ xargs -r -n1 efibootmgr -B -b
 {{- end -}}
 
 
+{{- define "mgmt_harbor" -}}
+{{- $envAll = . -}}
+{{- if and (hasKey $envAll.Values "mgmt_harbor") (not (empty $envAll.Values.mgmt_cluster_ip)) }}
+echo "{{ $envAll.Values.mgmt_cluster_ip }}" harbor.sylva >> /etc/hosts
+{{- end }}
+{{- end }}
+
 {{/*
 merge-append template: like mergeOverwrite, but append lists instead of overwriting them.
 
