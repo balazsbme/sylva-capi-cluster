@@ -144,7 +144,7 @@ xargs -r -n1 efibootmgr -B -b
 
 
 {{- define "mgmt_harbor" -}}
-{{- $envAll = . -}}
+{{- $envAll := . -}}
 {{- if hasKey $envAll.Values "mgmt_cluster_ip" }}
 echo "{{ $envAll.Values.mgmt_cluster_ip }}" harbor.sylva >> /etc/hosts
 echo "{{ $envAll.Values.mgmt_cluster_ip }} {{ $envAll.Values._internal.mgmt_cluster_service_names }}" >> /etc/hosts
