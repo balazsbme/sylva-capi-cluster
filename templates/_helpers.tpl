@@ -145,8 +145,8 @@ xargs -r -n1 efibootmgr -B -b
 
 {{- define "mgmt_harbor" -}}
 {{- $envAll := . -}}
-{{- if and (hasKey $envAll.Values "mgmt_cluster_ip") (hasKey $envAll.Values "mgmt_harbor_host") }}
-echo "{{ $envAll.Values.mgmt_cluster_ip }} {{ $envAll.Values.mgmt_harbor_host }}" >> /etc/hosts
+{{- if hasKey $envAll.Values "mgmt_cluster_ip" }}
+echo "{{ $envAll.Values.mgmt_cluster_ip }} harbor.sylva" >> /etc/hosts
 {{- end }}
 {{- end }}
 
