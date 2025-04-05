@@ -34,7 +34,8 @@ preRKE2Commands:
 {{- if $md_additional_commands.pre_bootstrap_commands }}
   {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 2 }}
 {{- end }}
-{{- $additional_ca_files := list (include "additional_ca" (list $envAll $machine_deployment_def)) }}
+{{- $additional_ca_files := list }}
+{{- $additional_ca_files := include "additional_ca" (list $envAll $machine_deployment_def ) | append $additional_ca_files }}
 files: {{ concat $base.files $infra.files $additional_ca_files | toYaml | nindent 2 }}
 
   {{- $md_rke2_nodeAnnotations := mergeOverwrite (deepCopy $envAll.Values.rke2.nodeAnnotations) (deepCopy ($machine_rke2_specs.nodeAnnotations | default dict)) $node_class_nodeAnnotations }}
