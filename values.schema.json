@@ -2179,9 +2179,6 @@
     "additional_ca": {
         "type": "string"
     },
-    "mgmt_cluster_service_names": {
-        "type": "string"
-    },
     "additional_commands": {
       "$ref": "#/$defs/bootstrap-additional-commands"
     },

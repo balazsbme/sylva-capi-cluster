@@ -142,14 +142,6 @@ awk '$1=="BootCurrent:" {current=$2}; $1~/^Boot/ && $1!~current && $2=="ironic1"
 xargs -r -n1 efibootmgr -B -b
 {{- end -}}
 
-
-{{- define "mgmt_services" -}}
-{{- $envAll := . -}}
-{{- if and (hasKey $envAll.Values "mgmt_cluster_ip") }}
-echo "{{ $envAll.Values.mgmt_cluster_ip }} {{ $envAll.Values.mgmt_cluster_service_names }}" >> /etc/hosts
-{{- end }}
-{{- end }}
-
 {{/*
 merge-append template: like mergeOverwrite, but append lists instead of overwriting them.
 

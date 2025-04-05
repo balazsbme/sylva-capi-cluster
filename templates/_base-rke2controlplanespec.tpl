@@ -54,8 +54,6 @@ preRKE2Commands:
   {{- if not (eq .Values.capi_providers.infra_provider "capd") }}
   - systemctl enable --now kube-api-vip-dnat.service
   {{- end }}
-  - update-ca-certificates
-  - | {{- include "mgmt_services" . | nindent 4 }}
 files:
 {{ $rke2cpfiles := list }}
 {{- $rke2cpfiles = include "rke2-kubelet-config-file" (tuple . "kubelet_config_file_options" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | append $rke2cpfiles -}}
