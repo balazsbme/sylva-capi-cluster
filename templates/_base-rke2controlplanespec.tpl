@@ -85,7 +85,6 @@ files:
 {{- if .Values.audit_policies }}
     {{- $rke2cpfiles = include "audit_policy_config_file" . | append $rke2cpfiles -}}
 {{- end }}
-{{- $rke2cpfiles = include "additional_ca" (list . .Values.control_plane ) | append $rke2cpfiles -}}
 {{- if $rke2cpfiles -}}
 {{- range $rke2cpfiles }}
 {{ . | indent 2 }} {{/* this line needs to have no leading spaces to ensure correct rendering */}}
