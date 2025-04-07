@@ -330,6 +330,22 @@
         }
       }
     },
+    "logical_volume_definition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sizeGiB",
+        "name"
+      ],
+      "properties": {
+        "sizeGiB": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
     "container-image": {
       "type": "object",
       "additionalProperties": false,
@@ -1117,6 +1133,13 @@
         },
         "additional_volume": {
           "$ref": "#/$defs/additional_volume_definition"
+        },
+        "logical_volumes_resize": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/logical_volume_definition"
+          }
         },
         "capo": {
           "type": "object",
@@ -2268,6 +2291,13 @@
         "additional_volume": {
           "$ref": "#/$defs/additional_volume_definition"
         },
+        "logical_volumes_resize": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/logical_volume_definition"
+          }
+        },
         "capo": {
           "type": "object",
           "additionalProperties": false,
@@ -2532,6 +2562,13 @@
     },
     "additional_volume": {
       "$ref": "#/$defs/additional_volume_definition"
+    },
+    "logical_volumes_resize": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/logical_volume_definition"
+      }
     },
     "prevent_deletion": {
       "type": "boolean"
