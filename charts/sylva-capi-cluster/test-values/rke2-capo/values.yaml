@@ -81,6 +81,11 @@ machine_deployments:
     additional_volume:
       sizeGiB: 3
       type: mdd specific
+    logical_volumes_resize:
+    -  name: lv_var
+       sizeGiB: 150
+    -  name: lv_home
+       sizeGiB: 150
   md1:
     replicas: 1
     machine_deployment_spec:
