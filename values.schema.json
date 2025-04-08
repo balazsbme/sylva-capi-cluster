@@ -523,7 +523,7 @@
         },
         "image_provisioning_host": {
           "type": "string",
-          "format": "hostname"
+          "format": "ipv4"
         },
         "os_image_selector": {
           "type": "object"
@@ -578,7 +578,7 @@
         },
         "image_provisioning_host": {
           "type": "string",
-          "format": "hostname"
+          "format": "ipv4"
         },
         "os_image_selector": {
           "type": "object"
@@ -1717,7 +1717,7 @@
         },
         "image_provisioning_host": {
           "type": "string",
-          "format": "hostname"
+          "format": "ipv4"
         },
         "os_image_selector": {
           "type": "object"
