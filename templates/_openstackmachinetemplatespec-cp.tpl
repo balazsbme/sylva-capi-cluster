@@ -63,7 +63,7 @@ ports:
 {{- end }}
 {{ if (or .Values.capo.rootVolume .Values.control_plane.capo.rootVolume) }}
 rootVolume:
-  sizeGiB: {{ (mergeOverwrite (deepCopy .Values.capo.rootVolume) (.Values.control_plane.capo.rootVolume | default dict)).diskSize | int }}
-  type: {{ (mergeOverwrite (deepCopy .Values.capo.rootVolume) (.Values.control_plane.capo.rootVolume | default dict)).volumeType }}
+  sizeGiB: {{ (mergeOverwrite (deepCopy (.Values.capo.rootVolume | default dict)) (.Values.control_plane.capo.rootVolume | default dict)).diskSize | int }}
+  type: {{ (mergeOverwrite (deepCopy (.Values.capo.rootVolume | default dict)) (.Values.control_plane.capo.rootVolume | default dict)).volumeType }}
 {{ end }}
 {{ end }}

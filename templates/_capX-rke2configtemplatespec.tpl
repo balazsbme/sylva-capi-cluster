@@ -8,6 +8,8 @@ files: []
 {{- end }}
 
 {{- define "capo-RKE2ConfigTemplateSpec" }}
+{{- $envAll := index . 0 -}}
+{{- $this_machine := index . 1 -}}
 agentConfig:
   kubelet:
     extraArgs:
@@ -17,7 +19,12 @@ agentConfig:
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
   - 'echo "node-ip: {{`"{{ ds.ec2_metadata.local_ipv4  }}"`}}" >> /etc/rancher/rke2/config.yaml'
+{{ if $this_machine.lv_resize }}
+files:
+{{ include "sylva-growparts-resize" $this_machine }}
+{{ else }}
 files: []
+{{- end }}
 {{- end }}
 
 {{- define "capv-RKE2ConfigTemplateSpec" }}
@@ -33,19 +40,20 @@ files: []
 {{- end }}
 
 {{- define "capm3-RKE2ConfigTemplateSpec" }}
+{{- $envAll := index . 0 -}}
 agentConfig:
   kubelet:
     extraArgs:
       provider-id: "metal3://{{`{{ ds.meta_data.providerid }}`}}"
   nodeName: {{`"{{ ds.meta_data.local_hostname }}"`}}
-  {{- if .Values.enable_longhorn }}
+  {{- if $envAll.Values.enable_longhorn }}
   nodeLabels:
     node.longhorn.io/create-default-disk: "config"
   {{- end }}
 preRKE2Commands:
   - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
-  - | {{ tuple "false" .Values.capm3.dns_servers | include "shell-opensuse-dns" | nindent 4 }}
-  {{- if .Values.enable_longhorn }}
+  - | {{ tuple "false" $envAll.Values.capm3.dns_servers | include "shell-opensuse-dns" | nindent 4 }}
+  {{- if $envAll.Values.enable_longhorn }}
   - | {{ include "shell-longhorn-mounts" . | nindent 4 }}
   {{- end }}
 files: []

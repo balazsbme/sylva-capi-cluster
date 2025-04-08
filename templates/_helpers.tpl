@@ -79,6 +79,24 @@ systemctl daemon-reload
 systemctl restart containerd.service
 {{ end -}}
 
+{{/* 
+  This is capo specific applied logic
+  Checks if additionalVolumeSize is enough when trying to resize logical volumes (ephemoral storage application)
+  Could be enhanced if we define fixed initial rootVolume size (then we would always have fixed logical volume sizes)
+*/}}
+{{- define "lv_resize_enough_storage" }}
+  {{- $neededSize := 0 }}
+    {{- range $lv_key, $lv_value := .lv_resize }}
+      {{- if $lv_value.size }}
+        {{- $neededSize = add $neededSize $lv_value.size | int }}
+      {{- end }}
+    {{- end }}
+  {{- if gt $neededSize ($.additionalVolumeSize  | int) }}
+    {{- fail (printf "CAPO: Total size of logical volumes (%d) exceeds additionalVolumeSize (%d)" $neededSize ($.additionalVolumeSize | int)) }}
+  {{- end }}
+  {{- printf ("true") }}
+{{- end }}
+
 {{/*
 Get Metal3MachineTemplate.spec and return it after replacing the URL host part with an empty string.
 For determining Metal3MachineTemplate.metadata.name we need to compute the hash of Metal3MachineTemplate.spec content

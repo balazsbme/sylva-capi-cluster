@@ -11,6 +11,8 @@ files: []
 {{- end }}
 
 {{- define "capo-KubeadmConfigTemplateSpec" }}
+{{- $envAll := index . 0 -}}
+{{- $this_machine := index . 1 -}}
 joinConfiguration:
   nodeRegistration:
     kubeletExtraArgs:
@@ -18,7 +20,12 @@ joinConfiguration:
     name: {{`'{{ ds.meta_data.name }}'`}}
 ntp: {}
 preKubeadmCommands: []
+{{ if $this_machine.lv_resize }}
+files:
+{{ include "sylva-growparts-resize" $this_machine }}
+{{ else }}
 files: []
+{{- end }}
 {{- end }}
 
 {{- define "capv-KubeadmConfigTemplateSpec" }}
@@ -40,6 +47,7 @@ files: []
 {{- end }}
 
 {{- define "capm3-KubeadmConfigTemplateSpec" }}
+{{- $envAll := index . 0 -}}
 joinConfiguration:
   nodeRegistration:
     kubeletExtraArgs:
@@ -48,8 +56,8 @@ joinConfiguration:
 ntp: {}
 preKubeadmCommands:
   - hostname {{`"{{ ds.meta_data.local_hostname }}"`}}
-  - | {{ tuple "false" .Values.capm3.dns_servers | include "shell-opensuse-dns" | nindent 4 }}
-  {{- if .Values.enable_longhorn }}
+  - | {{ tuple "false" $envAll.Values.capm3.dns_servers | include "shell-opensuse-dns" | nindent 4 }}
+  {{- if $envAll.Values.enable_longhorn }}
   - | {{ include "shell-longhorn-mounts" . | nindent 4 }}
   {{- end }}
 files: []

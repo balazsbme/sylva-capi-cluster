@@ -9,9 +9,15 @@
   {{- $machine_node_class := $machine_deployment_def.node_class -}}
   {{- $machine_infra_provider := $machine_deployment_def.infra_provider -}}
 
+  {{/*********** Initialize ephemoral storage resizing variable and checks if additional disk has enough storage */}}
+  {{- $this_machine := deepCopy $machine_deployment_def -}}
+  {{- $this_machine := merge $this_machine (mergeOverwrite (deepCopy ($envAll.Values.capo.rootVolume | default dict)) ($machine_deployment_def.capo.rootVolume| default dict)) }}
+  {{- if eq (include "lv_resize_enough_storage" $this_machine) "true" }}
+  {{- end }}
+
   {{/*********** Initialize the components of the RKE2ConfigTemplate.spec.template.spec fields */}}
   {{- $base := tuple $envAll $machine_deployment_def| include "base-RKE2ConfigTemplateSpec" | fromYaml }}
-  {{- $infra := include (printf "%s-RKE2ConfigTemplateSpec" $machine_infra_provider) $envAll | fromYaml }}
+  {{- $infra := tuple $envAll $this_machine | include (printf "%s-RKE2ConfigTemplateSpec" $machine_infra_provider) | fromYaml }}
 
   {{/*********** Initialize agentConfig fields that are dict in value but should be list */}}
 
@@ -42,6 +48,13 @@ postRKE2Commands:
   {{ $base_merged_infra.postRKE2Commands | toYaml | nindent 2 }}
 {{- if $md_additional_commands.post_bootstrap_commands }}
   {{ $md_additional_commands.post_bootstrap_commands | toYaml | nindent 2 }}
+{{- end }}
+{{- if $this_machine.lv_resize }}
+  - sudo fdisk -l
+  - sudo pvcreate /dev/vdb
+  - sudo /sbin/vgextend /dev/vg /dev/vdb
+  - sudo sh /usr/bin/sylva-growparts-resize
+  - sudo fdisk -l
 {{- end }}
 {{/* workaround for the fact that CABPR v0.2.0 RKE2ConfigTemplate.spec.template.spec.agentConfig.nodeAnnotations does not result in node annotations; see https://gitlab.com/sylva-projects/sylva-core/-/issues/417#note_1668330146 */}}
 {{- if $md_rke2_nodeAnnotations -}}
