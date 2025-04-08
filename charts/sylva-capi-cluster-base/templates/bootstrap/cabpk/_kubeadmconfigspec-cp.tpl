@@ -63,6 +63,13 @@ spec:
     {{- if $envAll.Values.proxies.http_proxy }}
         {{-  $kubeadmcpfiles = include "containerd_proxy_conf" $envAll | append $kubeadmcpfiles -}}
     {{- end }}
+    {{- $hasVol := or $controlplane_def.additional_volume $envAll.Values.additional_volume }}
+    {{- $hasResize := or $controlplane_def.logical_volumes_resize $envAll.Values.logical_volumes_resize }}
+    {{- if (and $hasVol $hasResize) }}
+        {{- $kubeadmcpfiles = include "sylva-growparts-resize" $hasResize | append $kubeadmcpfiles -}}
+    {{- else if $hasResize }}
+        {{- fail "logical_volumes_resize has been defined without additional volume for control plane" }}
+    {{- end }}
     {{- $additional_files := mergeOverwrite (deepCopy $envAll.Values.additional_files) (deepCopy $envAll.Values.control_plane.additional_files) }}
     {{- if $additional_files }}
         {{- $kubeadmcpfiles = tuple . $additional_files | include "additional_files" | append $kubeadmcpfiles -}}
@@ -83,6 +90,10 @@ spec:
     {{- if $controlplane_def.additional_commands.post_bootstrap_commands }}
     additional_postKubeadmCommands:
       {{- $controlplane_def.additional_commands.post_bootstrap_commands | toYaml | nindent 6 }}
+    {{- end }}
+    {{- if (and $hasVol $hasResize) }}
+      - sudo sh /usr/bin/sylva-growparts-resize
+      - sudo fdisk -l
     {{- end }}
     users: {{ mergeOverwrite (deepCopy $envAll.Values.kubeadm) (deepCopy $controlplane_def.kubeadm) | dig "users" list | toYaml | nindent 6 }}
   {{ include "control-plane-rollout-strategy" $envAll | nindent 2 }}

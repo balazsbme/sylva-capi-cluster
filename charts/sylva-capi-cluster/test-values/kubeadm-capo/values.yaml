@@ -43,6 +43,12 @@ additional_volume:
   sizeGiB: 1
   type: test
 
+logical_volumes_resize:
+  - name: lv_var
+    sizeGiB: 15000
+  - name: lv_home
+    sizeGiB: 15000
+
 control_plane:
   capo:
     security_group_names:
@@ -56,6 +62,12 @@ control_plane:
       vnicType: direct
   additional_volume:
     sizeGiB: 2
+  logical_volumes_resize:
+  - name: lv_var
+    sizeGiB: 1500
+  - name: lv_home
+    sizeGiB: 1500
+
 
 # kubernetes version to be used
 k8s_version: v1.27.10 # add "+rke2r1" for cabpr (RKE2) clusters
@@ -73,6 +85,12 @@ machine_deployment_default:
     server_group_id: 7fb8d72f-f25c-4ada-ab49-9a4fba4b6d91
   additional_volume:
     sizeGiB: 2
+  logical_volumes_resize:
+  - name: lv_var
+    sizeGiB: 150
+  - name: lv_home
+    sizeGiB: 150
+
 
 machine_deployments:
   md0:
@@ -97,6 +115,11 @@ machine_deployments:
     additional_volume:
       sizeGiB: 3
       type: specific type
+    logical_volumes_resize:
+      - name: lv_var
+        sizeGiB: 1
+      - name: lv_home
+        sizeGiB: 15
   md1:
     replicas: 1
     capo:
