@@ -1,0 +1,260 @@
+name: management-cluster
+
+k8s_version: v1.32.1
+
+cluster_virtual_ip: 192.168.130.30
+cluster_api_cert_extra_SANs:
+- k8s.local
+cluster_pods_cidrs:
+- 100.72.0.0/16
+cluster_services_cidrs:
+- 100.73.0.0/16
+
+ck8s:
+  users:
+    - name: node-admin
+      passwd: '$1$pdWEicWs$9ZWQf5.CWyXccmP8Chuu01'
+      groups: users
+      sudo: ALL=(ALL) NOPASSWD:ALL
+      shell: /bin/bash
+      lock_passwd: false
+      ssh-authorized-keys:
+        - ssh-rsa AA....
+
+cni:
+  calico:
+    helm_values:
+      tolerations:
+      - effect: NoExecute
+        key: node.kubernetes.io/not-ready
+        operator: Exists
+      - effect: NoSchedule
+        key: node.kubernetes.io/not-ready
+        operator: Exists
+      - effect: NoSchedule
+        key: node.cloudprovider.kubernetes.io/uninitialized
+        operator: Exists
+      global:
+        clusterCIDR: 100.72.0.0/16
+        clusterCIDRv4: 100.72.0.0/16
+        clusterDNS: 100.72.0.10
+        clusterDomain: sylva
+        serviceCIDR: 100.73.0.0/16
+      installation:
+        calicoNetwork:
+          bgp: Enabled
+          mtu: 1400
+          nodeAddressAutodetectionV4:
+            kubernetes: NodeInternalIP
+        registry: UseDefault
+      felixConfiguration:
+        wireguardEnabled: true
+
+metallb:
+  l2_lbs: # add your metallb-l2 config if required
+    address_pools:
+      - name: my-custom-pool
+        addresses:
+          - 10.122.22.151/32
+          - 10.10.10.10-10.10.10.120
+    l2_options:
+      advertisements:
+        - node_selectors:
+            - kubernetes.io/hostname: hostB #  to limit the set of nodes for a given advertisement, the node selector must be set
+          interface: eth1  # interfaces selector can also be used together with node_selectors
+          advertised_pools:
+            - my-custom-pool # additional IP pools to be advertised to this peer
+  
+  bgp_lbs: # add your metallb-l3 config if required
+    l3_options:
+      bgp_peers:
+        - name: peerName
+          local_asn: 64511  # example only, must be updated
+          peer_asn: 64510  # example only, must be updated
+          peer_address: 10.122.22.129
+          password: bgp-peer-password
+          advertised_pools:
+            - lbpool  # default IP pool used for kube-api and ingress exposure
+            - my-custom-pool  # additional IP pools to be advertised to this peer
+    address_pools:
+      - name: my-custom-pool
+        addresses:
+          - 10.122.22.151/32
+          - 10.10.10.10-10.10.10.120
+
+capm3_os_image_server_images:
+  747d497a07c7e52b5f12212f392da753e75a45bea2e7814507dacb9f5db3ff4f:
+    available: true
+
+os_images:
+  ubuntu-noble-plain-ck8s-1-32-1:
+    archive-size: "1934658667"
+    compression: gz
+    filename: ubuntu-noble-plain-ck8s-1-32-1.raw
+    flavor: plain
+    hardened: "false"
+    image-format: raw
+    k8s-flavor: ck8s
+    k8s-version: 1.32.1
+    md5: 136faa9a2705fe093c0ecf6d9e3e7eef
+    os: ubuntu
+    os-release: noble
+    sha256: 747d497a07c7e52b5f12212f392da753e75a45bea2e7814507dacb9f5db3ff4f
+    uri: oci://registry.gitlab.com/sylva-projects/sylva-elements/diskimage-builder/ubuntu-noble-plain-ck8s-1.32.1:0.1.6
+
+capi_providers:
+  bootstrap_provider: cabpck
+  infra_provider: capm3
+
+control_plane_replicas: 1
+enable_longhorn: true
+
+capm3:
+  dns_servers:
+  - 192.168.130.1
+  image_provisioning_host: 2.2.2.2
+  os_image_selector:
+    os: ubuntu
+    hardened: false
+  nodeReuse: false
+  label_sync_prefixes: node-label,sylva.org
+  networks:
+    primary:
+      subnet: 192.168.130.0/24
+      start: 192.168.130.100
+      end: 192.168.130.120
+      gateway: 192.168.130.1
+      interface: ens3
+    secondary:
+      subnet: 192.168.133.0/24
+      start: 192.168.133.100
+      end: 192.168.133.120
+      interface: ens4
+
+control_plane:
+  capm3:
+    hostSelector:
+      matchLabels:
+        cluster-role: control-plane
+    networks:
+      primary:
+        interface: ens3
+      secondary:
+        interface: ens4
+  network_interfaces:
+    bond0:
+      type: bond
+      interfaces:
+        - nic1
+        - nic2
+      vlans:
+        - id: 13
+    nic1:
+      type: phy
+      vlans:
+        - id: 13
+    nic2:
+      type: phy
+
+machine_deployment_default:
+  network_interfaces:
+    nic3:
+      type: phy
+
+machine_deployments:
+  md0:
+    capm3:
+      image_key: ubuntu-noble-plain-ck8s-1-32-1
+      os_image_selector:
+        os: ubuntu
+        hardened: false
+      failure_domain: region0
+      hostSelector:
+        matchLabels:
+          cluster-role: worker
+    infra_provider: capm3
+    metadata:
+      labels:
+        node-role.kubernetes.io/worker: ""
+    network_interfaces:
+      bond0:
+        type: bond
+        interfaces:
+          - nic1
+          - nic2
+        vlans:
+          - id: 13
+      nic1:
+        type: phy
+        vlans:
+        - id: 13
+      nic2:
+        type: phy
+    replicas: 1
+
+baremetal_hosts:
+  server1:
+    bmh_metadata:
+      labels:
+        cluster-role: control-plane
+    bmh_spec:
+      bmc:
+        address: redfish-virtualmedia://192.168.133.1:5000/redfish/v1/Systems/1
+        disableCertificateVerification: true
+      bootMACAddress: "52:54:00:01:00:01"
+      bootMode: legacy
+      description: Mgmt Ctrl Plane
+      externallyProvisioned: false
+      online: true
+      rootDeviceHints:
+        deviceName: /dev/vda
+    credentials:
+      password: SylvaPass
+      username: root
+    interface_mappings:
+      nic1:
+        mac_address: 52:54:00:01:00:01
+      nic2:
+        mac_address: 52:54:00:01:00:02
+    ip_preallocations:
+      primary: 192.168.130.105
+      provisioning: 192.168.133.105
+  server2:
+    longhorn_disk_config:
+      - path: "/var/longhorn/disks/sde"
+        storageReserved: 0
+        allowScheduling: true
+        tags:
+          - hdd
+          - slow
+      - path: "/var/longhorn/disks/disk_by-path_pci-0000:18:00.0-scsi-0:3:111:0"
+        storageReserved: 0
+        allowScheduling: true
+        tags:
+          - ssd
+          - fast
+    bmh_metadata:
+      labels:
+        cluster-role: worker
+    bmh_spec:
+      bmc:
+        address: redfish-virtualmedia://192.168.133.2:5000/redfish/v1/Systems/1
+        disableCertificateVerification: true
+      bootMACAddress: "52:54:00:01:00:02"
+      bootMode: legacy
+      description: Mgmt worker
+      externallyProvisioned: false
+      online: true
+      rootDeviceHints:
+        deviceName: /dev/vda
+    credentials:
+      password: SylvaPass
+      username: root
+    interface_mappings:
+      nic1:
+        inspection_name: ens3
+      nic2:
+        inspection_name: ens4
+    ip_preallocations:
+      primary: 192.168.130.106
+      provisioning: 192.168.133.106

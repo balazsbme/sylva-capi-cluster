@@ -1,0 +1,67 @@
+{{- define "CK8sConfigTemplate-resource-overlay" }}
+  {{- $envAll := index . 0 -}}
+  {{- $machine_deployment_def := index . 1 -}}
+
+  {{- $machine_kubelet_extra_args := $machine_deployment_def.kubelet_extra_args -}}
+  {{- $machine_ck8s := $machine_deployment_def.ck8s -}}
+  {{- $machine_additional_files := $machine_deployment_def.additional_files -}}
+  {{- $machine_infra_provider := $machine_deployment_def.infra_provider -}}
+
+  {{- $node_class_additional_commands := deepCopy (tuple $envAll "additional_commands" $machine_deployment_def.node_class | include "get_node_class_argument" | fromYaml) }}
+  {{- $node_class_nodeAnnotations := deepCopy (tuple $envAll "nodeAnnotations" $machine_deployment_def.node_class | include "get_node_class_argument" | fromYaml) }}
+
+  {{- $md_additional_commands := deepCopy ($envAll.Values.additional_commands | default dict) -}}
+  {{- tuple $md_additional_commands $machine_deployment_def.additional_commands $node_class_additional_commands| include "merge-append" }}
+
+  {{- $kubeletArgs := list -}}
+  {{- $kubeletArgs = mergeOverwrite (deepCopy $machine_kubelet_extra_args) }}
+  {{- if $envAll.Values.kubelet_extra_args -}}
+    {{- $kubeletArgs = mergeOverwrite $kubeletArgs (deepCopy ($envAll.Values.kubelet_extra_args | default dict )) -}}
+  {{- end -}}
+
+spec:
+  template:
+    spec:
+      localPath: /capi/snap-binaries
+      airGapped: {{ $envAll.Values.air_gapped }}
+      additionalUserData:
+        users: | {{ mergeOverwrite (deepCopy ($envAll.Values.ck8s | default dict)) $machine_ck8s | dig "users" list | toYaml | nindent 10 }}
+      initConfig:
+        enableDefaultNetwork: false
+        enableDefaultLocalStorage: false
+        enableDefaultMetricsServer: false
+        enableDefaultLoadBalancer: false
+        enableDefaultIngress: false
+        enableDefaultGateway: false
+        enableDefaultDNS: true
+      extraKubeletArgs:
+        {{- if (ne (len $kubeletArgs) 0) }}
+          {{- range $key, $value := $kubeletArgs }}
+            {{- if (ne $key "eviction-hard") }}
+              {{- $keyVal := printf "--%s: '%s'" ($key | toString) ($value | toString) }}
+              {{- $keyVal | nindent 8 }}
+            {{- end }}
+          {{- end }}
+        {{- end }}
+      preRunCommands:
+      - | {{ tuple $envAll $machine_deployment_def.node_class | include "get_node_class_grub_command" | nindent 8 }}
+      - | {{ include "kernel-inotify-limits" $envAll | nindent 8 }}
+      {{- if $envAll.Values.enable_longhorn }}
+      - | {{ include "shell-longhorn-mounts" . | nindent 8 }}
+      {{- end }}
+      {{- if $md_additional_commands.pre_bootstrap_commands }}
+        {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 6 }}
+      {{- end }}
+
+      postRunCommands:
+      {{- if $envAll.Values.enable_longhorn }}
+        {{- $kubectl_command := "/snap/k8s/current/bin/kubectl --kubeconfig /etc/kubernetes/kubelet.conf" }}
+      - | {{ tuple $machine_deployment_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 8 }}
+      {{- end }}
+      {{- if $md_additional_commands.post_bootstrap_commands }}
+        {{ $md_additional_commands.post_bootstrap_commands | toYaml | nindent 6 }}
+      {{- end }}
+
+      nodeName: {{`"{{ ds.meta_data.local_hostname }}"`}}
+
+{{- end }}
