@@ -64,10 +64,15 @@ spec:
     {{- end }}
     {{- $hasVol := or $controlplane_def.additional_volume $envAll.Values.additional_volume }}
     {{- $hasResize := or $controlplane_def.logical_volumes_resize $envAll.Values.logical_volumes_resize }}
-    {{- if (and $hasVol $hasResize) }}
-        {{- $kubeadmcpfiles = include "sylva-growparts-resize" $hasResize | append $kubeadmcpfiles -}}
-    {{- else if $hasResize }}
-        {{- fail "logical_volumes_resize has been defined without additional volume for control plane" }}
+    {{- if or $hasVol $hasResize }}
+        {{- if ne $controlplane_def.infra_provider "capo" }}
+            {{- fail "Error: additional_volume and/or logical_volumes_resize only work with infra_provider='capo'" }}
+        {{- end }}
+        {{- if (and $hasVol $hasResize) }}
+            {{- $kubeadmcpfiles = include "sylva-growparts-resize" $hasResize | append $kubeadmcpfiles -}}
+        {{- else if $hasResize }}
+            {{- fail "logical_volumes_resize has been defined without additional volume for control plane" }}
+        {{- end }}
     {{- end }}
     {{- $additional_files := mergeOverwrite (deepCopy $envAll.Values.additional_files) (deepCopy $envAll.Values.control_plane.additional_files) }}
     {{- if $additional_files }}

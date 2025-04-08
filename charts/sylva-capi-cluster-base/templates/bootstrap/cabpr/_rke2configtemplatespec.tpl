@@ -60,10 +60,15 @@ spec:
       {{- $rke2ctfiles = include "rke2-kubelet-config-file" (tuple $envAll "kubelet_config_file_options" $machine_deployment_def.node_class | include "get_node_class_argument" | fromYaml) | append $rke2ctfiles -}}
       {{- $hasVol := or $machine_deployment_def.additional_volume $envAll.Values.additional_volume }}
       {{- $hasResize := or $machine_deployment_def.logical_volumes_resize $envAll.Values.logical_volumes_resize }}
-      {{- if (and $hasVol $hasResize) }}
-          {{- $rke2ctfiles = include "sylva-growparts-resize" $hasResize | append $rke2ctfiles -}}
-      {{- else if $hasResize }}
-          {{- fail (printf "logical_volumes_resize has been defined without additional volume for %s" (index $machine_deployment_def.labels "sylva/md-name")) }}
+      {{- if or $hasVol $hasResize }}
+          {{- if ne $machine_deployment_def.infra_provider "capo" }}
+              {{- fail "Error: additional_volume and/or logical_volumes_resize only work with infra_provider='capo'" }}
+          {{- end }}
+          {{- if (and $hasVol $hasResize) }}
+              {{- $rke2ctfiles = include "sylva-growparts-resize" $hasResize | append $rke2ctfiles -}}
+          {{- else if $hasResize }}
+              {{- fail (printf "logical_volumes_resize has been defined without additional volume for %s" (index $machine_deployment_def.labels "sylva/md-name")) }}
+          {{- end }}
       {{- end }}
 
       {{- $additional_files := mergeOverwrite (deepCopy $envAll.Values.additional_files) $machine_deployment_def.additional_files }}
