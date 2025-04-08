@@ -1865,6 +1865,9 @@ properties:
   unset_cabpr_upgrade_cluster_paused:  # -------------------------------
     type: boolean
 
+  generateUnitTestData:  # -------------------------------
+    type: boolean
+
 allOf:
 
   ########## things we can enforce when infra_provider is capo ########

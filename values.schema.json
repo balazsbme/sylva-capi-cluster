@@ -2611,6 +2611,9 @@
     },
     "unset_cabpr_upgrade_cluster_paused": {
       "type": "boolean"
+    },
+    "generateUnitTestData": {
+      "type": "boolean"
     }
   },
   "allOf": [
