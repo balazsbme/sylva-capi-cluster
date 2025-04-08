@@ -38,10 +38,15 @@ spec:
       {{- end }}
       {{- $hasVol := or $machine_deployment_def.additional_volume $envAll.Values.additional_volume }}
       {{- $hasResize := or $machine_deployment_def.logical_volumes_resize $envAll.Values.logical_volumes_resize }}
-      {{- if (and $hasVol $hasResize) }}
-          {{- $kubeadmctfiles = include "sylva-growparts-resize" $hasResize | append $kubeadmctfiles -}}
-      {{- else if $hasResize }}
-          {{- fail (printf "logical_volumes_resize has been defined without additional volume for %s" (index $machine_deployment_def.labels "sylva/md-name")) }}
+      {{- if or $hasVol $hasResize }}
+          {{- if ne $machine_deployment_def.infra_provider "capo" }}
+              {{- fail "Error: additional_volume and/or logical_volumes_resize only work with infra_provider='capo'" }}
+          {{- end }}
+          {{- if (and $hasVol $hasResize) }}
+              {{- $kubeadmctfiles = include "sylva-growparts-resize" $hasResize | append $kubeadmctfiles -}}
+          {{- else if $hasResize }}
+              {{- fail (printf "logical_volumes_resize has been defined without additional volume for %s" (index $machine_deployment_def.labels "sylva/md-name")) }}
+          {{- end }}
       {{- end }}
       {{- $additional_files := mergeOverwrite (deepCopy $envAll.Values.additional_files) $machine_additional_files }}
       {{- if $additional_files }}
