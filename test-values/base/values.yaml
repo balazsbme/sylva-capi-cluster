@@ -5,7 +5,3 @@ capi_providers:
   bootstrap_provider: cabpk
 
 cluster_virtual_ip: 1.2.3.4
-
-console:
-  redirectConsole: false
-  console_tty: ttyS0
