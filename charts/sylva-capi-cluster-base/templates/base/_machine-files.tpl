@@ -89,8 +89,10 @@ Create the sylva-growparts-resize file
 {{- $logical_volumes_resize := . -}}
 - path: "/usr/bin/sylva-growparts-resize"
   owner: root:root
-  permissions: "0644"
+  permissions: "0755"
   content: |
+    #!/bin/bash
+    
     growpart $(pvs --reportformat json | jq -rc '.report[].pv[] | select(.vg_name | contains(\"vg\")) | .pv_name' | sed 's/\\([0-9]\\+\\)$/ \\1/')
     pvresize $(pvs --reportformat json | jq -rc '.report[].pv[] | select(.vg_name | contains(\"vg\")) | .pv_name')
     {{- range $_, $logical_volume := $logical_volumes_resize }}
@@ -99,4 +101,7 @@ Create the sylva-growparts-resize file
     {{- range $_, $logical_volume := $logical_volumes_resize }}
     resize2fs /dev/vg/{{ $logical_volume.name }}
     {{- end }}
+    sudo fdisk -l
+    sudo pvcreate /dev/vdb
+    sudo /sbin/vgextend /dev/vg /dev/vdb
 {{- end }}
