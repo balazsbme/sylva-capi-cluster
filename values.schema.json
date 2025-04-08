@@ -2594,6 +2594,27 @@
         }
       }
     },
+    "capm3_os_image_server_images": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "patternProperties": {
+        ".*": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "image_key": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
+            }
+          }
+        }
+      }
+    },
     "default_node_class": {
       "type": "string"
     },

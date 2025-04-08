@@ -136,6 +136,11 @@ os_images:
       -----END PUBLIC KEY-----
     uri: oci://172.20.136.39/proxy_cache_registry.gitlab.com/sylva-projects/sylva-elements/diskimage-builder/opensuse-15-6-hardened-rke2-1-30-7:0.3.9
 
+capm3_os_image_server_images:
+  747d497a07c7e52b5f12212f392da753e75a45bea2e7814507dacb9f5db3ff4f:
+    available: true
+  e74888e4c909a2e273a1ce7221ae1b7d6d42529c69f33f2c1fe7e788f0470b35:
+    available: true
 
 capi_providers:
   bootstrap_provider: cabpr

@@ -84,6 +84,10 @@ os_images:
     size: "6190202880"
     uri: oci://registry.gitlab.com/sylva-projects/sylva-elements/diskimage-builder/ubuntu-jammy-plain-rke2-1.26.9:0.1.6
 
+capm3_os_image_server_images:
+  747d497a07c7e52b5f12212f392da753e75a45bea2e7814507dacb9f5db3ff4f:
+    available: true
+
 capi_providers:
   bootstrap_provider: cabpr
   infra_provider: capm3
