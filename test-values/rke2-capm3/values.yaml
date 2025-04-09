@@ -142,7 +142,6 @@ capi_providers:
   infra_provider: capm3
 
 control_plane_replicas: 1
-enable_longhorn: true
 
 capm3:
   dns_servers:
@@ -215,68 +214,6 @@ control_plane:
           - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC7cJ3mClKB18E2LwtxrBwLC0myd6ZKW2vP2GtcWvJ4VveKwEIx9OfNxkPgj1qbi8UgPGD7C0fzcJX3yGdp/8G8KQP8ayJAOFYoJHxtbKobPCktILy5tRvAE5ApbSaM3KiX+O5Z4o6gMYSBm6tn0QtcDrh4RsvDHrnwewKdU61Hveiq/BoP29VCNgLGbXNISqxRtWxYC5OLDIJBxAHOklROlR8bk3+FyaenwkwCF7j9xwhoZr5vjm+uTs4tsNiQYWtCAV/i8NuC0yHhvtXuDu7PKRLNy1Jdr5L/n7REQIxS8p6jquYdiT7469bN1VOha6/RTMqbDEdicIRWDGn+jBoaqo+qXKxESw9o+lnOGx+QjvZ5OlcML0ivxjC1IwXhyg6b59LOmVv6m3K5sc+MCt0Oa/8DPZ/dKgXawIISOSgvkvGd1EdOpP5+4RRixHy9wJDPyQzxWP/ADXxSI8Wd5soW4267wnmQ9NYgUozSm+iFlSeV+8ihFQHFLFAKN86hWVE=
           sudo: ALL=(ALL) NOPASSWD:ALL
 
-machine_deployment_default:
-  capm3:
-    networks:
-      primary:
-        interface: ens5
-        routes:
-          - network: 100.10.10.0
-            prefix: 24
-            gateway: 192.168.130.10
-  network_interfaces:
-    ens5:
-      type: phy
-      mtu: 7000
-
-machine_deployments:
-  md0:
-    capm3:
-      image_key: ubuntu-jammy-plain-rke2-1-26-9
-      os_image_selector:
-        os: ubuntu
-        hardened: false
-      failure_domain: region0
-      hostSelector:
-        matchLabels:
-          cluster-role: worker
-      networks:
-        primary:
-          interface: ens3.13
-    infra_provider: capm3
-    metadata:
-      labels:
-        node-role.kubernetes.io/worker: ""
-    network_interfaces:
-      bond0:
-        type: bond
-        interfaces:
-          - nic1
-          - nic2
-        vlans:
-          - id: 13
-        mtu: 9000
-      nic1:
-        type: phy
-        vlans:
-        - id: 13
-      nic2:
-        type: phy
-    replicas: 1
-    rke2:
-      additionalUserData:
-        config:
-          users:
-          - groups: users
-            lock_passwd: false
-            name: ubuntu
-            passwd: $6$gwLxr/rEczCWRnTM$S/6h7fR.Mqu3DeTqiRAtk/eHHCauTykzkHnuuwNxJhpTAYfnXtiO9QNXUR4.KsVaEdhdJzeBRIZViAHFv91.v1
-            shell: /bin/bash
-            ssh_authorized_keys:
-            - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC7cJ3mClKB18E2LwtxrBwLC0myd6ZKW2vP2GtcWvJ4VveKwEIx9OfNxkPgj1qbi8UgPGD7C0fzcJX3yGdp/8G8KQP8ayJAOFYoJHxtbKobPCktILy5tRvAE5ApbSaM3KiX+O5Z4o6gMYSBm6tn0QtcDrh4RsvDHrnwewKdU61Hveiq/BoP29VCNgLGbXNISqxRtWxYC5OLDIJBxAHOklROlR8bk3+FyaenwkwCF7j9xwhoZr5vjm+uTs4tsNiQYWtCAV/i8NuC0yHhvtXuDu7PKRLNy1Jdr5L/n7REQIxS8p6jquYdiT7469bN1VOha6/RTMqbDEdicIRWDGn+jBoaqo+qXKxESw9o+lnOGx+QjvZ5OlcML0ivxjC1IwXhyg6b59LOmVv6m3K5sc+MCt0Oa/8DPZ/dKgXawIISOSgvkvGd1EdOpP5+4RRixHy9wJDPyQzxWP/ADXxSI8Wd5soW4267wnmQ9NYgUozSm+iFlSeV+8ihFQHFLFAKN86hWVE=
-              root@BM-35
-            sudo: ALL=(ALL) NOPASSWD:ALL
-
 baremetal_hosts:
   server1:
     bmh_metadata:
@@ -321,7 +258,7 @@ baremetal_hosts:
           - fast
     bmh_metadata:
       labels:
-        cluster-role: worker
+        cluster-role: control-plane
     bmh_spec:
       bmc:
         address: redfish-virtualmedia://192.168.133.2:5000/redfish/v1/Systems/1
