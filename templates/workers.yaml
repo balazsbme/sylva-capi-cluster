@@ -5,7 +5,7 @@
   {{/*********** Finalize the definition of the machine_deployments.X
   item by merging the machine_deployment_default */}}
   {{- $machine_deployment_def := dict -}}
-  {{- $machine_deployment_def := omit (deepCopy ($envAll.Values.machine_deployment_default | default dict)) "additional_commands" -}}
+  {{- $machine_deployment_def := deepCopy ($envAll.Values.machine_deployment_default | default dict) -}}
   {{- $machine_deployment_def := mergeOverwrite $machine_deployment_def $machine_deployment_specs -}}
 
   {{/*********** Prepare complete labels used in generated object */}}
@@ -42,11 +42,9 @@
   {{ end }}
 
   {{/*********** Merge append the machine_deployments.X.additional_commands with machine_deployment_default.additional_commands */}}
-  {{- $machine_deployment_additional_commands := deepCopy ($envAll.Values.machine_deployment_default.additional_commands | default dict) -}}
-  {{- if $machine_deployment_def.additional_commands }}
-    {{- tuple $machine_deployment_additional_commands $machine_deployment_def.additional_commands | include "merge-append" }}
+  {{- if $machine_deployment_specs.additional_commands }}
+    {{- tuple $machine_deployment_def.additional_commands $envAll.Values.machine_deployment_default.additional_commands | include "merge-append" }}
   {{- end }}
-  {{- $_ := set $machine_deployment_def "additional_commands" $machine_deployment_additional_commands -}}
 
   {{/*********** Set the default machine_deployments.X.kubeadm to empty dict, if not specifically defined */}}
   {{ if not ($machine_deployment_def.kubeadm) }}
