@@ -175,7 +175,7 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         repoCA: |- {{ empty (index .Values.helm_extra_ca_certs "metallb-resources") | ternary .Values.helm_extra_ca_certs.default (index .Values.helm_extra_ca_certs "metallb-resources") | nindent 10 }}
         {{ end }}
         valuesContent: |-
-          {{ .Values.metallb | toYaml | nindent 10 }}
+          {{ mergeOverwrite (dict "cluster_virtual_ip" .Values.cluster_virtual_ip) (deepCopy .Values.metallb) | toYaml | nindent 10 }}
 {{- end -}}
 
 {{/*
