@@ -81,6 +81,8 @@ capd:
 
 os_images: {}
 
+capm3_os_image_server_images: {}
+
 capo:
   # image_name: replace_me # image used for CAPO CP & MD nodes
   # image_key: replace_me # image used for CAPO CP & MD nodes (key of .Values.os_images)
@@ -800,7 +802,7 @@ timeouts:
 
 # whether or not the chart should produce a post-upgrade hook
 # to set Cluster.spec.paused to false
-unset_cabpr_upgrade_cluster_paused: false
+unset_cluster_paused: false
 
 # This value is only used in unit tests
 # it generates additionnal data from templates
