@@ -1851,6 +1851,21 @@ properties:
           uri:  # -------------------------------
             type: string
 
+  capm3_os_image_server_images:  # -------------------------------
+    type: object
+    propertyNames:
+      pattern: "^[a-f0-9]{64}$"
+    patternProperties:
+      ".*":
+        type: object
+        additionalProperties: false
+        properties:
+          available:
+            type: boolean
+          image_key:
+            type: string
+            pattern: "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
+
   default_node_class:  # -------------------------------
     type: string
 
@@ -1862,7 +1877,7 @@ properties:
         allOf:
           - $ref: "#/$defs/node_class"
 
-  unset_cabpr_upgrade_cluster_paused:  # -------------------------------
+  unset_cluster_paused:  # -------------------------------
     type: boolean
 
   generateUnitTestData:  # -------------------------------
