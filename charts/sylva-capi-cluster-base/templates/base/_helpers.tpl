@@ -679,3 +679,23 @@ Usage:
 
     {{- $result | toYaml -}}
 {{- end }}
+
+{{- define "get-cp-file-content" -}}
+  {{- $envAll := index . 0 }}
+  {{- $filepath := index . 1 }}
+  {{- $namespace := $envAll.Release.Namespace }}
+  {{- $clustername := $envAll.Values.name -}}
+  {{- $controlPlaneName := printf "%s-control-plane" $clustername -}}
+  {{- $result := "" }}
+  {{- if $envAll.Capabilities.APIVersions.Has "controlplane.cluster.x-k8s.io/v1beta1" }}
+    {{- with (lookup "controlplane.cluster.x-k8s.io/v1beta1" "RKE2ControlPlane" $namespace $controlPlaneName) }}
+      {{- range .spec.files }}
+        {{- if eq .path $filepath }}
+          {{- $result = .content }}
+          {{- break -}}
+        {{- end }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+  {{- $result }}
+{{- end }}
