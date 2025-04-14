@@ -154,34 +154,8 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         {{- if (or .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.metallb)  }}
         repoCA: |- {{ empty .Values.helm_extra_ca_certs.metallb | ternary .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.metallb | nindent 10 }}
         {{- end }}
-        valuesContent: |-
-          loadBalancerClass: "sylva.org/metallb-class"
-          controller:
-            nodeSelector:
-              node-role.kubernetes.io/control-plane: "true"
-            tolerations:
-            - key: node.cloudprovider.kubernetes.io/uninitialized
-              value: "true"
-              effect: NoSchedule
-            - effect: NoExecute
-              key: node-role.kubernetes.io/etcd
-            - effect: NoSchedule
-              key: node-role.kubernetes.io/master
-            - effect: NoSchedule
-              key: node-role.kubernetes.io/control-plane
-          speaker:
-            frr:
-              enabled: false
-            tolerations:
-            - key: node.cloudprovider.kubernetes.io/uninitialized
-              value: "true"
-              effect: NoSchedule
-            - effect: NoExecute
-              key: node-role.kubernetes.io/etcd
-            - effect: NoSchedule
-              key: node-role.kubernetes.io/master
-            - effect: NoSchedule
-              key: node-role.kubernetes.io/control-plane
+        valuesContent: |- {{ .Values.metallb_helm_values | toYaml | nindent 10 }}
+
 - path: /opt/rke2/sylva-manifests/metallb-resources.yaml
   owner: "root:root"
   permissions: "0644"
