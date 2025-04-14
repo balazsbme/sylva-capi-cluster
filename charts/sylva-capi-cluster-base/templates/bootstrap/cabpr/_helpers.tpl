@@ -38,3 +38,21 @@ if [ -d /opt/rke2-artifacts ]; then
   fi
 fi
 {{- end -}}
+
+{{- define "get-cp-file-content" -}}
+  {{- $envAll := index . 0 }}
+  {{- $filepath := index . 1 }}
+  {{- $namespace := $envAll.Release.Namespace }}
+  {{- $clustername := $envAll.Values.name -}}
+  {{- $controlPlaneName := printf "%s-control-plane" $clustername -}}
+  {{- $result := "" }}
+  {{- with (lookup (include "getApiVersion" "RKE2ControlPlane") "RKE2ControlPlane" $namespace $controlPlaneName) }}
+    {{- range .spec.files }}
+      {{- if eq .path $filepath }}
+        {{- $result = .content }}
+        {{- break -}}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+  {{- $result }}
+{{- end }}
