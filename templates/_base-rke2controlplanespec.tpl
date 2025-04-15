@@ -99,3 +99,7 @@ postRKE2Commands:
   - | {{ tuple .Values.capi_providers.infra_provider "cabpr" "cp" | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}
 {{- end }}
+  - echo "control-plane-resource-requests:" >> /etc/rancher/rke2/config.yaml
+  - echo "  - kube-apiserver-cpu=500m" >> /etc/rancher/rke2/config.yaml
+  - echo "  - kube-apiserver-memory=2.5Gi" >> /etc/rancher/rke2/config.yaml
+  - systemctl restart rke2-server
