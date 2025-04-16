@@ -54,6 +54,9 @@ preRKE2Commands:
   {{- if not (eq .Values.capi_providers.infra_provider "capd") }}
   - systemctl enable --now kube-api-vip-dnat.service
   {{- end }}
+  - echo "control-plane-resource-requests:" >> /etc/rancher/rke2/config.yaml
+  - echo "  - kube-apiserver-cpu=500m" >> /etc/rancher/rke2/config.yaml
+  - echo "  - kube-apiserver-memory=2.5Gi" >> /etc/rancher/rke2/config.yaml
 files:
 {{ $rke2cpfiles := list }}
 {{- $rke2cpfiles = include "rke2-kubelet-config-file" (tuple . "kubelet_config_file_options" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | append $rke2cpfiles -}}
@@ -98,8 +101,4 @@ postRKE2Commands:
   {{- if .Values.enable_longhorn }}
   - | {{ tuple .Values.capi_providers.infra_provider "cabpr" "cp" | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}
-  - echo "control-plane-resource-requests:" >> /etc/rancher/rke2/config.yaml
-  - echo "  - kube-apiserver-cpu=500m" >> /etc/rancher/rke2/config.yaml
-  - echo "  - kube-apiserver-memory=2.5Gi" >> /etc/rancher/rke2/config.yaml
-  - systemctl restart rke2-server
 {{- end }}
