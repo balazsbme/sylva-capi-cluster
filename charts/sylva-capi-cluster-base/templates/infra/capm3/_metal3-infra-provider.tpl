@@ -12,7 +12,7 @@ machinedeployment:
   machinedeployment-def-overlay: capm3-machinedeployment-def-overlay
   additional-resources: capm3-machinedeployment-additional-resources
   machinetemplate-resource-overlay: Metal3MachineTemplate-resource-MD-overlay
-  # machinetemplate-name-spec-preprocess: Metal3MachineTemplateSpec-remove-url-hostname
+  machinetemplate-name-spec-preprocess: Metal3MachineTemplateSpec-remove-url-hostname
   configtemplate-resource-overlay: {{ printf "capm3-%s-configtemplate-resource-overlay" .bootstrap_provider }}
   machinedeployment-resource-overlay: capm3-machinedeployment-resource-overlay
 {{- end -}}
@@ -22,7 +22,8 @@ machinedeployment:
   {{- $envAll := index . 0 -}}
   {{- $controlplane_def := index . 1 -}}
 
-  {{- include "capm3-sylva-longhorn-disks" . }}
+(default)capm3: {{ $envAll.Values.capm3 | toYaml | nindent 2 }}
+{{ include "capm3-sylva-longhorn-disks" . }}
 
 {{- end -}}
 
@@ -31,7 +32,8 @@ machinedeployment:
   {{- $envAll := index . 0 -}}
   {{- $machinedeployment_def := index . 1 -}}
 
-  {{- include "capm3-sylva-longhorn-disks" . }}
+(default)capm3: {{ $envAll.Values.capm3 | toYaml | nindent 2 }}
+{{ include "capm3-sylva-longhorn-disks" . }}
 
 {{- end -}}
 
@@ -45,11 +47,11 @@ machinedeployment:
 
     {{- if ne $envAll.Values.agent_config_format "ignition" -}}
       {{/* The followings are for "cloud-config" systems, skip for "ignition" systems */}}
-      {{- if $envAll.Values.capm3.provisioning_pool_name -}}
-        {{- include "provisioning-ippool" $envAll -}}
+      {{- $networks := mergeOverwrite (deepCopy $envAll.Values.capm3.networks) (deepCopy ($envAll.Values.control_plane.capm3.networks | default dict)) }}
+      {{- tuple $envAll $networks | include "validate-networks" }}
+      {{- range $network_name, $network_def := $networks }}
+        {{- include "ippool" (tuple $envAll $network_name $network_def) -}}
       {{- end -}}
-
-      {{- include "primary-ippool" $envAll -}}
     {{- end -}}
   {{- end -}}
 
@@ -64,7 +66,7 @@ machinedeployment:
   {{- $envAll := index . 0 -}}
   {{- $machinedeployment_def := index . 1 -}}
 
-  {{- tuple $envAll $machinedeployment_def.machinedeployment_name $machinedeployment_def.network_interfaces $machinedeployment_def.capm3.provisioning_pool_interface $machinedeployment_def.capm3.primary_pool_interface $machinedeployment_def.capm3 $machinedeployment_def.labels | include "Metal3DataTemplate-MD" -}}
+  {{- tuple $envAll $machinedeployment_def.machinedeployment_name $machinedeployment_def.network_interfaces $machinedeployment_def.capm3 $machinedeployment_def.labels | include "Metal3DataTemplate-MD" -}}
 
 {{- end -}}
 

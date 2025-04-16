@@ -68,8 +68,11 @@
     {{- $bmh_spec := $bmh_def.bmh_spec }}
     {{- $_ := dict "bmc" (dict "credentialsName" (printf "%s-%s-secret" $envAll.Values.name $bmh_name)) | mergeOverwrite $bmh_spec }}
 
+    {{/*********** Validate only a single gateway is defined */}}
+    {{- $matching_machine_group_values := include "getMatchingMachineForBmh" (tuple $envAll $bmh_name $bmh_def) | fromJson }}
+    {{- tuple $matching_machine_group_values $bmh_name | include "validate-gateway" -}}
+
     {{- if and (hasKey $bmh_data "ip_preallocations") (ne (dig "ip_preallocations" "primary" "" $bmh_data) "") }}
-      {{- $matching_machine_group_values := include "getMatchingMachineForBmh" (tuple $envAll $bmh_name $bmh_def) | fromJson }}
       {{- $_ := set $bmh_spec "preprovisioningNetworkDataName" (print $bmh_name "-preprovisioning-netdata") }}
       {{- $preprovisioningNetworkData := include "translateNetworkConfigToNmstate" (tuple $matching_machine_group_values $bmh_name $bmh_def $envAll.Values.capm3 $envAll.Values.capi_providers.bootstrap_provider) }}
 ---
@@ -86,7 +89,11 @@ metadata:
 {{- end }}
 type: Opaque
 stringData:
+  {{- if $envAll.Values.generateUnitTestData }}
+  networkData: {{ $preprovisioningNetworkData | nindent 4 }}
+  {{- else }}
   networkData: | {{ $preprovisioningNetworkData | nindent 4 }}
+  {{- end }}
 {{- if eq $envAll.Values.capi_providers.bootstrap_provider "cabpoa" }}
   {{- $NMStateConfigInterfaces := include "getNMstateConfigInterfaces" (tuple $matching_machine_group_values $bmh_name $bmh_def $envAll.Values.capm3) }}
 ---

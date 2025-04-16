@@ -1,4 +1,6 @@
 {{- define "post-upgrade-hook" -}}
+{{- if and (tuple . "cluster-resource" | include "in-resource-groups")
+           .Values.unset_cluster_paused -}}
 ---
 apiVersion: batch/v1
 kind: Job
@@ -19,11 +21,23 @@ spec:
         command:
           - sh
           - -c
-          - >-
-            kubectl patch cluster.cluster.x-k8s.io {{ .Values.name }}
-            --field-manager sylva-cabpr-cluster-pause-unit
-            --type=merge
-            --patch '{"spec":{"paused":null}}'
+          - |
+            if ! (kubectl get cluster.cluster.x-k8s.io {{ .Values.name }} -o yaml | yq -e '.spec.paused // false'); then
+              echo "cluster isn't paused, nothing to do"
+              exit 0
+            fi
+
+            paused_by_sylva=$(kubectl get cluster.cluster.x-k8s.io {{ .Values.name }} -o yaml | yq '.metadata.annotations."sylva.org/sylva-units-cluster-pause"')
+            if [ "x$paused_by_sylva" != "xnull" ]; then
+              echo "cluster was paused by sylva-units cluster-pause unit and cluster.unset_cluster_paused is true, resuming"
+              # resume cluster and remove "sylva.org/sylva-units-cluster-pause" annotation
+              kubectl patch cluster.cluster.x-k8s.io {{ .Values.name }} \
+                --field-manager sylva-cluster-pause-unit \
+                --type=merge \
+                --patch '{"metadata":{"annotations":{"sylva.org/sylva-units-cluster-pause":null}},"spec":{"paused":null}}'
+            else
+              echo "cluster was not paused by sylva-units, not doing anything"
+            fi
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:
@@ -72,4 +86,5 @@ roleRef:
   name: {{ .Release.Name }}-post-upgrade-hook
   apiGroup: rbac.authorization.k8s.io
 
+{{ end }}
 {{- end }}

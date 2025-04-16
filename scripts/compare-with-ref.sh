@@ -23,7 +23,7 @@ function clean {
     yq -i '. | select(.kind == "MachineDeployment").spec.template.spec.bootstrap.configRef.name |= sub("-[a-zA-Z0-9]*$", "-SHA1") | select(.kind == "MachineDeployment").spec.template.spec.infrastructureRef.name |= sub("-[a-zA-Z0-9]*$", "-SHA1")' "$FILE"
 
     # remove sha1 from RKE2ControlPlane
-    yq -i '. | select(.kind == "RKE2ControlPlane").spec.infrastructureRef.name |= sub("-[a-zA-Z0-9]*$", "-SHA1")' "$FILE"
+    yq -i '. | select(.kind == "RKE2ControlPlane").spec.machineTemplate.infrastructureRef.name |= sub("-[a-zA-Z0-9]*$", "-SHA1")' "$FILE"
 
     # remove sha1 from KubeadmControlPlane
     yq -i '. | select(.kind == "KubeadmControlPlane").spec.machineTemplate.infrastructureRef.name |= sub("-[a-zA-Z0-9]*$", "-SHA1")' "$FILE"
@@ -84,7 +84,6 @@ function compare {
     fi
 }
 
-
 REF_CODEBASE=$(mktemp -d)
 echo "--- Cloning repository..."
 git clone -q git@gitlab.com:sylva-projects/sylva-elements/helm-charts/sylva-capi-cluster.git "$REF_CODEBASE"
@@ -92,7 +91,7 @@ WORK_DIR=$(pwd)
 cd "$REF_CODEBASE" && git checkout -q "$COMMIT_OR_BRANCH" && cd "$WORK_DIR"
 helm dependencies update "$REF_CODEBASE"
 
-for VALUES_DIR in "$TEST_VALUES_DIR"/*/; do
+for VALUES_DIR in $(find "$TEST_VALUES_DIR" -type f -name "*.yaml" -exec dirname {} \; | sort | uniq); do
     if [ -d "$VALUES_DIR" ]; then
         REF=$(mktemp)
         NEW=$(mktemp)

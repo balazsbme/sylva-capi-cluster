@@ -1,75 +1,50 @@
-{{- define "provisioning-ippool" -}}
+{{- define "ippool" -}}
+  {{- $envAll := index . 0 -}}
+  {{- $network_name := index . 1 -}}
+  {{- $network_def := index . 2 -}}
+
 ---
 # NOTE: API explained at https://github.com/metal3-io/ip-address-manager/blob/main/docs/api.md#ippool
 apiVersion: {{ include "getApiVersion" "IPPool" }}
 kind: IPPool
 metadata:
-  name: {{ printf "%s-%s" .Values.name .Values.capm3.provisioning_pool_name }}
-  namespace: {{ .Release.Namespace }}
+  name: {{ printf "%s-%s-pool" $envAll.Values.name $network_name }}
+  namespace: {{ $envAll.Release.Namespace }}
 spec:
-  clusterName: {{ .Values.name }}
-  namePrefix: {{ .Values.name }}-prov
-  gateway: {{ .Values.capm3.provisioning_pool_gateway }}
-  pools:
-  - start: {{ .Values.capm3.provisioning_pool_start }}
-    end: {{ .Values.capm3.provisioning_pool_end }}
-  prefix: {{ .Values.capm3.provisioning_pool_prefix }}
-  {{- $envAll := . -}}
-  {{- $startIP := split "." .Values.capm3.provisioning_pool_start -}}
-  {{- $endIP := split "." .Values.capm3.provisioning_pool_end -}}
-  {{- $preAllocationsExist := false -}}
-  {{- range $bmh_name, $_ := $envAll.Values.baremetal_hosts -}}
-    {{- with index $envAll.Values.baremetal_hosts $bmh_name "ip_preallocations" -}}
-      {{- if .provisioning -}}
-        {{- $ip := .provisioning -}}
-        {{- $checkIP := split "." $ip -}}
-        {{- if and (eq $startIP._0 $checkIP._0) (eq $startIP._1 $checkIP._1) (eq $startIP._2 $checkIP._2) (and (ge (int $checkIP._3) (int $startIP._3)) (le (int $checkIP._3) (int $endIP._3))) -}}
-          {{- if not $preAllocationsExist }}
-  preAllocations:
-            {{- $preAllocationsExist = true -}}
-          {{- end }}
-    {{ printf "%s-%s" (printf "%s-%s" $envAll.Values.name $bmh_name) (printf "%s-%s" $envAll.Values.name $envAll.Values.capm3.provisioning_pool_name) }}: {{ $ip }}
-        {{- else }}
-          {{ printf "[ERROR] Pre-allocated provisioning IP %s is not inside the provisioning network allocation range %s-%s " $ip $envAll.Values.capm3.provisioning_pool_start $envAll.Values.capm3.provisioning_pool_end | fail }}
-        {{- end }}
-      {{- end }}
-    {{- end }}
+  clusterName: {{ $envAll.Values.name }}
+{{/* namePPrefix was partially hardcoded until now, so we need to keep the same values for backward compatibility and upgrades since this field is immutable */}}
+  {{- $prefix := "" }}
+  {{- if eq $network_name "primary" }}
+    {{- $prefix = "bmv4" }}
+  {{- else if eq $network_name "provisioning" }}
+    {{- $prefix = "prov" }}
+  {{- else }}
+    {{- $prefix = $network_name }}
   {{- end }}
-{{ end }}
-
-
-{{- define "primary-ippool" -}}
----
-apiVersion: {{ include "getApiVersion" "IPPool" }}
-kind: IPPool
-metadata:
-  name: {{ printf "%s-%s" .Values.name .Values.capm3.primary_pool_name }}
-  namespace: {{ .Release.Namespace }}
-spec:
-  clusterName: {{ .Values.name }}
-  namePrefix: {{ .Values.name }}-bmv4
-  gateway: {{ .Values.capm3.primary_pool_gateway }}
+  namePrefix: {{ $envAll.Values.name }}-{{ $prefix }}
+  {{- if $network_def.gateway }}
+  gateway: {{ $network_def.gateway }}
+  {{- end }}
   pools:
-  - start: {{ .Values.capm3.primary_pool_start }}
-    end: {{ .Values.capm3.primary_pool_end }}
-  prefix: {{ .Values.capm3.primary_pool_prefix }}
-  {{- $envAll := . }}
-  {{- $startIP := split "." .Values.capm3.primary_pool_start }}
-  {{- $endIP := split "." .Values.capm3.primary_pool_end }}
+  - start: {{ $network_def.start }}
+    end: {{ $network_def.end }}
+  prefix: {{ regexSplit "/" $network_def.subnet -1 | last }}
+  {{- $startIP := split "." $network_def.start }}
+  {{- $endIP := split "." $network_def.end }}
   {{- $preAllocationsExist := false }}
   {{- range $bmh_name, $_ := $envAll.Values.baremetal_hosts }}
     {{- with index $envAll.Values.baremetal_hosts $bmh_name "ip_preallocations" }}
-      {{- if .primary }}
-        {{- $ip := .primary }}
+      {{- if hasKey . $network_name }}
+        {{- $ip := index . $network_name }}
         {{- $checkIP := split "." $ip }}
         {{- if and (eq $startIP._0 $checkIP._0) (eq $startIP._1 $checkIP._1) (eq $startIP._2 $checkIP._2) (and (ge (int $checkIP._3) (int $startIP._3)) (le (int $checkIP._3) (int $endIP._3))) }}
           {{- if not $preAllocationsExist }}
   preAllocations:
             {{- $preAllocationsExist = true }}
           {{- end }}
-    {{ printf "%s-%s" (printf "%s-%s" $envAll.Values.name $bmh_name) (printf "%s-%s" $envAll.Values.name $envAll.Values.capm3.primary_pool_name) }}: {{ $ip }}
-        {{- else }}
-          {{ printf "[ERROR] Pre-allocated primary IP %s is not inside the primary network allocation range %s-%s" $ip $envAll.Values.capm3.primary_pool_start $envAll.Values.capm3.primary_pool_end | fail }}
+    {{ printf "%s-%s-%s-%s-pool" $envAll.Values.name $bmh_name $envAll.Values.name $network_name }}: {{ $ip }}
+        {{ else }}
+          {{ printf "[ERROR] Pre-allocated IP %s is not inside the '%s' network allocation range %s-%s " $ip $network_name $network_def.start $network_def.end | fail }}
         {{- end }}
       {{- end }}
     {{- end }}

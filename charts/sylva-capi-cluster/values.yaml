@@ -50,7 +50,7 @@ enable_longhorn: false
 prevent_deletion: false
 #cluster_virtual_ip: 10.122.22.151 # address for kube-api (and other services) exposure
 cluster_public_ip: ""  # (optional) when set, the cluster apiServerFixedIP will be set to this address and CAPI will connect to the cluster via this address (typically used with CAPO when a Floating IP is bound to `cluster_virtual_ip`)
-cluster_primary_interfaces: [] ## list, (only for capm3) will default to [control_plane.capm3.primary_pool_interface]
+cluster_primary_interfaces: [] ## list, (only for capm3) will default to [control_plane.capm3.networks.primary.interface]
 
 cluster_api_cert_extra_SANs: [] # list of extra subjectAltNames to be added to cluster api endpoint certificate, useful if you want to access the api through a NAT or reverse-proxy
 
@@ -80,6 +80,8 @@ capd:
   image_name: "" # image used for CABPR (RKE2) CAPD CP & MD nodes. ex: registry.gitlab.com/sylva-projects/sylva-elements/container-images/rke2-in-docker:v1-27-10-rke2r1
 
 os_images: {}
+
+capm3_os_image_server_images: {}
 
 capo:
   # image_name: replace_me # image used for CAPO CP & MD nodes
@@ -139,18 +141,27 @@ capv:
   storagePolicyName: "" # vSphere storage policy name
 
 capm3:
-  primary_pool_name: "primary-pool"
-  # primary_pool_network: 10.122.22.128
-  # primary_pool_gateway: 10.122.22.129
-  # primary_pool_end: 10.122.22.150
-  # primary_pool_start: 10.122.22.140
-  # primary_pool_prefix: 26
-  # provisioning_pool_name: "provisioning-pool"
-  # provisioning_pool_network: 10.91.91.192
-  # provisioning_pool_gateway: 10.91.91.193
-  # provisioning_pool_end: 10.91.91.219
-  # provisioning_pool_start: 10.91.91.213
-  # provisioning_pool_prefix: 26
+#  networks:
+#    primary:
+#      network: 10.122.22.128
+#      prefix: 26
+#      gateway: 10.122.22.129
+#      start: 10.122.22.140
+#      end: 10.122.22.150
+#      interface: bond0.13
+#    md_net:
+#      network: 10.10.10.0
+#      prefix: 24
+#      start: 10.10.10.10
+#      end: 10.10.10.20
+#      interface: bond1.101
+#      routes:
+#      - network: "10.20.30.0"
+#        prefix: 24
+#        gateway: "10.10.10.1"
+#        services:
+#          dns:
+#          - "10.20.30.1"
   dns_servers:
   - 1.1.1.1
   - 8.8.8.8
@@ -164,23 +175,10 @@ capm3:
   # machine_image_checksum_type: md5 # checksum type for BM CP & MD node image
   nodeReuse: true # if true CAPM3 Machine controller will pick the same pool of BMHs' that were released during the upgrade operation
   #label_sync_prefixes: node-label,sylva.org # comma separated list of labels that should be copied from BareMetalHosts to nodes
-  networkData:
-    provisioning_pool_interface: {}
-    primary_pool_interface: {}
-      # routes:
-      # - network: "0.0.0.0"
-      #   prefix: 0
-      #   gateway:
-      #     string: "192.168.1.254"
-      #   services:
-      #     dns:
-      #     - "8.8.4.4"
-  network_interfaces:
+  default_network_settings:
     bondXmitHashPolicy: "layer3+4"   # default value for Metal3DataTemplate.spec.networkData.links.bonds[*].bondXmitHashPolicy
     bond_mode: "802.3ad"   # default value for Metal3DataTemplate.spec.networkData.links.bonds[*].bondMode; out of balance-rr, active-backup, balance-xor, broadcast, balance-tlb, balance-alb, 802.3ad
     mtu: 1500
-  provisioning_pool_interface: ""
-#  primary_pool_interface: bond0.13
 
 baremetal_host_default:
   bmh_metadata:
@@ -211,6 +209,7 @@ baremetal_hosts: {}
 #      password: admin1
 #    longhorn_disk_config:
 #      - path: "/var/longhorn/disks/disk_by-path_pci-0000:18:00.0-scsi-0:3:111:0"
+#        forcePath: false                               # if true, it will skip the validation for the longhorn_disk_config.path
 #        storageReserved: 0
 #        allowScheduling: true
 #        tags:
@@ -406,32 +405,19 @@ control_plane:
     hostSelector:  # criteria for matching labels on BareMetalHost objects; can be used to limit the set of available BareMetalHost objects chosen for this Machine type; see `kubectl explain metal3machinetemplate.spec.template.spec.hostSelector`
       matchLabels:
         host-type: generic
-    networkData:
-      provisioning_pool_interface: {}
-        # routes:
-        # - network: "192.168.220.0"
-        #   prefix: 24
-        #   gateway:
-        #     string: "192.168.120.254"
-      primary_pool_interface: {}
-        # routes:
-        # - network: "0.0.0.0"
-        #   prefix: 0
-        #   gateway:
-        #     string: "192.168.2.254"
-    # provisioning_pool_interface: bond0
-    # primary_pool_interface: bond0.13
+    networks:
+      primary: {}
   network_interfaces: {}
     # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
     # bond0:
     #   type: bond
     #   # bond_mode can be one of balance-rr, active-backup, balance-xor, broadcast, balance-tlb, balance-alb, 802.3ad
     #   # https://github.com/metal3-io/cluster-api-provider-metal3/blob/v1.6.0/api/v1beta1/metal3datatemplate_types.go#L245-L246
-    #   # if missed, it defaults to .capm3.network_interfaces.bond_mode
+    #   # if missed, it defaults to .capm3.default_network_settings.bond_mode
     #   bond_mode: 802.3ad
     #   # bondXmitHashPolicy can be one of layer2, layer2+3, layer3+4 when bond_mode is balance-xor or 802.3ad
     #   # https://github.com/metal3-io/cluster-api-provider-metal3/blob/v1.6.0/api/v1beta1/metal3datatemplate_types.go#L249-L250
-    #   # if missed, it defaults to .capm3.network_interfaces.bondXmitHashPolicy
+    #   # if missed, it defaults to .capm3.default_network_settings.bondXmitHashPolicy
     #   bondXmitHashPolicy: layer2+3
     #   interfaces:
     #     - ens1f0
@@ -528,21 +514,6 @@ machine_deployment_default: # set of default values for MachineDeployments
     hostSelector:  # criteria for matching labels on BareMetalHost objects; can be used to limit the set of available BareMetalHost objects chosen for this Machine type; see `kubectl explain metal3machinetemplate.spec.template.spec.hostSelector`
       matchLabels:
         host-type: generic
-    networkData:
-      provisioning_pool_interface: {}
-        # routes:
-        # - network: "192.168.210.0"
-        #   prefix: 24
-        #   gateway:
-        #     string: "192.168.110.254"
-      primary_pool_interface: {}
-        # routes:
-        # - network: "0.0.0.0"
-        #   prefix: 0
-        #   gateway:
-        #     string: "192.168.2.254"
-    # provisioning_pool_interface: bond0
-    # primary_pool_interface: bond0.13
   network_interfaces: {} # set of default values for MachineDeployments network interfaces
 
 machine_deployments: {} # set of MachineDeployments
@@ -563,26 +534,20 @@ machine_deployments: {} # set of MachineDeployments
   #     hostSelector:
   #       matchLabels:
   #         cluster-role: worker-intensive
-  #      networkData:
-  #        provisioning_pool_interface:
-  #          routes:
-  #          - network: "192.168.211.0"
-  #            prefix: 24
-  #            gateway:
-  #              string: "192.168.111.254"
-  #        primary_pool_interface:
-  #          routes:
-  #          - network: "0.0.0.0"
-  #            prefix: 0
-  #            gateway:
-  #              string: "192.168.2.254"
+  #     networks:
+  #       md-net:
+  #         interface: bond1.206
+  #         routes:
+  #           - network: 10.10.0.0
+  #             prefix: 24
+  #             gateway: 10.10.10.1
   #   network_interfaces:
   #    # for CAPM3 folowing are used and mapped to Metal3Data.spec.template.spec.networkData.links
   #     bond0:
   #       type: bond
   #       # bond_mode can be one of balance-rr, active-backup, balance-xor, broadcast, balance-tlb, balance-alb, 802.3ad
   #       # https://github.com/metal3-io/cluster-api-provider-metal3/blob/v1.6.0/api/v1beta1/metal3datatemplate_types.go#L245-L246
-  #       # if missed, it defaults to .capm3.network_interfaces.bond_mode
+  #       # if missed, it defaults to .capm3.default_network_settings.bond_mode
   #       bond_mode: balance-tlb   # no bondXmitHashPolicy would apply
   #       interfaces:
   #         - ens1f0
@@ -692,11 +657,11 @@ machine_deployments: {} # set of MachineDeployments
   #       type: bond
   #       # bond_mode can be one of balance-rr, active-backup, balance-xor, broadcast, balance-tlb, balance-alb, 802.3ad
   #       # https://github.com/metal3-io/cluster-api-provider-metal3/blob/v1.6.0/api/v1beta1/metal3datatemplate_types.go#L245-L246
-  #       # if missed, it defaults to .capm3.network_interfaces.bond_mode
+  #       # if missed, it defaults to .capm3.default_network_settings.bond_mode
   #       bond_mode: balance-xor
   #       # bondXmitHashPolicy can be one of layer2, layer2+3, layer3+4 when bond_mode is balance-xor or 802.3ad
   #       # https://github.com/metal3-io/cluster-api-provider-metal3/blob/v1.6.0/api/v1beta1/metal3datatemplate_types.go#L249-L250
-  #       # if missed, it defaults to .capm3.network_interfaces.bondXmitHashPolicy
+  #       # if missed, it defaults to .capm3.default_network_settings.bondXmitHashPolicy
   #       bondXmitHashPolicy: layer3+4
   #       interfaces:
   #         - ens1f0
@@ -809,6 +774,7 @@ metallb:
     #    addresses:
     #      - 10.122.22.151/32
     #      - 10.10.10.10-10.10.10.120
+metallb_helm_values: {}
 
 default_node_class: generic
 node_classes:
@@ -834,3 +800,12 @@ nodeDeletionTimeout: 0s
 
 timeouts:
   cluster_delete_hook_job_timeout: 300
+
+# whether or not the chart should produce a post-upgrade hook
+# to set Cluster.spec.paused to false
+unset_cluster_paused: false
+
+# This value is only used in unit tests
+# it generates additionnal data from templates
+# and should not be used otherwise as it generates invalid objects
+generateUnitTestData: false

@@ -541,7 +541,10 @@ Result:
 
         {{- /* get the opperation to apply from prefix of the key : (append)foo or (prepend)bar */}}
         {{- $opp := "overwrite" -}}
-        {{- if (hasPrefix "(append)" $key) -}}
+        {{- if (hasPrefix "(default)" $key) -}}
+            {{- $key = trimPrefix "(default)" $key -}}
+            {{- $opp = "default" -}}
+        {{- else if (hasPrefix "(append)" $key) -}}
             {{- $key = trimPrefix "(append)" $key -}}
             {{- $opp = "append" -}}
         {{- else if (hasPrefix "(prepend)" $key) -}}
@@ -556,6 +559,13 @@ Result:
             {{- /* remove the key from the result if src has (delete) instruction */}}
             {{- $_ := unset $result $key -}}
         {{- else if (hasKey $dst $key) }}
+            {{- /* revert dst and src values for key to make src the default */}}
+            {{- if (eq $opp "default") -}}
+              {{- $val := get $dst $key -}}
+              {{- $_ := set $result $key $value -}}
+              {{- $value = $val -}}
+            {{- end -}}
+
             {{- if (eq (kindOf $value) (kindOf (get $dst $key))) }}
                 {{- if (eq (kindOf $value) "slice") }}
 

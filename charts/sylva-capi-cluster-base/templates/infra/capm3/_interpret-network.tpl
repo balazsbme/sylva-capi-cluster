@@ -60,14 +60,17 @@ return: |
 {{- $envAll := index . 0 -}}
 {{- $machine_network_interface_name := index . 1 -}}
 {{- $machine_network_interface_def  := index . 2 -}}
+{{- $machine_network_interfaces     := index . 3 -}}
+{{- $machine_networks               := index . 4 -}}
 {{- $machine_bond_vlan_list := list -}}
 {{- if hasKey $machine_network_interface_def "vlans" }}
   {{- range $vlan := $machine_network_interface_def.vlans }}
-     {{- $vland_id := cat $machine_network_interface_name "." $vlan.id | nospace | toYaml }}
-     {{- $machine_bond_vlan_dict := dict "id" $vland_id  -}}
+     {{- $vlan_id := cat $machine_network_interface_name "." $vlan.id | nospace | toYaml }}
+     {{- $machine_bond_vlan_dict := dict "id" $vlan_id  -}}
      {{- $_ := set $machine_bond_vlan_dict "vlanID" $vlan.id -}}
      {{- $_ := set $machine_bond_vlan_dict "vlanLink" $machine_network_interface_name -}}
-     {{- $_ := set $machine_bond_vlan_dict "mtu" $envAll.Values.capm3.network_interfaces.mtu -}}
+     {{- $_ := set $machine_bond_vlan_dict "mtu" 
+         (tuple $envAll $vlan_id (omit $machine_network_interface_def "type") $machine_network_interfaces $machine_networks | include "calculate-mtu" | int) -}}
      {{- $_ := set $machine_bond_vlan_dict "macAddress" (dict "fromAnnotation" (
             dict "object" "baremetalhost"
                  "annotation" (printf "interface-mac.sylva.org/%s" (first $machine_network_interface_def.interfaces))
@@ -133,14 +136,17 @@ return: |
 {{- $envAll := index . 0 -}}
 {{- $machine_network_interface_name := index . 1 -}}
 {{- $machine_network_interface_def  := index . 2 -}}
+{{- $machine_network_interfaces     := index . 3 -}}
+{{- $machine_networks               := index . 4 -}}
 {{- $machine_interface_vlan_list := list -}}
 {{- if hasKey $machine_network_interface_def "vlans" }}
   {{- range $vlan := $machine_network_interface_def.vlans }}
-     {{- $vland_id := cat $machine_network_interface_name "." $vlan.id | nospace | toYaml }}
-     {{- $machine_interface_vlan_dict := dict "id" $vland_id  -}}
+     {{- $vlan_id := cat $machine_network_interface_name "." $vlan.id | nospace | toYaml }}
+     {{- $machine_interface_vlan_dict := dict "id" $vlan_id  -}}
      {{- $_ := set $machine_interface_vlan_dict "vlanID" $vlan.id -}}
      {{- $_ := set $machine_interface_vlan_dict "vlanLink" $machine_network_interface_name -}}
-     {{- $_ := set $machine_interface_vlan_dict "mtu" $envAll.Values.capm3.network_interfaces.mtu -}}
+     {{- $_ := set $machine_interface_vlan_dict "mtu" 
+         (tuple $envAll $vlan_id (omit $machine_network_interface_def "type") $machine_network_interfaces $machine_networks | include "calculate-mtu" | int) -}}
      {{- $_ := set $machine_interface_vlan_dict "macAddress" ( dict "fromAnnotation" (
             dict "object" "baremetalhost"
                  "annotation" (printf "interface-mac.sylva.org/%s" $machine_network_interface_name)
@@ -192,4 +198,93 @@ this named template _modifies_ it's first parameters, which will contains the re
       {{- $_ := set  $ifMappings $interface_name (dict "inspection_name" $interface_name) -}}
     {{- end -}}
   {{- end -}}
+{{- end -}}
+
+{{/* Convert gateway from internal gateway representation (plain ipv4 as a string) to Metal3DataTemplate.spec.networkData.networks.ipv4.routes.gateway compatible format */}}
+{{- define "routes-expand-gateway" -}}
+  {{- $routes := index . 0 -}}
+  {{- $updated_routes := list -}}
+  {{- range $route := $routes -}}
+    {{- if kindIs "string" $route.gateway -}}
+      {{- $_ := set $route "gateway" (dict "string" $route.gateway) -}}
+    {{- end -}}
+    {{- $updated_routes = append $updated_routes $route -}}
+  {{- end -}}
+{{ $updated_routes | toYaml }}
+{{- end -}}
+ 
+{{/* Validate network definitions that cannot be validated by the schema */}}
+{{- define "validate-networks" -}}
+  {{- $envAll := index . 0 -}}
+  {{- $networks := index . 1 -}}
+  {{- range $network_name, $network_def := $networks -}}
+    {{- if not (hasKey $envAll.Values.capm3.networks $network_name) -}}
+      {{ printf "Network '%s' is not defined under Values.capm3.networks!" $network_name | fail }}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{/* Generate networks definitions for metal3machineTemplate */}}
+{{- define "get-networks-definitions" -}}
+  {{- $envAll := index . 0 -}}
+  {{- $networks := index . 1 -}}
+  {{- tuple $networks | include "validate-network-interfaces" -}}
+  {{- range $network_name, $network_def := $networks -}} 
+    {{- if $network_def.interface }}
+- id: {{ $network_def.interface }}
+  ipAddressFromIPPool: {{ printf "%s-%s-pool" $envAll.Values.name $network_name }}
+  link: {{ $network_def.interface }}
+      {{- if or $network_def.routes $network_def.gateway }}
+        {{- $routes := list }}
+        {{- if $network_def.gateway }}
+          {{- $routes = append ($network_def.routes | default list) (dict "gateway" (dict "fromIPPool" (printf "%s-%s-pool" $envAll.Values.name $network_name)) "network" "0.0.0.0") }}
+        {{- else }}
+          {{- $routes = $network_def.routes }}
+        {{- end }}
+  routes: {{ tuple $routes | include "routes-expand-gateway" | nindent 4 }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+{{- end -}}
+
+{{/* Validate network interfaces for duplicates */}}
+{{- define "validate-network-interfaces" -}}
+  {{- $networks := index . 0 -}}
+  {{- $interface_list := list -}}
+  {{- range $network_name, $network_def := $networks -}}
+    {{- if $network_def.interface -}}
+      {{- if has $network_def.interface $interface_list -}}
+        {{- printf "Network validation failed: interface %s is set for multiple networks" $network_def.interface | fail -}}
+      {{- else -}}
+        {{- $interface_list := append $interface_list $network_def.interface -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{/* Validate a single gateway is defined */}}
+{{- define "validate-gateway" -}}
+  {{- $machine_group := index . 0 -}}
+  {{- $bmh_name := index . 1 -}}
+  {{- $has_gateway := false }}
+  {{- range $network_name, $network_def := $machine_group.capm3.networks }}
+    {{- if and $network_def.gateway $network_def.interface }}
+      {{- if $has_gateway }}
+        {{- printf "Multiple gateways resulted from the computation for machine group %s for baremetalHost %s. This is not supported." $machine_group.machineGroupName $bmh_name | fail }}
+      {{- else }}
+        {{- $has_gateway = true }}
+      {{- end }}
+    {{- end }}
+    {{- if and $network_def.routes $network_def.interface }}
+      {{- range $route := $network_def.routes }}
+        {{- if eq $route.network "0.0.0.0" }}
+          {{- if $has_gateway }}
+            {{- printf "Multiple gateways resulted from the computation for machine group %s for baremetalHost %s. This is not supported." $machine_group.machineGroupName $bmh_name | fail }}
+          {{- else }}
+            {{- $has_gateway = true }}
+          {{- end }}
+        {{- end }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
 {{- end -}}

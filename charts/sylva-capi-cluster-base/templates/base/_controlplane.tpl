@@ -203,4 +203,6 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
 
 {{ include "pre-delete-hook" . -}}
 
+{{ include "post-upgrade-hook" . -}}
+
 {{- end -}}
