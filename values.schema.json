@@ -2012,6 +2012,9 @@
         }
       }
     },
+    "metallb_helm_values": {
+      "type": "object"
+    },
     "metallb": {
       "type": "object",
       "additionalProperties": false,

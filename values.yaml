@@ -794,6 +794,7 @@ metallb:
     #    addresses:
     #      - 10.122.22.151/32
     #      - 10.10.10.10-10.10.10.120
+metallb_helm_values: {}
 
 default_node_class: generic
 node_classes:

@@ -1479,6 +1479,9 @@ properties:
           vip_cidr:  # -------------------------------
             type: integer
 
+  metallb_helm_values:
+    type: object
+
   metallb:
     type: object
     additionalProperties: false
