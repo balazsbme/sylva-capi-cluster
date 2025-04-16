@@ -516,7 +516,7 @@ which would produce:
       {{- fail (printf "image %s/%s is currently not served by mgmt cluster os-image-server" $os_image_checksum $image_key) -}}
     {{- end -}}
 
-    {{- $base_os_image_server_url := "https://images.sylva" -}}
+    {{- $base_os_image_server_url := "https://images.172.18.0.2.nip.io" -}}
 checksum: {{ $os_image_checksum }}
 checksumType: sha256
 format: {{ $os_image_info | dig "image-format" "" | required (printf "%s: no image-format in os_images.%s" $context $image_key) }}
