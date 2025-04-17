@@ -25,6 +25,6 @@ version: 0.0.0
 appVersion: "0.0.0"
 dependencies:
   - name: sylva-library
-    version: 0.0.0-cm-interface-mtu
+    version: 0.3.4
     repository: https://gitlab.com/api/v4/projects/56163211/packages/helm/base  # https://gitlab.com/sylva-projects/sylva-elements/helm-charts/sylva-library
 
