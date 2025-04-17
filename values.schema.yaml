@@ -617,10 +617,6 @@ $defs:
                   type: integer
                   min: 0
                   max: 4095
-                mtu:  # -------------------------------
-                  type: integer
-                  min: 1280  # set to ipv6 minimum
-                  max: 9000
           mtu:  # -------------------------------
             type: integer
             min: 1280  # set to ipv6 minimum
