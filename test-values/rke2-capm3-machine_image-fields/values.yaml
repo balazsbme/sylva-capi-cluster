@@ -99,10 +99,10 @@ capm3:
   dns_servers:
   - 192.168.130.1
   image_provisioning_host: 2.2.2.2
-  machine_image_checksum: http://192.168.130.1/ubuntu-jammy-plain-rke2-1.26.9.raw.sha256sum
+  machine_image_checksum: https://192.168.130.1/ubuntu-jammy-plain-rke2-1.26.9.raw.sha256sum
   machine_image_checksum_type: sha256
   machine_image_format: raw
-  machine_image_url: http://192.168.130.1/ubuntu-jammy-plain-rke2-1.26.9.raw
+  machine_image_url: https://192.168.130.1/ubuntu-jammy-plain-rke2-1.26.9.raw
   nodeReuse: false
   label_sync_prefixes: node-label,sylva.org
   networks:

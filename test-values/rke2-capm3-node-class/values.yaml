@@ -36,9 +36,9 @@ control_plane:
 enable_longhorn: true
 
 capm3:
-  machine_image_url: "http://11.11.11.11/ubuntu-jammy-plain-rke2-1.26.9.raw"
+  machine_image_url: "https://11.11.11.11/ubuntu-jammy-plain-rke2-1.26.9.raw"
   machine_image_format: raw
-  machine_image_checksum: "http://11.11.11.11/ubuntu-jammy-plain-rke2-1.26.9.raw.sha256sum"
+  machine_image_checksum: "https://11.11.11.11/ubuntu-jammy-plain-rke2-1.26.9.raw.sha256sum"
   machine_image_checksum_type: sha256
   networks:
     primary:
