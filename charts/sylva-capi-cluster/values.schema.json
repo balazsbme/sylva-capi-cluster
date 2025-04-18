@@ -380,6 +380,9 @@
         "flavor_name": {
           "type": "string"
         },
+        "configDrive": {
+          "type": "boolean"
+        },
         "rootVolume": {
           "type": "object",
           "additionalProperties": false,
@@ -1111,6 +1114,9 @@
             "flavor_name": {
               "type": "string"
             },
+            "configDrive": {
+              "type": "boolean"
+            },
             "rootVolume": {
               "type": "object",
               "additionalProperties": false,
@@ -1563,6 +1569,9 @@
         },
         "flavor_name": {
           "type": "string"
+        },
+        "configDrive": {
+          "type": "boolean"
         },
         "rootVolume": {
           "type": "object",
@@ -2288,6 +2297,9 @@
             },
             "flavor_name": {
               "type": "string"
+            },
+            "configDrive": {
+              "type": "boolean"
             },
             "rootVolume": {
               "type": "object",
