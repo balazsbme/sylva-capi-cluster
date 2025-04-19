@@ -1319,9 +1319,6 @@
         "nodeAnnotations": {
           "$ref": "#/$defs/dict-with-strings"
         },
-        "additional_ca": {
-            "type": "string"
-        },
         "additional_commands": {
           "$ref": "#/$defs/bootstrap-additional-commands"
         }
