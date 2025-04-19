@@ -1088,6 +1088,9 @@
         "kubeadm": {
           "$ref": "#/$defs/kubeadm-users"
         },
+        "additional_ca": {
+            "type": "string"
+        },
         "additional_commands": {
           "$ref": "#/$defs/bootstrap-additional-commands"
         },
@@ -1315,6 +1318,9 @@
         },
         "nodeAnnotations": {
           "$ref": "#/$defs/dict-with-strings"
+        },
+        "additional_ca": {
+            "type": "string"
         },
         "additional_commands": {
           "$ref": "#/$defs/bootstrap-additional-commands"
@@ -2265,6 +2271,9 @@
               }
             }
           ]
+        },
+        "additional_ca": {
+            "type": "string"
         },
         "additional_commands": {
           "$ref": "#/$defs/bootstrap-additional-commands"
