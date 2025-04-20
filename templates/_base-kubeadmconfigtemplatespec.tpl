@@ -26,7 +26,6 @@ files:
 {{- if $additional_files }}
     {{- $kubeadmctfiles = tuple $envAll $additional_files | include "additional_files" | append $kubeadmctfiles -}}
 {{- end }}
-# {{- $kubeadmctfiles = include "additional_ca" (list $envAll $machine_deployment_def) | append $kubeadmctfiles -}}
 {{- if $kubeadmctfiles }}
     {{- range $kubeadmctfiles -}}
         {{ . | indent 2 }}
