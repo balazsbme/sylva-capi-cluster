@@ -660,6 +660,7 @@ Create a script to install the CNI manifests and Metallb
 {{- $image_detail :=  ternary (index $machine $provider) (index $envAll.Values $provider) (hasKey (index $machine $provider) "os_image_selector") -}} 
 {{- $additional_ca := ternary ($machine.additional_ca) ($envAll.Values.additional_ca) (ne $machine.additional_ca "") -}}
 {{- if $additional_ca }}
+{{- $_ := set $machine "additional_commands" (tuple . (list "echo hellotesting") | append $machine.additional_commands) }}
 - path: {{ ternary "/usr/local/share/ca-certificates/ca.crt" "/etc/pki/trust/anchors/ca.crt" (eq $image_detail.os_image_selector.os "ubuntu") }}
   owner: root:root
   permissions: "0640"
