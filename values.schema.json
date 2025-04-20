@@ -1092,7 +1092,7 @@
           "$ref": "#/$defs/bootstrap-additional-commands"
         },
         "additional_ca": {
-            "type": "string"
+          "type": "string"
         },
         "additional_files": {
           "$ref": "#/$defs/bootstrap-additional-files"
@@ -2270,7 +2270,7 @@
           "$ref": "#/$defs/bootstrap-additional-commands"
         },
         "additional_ca": {
-            "type": "string"
+          "type": "string"
         },
         "additional_files": {
           "$ref": "#/$defs/bootstrap-additional-files"
@@ -2535,7 +2535,7 @@
       }
     },
     "additional_ca": {
-        "type": "string"
+      "type": "string"
     },
     "additional_files": {
       "$ref": "#/$defs/bootstrap-additional-files"
