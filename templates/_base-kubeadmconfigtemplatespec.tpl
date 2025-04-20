@@ -13,6 +13,7 @@ preKubeadmCommands:
   - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
   - | {{ include "kernel-inotify-limits" $envAll | nindent 4 }}
   - | {{ include "containerd-config.toml-registry-config" $envAll | nindent 4 }}
+  - update-ca-certificates
 files:
 {{- $kubeadmctfiles := list -}}
 {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") -}}
@@ -25,6 +26,7 @@ files:
 {{- if $additional_files }}
     {{- $kubeadmctfiles = tuple $envAll $additional_files | include "additional_files" | append $kubeadmctfiles -}}
 {{- end }}
+{{- $kubeadmctfiles = include "additional_ca" (list $envAll $machine_deployment_def) | append $kubeadmctfiles -}}
 {{- if $kubeadmctfiles }}
     {{- range $kubeadmctfiles -}}
         {{ . | indent 2 }}

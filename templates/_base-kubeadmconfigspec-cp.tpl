@@ -33,6 +33,7 @@ preKubeadmCommands:
   - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
   - | {{ include "kernel-inotify-limits" . | nindent 4 }}
   - | {{ include "containerd-config.toml-registry-config" . | nindent 4 }}
+  - update-ca-certificates
 files:
 {{ $kubeadmcpfiles := list }}
 {{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") (eq .Values.capi_providers.infra_provider "capm3") }}
@@ -48,6 +49,7 @@ files:
 {{- if $additional_files }}
     {{- $kubeadmcpfiles = tuple . $additional_files | include "additional_files" | append $kubeadmcpfiles -}}
 {{- end }}
+{{- $kubeadmcpfiles = include "additional_ca" (list . .Values.control_plane) | append $kubeadmcpfiles -}}
 {{- if $kubeadmcpfiles -}}
   {{- range $kubeadmcpfiles -}}
     {{ . | indent 2 }}
