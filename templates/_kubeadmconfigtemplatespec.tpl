@@ -26,8 +26,8 @@ preKubeadmCommands:
   {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 2 }}
 {{- end }}
 {{- $extra_certs := list -}}
-{{- $extra_certs =  include "additional_ca" (list $envAll $machine_deployment_def ) | append $extra_certs  -}}
-files: {{ concat $base.files $infra.files $extra_certs | default list | toYaml | nindent 2 }}
+{{- $extra_certs =  include "additional_ca" (list $envAll $machine_deployment_def ) | append $extra_certs  }}
+files: {{ concat $base.files $infra.files $extra_certs| default list | toYaml | nindent 2 }}
 users: {{ mergeOverwrite (deepCopy ($envAll.Values.kubeadm | default dict)) $machine_kubeadm | dig "users" list | toYaml | nindent 2 }}
 postKubeadmCommands:
   {{ $base_merged_infra.postKubeadmCommands | toYaml | nindent 2 }}
