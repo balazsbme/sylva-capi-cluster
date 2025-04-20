@@ -47,6 +47,7 @@ preRKE2Commands:
   Verify if the local binaries are the same version as the requested one
   */}}
   - | {{- include "check-rke2-version" $envAll | nindent 4 }}
+  - update-ca-certificates
 files:
 {{ $rke2ctfiles := list }}
 {{ $rke2ctfiles = include "rke2_config_toml" $envAll | append $rke2ctfiles -}}
@@ -62,6 +63,7 @@ files:
 {{- if $additional_files }}
     {{- $rke2ctfiles = tuple $envAll $additional_files | include "additional_files" | append $rke2ctfiles -}}
 {{- end }}
+# {{- $rke2ctfiles = include "additional_ca" (list $envAll $machine_deployment_def) | append $rke2ctfiles -}}
 {{- if $rke2ctfiles -}}
     {{- range $rke2ctfiles -}}
         {{ . | indent 2 }}

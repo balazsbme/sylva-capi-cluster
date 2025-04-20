@@ -1088,6 +1088,9 @@
         "kubeadm": {
           "$ref": "#/$defs/kubeadm-users"
         },
+        "additional_ca": {
+            "type": "string"
+        },
         "additional_commands": {
           "$ref": "#/$defs/bootstrap-additional-commands"
         },
@@ -2179,6 +2182,9 @@
     "kubelet_extra_args": {
       "type": "object"
     },
+    "additional_ca": {
+        "type": "string"
+    },
     "additional_commands": {
       "$ref": "#/$defs/bootstrap-additional-commands"
     },
@@ -2262,6 +2268,9 @@
               }
             }
           ]
+        },
+        "additional_ca": {
+            "type": "string"
         },
         "additional_commands": {
           "$ref": "#/$defs/bootstrap-additional-commands"

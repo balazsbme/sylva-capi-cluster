@@ -33,6 +33,7 @@ preKubeadmCommands:
   - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
   - | {{ include "kernel-inotify-limits" . | nindent 4 }}
   - | {{ include "containerd-config.toml-registry-config" . | nindent 4 }}
+  - update-ca-certificates
 files:
 {{ $kubeadmcpfiles := list }}
 {{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") (eq .Values.capi_providers.infra_provider "capm3") }}

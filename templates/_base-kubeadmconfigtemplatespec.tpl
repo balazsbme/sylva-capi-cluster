@@ -1,9 +1,9 @@
 {{- define "base-KubeadmConfigTemplateSpec" }}
 {{- $envAll := index . 0 -}}
-{{- $machine_kubelet_extra_args := index . 1 -}}
-{{- $machine_additional_files := index . 2 -}}
-{{- $machine_infra_provider := index . 3 -}}
-
+{{- $machine_deployment_def := index . 1 -}}
+{{- $machine_kubelet_extra_args := $machine_deployment_def.kubelet_extra_args -}}
+{{- $machine_additional_files := $machine_deployment_def.additional_files -}}
+{{- $machine_infra_provider := $machine_deployment_def.infra_provider -}}
 joinConfiguration:
   nodeRegistration:
     kubeletExtraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) $machine_kubelet_extra_args | include "quote-dict-values" | nindent 6 }}
@@ -13,6 +13,7 @@ preKubeadmCommands:
   - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
   - | {{ include "kernel-inotify-limits" $envAll | nindent 4 }}
   - | {{ include "containerd-config.toml-registry-config" $envAll | nindent 4 }}
+  - update-ca-certificates
 files:
 {{- $kubeadmctfiles := list -}}
 {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") -}}

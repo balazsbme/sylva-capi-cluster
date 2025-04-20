@@ -2,14 +2,12 @@
   {{- $envAll := index . 0 -}}
   {{- $machine_deployment_def := index . 1 -}}
 
-  {{- $machine_kubelet_extra_args := $machine_deployment_def.kubelet_extra_args -}}
   {{- $machine_kubeadm := $machine_deployment_def.kubeadm -}}
   {{- $machine_additional_commands := $machine_deployment_def.additional_commands -}}
-  {{- $machine_additional_files := $machine_deployment_def.additional_files -}}
   {{- $machine_infra_provider := $machine_deployment_def.infra_provider -}}
 
   {{/*********** Initialize the components of the KubeadmConfigTemplate.spec.template.spec fields */}}
-  {{- $base := tuple $envAll $machine_kubelet_extra_args $machine_additional_files $machine_infra_provider | include "base-KubeadmConfigTemplateSpec" | fromYaml }}
+  {{- $base := tuple $envAll $machine_deployment_def | include "base-KubeadmConfigTemplateSpec" | fromYaml }}
   {{- $infra := include (printf "%s-KubeadmConfigTemplateSpec" $machine_infra_provider) $envAll | fromYaml }}
 
 joinConfiguration: {{ mergeOverwrite (deepCopy $base.joinConfiguration) $infra.joinConfiguration | toYaml | nindent 2 }}
@@ -27,6 +25,7 @@ preKubeadmCommands:
 {{- if $md_additional_commands.pre_bootstrap_commands }}
   {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 2 }}
 {{- end }}
+{{- $base = set $base "files" (concat $base.files (list (include "additional_ca" (list $envAll $machine_deployment_def) | fromYaml))) }}
 files: {{ concat $base.files $infra.files | default list | toYaml | nindent 2 }}
 users: {{ mergeOverwrite (deepCopy ($envAll.Values.kubeadm | default dict)) $machine_kubeadm | dig "users" list | toYaml | nindent 2 }}
 postKubeadmCommands:
