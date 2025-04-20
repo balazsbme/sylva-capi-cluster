@@ -75,8 +75,7 @@ spec:
     {{- if $cp_additional_commands.pre_bootstrap_commands }}
       {{- $cp_additional_commands.pre_bootstrap_commands | toYaml | nindent 6 }}
     {{- end }}
-    {{- $ca_files := dict "files" (include "additional_ca" (list . .Values.control_plane)) -}}
-    {{- tuple  $base $ca_files | include "merge-append" }}
+    {{- $_ := set $base "files"  (include "additional_ca" (list . .Values.control_plane) | append $base.files) -}}
     files: {{ concat $base.files $infra.files | default list | toYaml | nindent 6 }}
     postKubeadmCommands:
       {{ $base_merged_infra.postKubeadmCommands | toYaml | nindent 6 }}
