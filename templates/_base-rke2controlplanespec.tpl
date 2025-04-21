@@ -55,8 +55,8 @@ preRKE2Commands:
   - systemctl enable --now kube-api-vip-dnat.service
   {{- end }}
   - echo "control-plane-resource-requests:" >> /etc/rancher/rke2/config.yaml
-  - echo "  - kube-apiserver-cpu=500m" >> /etc/rancher/rke2/config.yaml
-  - echo "  - kube-apiserver-memory=2.5Gi" >> /etc/rancher/rke2/config.yaml
+  - echo "  - kube-apiserver-cpu={{ .Values.control_plane.rke2.control_plane_resources.kube_apiserver_cpu }}" >> /etc/rancher/rke2/config.yaml
+  - echo "  - kube-apiserver-memory={{ .Values.control_plane.rke2.control_plane_resources.kube_apiserver_memory }}" >> /etc/rancher/rke2/config.yaml
 files:
 {{ $rke2cpfiles := list }}
 {{- $rke2cpfiles = include "rke2-kubelet-config-file" (tuple . "kubelet_config_file_options" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | append $rke2cpfiles -}}

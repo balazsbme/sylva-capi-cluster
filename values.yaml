@@ -341,6 +341,9 @@ control_plane:
     #rollingUpdate:
     #  maxSurge: # defaults to 1, except for capm3, where it defaults to 0
   rke2:
+    control_plane_resources:
+      kube_apiserver_cpu: "500m"  # Specify the CPU resource request for the kube-apiserver
+      kube_apiserver_memory: "2.5Gi"  # Specify the memory resource request for the kube-apiserver
     additionalUserData:
       # strict: true # if true, warnings are treated as error when parsing config section
       config: {} # dict specifying additional cloud-init configuration
