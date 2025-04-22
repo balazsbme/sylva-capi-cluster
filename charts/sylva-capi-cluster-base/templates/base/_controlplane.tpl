@@ -159,7 +159,7 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
     {{- $machinetemplate_resource_spec_for_name := $machinetemplate_resource.spec -}}
     {{- $machinetemplate_name_spec_preprocess := $provider_config.infra | dig "controlplane" "machinetemplate-name-spec-preprocess" nil -}}
     {{- if $machinetemplate_name_spec_preprocess -}}
-      {{- $machinetemplate_resource_spec_for_name := $machinetemplate_resource_spec_for_name | include $machinetemplate_name_spec_preprocess -}}
+      {{- $machinetemplate_resource_spec_for_name = $machinetemplate_resource_spec_for_name | include $machinetemplate_name_spec_preprocess -}}
     {{- end -}}
     {{- $_ := set $machinetemplate_resource.metadata "name" (printf "%s-cp-%s" .Values.name ($machinetemplate_resource_spec_for_name | toYaml | sha1sum | trunc 10)) }}
     {{- $_ := set $controlplane_def "machinetemplate_resource_name" $machinetemplate_resource.metadata.name }}
