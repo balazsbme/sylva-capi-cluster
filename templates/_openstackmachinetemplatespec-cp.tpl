@@ -1,5 +1,6 @@
 {{ define "OpenStackMachineTemplateSpec-CP" }}
 flavor: {{ pluck "flavor_name" .Values.capo (.Values.control_plane.capo | default dict) | last }}
+configDrive: {{ pluck "configDrive" .Values.capo (.Values.control_plane.capo | default dict) | last | default false }}
 identityRef:
   cloudName: capo_cloud
   name: {{ .Values.name }}-capo-cloud-config
