@@ -17,7 +17,7 @@ function clean {
     yq -i '. | sort_keys(..) | ... comments=""' "$FILE"
 
     # remove sha1 from resource name
-    yq -i '. | select(.kind == "OpenStackMachineTemplate" or .kind == "RKE2ConfigTemplate" or .kind == "DockerMachineTemplate" or .kind == "KubeadmConfigTemplate" or .kind == "OpenshiftAssistedConfigTemplate" or .kind == "Metal3DataTemplate" or .kind == "Metal3MachineTemplate").metadata.name |= sub("-[a-zA-Z0-9]*$", "-SHA1")' "$FILE"
+    yq -i '. | select(.kind == "OpenStackMachineTemplate" or .kind == "RKE2ConfigTemplate" or .kind == "DockerMachineTemplate" or .kind == "KubeadmConfigTemplate" or .kind == "OpenshiftAssistedConfigTemplate" or .kind == "Metal3DataTemplate" or .kind == "Metal3MachineTemplate" or .kind == "VSphereMachineTemplate").metadata.name |= sub("-[a-zA-Z0-9]*$", "-SHA1")' "$FILE"
 
     # remove sha1 from machinedeployment
     yq -i '. | select(.kind == "MachineDeployment").spec.template.spec.bootstrap.configRef.name |= sub("-[a-zA-Z0-9]*$", "-SHA1") | select(.kind == "MachineDeployment").spec.template.spec.infrastructureRef.name |= sub("-[a-zA-Z0-9]*$", "-SHA1")' "$FILE"

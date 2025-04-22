@@ -7,26 +7,11 @@ controlplane:
   machinetemplate-resource-overlay: VSphereMachineTemplate-resource-CP-overlay
   controlplane-resource-overlay: {{ printf "capv-%s-controlplane-resource-overlay" .bootstrap_provider }}
 machinedeployment:
-  machine-deployment-def-overlay: "capv-machine-deployment-def-overlay"
   machinedeployment-resource-overlay: capv-machinedeployment-resource-overlay
+  machinetemplate-resource-overlay: VSphereMachineTemplate-resource-MD-overlay
   configtemplate-resource-overlay: {{ printf "capv-%s-configtemplate-resource-overlay" .bootstrap_provider }}
 {{- end -}}
 
-
-{{- define "capv-machine-deployment-def-overlay" -}}
-  {{- $envAll := first . -}}
-  {{- $machine_deployment_name := index . 1 -}}
-  {{- $machine_deployment_def := index . 2 -}}
-  {{- $labels := index . 3 -}}
-
-  {{- $additional_resources := list -}}
-
-  {{- $_ := mergeOverwrite $machine_deployment_def.machine_deployment_spec (include "vsphere-machine-deployment-spec" . | fromYaml) -}}
-
-  {{- dict "machine-deployment-def" $machine_deployment_def
-         "additional-resources" $additional_resources
-    | toYaml -}}
-{{- end -}}
 
 {{- define "capv-machinedeployment-resource-overlay" -}}
   {{- $envAll := index . 0 -}}
@@ -56,7 +41,7 @@ spec:
   {{- $envAll := index . 0 -}}
   {{- $controlplane_def := index . 1 -}}
 
-  {{- if (tuple . "base" | include "in-resource-groups") -}}
+  {{- if (tuple $envAll "base" | include "in-resource-groups") -}}
 {{- include "capv-secret" $envAll -}}
   {{ end }}
 

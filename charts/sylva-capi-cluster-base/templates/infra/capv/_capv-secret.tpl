@@ -1,4 +1,5 @@
 {{- define "capv-secret" -}}
+---
 apiVersion: v1
 kind: Secret
 metadata:
