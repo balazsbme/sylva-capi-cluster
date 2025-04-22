@@ -778,6 +778,11 @@
                     "type": "integer",
                     "min": 0,
                     "max": 4095
+                  },
+                  "mtu": {
+                    "type": "integer",
+                    "min": 1280,
+                    "max": 9000
                   }
                 }
               }
