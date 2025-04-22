@@ -5,24 +5,24 @@ Create the registry hosts .toml file
 {{- $registryMirrors := get .Values "registry_mirrors" | default dict -}}
 {{- $defaultSettings := get $registryMirrors "default_settings" | default dict -}}
 {{- range $registry, $mirrors := get $registryMirrors "hosts_config" | default dict }}
-  {{- $defaultMirrorCount := 0 }}
+
+  {{- $defaultMirror := $registry }}
 
   {{- range $_, $config := $mirrors }}
     {{- if get $config "is_default_mirror" }}
-      {{- $defaultMirrorCount = add1 $defaultMirrorCount }}
+        {{- if (ne $defaultMirror $registry) }}
+          {{- fail (printf "Error: More than one default mirror found for registry '%s'" $registry) }}
+        {{- end }}
+        {{- $defaultMirror = $config.mirror_url }}
     {{- end }}
-  {{- end }}
-
-  {{- if gt $defaultMirrorCount 1 }}
-    {{- fail (printf "Error: More than one default mirror found for registry '%s'" $registry) }}
   {{- end }}
 
 - path: /etc/containerd/registry.d/{{ $registry }}/hosts.toml
   owner: root
   permissions: "0644"
   content: |
+    server = "https://{{ $defaultMirror }}"
     {{- range $_, $config := $mirrors }}
-    server = "{{ if get $config "is_default_mirror" }}{{ $config.mirror_url }}{{ else }}https://{{ $registry }}{{ end }}"
     [host."{{ $config.mirror_url }}"]
     {{- range $setting,$value := mergeOverwrite (deepCopy $defaultSettings) (get $config "registry_settings" | default dict) }}
       {{ $setting }} = {{ $value | toJson }}
