@@ -6,11 +6,12 @@ Create the registry hosts .toml file
 {{- $defaultSettings := get $registryMirrors "default_settings" | default dict -}}
 {{- range $registry, $mirrors := get $registryMirrors "hosts_config" | default dict }}
 
-  {{- $defaultMirror := $registry }}
+  {{- $registryUrl := printf "https://%s" $registry }}
+  {{- $defaultMirror := $registryUrl }}
 
   {{- range $_, $config := $mirrors }}
     {{- if get $config "is_default_mirror" }}
-        {{- if (ne $defaultMirror $registry) }}
+        {{- if (ne $defaultMirror $registryUrl) }}
           {{- fail (printf "Error: More than one default mirror found for registry '%s'" $registry) }}
         {{- end }}
         {{- $defaultMirror = $config.mirror_url }}
@@ -21,7 +22,7 @@ Create the registry hosts .toml file
   owner: root
   permissions: "0644"
   content: |
-    server = "https://{{ $defaultMirror }}"
+    server = "{{ $defaultMirror }}"
     {{- range $_, $config := $mirrors }}
     [host."{{ $config.mirror_url }}"]
     {{- range $setting,$value := mergeOverwrite (deepCopy $defaultSettings) (get $config "registry_settings" | default dict) }}
