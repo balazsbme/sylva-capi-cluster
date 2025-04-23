@@ -88,7 +88,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `capm3.dns_servers` | list of IPv4 DNS servers to be used by BM CP & MD nodes | `[1.1.1.1, 8.8.8.8]` |
 | `capm3.os_image_selector` | OS image selector for CAPO CP & MD nodes (dict)<br>see [OS image selection](#os-image-selection) | {} |
 | `capm3.image_key` | key of image used for CAPO CP & MD nodes (string)<br>see [OS image selection](#os-image-selection) |  |
-| `capm3.machine_image_url` | URL for BM CP & MD node image on a webserver<br>see [OS image selection](#os-image-selection) | `"http://55.55.55.55/ubuntu-22.04-plain.qcow2"` |
+| `capm3.machine_image_url` | URL for BM CP & MD node image on a webserver<br>see [OS image selection](#os-image-selection) | `"https://55.55.55.55/ubuntu-22.04-plain.qcow2"` |
 | `capm3.machine_image_format` | format for BM CP & MD node image<br>see [OS image selection](#os-image-selection) |  |
 | `capm3.machine_image_checksum` | checksum for BM CP & MD node image, hosted on a webserver<br>see [OS image selection](#os-image-selection) |  |
 | `capm3.machine_image_checksum_type` | checksum type for BM CP & MD node image<br>see [OS image selection](#os-image-selection) |  |
@@ -170,7 +170,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `control_plane.capv.numCPUs` | CPUs for CP vSphereMachineTemplate | `4` |
 | `control_plane.capm3.os_image_selector` | OS image selector for CAPO CP nodes (dict)<br>see [OS image selection](#os-image-selection) | {} |
 | `control_plane.capm3.image_key` | key of image used for CAPO CP nodes (string)<br>see [OS image selection](#os-image-selection) |  |
-| `control_plane.capm3.machine_image_url` | URL for BM CP node image on a webserver<br>see [OS image selection](#os-image-selection) | `"http://55.55.55.55/ubuntu-22.04-plain.qcow2"` |
+| `control_plane.capm3.machine_image_url` | URL for BM CP node image on a webserver<br>see [OS image selection](#os-image-selection) | `"https://55.55.55.55/ubuntu-22.04-plain.qcow2"` |
 | `control_plane.capm3.machine_image_format` | format for BM CP node image<br>see [OS image selection](#os-image-selection) |  |
 | `control_plane.capm3.machine_image_checksum` | checksum for BM CP node image, hosted on a webserver<br>see [OS image selection](#os-image-selection) |  |
 | `control_plane.capm3.machine_image_checksum_type` | checksum type for BM CP node image<br>see [OS image selection](#os-image-selection) |  |
@@ -217,7 +217,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `machine_deployment_default.capv.numCPUs` | CPUs for MD vSphereMachineTemplate | `4` |
 | `machine_deployment_default.capm3.os_image_selector` | OS image selector for CAPO MD nodes (dict)<br>see [OS image selection](#os-image-selection) | {} |
 | `machine_deployment_default.capm3.image_key` | key of image used for CAPO MD nodes (string)<br>see [OS image selection](#os-image-selection) |  |
-| `machine_deployment_default.capm3.machine_image_url` | URL for BM MD node image on a webserver<br>see [OS image selection](#os-image-selection) | `"http://55.55.55.55/ubuntu-22.04-plain.qcow2"` |
+| `machine_deployment_default.capm3.machine_image_url` | URL for BM MD node image on a webserver<br>see [OS image selection](#os-image-selection) | `"https://55.55.55.55/ubuntu-22.04-plain.qcow2"` |
 | `machine_deployment_default.capm3.machine_image_format` | format for BM MD node image<br>see [OS image selection](#os-image-selection) |  |
 | `machine_deployment_default.capm3.machine_image_checksum` | checksum for BM MD node image, hosted on a webserver<br>see [OS image selection](#os-image-selection) |  |
 | `machine_deployment_default.capm3.machine_image_checksum_type` | checksum type for BM MD node image<br>see [OS image selection](#os-image-selection) |  |
