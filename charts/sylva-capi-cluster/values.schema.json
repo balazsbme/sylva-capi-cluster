@@ -528,6 +528,13 @@
           "type": "string",
           "format": "ipv4"
         },
+        "image_provisioning_scheme": {
+          "type": "string",
+          "enum": [
+            "http",
+            "https"
+          ]
+        },
         "os_image_selector": {
           "type": "object"
         },
@@ -582,6 +589,13 @@
         "image_provisioning_host": {
           "type": "string",
           "format": "ipv4"
+        },
+        "image_provisioning_scheme": {
+          "type": "string",
+          "enum": [
+            "http",
+            "https"
+          ]
         },
         "os_image_selector": {
           "type": "object"
@@ -1183,6 +1197,13 @@
               "type": "string",
               "format": "ipv4"
             },
+            "image_provisioning_scheme": {
+              "type": "string",
+              "enum": [
+                "http",
+                "https"
+              ]
+            },
             "os_image_selector": {
               "type": "object"
             },
@@ -1739,6 +1760,13 @@
         "image_provisioning_host": {
           "type": "string",
           "format": "ipv4"
+        },
+        "image_provisioning_scheme": {
+          "type": "string",
+          "enum": [
+            "http",
+            "https"
+          ]
         },
         "os_image_selector": {
           "type": "object"
