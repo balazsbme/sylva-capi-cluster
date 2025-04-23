@@ -5,11 +5,23 @@ Create the registry hosts .toml file
 {{- $registryMirrors := get .Values "registry_mirrors" | default dict -}}
 {{- $defaultSettings := get $registryMirrors "default_settings" | default dict -}}
 {{- range $registry, $mirrors := get $registryMirrors "hosts_config" | default dict }}
+
+  {{- $defaultMirror := $registry }}
+
+  {{- range $_, $config := $mirrors }}
+    {{- if get $config "is_default_mirror" }}
+        {{- if (ne $defaultMirror $registry) }}
+          {{- fail (printf "Error: More than one default mirror found for registry '%s'" $registry) }}
+        {{- end }}
+        {{- $defaultMirror = $config.mirror_url }}
+    {{- end }}
+  {{- end }}
+
 - path: /etc/containerd/registry.d/{{ $registry }}/hosts.toml
   owner: root
   permissions: "0644"
   content: |
-    server = "https://{{ $registry }}"
+    server = "https://{{ $defaultMirror }}"
     {{- range $_, $config := $mirrors }}
     [host."{{ $config.mirror_url }}"]
     {{- range $setting,$value := mergeOverwrite (deepCopy $defaultSettings) (get $config "registry_settings" | default dict) }}
@@ -154,34 +166,8 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         {{- if (or .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.metallb)  }}
         repoCA: |- {{ empty .Values.helm_extra_ca_certs.metallb | ternary .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.metallb | nindent 10 }}
         {{- end }}
-        valuesContent: |-
-          loadBalancerClass: "sylva.org/metallb-class"
-          controller:
-            nodeSelector:
-              node-role.kubernetes.io/control-plane: "true"
-            tolerations:
-            - key: node.cloudprovider.kubernetes.io/uninitialized
-              value: "true"
-              effect: NoSchedule
-            - effect: NoExecute
-              key: node-role.kubernetes.io/etcd
-            - effect: NoSchedule
-              key: node-role.kubernetes.io/master
-            - effect: NoSchedule
-              key: node-role.kubernetes.io/control-plane
-          speaker:
-            frr:
-              enabled: false
-            tolerations:
-            - key: node.cloudprovider.kubernetes.io/uninitialized
-              value: "true"
-              effect: NoSchedule
-            - effect: NoExecute
-              key: node-role.kubernetes.io/etcd
-            - effect: NoSchedule
-              key: node-role.kubernetes.io/master
-            - effect: NoSchedule
-              key: node-role.kubernetes.io/control-plane
+        valuesContent: |- {{ .Values.metallb_helm_values | toYaml | nindent 10 }}
+
 - path: /opt/rke2/sylva-manifests/metallb-resources.yaml
   owner: "root:root"
   permissions: "0644"
@@ -215,7 +201,7 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         ipAddressPools:
         - lbpool
 {{- if eq .Values.capi_providers.infra_provider "capm3" }}
-        interfaces: {{ .Values.cluster_primary_interfaces | default (list .Values.control_plane.capm3.primary_pool_interface) | required "we need one of: .cluster_primary_interfaces, control_plane.capm3.primary_pool_interface" | toYaml | nindent 10 }}
+        interfaces: {{ .Values.cluster_primary_interfaces | default (list (.Values.control_plane.capm3.networks.primary | dig "interface" .Values.capm3.networks.primary.interface)) | required "we need one of: .cluster_primary_interfaces, capm3.networks.primary.interface or control_plane.capm3.networks.primary.interface" | toYaml | nindent 10 }}
 {{- end }}
         nodeSelectors:
           - matchLabels:
@@ -367,7 +353,8 @@ Create the Kubernetes manifest for RKE2 VIP .yaml file
         name: cluster-vip
         namespace: kube-system
         annotations:
-          metallb.universe.tf/allow-shared-ip: cluster-external-ip
+          metallb.io/allow-shared-ip: cluster-external-ip
+          metallb.io/loadBalancerIPs: {{ .Values.cluster_virtual_ip }}
       spec:
         # metallb will only start handling the VIP once it has a corresponding service with endpoints
         # but we don't want that the API access (6443) relies on kube-proxy, because on agent nodes,
@@ -375,7 +362,6 @@ Create the Kubernetes manifest for RKE2 VIP .yaml file
         # which could create a dead lock if endpoints are not up-to-date
         type: LoadBalancer
         loadBalancerClass: "sylva.org/metallb-class"
-        loadBalancerIP: {{ .Values.cluster_virtual_ip }}
         ports:
         - name: rke2-proxy
           port: 54321
@@ -676,5 +662,8 @@ Create a script to install the CNI manifests and Metallb
         $kubectl -n kube-system delete secret -l 'name in (rke2-calico, rke2-calico-crd)',owner=helm
         $kubectl -n kube-system patch helmchart --type merge -p '{"metadata":{"finalizers": [], "annotations":{"helmcharts.helm.cattle.io/unmanaged":""}}}' rke2-calico rke2-calico-crd
         $kubectl -n kube-system delete helmchart.helm.cattle.io rke2-calico
+        $kubectl annotate felixconfiguration default meta.helm.sh/release-name=rke2-calico
+        $kubectl annotate felixconfiguration default  meta.helm.sh/release-namespace=kube-system
+        $kubectl label  felixconfiguration default  app.kubernetes.io/managed-by=Helm
     fi
 {{- end }}

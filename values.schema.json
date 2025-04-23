@@ -566,36 +566,6 @@
         },
         "nodeReuse": {
           "type": "boolean"
-        },
-        "networkData": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "provisioning_pool_interface": {
-              "type": "object",
-              "properties": {
-                "routes": {
-                  "$ref": "#/$defs/capm3-NetworkDataRoutev4"
-                }
-              }
-            },
-            "primary_pool_interface": {
-              "type": "object",
-              "properties": {
-                "routes": {
-                  "$ref": "#/$defs/capm3-NetworkDataRoutev4"
-                }
-              }
-            }
-          }
-        },
-        "provisioning_pool_interface": {
-          "type": "string",
-          "$ref": "#/$defs/linux-ifname"
-        },
-        "primary_pool_interface": {
-          "type": "string",
-          "$ref": "#/$defs/linux-ifname"
         }
       }
     },
@@ -652,33 +622,23 @@
         "nodeReuse": {
           "type": "boolean"
         },
-        "networkData": {
+        "networks": {
           "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "provisioning_pool_interface": {
+          "patternProperties": {
+            ".*": {
               "type": "object",
+              "additionalProperties": false,
               "properties": {
-                "routes": {
-                  "$ref": "#/$defs/capm3-NetworkDataRoutev4"
-                }
-              }
-            },
-            "primary_pool_interface": {
-              "type": "object",
-              "properties": {
+                "interface": {
+                  "type": "string",
+                  "$ref": "#/$defs/linux-ifname"
+                },
                 "routes": {
                   "$ref": "#/$defs/capm3-NetworkDataRoutev4"
                 }
               }
             }
           }
-        },
-        "provisioning_pool_interface": {
-          "type": "string"
-        },
-        "primary_pool_interface": {
-          "type": "string"
         },
         "hostSelector": {
           "type": "object"
@@ -704,17 +664,8 @@
             "$ref": "#/$defs/ipv4-prefix"
           },
           "gateway": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "string": {
-                "type": "string",
-                "format": "ipv4"
-              },
-              "fromIPPool": {
-                "type": "string"
-              }
-            }
+            "type": "string",
+            "format": "ipv4"
           },
           "services": {
             "type": "object",
@@ -827,9 +778,19 @@
                     "type": "integer",
                     "min": 0,
                     "max": 4095
+                  },
+                  "mtu": {
+                    "type": "integer",
+                    "min": 1280,
+                    "max": 9000
                   }
                 }
               }
+            },
+            "mtu": {
+              "type": "integer",
+              "min": 1280,
+              "max": 9000
             },
             "type": {
               "enum": [
@@ -879,15 +840,10 @@
               },
               "path": {
                 "type": "string",
-                "if": {
-                  "pattern": ".*/disk.*by.*"
-                },
-                "then": {
-                  "pattern": "/var/longhorn/disks/disk_by-(uuid_|id_|partuuid_|sn_|path_(pci|virtio-pci)-).*"
-                },
-                "else": {
-                  "pattern": "/var/longhorn/disks/((sd|vd)[a-z]|nvme[0-9]n[0-9])"
-                }
+                "pattern": "/var/longhorn/disks/.*"
+              },
+              "forcePath": {
+                "type": "boolean"
               },
               "storageReserved": {
                 "type": "integer",
@@ -905,6 +861,52 @@
             },
             "required": [
               "path"
+            ],
+            "oneOf": [
+              {
+                "required": [
+                  "forcePath"
+                ],
+                "properties": {
+                  "forcePath": {
+                    "enum": [
+                      true
+                    ]
+                  }
+                }
+              },
+              {
+                "allOf": [
+                  {
+                    "properties": {
+                      "forcePath": {
+                        "enum": [
+                          false,
+                          null
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "path": {
+                            "pattern": "/var/longhorn/disks/disk_by-(uuid_|id_|partuuid_|sn_|path_(pci|virtio-pci)-).*"
+                          }
+                        }
+                      },
+                      {
+                        "properties": {
+                          "path": {
+                            "pattern": "/var/longhorn/disks/((sd|vd)[a-z]|nvme[0-9]n[0-9])"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
             ]
           }
         },
@@ -1038,13 +1040,11 @@
         },
         "ip_preallocations": {
           "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "primary": {
-              "type": "string",
-              "format": "ipv4"
-            },
-            "provisioning": {
+          "propertyNames": {
+            "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+          },
+          "patternProperties": {
+            ".*": {
               "type": "string",
               "format": "ipv4"
             }
@@ -1101,6 +1101,7 @@
         },
         "capo": {
           "type": "object",
+          "additionalProperties": false,
           "properties": {
             "image_name": {
               "type": "string"
@@ -1167,7 +1168,79 @@
           "$ref": "#/$defs/capv-common"
         },
         "capm3": {
-          "$ref": "#/$defs/capm3-common"
+          "type": "object",
+          "properties": {
+            "use_os_image_server_service_urls": {
+              "type": "boolean"
+            },
+            "image_provisioning_host": {
+              "type": "string",
+              "format": "ipv4"
+            },
+            "os_image_selector": {
+              "type": "object"
+            },
+            "image_key": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
+            },
+            "machine_image_url": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "pattern": "^https?://.*$"
+                },
+                {
+                  "pattern": ""
+                }
+              ]
+            },
+            "machine_image_format": {
+              "type": "string"
+            },
+            "machine_image_checksum": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "pattern": "^[0-9a-z]+$"
+                },
+                {
+                  "pattern": "^https?://.*$"
+                }
+              ]
+            },
+            "machine_image_checksum_type": {
+              "enum": [
+                "md5",
+                "sha256",
+                "sha512"
+              ]
+            },
+            "nodeReuse": {
+              "type": "boolean"
+            },
+            "networks": {
+              "type": "object",
+              "propertyNames": {
+                "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+              },
+              "patternProperties": {
+                ".*": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "interface": {
+                      "type": "string",
+                      "$ref": "#/$defs/linux-ifname"
+                    },
+                    "routes": {
+                      "$ref": "#/$defs/capm3-NetworkDataRoutev4"
+                    }
+                  }
+                }
+              }
+            }
+          }
         },
         "network_interfaces": {
           "type": "object",
@@ -1643,20 +1716,6 @@
     "capm3": {
       "type": "object",
       "additionalProperties": false,
-      "if": {
-        "required": [
-          "provisioning_pool_name"
-        ]
-      },
-      "then": {
-        "required": [
-          "provisioning_pool_network",
-          "provisioning_pool_gateway",
-          "provisioning_pool_end",
-          "provisioning_pool_start",
-          "provisioning_pool_prefix"
-        ]
-      },
       "properties": {
         "use_os_image_server_service_urls": {
           "type": "boolean"
@@ -1707,82 +1766,52 @@
         "nodeReuse": {
           "type": "boolean"
         },
-        "networkData": {
+        "networks": {
           "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "provisioning_pool_interface": {
+          "propertyNames": {
+            "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+          },
+          "required": [
+            "primary"
+          ],
+          "patternProperties": {
+            ".*": {
               "type": "object",
+              "additionalProperties": false,
               "properties": {
+                "interface": {
+                  "type": "string",
+                  "$ref": "#/$defs/linux-ifname"
+                },
                 "routes": {
                   "$ref": "#/$defs/capm3-NetworkDataRoutev4"
-                }
-              }
-            },
-            "primary_pool_interface": {
-              "type": "object",
-              "properties": {
-                "routes": {
-                  "$ref": "#/$defs/capm3-NetworkDataRoutev4"
+                },
+                "subnet": {
+                  "$ref": "#/$defs/ipv4-cidr-full"
+                },
+                "gateway": {
+                  "type": "string",
+                  "format": "ipv4"
+                },
+                "start": {
+                  "type": "string",
+                  "format": "ipv4"
+                },
+                "end": {
+                  "type": "string",
+                  "format": "ipv4"
+                },
+                "mtu": {
+                  "type": "integer",
+                  "min": 1280,
+                  "max": 9000
                 }
               }
             }
           }
         },
-        "provisioning_pool_interface": {
-          "type": "string",
-          "$ref": "#/$defs/linux-ifname"
-        },
-        "primary_pool_interface": {
-          "type": "string",
-          "$ref": "#/$defs/linux-ifname"
-        },
         "label_sync_prefixes": {
           "type": "string"
-        },
-        "primary_pool_name": {
-          "type": "string"
-        },
-        "primary_pool_network": {
-          "type": "string",
-          "format": "ipv4"
-        },
-        "primary_pool_gateway": {
-          "type": "string",
-          "format": "ipv4"
-        },
-        "primary_pool_end": {
-          "type": "string",
-          "format": "ipv4"
-        },
-        "primary_pool_start": {
-          "type": "string",
-          "format": "ipv4"
-        },
-        "primary_pool_prefix": {
-          "$ref": "#/$defs/ipv4-prefix"
-        },
-        "provisioning_pool_name": {
-          "type": "string"
-        },
-        "provisioning_pool_network": {
-          "type": "string",
-          "format": "ipv4"
-        },
-        "provisioning_pool_gateway": {
-          "type": "string",
-          "format": "ipv4"
-        },
-        "provisioning_pool_end": {
-          "type": "string",
-          "format": "ipv4"
-        },
-        "provisioning_pool_start": {
-          "type": "string",
-          "format": "ipv4"
-        },
-        "provisioning_pool_prefix": {
-          "$ref": "#/$defs/ipv4-prefix"
         },
         "dns_servers": {
           "type": "array",
@@ -1791,7 +1820,7 @@
             "format": "ipv4"
           }
         },
-        "network_interfaces": {
+        "default_network_settings": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
@@ -1995,6 +2024,9 @@
                     "type": "string",
                     "format": "uri",
                     "pattern": "^(https?://.*|)$"
+                  },
+                  "is_default_mirror": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -2037,6 +2069,9 @@
           }
         }
       }
+    },
+    "metallb_helm_values": {
+      "type": "object"
     },
     "metallb": {
       "type": "object",
@@ -2573,6 +2608,27 @@
         }
       }
     },
+    "capm3_os_image_server_images": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "patternProperties": {
+        ".*": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "image_key": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
+            }
+          }
+        }
+      }
+    },
     "default_node_class": {
       "type": "string"
     },
@@ -2587,6 +2643,12 @@
           ]
         }
       }
+    },
+    "unset_cluster_paused": {
+      "type": "boolean"
+    },
+    "generateUnitTestData": {
+      "type": "boolean"
     }
   },
   "allOf": [
@@ -2686,11 +2748,7 @@
         "properties": {
           "capm3": {
             "required": [
-              "primary_pool_network",
-              "primary_pool_gateway",
-              "primary_pool_end",
-              "primary_pool_start",
-              "primary_pool_prefix",
+              "networks",
               "dns_servers"
             ],
             "oneOf": [

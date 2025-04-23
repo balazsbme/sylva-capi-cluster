@@ -483,31 +483,6 @@ $defs:
       nodeReuse: # -------------------------------
         type: boolean
 
-      networkData:  # -------------------------------
-        type: object
-        additionalProperties: false
-        properties:
-
-          provisioning_pool_interface:  # -------------------------------
-            type: object
-            properties:
-              routes: # -------------------------------
-                $ref: "#/$defs/capm3-NetworkDataRoutev4"
-
-          primary_pool_interface:  # -------------------------------
-            type: object
-            properties:
-              routes: # -------------------------------
-                $ref: "#/$defs/capm3-NetworkDataRoutev4"
-
-      provisioning_pool_interface:  # -------------------------------
-        type: string
-        $ref: "#/$defs/linux-ifname"
-
-      primary_pool_interface:  # -------------------------------
-        type: string
-        $ref: "#/$defs/linux-ifname"
-
   capm3-machine:
     type: object
     # ideally we would use this: ...
@@ -521,11 +496,20 @@ $defs:
     properties:
       <<: *capm3-common-properties
 
-      provisioning_pool_interface:  # -------------------------------
-        type: string
+      networks:
+        type: object
+        patternProperties:
+          '.*':   # -------------------------------
+            type: object
+            additionalProperties: false
 
-      primary_pool_interface:  # -------------------------------
-        type: string
+            # Only allow overriding the interface and routes, but not the network definition used to create the IPPool
+            properties: &capm3-networks-common-properties
+              interface: # -------------------------------
+                type: string
+                $ref: "#/$defs/linux-ifname"
+              routes: # -------------------------------
+                $ref: "#/$defs/capm3-NetworkDataRoutev4"
 
       hostSelector:  # -------------------------------
         type: object
@@ -547,14 +531,8 @@ $defs:
         prefix: # -------------------------------
           $ref: "#/$defs/ipv4-prefix"
         gateway: # -------------------------------
-          type: object
-          additionalProperties: false
-          properties:
-            string: # -------------------------------
-              type: string
-              format: ipv4
-            fromIPPool: # -------------------------------
-              type: string
+          type: string
+          format: ipv4
         services: # -------------------------------
           type: object
           additionalProperties: false
@@ -639,6 +617,14 @@ $defs:
                   type: integer
                   min: 0
                   max: 4095
+                mtu:  # -------------------------------
+                  type: integer
+                  min: 1280  # set to ipv6 minimum
+                  max: 9000
+          mtu:  # -------------------------------
+            type: integer
+            min: 1280  # set to ipv6 minimum
+            max: 9000
           # if 'type' ...
           type:  # -------------------------------
             # kubectl explain metal3datatemplate.spec.networkData.links.ethernets.type
@@ -680,12 +666,9 @@ $defs:
               type: boolean
             path:
               type: string
-              if:
-                pattern: ".*/disk.*by.*"
-              then:
-                pattern: "/var/longhorn/disks/disk_by-(uuid_|id_|partuuid_|sn_|path_(pci|virtio-pci)-).*"
-              else:
-                pattern: "/var/longhorn/disks/((sd|vd)[a-z]|nvme[0-9]n[0-9])"
+              pattern: "/var/longhorn/disks/.*"
+            forcePath:
+              type: boolean
             storageReserved:
               type: integer
               minimum: 0
@@ -697,6 +680,22 @@ $defs:
                 type: string
           required:
             - path
+          oneOf:
+            - required: ["forcePath"]
+              properties:
+                forcePath:
+                  enum: [true]
+            - allOf:
+                - properties:
+                    forcePath:
+                      enum: [false, null]
+                - anyOf:
+                    - properties:
+                        path:
+                          pattern: "/var/longhorn/disks/disk_by-(uuid_|id_|partuuid_|sn_|path_(pci|virtio-pci)-).*"
+                    - properties:
+                        path:
+                          pattern: "/var/longhorn/disks/((sd|vd)[a-z]|nvme[0-9]n[0-9])"
 
       credentials:  # -------------------------------
         type: object
@@ -800,13 +799,10 @@ $defs:
 
       ip_preallocations:  # -------------------------------
         type: object
-        additionalProperties: false
-        properties:
-          primary:  # -------------------------------
-            type: string
-            format: ipv4
-
-          provisioning:  # -------------------------------
+        propertyNames:
+          pattern: '^[a-z0-9]([-a-z0-9]*[a-z0-9])?$'
+        patternProperties:
+          '.*':
             type: string
             format: ipv4
 
@@ -858,6 +854,7 @@ $defs:
 
       capo:  # -------------------------------
         type: object
+        additionalProperties: false
         properties:
           <<: *capo-common-properties
 
@@ -895,7 +892,19 @@ $defs:
         $ref: "#/$defs/capv-common"
 
       capm3:  # -------------------------------
-        $ref: "#/$defs/capm3-common"
+        type: object
+        properties:
+          <<: *capm3-common-properties
+          networks:
+            type: object
+            propertyNames:
+              pattern: '^[a-z0-9]([-a-z0-9]*[a-z0-9])?$'
+            patternProperties:
+              '.*':   # -------------------------------
+                type: object
+                additionalProperties: false
+                properties:
+                  <<: *capm3-networks-common-properties
 
       network_interfaces:  # -------------------------------
         type: object
@@ -1254,66 +1263,41 @@ properties:
     # required:  # we don't require properties here, this is done further down this
               # schema under an 'if', only if capi_provider.infra_provider == capm3
     additionalProperties: false
-    if:
-      required:
-        - provisioning_pool_name
-    then:
-      required:
-        - provisioning_pool_network
-        - provisioning_pool_gateway
-        - provisioning_pool_end
-        - provisioning_pool_start
-        - provisioning_pool_prefix
 
     properties:
       <<: *capm3-common-properties
 
+      networks:
+        type: object
+        propertyNames:
+          pattern: '^[a-z0-9]([-a-z0-9]*[a-z0-9])?$'
+        required:
+          - primary
+        patternProperties:
+          '.*':   # -------------------------------
+            type: object
+            additionalProperties: false
+            properties:
+              <<: *capm3-networks-common-properties
+
+              subnet: # -------------------------------
+                $ref: "#/$defs/ipv4-cidr-full"
+              gateway: # -------------------------------
+                type: string
+                format: ipv4
+              start: # -------------------------------
+                type: string
+                format: ipv4
+              end: # -------------------------------
+                type: string
+                format: ipv4
+              mtu: # -------------------------------
+                type: integer
+                min: 1280  # set to ipv6 minimum
+                max: 9000
+
       label_sync_prefixes:  # -------------------------------
         type: string
-
-      primary_pool_name:  # -------------------------------
-        type: string
-
-      primary_pool_network:  # -------------------------------
-        type: string
-        format: ipv4
-
-      primary_pool_gateway:  # -------------------------------
-        type: string
-        format: ipv4
-
-      primary_pool_end:  # -------------------------------
-        type: string
-        format: ipv4
-
-      primary_pool_start:  # -------------------------------
-        type: string
-        format: ipv4
-
-      primary_pool_prefix:  # -------------------------------
-        $ref: "#/$defs/ipv4-prefix"
-
-      provisioning_pool_name:  # -------------------------------
-        type: string
-
-      provisioning_pool_network:  # -------------------------------
-        type: string
-        format: ipv4
-
-      provisioning_pool_gateway:  # -------------------------------
-        type: string
-        format: ipv4
-
-      provisioning_pool_end:  # -------------------------------
-        type: string
-        format: ipv4
-
-      provisioning_pool_start:  # -------------------------------
-        type: string
-        format: ipv4
-
-      provisioning_pool_prefix:  # -------------------------------
-        $ref: "#/$defs/ipv4-prefix"
 
       dns_servers:  # -------------------------------
         type: array
@@ -1321,7 +1305,7 @@ properties:
           type: string
           format: ipv4
 
-      network_interfaces:  # -------------------------------
+      default_network_settings:  # -------------------------------
         type: object
         additionalProperties: false
         properties:
@@ -1464,6 +1448,8 @@ properties:
                   type: string
                   format: uri
                   pattern: "^(https?://.*|)$"
+                is_default_mirror:
+                  type: boolean
 
   kube_vip:  # -------------------------------
     type: object
@@ -1489,6 +1475,9 @@ properties:
             type: string
           vip_cidr:  # -------------------------------
             type: integer
+
+  metallb_helm_values:
+    type: object
 
   metallb:
     type: object
@@ -1873,6 +1862,21 @@ properties:
           uri:  # -------------------------------
             type: string
 
+  capm3_os_image_server_images:  # -------------------------------
+    type: object
+    propertyNames:
+      pattern: "^[a-f0-9]{64}$"
+    patternProperties:
+      ".*":
+        type: object
+        additionalProperties: false
+        properties:
+          available:
+            type: boolean
+          image_key:
+            type: string
+            pattern: "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
+
   default_node_class:  # -------------------------------
     type: string
 
@@ -1884,6 +1888,11 @@ properties:
         allOf:
           - $ref: "#/$defs/node_class"
 
+  unset_cluster_paused:  # -------------------------------
+    type: boolean
+
+  generateUnitTestData:  # -------------------------------
+    type: boolean
 
 allOf:
 
@@ -1955,11 +1964,7 @@ allOf:
       properties:
         capm3:
           required:
-            - primary_pool_network
-            - primary_pool_gateway
-            - primary_pool_end
-            - primary_pool_start
-            - primary_pool_prefix
+            - networks
             - dns_servers
           oneOf:
           - required:

@@ -479,6 +479,10 @@ and computes the image details with following logic:
   "machine_image_checksum", "machine_image_checksum_type", "machine_image_format", "machine_image_url"
   - an error is raised if the dict misses any of those
 
+- for "image_key" or "os_image_selector" settings, it checks that the selected
+  image is served by the os-image-server component (based on .Values.capm3_os_image_server_images)
+  and with a matching OS image checksum
+
 It is called, for instance:
 
 {{ include "capm3-image" (tuple $envAll ".capm3/.control_plane.capm3" (mergeOverwrite (deepcopy .Values.capm3) (deepcopy .Values.control_plane.capm3))) }}
@@ -506,8 +510,14 @@ which would produce:
   {{- end -}}
   {{- if $image_key -}}
     {{- $os_image_info := $envAll.Values.os_images | dig $image_key "" | required (printf "%s: nothing in os_images for image_key %s" $context $image_key) }}
+    {{- $os_image_checksum := $os_image_info | dig "sha256" "" | required (printf "%s: no sha256 in os_images.%s" $context $image_key) -}}
+
+    {{- if not ($envAll.Values.capm3_os_image_server_images | dig $os_image_checksum "available" false) -}}
+      {{- fail (printf "image %s/%s is currently not served by mgmt cluster os-image-server" $os_image_checksum $image_key) -}}
+    {{- end -}}
+
     {{- $base_os_image_server_url := ternary ( printf "http://os-image-server-%s.os-images.svc.cluster.local:8080" $image_key ) ( printf "http://%s" ($envAll.Values.capm3.image_provisioning_host | default $envAll.Values.mgmt_cluster_ip) ) $envAll.Values.capm3.use_os_image_server_service_urls -}}
-checksum: {{ $os_image_info | dig "sha256" "" | required (printf "%s: no sha256 in os_images.%s" $context $image_key) }}
+checksum: {{ $os_image_checksum }}
 checksumType: sha256
 format: {{ $os_image_info | dig "image-format" "" | required (printf "%s: no image-format in os_images.%s" $context $image_key) }}
 url: {{ $base_os_image_server_url }}/{{ $os_image_info | dig "filename" "" | required (printf "%s: no filename in os_images.%s" $context $image_key) }}

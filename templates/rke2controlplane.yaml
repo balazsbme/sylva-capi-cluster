@@ -28,24 +28,25 @@ metadata:
 spec:
   version: {{ .Values.k8s_version }}
   replicas: {{ ternary "1" .Values.control_plane_replicas (eq .Values.capi_providers.infra_provider "capd") }}
-  infrastructureRef:
-{{ if eq .Values.capi_providers.infra_provider "capd" }}
-    apiVersion: {{ include "getApiVersion" "DockerMachineTemplate" }}
-    kind: DockerMachineTemplate
-    name: {{ .Values.name }}-cp-{{ include "DockerMachineTemplateSpec" . | sha1sum | trunc 10 }}
-{{ else if eq .Values.capi_providers.infra_provider "capo" }}
-    apiVersion: {{ include "getApiVersion" "OpenStackMachineTemplate" }}
-    kind: OpenStackMachineTemplate
-    name: {{ .Values.name }}-cp-{{ include "OpenStackMachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
-{{ else if eq .Values.capi_providers.infra_provider "capv" }}
-    apiVersion: {{ include "getApiVersion" "VSphereMachineTemplate" }}
-    kind: VSphereMachineTemplate
-    name: {{ .Values.name }}-cp-{{ include "VSphereMachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
-{{ else if eq .Values.capi_providers.infra_provider "capm3" }}
-    apiVersion: {{ include "getApiVersion" "Metal3MachineTemplate" }}
-    kind: Metal3MachineTemplate
-    name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | include "Metal3MachineTemplateSpec-remove-url-hostname" | sha1sum | trunc 10 }}
-{{ end }}
+  machineTemplate:
+    infrastructureRef:
+  {{ if eq .Values.capi_providers.infra_provider "capd" }}
+      apiVersion: {{ include "getApiVersion" "DockerMachineTemplate" }}
+      kind: DockerMachineTemplate
+      name: {{ .Values.name }}-cp-{{ include "DockerMachineTemplateSpec" . | sha1sum | trunc 10 }}
+  {{ else if eq .Values.capi_providers.infra_provider "capo" }}
+      apiVersion: {{ include "getApiVersion" "OpenStackMachineTemplate" }}
+      kind: OpenStackMachineTemplate
+      name: {{ .Values.name }}-cp-{{ include "OpenStackMachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
+  {{ else if eq .Values.capi_providers.infra_provider "capv" }}
+      apiVersion: {{ include "getApiVersion" "VSphereMachineTemplate" }}
+      kind: VSphereMachineTemplate
+      name: {{ .Values.name }}-cp-{{ include "VSphereMachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
+  {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
+      apiVersion: {{ include "getApiVersion" "Metal3MachineTemplate" }}
+      kind: Metal3MachineTemplate
+      name: {{ .Values.name }}-cp-{{ include "Metal3MachineTemplateSpec-CP" . | include "Metal3MachineTemplateSpec-remove-url-hostname" | sha1sum | trunc 10 }}
+  {{ end }}
   agentConfig: {{ mergeOverwrite (omit (deepCopy $base.agentConfig) "kubelet" "nodeLabels" "nodeTaints") ( omit (deepCopy $infra.agentConfig) "kubelet" "nodeLabels" "nodeTaints") (dict "kubelet" (dict "extraArgs" $kubelet_extra_args)) (dict "nodeLabels" $node_labels) (dict "nodeTaints" $node_taints) | toYaml | nindent 4 }}
   serverConfig: {{ mergeOverwrite (deepCopy ($base.serverConfig | default dict)) (deepCopy ($infra.serverConfig | default dict)) (dict "tlsSan" $APICertSANs) | toYaml | nindent 4 }}
 {{- $cp_additional_commands := deepCopy (.Values.additional_commands | default dict) -}}
