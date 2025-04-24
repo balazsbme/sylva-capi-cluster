@@ -45,9 +45,10 @@ spec:
         Verify if the local binaries are the same version as the requested one
         */}}
         - | {{- include "check-rke2-version" $envAll | nindent 10 }}
-        {{- if $md_additional_commands.pre_bootstrap_commands }}
-          {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 8 }}
-        {{- end }}
+      {{- if $md_additional_commands.pre_bootstrap_commands }}
+      additional_preRKE2Commands:
+        {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 8 }}
+      {{- end }}
       files:
       {{ $rke2ctfiles := list }}
       {{ $rke2ctfiles = include "rke2_config_toml" $envAll | append $rke2ctfiles -}}
@@ -77,9 +78,10 @@ spec:
           {{- $kubectl_command := "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig" }}
         - | {{ tuple $machine_deployment_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 10 }}
         {{- end }}
-        {{- if $md_additional_commands.post_bootstrap_commands }}
-          {{ $md_additional_commands.post_bootstrap_commands | toYaml | nindent 8 }}
-        {{- end }}
+      {{- if $md_additional_commands.post_bootstrap_commands }}
+      additional_postRKE2Commands:
+        {{ $md_additional_commands.post_bootstrap_commands | toYaml | nindent 8 }}
+      {{- end }}
       {{/* workaround for the fact that CABPR v0.2.0 RKE2ConfigTemplate.spec.template.spec.agentConfig.nodeAnnotations does not result in node annotations; see https://gitlab.com/sylva-projects/sylva-core/-/issues/417#note_1668330146 */}}
       {{- if $md_rke2_nodeAnnotations -}}
         {{ range $node_annotation_key, $node_annotation_value := $md_rke2_nodeAnnotations }}
@@ -89,9 +91,15 @@ spec:
 
 {{- end }}
 
-{{/* Convert dict `key: value` to list `key=value` */}}
+{{/* Convert dict `key: value` to list `key=value` and move additional commands to the end of command lists */}}
 {{- define "cabpr-post-configtemplate-resource" -}}
   {{- $_ := set .spec.template.spec.agentConfig.kubelet "extraArgs" (. | dig "spec" "template" "spec" "agentConfig" "kubelet" "extraArgs" dict | include "transform_dict_to_list" | fromYamlArray) -}}
   {{- $_ := set .spec.template.spec.agentConfig "nodeLabels" (. | dig "spec" "template" "spec" "agentConfig" "nodeLabels" dict | include "transform_dict_to_list" | fromYamlArray) -}}
   {{- $_ := set .spec.template.spec.agentConfig "nodeTaints" (. | dig "spec" "template" "spec" "agentConfig" "nodeTaints" dict | include "transform_dict_to_list" | fromYamlArray) -}}
+
+  {{- $_ := concat .spec.template.spec.preRKE2Commands (.spec.template.spec.additional_preRKE2Commands | default list) | set .spec.template.spec "preRKE2Commands"  -}}
+  {{- $_ := unset .spec.template.spec "additional_preRKE2Commands" -}}
+
+  {{- $_ := concat .spec.template.spec.postRKE2Commands (.spec.template.spec.additional_postRKE2Commands | default list) | set .spec.template.spec "postRKE2Commands"  -}}
+  {{- $_ := unset .spec.template.spec "additional_postRKE2Commands" -}}
 {{- end -}}

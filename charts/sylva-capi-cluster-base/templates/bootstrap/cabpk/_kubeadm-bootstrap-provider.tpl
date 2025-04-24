@@ -3,9 +3,11 @@ controlplane-kind: KubeadmControlPlane
 configtemplate-kind: KubeadmConfigTemplate
 controlplane:
   controlplane-resource-overlay: KubeadmControlPlane-resource-overlay
+  post-controlplane-resource: cabpk-post-controlplane-resource
 machinedeployment:
   machinedeployment-def-overlay: cabpk-machinedeployment-def-overlay
   configtemplate-resource-overlay: KubeadmConfigTemplate-resource-overlay
+  post-configtemplate-resource: cabpk-post-configtemplate-resource
 {{- end -}}
 
 

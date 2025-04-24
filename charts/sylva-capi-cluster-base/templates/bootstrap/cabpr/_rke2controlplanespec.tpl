@@ -68,6 +68,7 @@ spec:
     - systemctl enable --now kube-api-vip-dnat.service
     {{- end }}
   {{- if $cp_additional_commands.pre_bootstrap_commands }}
+  additional_preRKE2Commands:
     {{- $cp_additional_commands.pre_bootstrap_commands | toYaml | nindent 4 }}
   {{- end }}
   files:
@@ -117,15 +118,22 @@ spec:
     - | {{ tuple $control_plane_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 6 }}
     {{- end }}
   {{- if $cp_additional_commands.post_bootstrap_commands }}
+  additional_postRKE2Commands:
     {{ $cp_additional_commands.post_bootstrap_commands | toYaml | nindent 4 }}
   {{- end }}
   {{ include "control-plane-rollout-strategy" $envAll | indent 2 }}
 
 {{- end }}
 
-{{/* Convert dict `key: value` to list `key=value` */}}
+{{/* Convert dict `key: value` to list `key=value` and move additional commands to the end of command lists */}}
 {{- define "cabpr-post-controlplane-resource" -}}
   {{- $_ := set .spec.agentConfig.kubelet "extraArgs" (. | dig "spec" "agentConfig" "kubelet" "extraArgs" dict | include "transform_dict_to_list" | fromYamlArray) -}}
   {{- $_ := set .spec.agentConfig "nodeLabels" (. | dig "spec" "agentConfig" "nodeLabels" dict | include "transform_dict_to_list" | fromYamlArray) -}}
   {{- $_ := set .spec.agentConfig "nodeTaints" (. | dig "spec" "agentConfig" "nodeTaints" dict | include "transform_dict_to_list" | fromYamlArray) -}}
+
+  {{- $_ := concat .spec.preRKE2Commands (.spec.additional_preRKE2Commands | default list) | set .spec "preRKE2Commands"  -}}
+  {{- $_ := unset .spec "additional_preRKE2Commands" -}}
+
+  {{- $_ := concat .spec.postRKE2Commands (.spec.additional_postRKE2Commands | default list) | set .spec "postRKE2Commands"  -}}
+  {{- $_ := unset .spec "additional_postRKE2Commands" -}}
 {{- end -}}

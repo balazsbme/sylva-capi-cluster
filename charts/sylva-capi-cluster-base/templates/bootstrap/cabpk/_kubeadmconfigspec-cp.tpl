@@ -37,7 +37,7 @@ spec:
     preKubeadmCommands:
       {{- if (include "k8s-version-match" (tuple ">=1.29.0" $envAll.Values.k8s_version)) }}
       - |
-        if [ -f "/run/kubeadm/kubeadm.yaml" ]; then       
+        if [ -f "/run/kubeadm/kubeadm.yaml" ]; then
           # kubeadm.yaml is present only on 1st node as it is used during kubeadm init process which requires super-admin.conf permissions while others use kubeadm-join-config.yaml file which requires admin.conf permissions
           ln -s /etc/kubernetes/super-admin.conf /etc/kubernetes/kube-vip.admin.conf
         else
@@ -49,6 +49,7 @@ spec:
       - | {{ include "kernel-inotify-limits" . | nindent 8 }}
       - | {{ include "containerd-config.toml-registry-config" . | nindent 8 }}
     {{- if $controlplane_def.additional_commands.pre_bootstrap_commands }}
+    additional_preKubeadmCommands:
       {{- $controlplane_def.additional_commands.pre_bootstrap_commands | toYaml | nindent 6 }}
     {{- end }}
     files:
@@ -80,8 +81,18 @@ spec:
       - | {{ tuple $controlplane_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 8 }}
       {{- end }}
     {{- if $controlplane_def.additional_commands.post_bootstrap_commands }}
+    additional_postKubeadmCommands:
       {{- $controlplane_def.additional_commands.post_bootstrap_commands | toYaml | nindent 6 }}
     {{- end }}
     users: {{ mergeOverwrite (deepCopy $envAll.Values.kubeadm) (deepCopy $controlplane_def.kubeadm) | dig "users" list | toYaml | nindent 6 }}
   {{ include "control-plane-rollout-strategy" $envAll | nindent 2 }}
 {{- end }}
+
+{{/* Move additional commands to the end of command lists */}}
+{{- define "cabpk-post-controlplane-resource" -}}
+  {{- $_ := concat .spec.kubeadmConfigSpec.preKubeadmCommands (.spec.kubeadmConfigSpec.additional_preKubeadmCommands | default list) | set .spec.kubeadmConfigSpec "preKubeadmCommands"  -}}
+  {{- $_ := unset .spec.kubeadmConfigSpec "additional_preKubeadmCommands" -}}
+
+  {{- $_ := concat .spec.kubeadmConfigSpec.postKubeadmCommands (.spec.kubeadmConfigSpec.additional_postKubeadmCommands | default list) | set .spec.kubeadmConfigSpec "postKubeadmCommands"  -}}
+  {{- $_ := unset .spec.kubeadmConfigSpec "additional_postKubeadmCommands" -}}
+{{- end -}}

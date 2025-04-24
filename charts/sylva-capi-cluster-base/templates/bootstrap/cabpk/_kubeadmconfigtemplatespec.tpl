@@ -24,9 +24,10 @@ spec:
         - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
         - | {{ include "kernel-inotify-limits" $envAll | nindent 10 }}
         - | {{ include "containerd-config.toml-registry-config" $envAll | nindent 10 }}
-        {{- if $md_additional_commands.pre_bootstrap_commands }}
-          {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 8 }}
-        {{- end }}
+      {{- if $md_additional_commands.pre_bootstrap_commands }}
+      additional_preKubeadmCommands:
+        {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 8 }}
+      {{- end }}
       files:
       {{- $kubeadmctfiles := list -}}
       {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") -}}
@@ -54,3 +55,9 @@ spec:
         - | {{ tuple $machine_deployment_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 10 }}
         {{- end }}
 {{- end }}
+
+{{/* Move additional commands to the end of command lists */}}
+{{- define "cabpk-post-configtemplate-resource" -}}
+  {{- $_ := concat .spec.template.spec.preKubeadmCommands (.spec.template.spec.additional_preKubeadmCommands | default list) | set .spec.template.spec "preKubeadmCommands"  -}}
+  {{- $_ := unset .spec.template.spec "additional_preKubeadmCommands" -}}
+{{- end -}}
