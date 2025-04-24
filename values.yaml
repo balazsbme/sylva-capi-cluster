@@ -7,6 +7,10 @@ name: workload-cluster # name of the CAPI cluster
 # agent_config_format can be either ignition or cloud-config
 agent_config_format: cloud-config
 
+console:
+  redirectConsole: false  #set this parameter to true if you want to redirect syslog/systemd logs to serial console
+  console_tty: ttyS0
+
 # resource_groups is used to select which resources are produced
 # more than one can be specified
 #

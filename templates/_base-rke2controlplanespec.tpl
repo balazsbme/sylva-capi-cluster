@@ -44,6 +44,7 @@ preRKE2Commands:
   - export NO_PROXY={{ .Values.proxies.no_proxy }}
   {{- end }}
   {{- include "rke2-alias-commands" (tuple "cp") | nindent 2 }}
+  {{- include "cmds_for_redirectToConsole" (tuple .Values.console.redirectConsole "pre" .Values.console.console_tty) | nindent 2 }}
   {{/*
   Verify if the local binaries are the same version as the requested one and delete the installer if they are not
   */}}
@@ -60,6 +61,9 @@ files:
 {{- $rke2cpfiles = include "sylva-manifests-install" . | append $rke2cpfiles -}}
 {{- if (.Values.registry_mirrors | dig "hosts_config" "") }}
     {{- $rke2cpfiles = include "registry_mirrors" . | append $rke2cpfiles  -}}
+{{- end }}
+{{- if .Values.console.redirectConsole }}
+    {{- $rke2cpfiles = include "redirectConsole_to_tty" . | append $rke2cpfiles -}}
 {{- end }}
 {{- if .Values.proxies.http_proxy }}
     {{- $rke2cpfiles = include "rke2_server_containerd_proxy" . | append $rke2cpfiles -}}
@@ -94,6 +98,7 @@ files:
 postRKE2Commands:
   - set -e
   - timeout 900 /opt/rke2/sylva-manifests/manifests-install.sh
+  {{- include "cmds_for_redirectToConsole" (tuple .Values.console.redirectConsole "post" .Values.console.console_tty) | nindent 2 }}
   {{- if .Values.enable_longhorn }}
   - | {{ tuple .Values.capi_providers.infra_provider "cabpr" "cp" | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}

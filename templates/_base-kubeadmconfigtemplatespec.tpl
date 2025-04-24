@@ -10,6 +10,7 @@ joinConfiguration:
 ntp: {{ $envAll.Values.ntp | toYaml | nindent 2 }}
 preKubeadmCommands:
   - | {{- include "kubeadm-alias-commands" (tuple "md") | nindent 2 }}
+  {{- include "cmds_for_redirectToConsole" (tuple $envAll.Values.redirectConsole "pre" $envAll.Values.console.console_tty) | nindent 2 }}
   - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
   - | {{ include "kernel-inotify-limits" $envAll | nindent 4 }}
   - | {{ include "containerd-config.toml-registry-config" $envAll | nindent 4 }}
@@ -17,6 +18,9 @@ files:
 {{- $kubeadmctfiles := list -}}
 {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") -}}
     {{-  $kubeadmctfiles = include "registry_mirrors" $envAll | append $kubeadmctfiles -}}
+{{- end }}
+{{- if $envAll.Values.console.redirectConsole }}
+    {{- $kubeadmctfiles = include "redirectConsole_to_tty" $envAll | append $kubeadmctfiles -}}
 {{- end }}
 {{- if $envAll.Values.proxies.http_proxy }}
     {{-  $kubeadmctfiles = include "containerd_proxy_conf" $envAll | append $kubeadmctfiles -}}
@@ -27,13 +31,14 @@ files:
 {{- end }}
 {{- if $kubeadmctfiles }}
     {{- range $kubeadmctfiles -}}
-        {{ . | indent 2 }}
+        {{ . | nindent 2 }}
     {{- end }}
 {{- else }}
         []
 {{- end }}
 postKubeadmCommands:
   - set -e
+  {{- include "cmds_for_redirectToConsole" (tuple $envAll.Values.console.redirectConsole "post" $envAll.Values.console.console_tty) | nindent 2 }}
   {{- if $envAll.Values.enable_longhorn }}
   - | {{ tuple $machine_infra_provider "cabpk" "md" | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}

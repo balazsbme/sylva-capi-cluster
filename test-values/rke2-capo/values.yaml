@@ -4,6 +4,10 @@
 
 name: my-capo-cluster
 
+console:
+  redirectConsole: false  #set this parameter to true if you want to redirect syslog/systemd logs to serial console
+  console_tty: ttyS0
+
 capi_providers:
   infra_provider: capo
   bootstrap_provider: cabpr

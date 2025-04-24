@@ -9,6 +9,8 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 
 | Parameter                | Description             | Default        |
 | ------------------------ | ----------------------- | -------------- |
+| `console.redirectConsole` | set this parameter to true if you want to redirect syslog/systemd logs to serial console | `false` |
+| `console.console_tty` | Modify this value based on your system's available serial console device | `ttyS0` |
 | `name` | name of the CAPI cluster | `"workload-cluster"` |
 | `air_gapped` | can be set to true to do an RKE2 deployment disconnected from the Internet | `false` |
 | `cis_profile` | CIS profile to be used. Curently supported only for rke2 clusters. "cis-1.23" for 1.25-1.28, "cis" for 1.25+. Using the generic "cis" profile will ensure that the cluster passes the CIS benchmark associated with the Kubernetes version that RKE2 is running | `""` |

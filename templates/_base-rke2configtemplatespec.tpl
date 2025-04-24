@@ -43,6 +43,7 @@ preRKE2Commands:
   - export NO_PROXY={{ $envAll.Values.proxies.no_proxy }}
   {{- end }}
   {{- include "rke2-alias-commands" (tuple "md") | nindent 2 }}
+  {{- include "cmds_for_redirectToConsole" (tuple $envAll.Values.console.redirectConsole "pre" $envAll.Values.console.console_tty) | nindent 2 }}
   {{/*
   Verify if the local binaries are the same version as the requested one
   */}}
@@ -50,6 +51,9 @@ preRKE2Commands:
 files:
 {{ $rke2ctfiles := list }}
 {{ $rke2ctfiles = include "rke2_config_toml" $envAll | append $rke2ctfiles -}}
+{{- if $envAll.Values.console.redirectConsole }}
+    {{- $rke2ctfiles = include "redirectConsole_to_tty" $envAll | append $rke2ctfiles -}}
+{{- end }}
 {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") }}
     {{- $rke2ctfiles = include "registry_mirrors" $envAll | append $rke2ctfiles -}}
 {{- end }}
@@ -64,13 +68,14 @@ files:
 {{- end }}
 {{- if $rke2ctfiles -}}
     {{- range $rke2ctfiles -}}
-        {{ . | indent 2 }}
+        {{ . | nindent 2 }}
     {{- end }}
 {{- else }}
         []
 {{- end }}
 postRKE2Commands:
   - set -e
+  {{- include "cmds_for_redirectToConsole" (tuple $envAll.Values.console.redirectConsole "post" $envAll.Values.console.console_tty) | nindent 2 }}
   {{- if $envAll.Values.enable_longhorn }}
   - | {{ tuple $machine_infra_provider "cabpr" "md" | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}

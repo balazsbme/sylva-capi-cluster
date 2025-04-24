@@ -259,6 +259,17 @@ Usage:
 {{- end }}
 {{- end }}
 
+{{- define "cmds_for_redirectToConsole" }}
+{{- $redirectConsole := index . 0 -}}
+{{- $cmd := index . 1 -}}
+{{- $consoletty := index . 2 }}
+{{- if and $redirectConsole (eq $cmd "pre") }}
+- systemctl restart systemd-journald
+{{- else if (and $redirectConsole (eq $cmd "post")) }}
+- chmod 666 /dev/{{ $consoletty }}
+- systemctl restart rsyslog
+{{- end }}
+{{- end }}
 
 {{/*
 Define Kubeadm debug aliases for node as a list of commands.
