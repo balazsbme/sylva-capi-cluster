@@ -5,8 +5,10 @@
     some cpus for kubernetes workload and allocate others to kernel, systemd and irq
 
     it takes several arguments:
-    --reserved-system-cores  <int> [required]: the number of cores to dedicate to kernel, systemd and irq
-    --output-file        <file-path> [required]: Yaml file create with CPU information and GRUB command line
+    --reserved-system-cores  <int> [required]: the number of cores to dedicate to kernel,
+                                             systemd and irq
+    --output-file        <file-path> [required]: Yaml file create with CPU information
+                                                 and GRUB command line
 
     This script saves result into a file which will be later read by others processes
 """
@@ -25,7 +27,7 @@ filename = __file__.split('/')[-1]
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(levelname)s:'+filename+':%(message)s',
+    format='%(levelname)s:' + filename + ':%(message)s',
     stream=sys.stdout)
 
 
@@ -83,7 +85,6 @@ class CpuTool:
                 cpus += current_numa_cores[i]['cpus']
         return ",".join(cpus)
 
-
     def group_helper(self, unsorted_cores):
         ranges = []
         items = sorted([int(x) for x in unsorted_cores.split(',')])
@@ -112,6 +113,7 @@ def log_error_and_stop(message, file, result={}):
 
 
 result = {}
+# pylama:ignore=C901
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Compute cpu pinning for Sylva baremetal host')
     parser.add_argument('--reserved-system-cores',
@@ -161,7 +163,7 @@ if __name__ == '__main__':
     topology = dict(
         cpu_model=tool.cpu_model, nb_numa=tool.nb_numas, nb_cores=tool.nb_cores,
         threads_per_core=tool.nb_threads_per_core,
-        total_threads=(tool.nb_numas*tool.nb_cores*tool.nb_threads_per_core))
+        total_threads=(tool.nb_numas * tool.nb_cores * tool.nb_threads_per_core))
 
     result = dict(topology=topology)
 
@@ -193,5 +195,5 @@ if __name__ == '__main__':
             log_error_and_stop(msg, args.output_file, result)
     else:
         msg = (f"Not enough CPUs on this baremetal host {len(all_cpus.split(','))} "
-                f"required: {args.reserved_system_cores}")
+               f"required: {args.reserved_system_cores}")
         log_error_and_stop(msg, args.output_file, result)
