@@ -54,7 +54,7 @@ preRKE2Commands:
 files:
 {{ $rke2ctfiles := list }}
 {{ $rke2ctfiles = include "rke2_config_toml" $envAll | append $rke2ctfiles -}}
-{{ $rke2ctfiles = include "kubelet-cpu-isol-update" (tuple $envAll $machine_node_class) | append $rke2ctfiles -}}
+{{ $rke2ctfiles = include "kubelet-cpu-isol-update" $envAll | append $rke2ctfiles -}}
 {{ $rke2ctfiles = include "define_isolated_cpus" $envAll | append $rke2ctfiles -}}
 {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") }}
     {{- $rke2ctfiles = include "registry_mirrors" $envAll | append $rke2ctfiles -}}
