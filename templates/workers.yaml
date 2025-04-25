@@ -5,7 +5,7 @@
   {{/*********** Finalize the definition of the machine_deployments.X
   item by merging the machine_deployment_default */}}
   {{- $machine_deployment_def := dict -}}
-  {{- $machine_deployment_def := deepCopy ($envAll.Values.machine_deployment_default | default dict) -}}
+  {{- $machine_deployment_def := omit (deepCopy ($envAll.Values.machine_deployment_default | default dict)) "additional_commands" -}}{{/* special case for "additional_commands" because that one is merged separately below */}}
   {{- $machine_deployment_def := mergeOverwrite $machine_deployment_def $machine_deployment_specs -}}
 
   {{/*********** Prepare complete labels used in generated object */}}
