@@ -849,6 +849,9 @@ $defs:
       additional_commands:  # -------------------------------
         $ref: "#/$defs/bootstrap-additional-commands"
 
+      additional_ca: # -------------------------------
+        type: string
+
       additional_files: # -------------------------------
         $ref: "#/$defs/bootstrap-additional-files"
 
@@ -1644,6 +1647,9 @@ properties:
       additional_commands:  # -------------------------------
         $ref: "#/$defs/bootstrap-additional-commands"
 
+      additional_ca: # -------------------------------
+        type: string
+        
       additional_files: # -------------------------------
         $ref: "#/$defs/bootstrap-additional-files"
 
@@ -1819,6 +1825,8 @@ properties:
       cluster_delete_hook_job_timeout:  # -------------------------------
         type: integer
 
+  additional_ca: # -------------------------------
+    type: string
   additional_files: # -------------------------------
     $ref: "#/$defs/bootstrap-additional-files"
 
