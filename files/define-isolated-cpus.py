@@ -109,7 +109,7 @@ def log_error_and_stop(message, file, result={}):
     logging.error(message)
     result['status'] = f"error: {message}"
     dump_result_in_file(result, file)
-    raise Exception(msg=msg)
+    raise Exception(message)
 
 
 result = {}
