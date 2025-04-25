@@ -44,8 +44,7 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
 
       {{/*********** Finalize the definition of the machine_deployments.X
       item by merging the machine_deployment_default */}}
-      {{- $machinedeployment_def := dict -}}
-      {{- tuple $machinedeployment_def (deepCopy ($envAll.Values.machine_deployment_default | default dict)) | include "power-merge" -}}
+      {{- $machinedeployment_def := omit (deepCopy ($envAll.Values.machine_deployment_default | default dict)) "additional_commands" -}}{{/* special case for "additional_commands" because that one is merged separately below */}}
       {{- tuple $machinedeployment_def $machine_deployment_specs | include "power-merge" -}}
       {{- $_ := set $machinedeployment_def "machinedeployment_name" $machine_deployment_name -}}
 
