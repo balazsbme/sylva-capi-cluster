@@ -878,7 +878,7 @@ timeouts:
 # to set Cluster.spec.paused to false
 unset_cluster_paused: false
 
-freeze_first_node_files: false
+freeze_first_node_files: true
 
 # This value is only used in unit tests
 # it generates additionnal data from templates
