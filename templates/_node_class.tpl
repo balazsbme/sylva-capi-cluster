@@ -43,14 +43,18 @@ Update grub to configure hugepage and add extra option to GRUB_CMDLINE_LINUX
 {{- $hugepagesz_2M := 0 -}}
 {{- $hugepagesz_1G := 0 -}}
 {{- $non_hugepages_minimum_memory_gb := 0 -}}
+{{- $grub_system_cores := ($current_grub.reserved_system_cores | int) | default 0 -}}
 {{- if $hugepages_enabled -}}
 {{- $hugepagesz_2M = get (get $current_grub "hugepages") "hugepagesz_2M" -}}
 {{- $hugepagesz_1G = get (get $current_grub "hugepages") "hugepagesz_1G" -}}
 {{- $non_hugepages_minimum_memory_gb = tuple $envAll "non_hugepages_minimum_memory_gb" $node_class_name | include "get_node_class_argument" -}}
 {{- end -}}
 {{/*  Only reboot if HugePages is enabled or Kernel has extra options */}}
-{{- if or (eq $hugepages_enabled true) (ne $grub_extra_options "") -}}
+{{- if or (or (eq $hugepages_enabled true) (ne $grub_extra_options "")) (ne $grub_system_cores 0) -}}
 if [ ! -f "/var/lib/grub-init" ]; then
+  {{- if (ne $grub_system_cores 0) }}
+  /opt/rke2/sylva-manifests/define_isolated_cpus.py --reserved-system-cores {{ $grub_system_cores }}  --output-file /var/lib/misc-sylva/cpus_config
+  {{- end }}
   touch "/var/lib/grub-init"
   total_ram=$(awk '/MemTotal/ { printf "%.0f", $2/1024 }' /proc/meminfo)
   hugepages_mem=$(( 2 * {{ $hugepagesz_2M }} + 1024 * {{ $hugepagesz_1G }} ))
@@ -65,7 +69,18 @@ if [ ! -f "/var/lib/grub-init" ]; then
   current_grub_cmdline_linux_default=$(grep '^GRUB_CMDLINE_LINUX_DEFAULT=' /etc/default/grub | tail -1 | sed -e "s/^[^=]*=[\"']\\?//" -e "s/['\"]$//")
   sed -i -e '/^GRUB_CMDLINE_LINUX_DEFAULT=/ d' /etc/default/grub
   echo "GRUB_RECORDFAIL_TIMEOUT=1" >> /etc/default/grub
-  echo "GRUB_CMDLINE_LINUX_DEFAULT=\"$current_grub_cmdline_linux_default $next_grub\"" >> /etc/default/grub
+  if [ -f "/var/lib/misc-sylva/cpus_config" ]; then
+    kernel_cpu_args=$(grep cmdline /var/lib/misc-sylva/cpus_config | cut -d":" -f 2 | sed 's/^ //')
+    status=$(grep status /var/lib/misc-sylva/cpus_config | cut -d":" -f 2 | sed 's/^ //')
+    if echo "$status" | grep -q "error" ; then
+      echo "CPU isolation error "$status
+      echo "Cloud init error"
+      exit 1
+    fi
+    echo "GRUB_CMDLINE_LINUX_DEFAULT=\"$current_grub_cmdline_linux_default $next_grub $kernel_cpu_args\"" >> /etc/default/grub
+  else
+    echo "GRUB_CMDLINE_LINUX_DEFAULT=\"$current_grub_cmdline_linux_default $next_grub\"" >> /etc/default/grub
+  fi
 
   if type grub2-mkconfig >/dev/null; then
     GRUB_MKCONFIG="grub2-mkconfig"
@@ -87,3 +102,4 @@ fi
 echo "No update" > /var/lib/grub-init
 {{- end -}}
 {{- end }}
+
