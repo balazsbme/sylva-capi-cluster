@@ -42,7 +42,7 @@ Create the RKE2 containerd config .toml file
   encoding: base64
   # Template copied from https://github.com/k3s-io/k3s/blob/master/pkg/agent/templates/templates_linux.go
   # adapted to use /etc/containerd/registry.d directory for registry configuration (to be consistent with kubeadm)
-  content: |
+  content:
 {{ .Files.Get "files/rke2.config.toml" | b64enc | indent 4 }}
 {{- end }}
 
@@ -237,7 +237,7 @@ Create a service file to enable access to API service
     After=network.target
 
     [Service]
-    ExecStart=/usr/local/bin/kube-api-vip-dnat.sh
+    ExecStart=/opt/rke2/sylva-manifests/kube-api-vip-dnat.sh
 
     [Install]
     WantedBy=multi-user.target
@@ -247,7 +247,7 @@ Create a service file to enable access to API service
 Create a service file to enable access to API service
 */}}
 {{- define "kubernetes_rke2_api_vip_rule" -}}
-- path: /usr/local/bin/kube-api-vip-dnat.sh
+- path: /opt/rke2/sylva-manifests/kube-api-vip-dnat.sh
   owner: "root:root"
   permissions: "0755"
   content: |
