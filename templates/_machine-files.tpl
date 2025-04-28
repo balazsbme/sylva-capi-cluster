@@ -519,3 +519,29 @@ Create a script to install the CNI manifests and Metallb
         $kubectl label  felixconfiguration default  app.kubernetes.io/managed-by=Helm
     fi
 {{- end }}
+
+{{/*
+Create a script to configure reservedSystemCpus in the kubelet server configuration
+*/}}
+
+{{- define "kubelet-cpu-isol-update" }}
+- path: /opt/rke2/sylva-manifests/kubelet-cpu-isol-update.sh
+  owner: root:root
+  permissions: "0755"
+  encoding: base64
+  content: |
+    {{ .Files.Get "files/kubelet-cpu-isol-update.sh" | b64enc | indent 4 }}
+{{- end }}
+
+{{/*
+Create a Python script to for grub and reservedSystemCPUs
+*/}}
+
+{{- define "define_isolated_cpus" }}
+- path: /opt/rke2/sylva-manifests/define-isolated-cpus.py
+  owner: root:root
+  permissions: "0755"
+  encoding: base64
+  content: |
+    {{ .Files.Get "files/define-isolated-cpus.py" | b64enc | indent 4 }}
+{{- end -}}

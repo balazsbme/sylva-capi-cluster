@@ -15,7 +15,7 @@ def recursive_dict_combine(base_dict, additional_dict, debug_fn):
     _base_dict = deepcopy(base_dict)
     for key, new_value in additional_dict.items():
         if new_value is None:
-            # emulate Helm behavior: if value is set to null in overrides, remove the key/value entirely
+            # emulate Helm behavior: if value is set to null in overrides, remove the k/v entirely
             # see https://helm.sh/docs/chart_template_guide/values_files/#deleting-a-default-key
             debug_fn(f"{key} set to null, removing")
             continue

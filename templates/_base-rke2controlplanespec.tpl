@@ -1,5 +1,5 @@
 {{- define "base-RKE2ControlPlaneSpec" }}
-
+{{- $reserved_system_cores := tuple . "kernel_cmdline" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml | dig "reserved_system_cores" 0 -}}
 registrationMethod: address
 registrationAddress: {{ .Values.cluster_virtual_ip }}
 agentConfig:
@@ -38,6 +38,9 @@ serverConfig:
 preRKE2Commands:
   - | {{ tuple . .Values.control_plane.node_class | include "get_node_class_grub_command" | nindent 4 }}
   - | {{ include "kernel-inotify-limits" . | nindent 4 }}
+  {{- if ne ($reserved_system_cores | int) 0 }}
+  - /opt/rke2/sylva-manifests/kubelet-cpu-isol-update.sh &
+  {{- end }}
   {{- if .Values.proxies.http_proxy }}
   - export HTTP_PROXY={{ .Values.proxies.http_proxy }}
   - export HTTPS_PROXY={{ .Values.proxies.https_proxy }}
@@ -58,6 +61,8 @@ files:
 {{ $rke2cpfiles := list }}
 {{- $rke2cpfiles = include "rke2-kubelet-config-file" (tuple . "kubelet_config_file_options" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | append $rke2cpfiles -}}
 {{- $rke2cpfiles = include "sylva-manifests-install" . | append $rke2cpfiles -}}
+{{- $rke2cpfiles = include "kubelet-cpu-isol-update" . | append $rke2cpfiles -}}
+{{- $rke2cpfiles = include "define_isolated_cpus" . | append $rke2cpfiles -}}
 {{- if (.Values.registry_mirrors | dig "hosts_config" "") }}
     {{- $rke2cpfiles = include "registry_mirrors" . | append $rke2cpfiles  -}}
 {{- end }}
