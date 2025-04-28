@@ -346,7 +346,10 @@ control_plane:
   rke2:
     additionalUserData:
       # strict: true # if true, warnings are treated as error when parsing config section
-      config: {} # dict specifying additional cloud-init configuration
+      config: # dict specifying additional cloud-init configuration
+        control_plane_resources:
+          kube_apiserver_cpu: "500m"  # Specify the CPU resource request for the kube-apiserver
+          kube_apiserver_memory: "2.5Gi"  # Specify the memory resource request for the kube-apiserver
       #   users:
       #     - name: ubuntu
       #       groups: users
