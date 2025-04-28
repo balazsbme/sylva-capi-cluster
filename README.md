@@ -104,6 +104,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `rke2.additionalUserData` | mapped to `RKE2ControlPlane.spec.agentConfig.additionalUserData` & `RKE2ConfigTemplate.spec.template.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
 | `rke2.nodeLabels` | dict specifying labels for CP & MD nodes | `{}` |
 | `rke2.nodeAnnotations` | dict specifying annotations for CP & MD nodes | `{}` |
+| `rke2.nodeTaints` | dict specifying taints for CP & MD nodes | `{}` |
 {:/comment}
 | `kubeadm` | mapped to `KubeadmControlPlane.spec.kubeadmConfigSpec` & `KubeadmConfigTemplate.spec.template.spec` | `{}` |
 | `additional_commands.pre_bootstrap_commands` | set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider) | `[]` |
@@ -137,6 +138,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `control_plane.rke2.additionalUserData` | mapped to `RKE2ControlPlane.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
 | `control_plane.rke2.nodeLabels` | dict specifying labels for CP nodes | `{}` |
 | `control_plane.rke2.nodeAnnotations` | dict specifying annotations for CP nodes | `{}` |
+| `control_plane.rke2.nodeTaints` | dict specifying taints for control plane nodes | `{}` |
 | `control_plane.kubeadm` | mapped to `KubeadmControlPlane.spec.kubeadmConfigSpec` | `{}` |
 | `control_plane.additional_commands.pre_bootstrap_commands` | set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider) | `[]` |
 | `control_plane.additional_commands.post_bootstrap_commands` | set additional postKubeadmCommands (for cabpk bootstrap_provider) or postRKE2Commands (for cabpr bootstrap_provider) | `[]` |
@@ -179,6 +181,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `machine_deployment_default.rke2.additionalUserData` | mapped to `RKE2ConfigTemplate.spec.template.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
 | `machine_deployment_default.rke2.nodeLabels` | dict specifying labels for MD nodes | `{}` |
 | `machine_deployment_default.rke2.nodeAnnotations` | dict specifying annotations for MD nodes | `{}` |
+| `machine_deployment_default.rke2.nodeTaints` | dict specifying taints for MD nodes | `{}` |
 | `machine_deployment_default.kubeadm` | mapped to `KubeadmConfigTemplate.spec.template.spec` | `{}` |
 | `machine_deployment_default.additional_commands.pre_bootstrap_commands` | set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider) | `[]` |
 | `machine_deployment_default.additional_commands.post_bootstrap_commands` | set additional postKubeadmCommands (for cabpk bootstrap_provider) or postRKE2Commands (for cabpr bootstrap_provider) | `[]` |
