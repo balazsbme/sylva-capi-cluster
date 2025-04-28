@@ -339,8 +339,8 @@ Create a script to configure reservedSystemCpus in the kubelet server configurat
 - path: /opt/rke2/sylva-manifests/kubelet-cpu-isol-update.sh
   owner: root:root
   permissions: "0755"
-  encoding: base64
-  content: {{ .Files.Get "files/kubelet-cpu-isol-update.sh" | b64enc }}
+  encoding: gzip+base64
+  content: {{ .Files.Get "files/kubelet-cpu-isol-update.sh.gz" | b64enc }}
 {{- end -}}
 
 {{/*
@@ -351,6 +351,6 @@ Create a Python script to for grub and reservedSystemCPUs
 - path: /opt/rke2/sylva-manifests/define-isolated-cpus.py
   owner: root:root
   permissions: "0755"
-  encoding: base64
-  content: {{ .Files.Get "files/define-isolated-cpus.py" | b64enc }}
+  encoding: gzip+base64
+  content: {{ .Files.Get "files/define-isolated-cpus.py.gz" | b64enc }}
 {{- end -}}
