@@ -286,10 +286,8 @@ enable wireguard, set mtu for capm3 clusters and configure the nodeAddressAutode
   owner: root:root
   permissions: "0644"
   content: |
-    {{- $freezeFlag := .Values.freeze_first_node_files | default false -}}
-    {{- $existingFile := include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/rke2-calico-config.yaml") -}}
-    {{- $hasExistingContent := ne (trim $existingFile) "" -}}
-    {{- if and $hasExistingContent $freezeFlag }}
+    {{- $existingFile := include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/rke2-calico-config.yaml") }}  
+    {{- if ne (trim $existingFile) "" }}
       {{ $existingFile | nindent 6 }}
     {{- else }}
       apiVersion: helm.cattle.io/v1
