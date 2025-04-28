@@ -174,6 +174,35 @@ Template:
 {{- end }}
 
 {{/*
+Check the Linux distributor is openSUSE and configure DNS in /etc/sysconfig/network/config_path.
+
+Usage:
+
+    tuple $assign_dns_from_dhcp $dns_servers | include "shell-opensuse-dns"
+
+- whenever $assign_dns_from_dhcp is equal to string "true", then only "netconfig update -f" is used, while NETCONFIG_DNS_POLICY is set to the (default) value "auto"; see https://gitlab.com/sylva-projects/sylva-elements/helm-charts/sylva-capi-cluster/-/merge_requests/199#note_1677434793,
+- whenever $assign_dns_from_dhcp is not equal to string "true", then NETCONFIG_DNS_STATIC_SERVERS and NETCONFIG_DNS_POLICY are set to the values of $dns_servers and "STATIC", respectively.
+*/}}
+{{- define "shell-opensuse-dns" -}}
+{{- $assign_dns_from_dhcp := index . 0 -}}
+{{- $dns_servers:= index . 1 -}}
+
+OS_DISTRIBUTOR=$(lsb_release -i | awk -F ' ' '{print $3}')
+if [ "${OS_DISTRIBUTOR}" = "openSUSE" ] || [ "${OS_DISTRIBUTOR}" = "SUSE" ]; then
+  ASSIGN_DNS_FROM_DHCP={{ $assign_dns_from_dhcp }}
+  # for SUSE OS, the NETCONFIG_DNS_STATIC_SERVERS needs to be of form "1.1.1.1 8.8.8.8 8.8.4.4" if more IPs are to be used
+  DNS_STATIC_SERVERS="{{ $dns_servers | join " " }}"
+  DNS_POLICY="auto"
+  if [ ! "${ASSIGN_DNS_FROM_DHCP}" = "true" ]; then
+    DNS_POLICY="STATIC"
+    sed -i "s/NETCONFIG_DNS_STATIC_SERVERS=.*/NETCONFIG_DNS_STATIC_SERVERS=\"${DNS_STATIC_SERVERS}\"/" /etc/sysconfig/network/config
+  fi
+    sed -i "s/NETCONFIG_DNS_POLICY=.*/NETCONFIG_DNS_POLICY=${DNS_POLICY}/" /etc/sysconfig/network/config
+    netconfig update -f
+fi
+{{- end -}}
+
+{{/*
 Define the source for the <customized default disks JSON> Longhorn configuration depending on infrastructure provider
 and annotate node with `node.longhorn.io/default-disks-config: <customized default disks JSON>`
 depending on bootstrap provider and role, and label node with `node.longhorn.io/create-default-disk: config`,

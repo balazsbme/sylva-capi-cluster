@@ -8,6 +8,8 @@
   {{- $md_additional_commands := deepCopy ($envAll.Values.additional_commands | default dict) -}}
   {{- tuple $md_additional_commands $machine_deployment_def.additional_commands $node_class_additional_commands| include "merge-append" }}
 
+  {{- $reserved_system_cores := tuple $envAll "kernel_cmdline" $machine_deployment_def.node_class | include "get_node_class_argument" | fromYaml | dig "reserved_system_cores" 0 -}}
+
 
 spec:
   template:
@@ -35,6 +37,9 @@ spec:
       preRKE2Commands:
         - | {{ tuple $envAll $machine_deployment_def.node_class | include "get_node_class_grub_command" | nindent 10 }}
         - | {{ include "kernel-inotify-limits" $envAll | nindent 10 }}
+        {{- if ne ($reserved_system_cores | int) 0 }}
+        - /opt/rke2/sylva-manifests/kubelet-cpu-isol-update.sh &
+        {{- end }}
         {{- if $envAll.Values.proxies.http_proxy }}
         - export HTTP_PROXY={{ $envAll.Values.proxies.http_proxy }}
         - export HTTPS_PROXY={{ $envAll.Values.proxies.https_proxy }}
@@ -52,6 +57,8 @@ spec:
       files:
       {{ $rke2ctfiles := list }}
       {{ $rke2ctfiles = include "rke2_config_toml" $envAll | append $rke2ctfiles -}}
+      {{ $rke2ctfiles = include "kubelet-cpu-isol-update" $envAll | append $rke2ctfiles -}}
+      {{ $rke2ctfiles = include "define_isolated_cpus" $envAll | append $rke2ctfiles -}}
       {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") }}
           {{- $rke2ctfiles = include "registry_mirrors" $envAll | append $rke2ctfiles -}}
       {{- end }}

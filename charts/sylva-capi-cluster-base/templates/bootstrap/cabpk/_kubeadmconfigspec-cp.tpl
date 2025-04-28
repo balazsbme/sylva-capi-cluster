@@ -31,7 +31,7 @@ spec:
             {{ $key }}: {{ $value | quote }}
           {{ end -}}
       {{- end }}
-    {{- if and $envAll.Values.ntp }}
+    {{- if $envAll.Values.ntp }}
     ntp: {{ $envAll.Values.ntp | toYaml | nindent 6 }}
     {{- end }}
     preKubeadmCommands:

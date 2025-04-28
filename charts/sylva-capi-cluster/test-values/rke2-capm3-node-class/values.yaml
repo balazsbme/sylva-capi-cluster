@@ -148,7 +148,7 @@ node_classes:
         memory: "500Mi"
     nodeTaints: {}
     nodeLabels:
-      sylva.org/annotate-node-label-sriov: true
+      sylva.org/annotate-node-label-sriov: "true"
     nodeAnnotations: {}
     additional_commands:
       pre_bootstrap_commands:

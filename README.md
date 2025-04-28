@@ -1,7 +1,14 @@
 
 # Sylva-capi-cluster
 
-A Helm chart for deploying ClusterAPI and ClusterAPI providers resources
+Helm charts for deploying ClusterAPI resources and the associated ClusterAPI providers resources.
+
+## Content
+
+This repo hosts two Helm charts:
+
+- `charts/sylva-capi-cluster`: the Helm chart used by default by Sylva sylva-core
+- `charts/sylva-capi-cluster-base`: the Helm library chart that `sylva-capi-cluster` is built on, and that can be used downstream of Sylva by teams wanting to use Sylva with CAPI providers not supported upstream in Sylva
 
 ## Configuration
 

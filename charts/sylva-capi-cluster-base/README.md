@@ -2,7 +2,6 @@
 
 The `sylva-capi-cluster-base` Helm chart provides an abstraction for generating Cluster API resources through named templates that generate basic resources and a set of overlays dependent on infrastructure and/or bootstrap.
 
-
 This library chart is used by a "final" Helm chart that will actually generate resources.
 The `sylva-capi-cluster` Helm chart is such a chart, but people outside Sylva upstream project might creates other ones, e.g. to use Cluster API providers not supported upstream in Sylva.
 
@@ -12,7 +11,6 @@ Two named templates act as entrypoints, to be called from the Helm chart that us
 - `machinedeployments`: generate the resources of worker nodes (in case of machine deployments).
 
 These two named templates are the only one actually generating resources, they call other named templates, in particular templates which are defined for Cluster API infra providers and bootstrap providers.
-
 
 The general pattern used here is that the top-level named templates (`controlplane`, `machinedeployments`) construct the top-level generic ClusterAPI objects (`Cluster`, `MachineDeployments`) and then, based on `.Values.capi_providers.infra_provider` and
 `.Values.capi_providers.bootstrap_provider`, will call additional "overlay" named templates that are defined for each infra and bootstrap provider and that either **create** the resources specific to these providers, or enrich the definitions for the generic resources.
@@ -35,7 +33,6 @@ There are also some specific overlays:
 - `machinetemplate-name-spec-preprocess`: to clean spec before evaluating sha1 for machinetemplate name computation
 - `post-controlplane-resource`: to apply post treatment on controlplane resource (to convert dict as list for example)
 - `post-configtemplate-resource`: to apply post treatment on configtemplate resource (to convert dict as list for example)
-
 
 For simplicity reasons, this library provides the implementation of the bootstrap/control-plane and infrastructure that are supported by Sylva upstream.
 
