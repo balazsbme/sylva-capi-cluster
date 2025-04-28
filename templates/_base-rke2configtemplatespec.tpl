@@ -11,6 +11,7 @@
 {{- $machine_node_class := $machine_deployment_def.node_class -}}
 {{- $machine_taints := $machine_deployment_def.nodeTaints -}}
 {{- $machine_infra_provider := $machine_deployment_def.infra_provider -}}
+{{- $reserved_system_cores := tuple $envAll "kernel_cmdline" $machine_node_class | include "get_node_class_argument" | fromYaml | dig "reserved_system_cores" 0 -}}
 
 agentConfig:
 {{- if $envAll.Values.cis_profile }}
@@ -37,6 +38,9 @@ agentConfig:
 preRKE2Commands:
   - | {{ tuple $envAll $machine_node_class | include "get_node_class_grub_command" | nindent 4 }}
   - | {{ include "kernel-inotify-limits" $envAll | nindent 4 }}
+  {{- if ne ($reserved_system_cores | int) 0 }}
+  - /opt/rke2/sylva-manifests/kubelet-cpu-isol-update.sh &
+  {{- end }}
   {{- if $envAll.Values.proxies.http_proxy }}
   - export HTTP_PROXY={{ $envAll.Values.proxies.http_proxy }}
   - export HTTPS_PROXY={{ $envAll.Values.proxies.https_proxy }}
@@ -50,6 +54,8 @@ preRKE2Commands:
 files:
 {{ $rke2ctfiles := list }}
 {{ $rke2ctfiles = include "rke2_config_toml" $envAll | append $rke2ctfiles -}}
+{{ $rke2ctfiles = include "kubelet-cpu-isol-update" $envAll | append $rke2ctfiles -}}
+{{ $rke2ctfiles = include "define_isolated_cpus" $envAll | append $rke2ctfiles -}}
 {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") }}
     {{- $rke2ctfiles = include "registry_mirrors" $envAll | append $rke2ctfiles -}}
 {{- end }}

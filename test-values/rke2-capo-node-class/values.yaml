@@ -104,7 +104,7 @@ node_classes:
         memory: "500Mi"
     nodeTaints: {}
     nodeLabels:
-      sylva.org/annotate-node-label-sriov: true
+      sylva.org/annotate-node-label-sriov: "true"
     nodeAnnotations:
       sylva.org/annotation-worker: "true"
     additional_commands:

@@ -932,6 +932,9 @@ $defs:
         type: object
         additionalProperties: false
         properties:
+          reserved_system_cores:
+            type: integer
+            minimum: 1
           hugepages:  # -------------------------------
             type: object
             additionalProperties: false
@@ -1893,7 +1896,7 @@ properties:
     type: object
     patternProperties:
 
-      "^[a-z0-9][a-z0-9-]*[a-z0-9]$":  # -------------------------------
+      "^[a-z0-9][a-z0-9-_]*[a-z0-9]$":  # -------------------------------
         allOf:
           - $ref: "#/$defs/node_class"
 
@@ -1902,6 +1905,7 @@ properties:
 
   generateUnitTestData:  # -------------------------------
     type: boolean
+
 
 allOf:
 
