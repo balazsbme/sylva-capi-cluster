@@ -3,15 +3,15 @@
 
   A custom infra must provide a `xxx-infra-provider` named template which returns an object (please refer to README.md for more details)
 
-  A custom bootstrap must provide a `xxx-bootstrap-provider` named template which returns an object (please refer to README.md for more details)
+  A custom bootstrap must provide a `xxx-bootstrap-cp-provider` named template which returns an object (please refer to README.md for more details)
 */ -}}
 {{- define "machinedeployment-providers" -}}
 
 {{- $infra := include (printf "%s-infra-provider" .infra_provider) . | fromYaml -}}
-{{- $bootstrap := include (printf "%s-bootstrap-provider" .bootstrap_provider) . | fromYaml -}}
+{{- $bootstrap := include (printf "%s-bootstrap-cp-provider" .bootstrap_provider) . | fromYaml -}}
 
 {{- $_ := required (printf "The infra machinedeployment overlay must provide x-machinetemplate resource kind using `machinetemplate-kind` property in `%s-infra-provider` named-template" .infra_provider) (index $infra "machinetemplate-kind") -}}
-{{- $_ := required (printf "The bootstrap machinedeployment overlay must provide x-configtemplate resource kind using `configtemplate-kind` property in `%s-bootstrap-provider` named-template" .bootstrap_provider) (index $bootstrap "configtemplate-kind") -}}
+{{- $_ := required (printf "The bootstrap machinedeployment overlay must provide x-configtemplate resource kind using `configtemplate-kind` property in `%s-bootstrap-cp-provider` named-template" .bootstrap_provider) (index $bootstrap "configtemplate-kind") -}}
 
 infra: {{- $infra | toYaml | nindent 2 }}
 bootstrap: {{- $bootstrap | toYaml | nindent 2 }}

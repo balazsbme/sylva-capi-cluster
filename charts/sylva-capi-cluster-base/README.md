@@ -1,13 +1,23 @@
 ## General Functionality Overview
 
-The `sylva-capi-cluster-base` project provides an abstraction for generating CAPI resources through named templates that generate basic resources and a set of overlays dependent on infrastructure and/or bootstrap.
+The `sylva-capi-cluster-base` Helm chart provides an abstraction for generating Cluster API resources through named templates that generate basic resources and a set of overlays dependent on infrastructure and/or bootstrap.
 
-Two named template act as entrypoints :
+
+This library chart is used by a "final" Helm chart that will actually generate resources.
+The `sylva-capi-cluster` Helm chart is such a chart, but people outside Sylva upstream project might creates other ones, e.g. to use Cluster API providers not supported upstream in Sylva.
+
+Two named templates act as entrypoints, to be called from the Helm chart that uses `sylva-capi-cluster-base` as a library:
 
 - `controlplane`: generate the resources of the control plane,
 - `machinedeployments`: generate the resources of worker nodes (in case of machine deployments).
 
-Most overlays work in the same way: a named template taking an object parameter that carries the context and returning a YAML file that will be merged with previous layers.
+These two named templates are the only one actually generating resources, they call other named templates, in particular templates which are defined for Cluster API infra providers and bootstrap providers.
+
+
+The general pattern used here is that the top-level named templates (`controlplane`, `machinedeployments`) construct the top-level generic ClusterAPI objects (`Cluster`, `MachineDeployments`) and then, based on `.Values.capi_providers.infra_provider` and
+`.Values.capi_providers.bootstrap_provider`, will call additional "overlay" named templates that are defined for each infra and bootstrap provider and that either **create** the resources specific to these providers, or enrich the definitions for the generic resources.
+
+Most "overlay" named template work in the same way: a named template taking an object parameter that carries the context and returning a YAML file that will be merged with previous layers.
 
 For example, the ControlPlane resource is constructed from three layers:
 
@@ -26,18 +36,19 @@ There are also some specific overlays:
 - `post-controlplane-resource`: to apply post treatment on controlplane resource (to convert dict as list for example)
 - `post-configtemplate-resource`: to apply post treatment on configtemplate resource (to convert dict as list for example)
 
-This project exposes these functions as a Helm library, allowing new infrastructures and bootstraps to be added by writing a Helm chart that depends on it.
 
-For simplicity reasons, this library provides the implementation of different bootstraps and infrastructure.
+For simplicity reasons, this library provides the implementation of the bootstrap/control-plane and infrastructure that are supported by Sylva upstream.
+
+Some of the overlays apply to **Kubernetes resources** (`<infra>Cluster`, `<bootstrap>Config`, `<cp>ControlPlane`, `MachineDeployment`), and some overlays apply to internal sylva-capi-cluster objects that are derived from Helm values (the `controlplande-def` and `machinedeployment-def` mentioned below will be applied on the objects coming from the Helm values  respectively under  `control_plane`, and under `machine_deployment_defaults`/`machine_deployments.xx`).
 
 ## Infrastructure provider
 
-A custom infrastructure is provided throw a named template `xxx-infra-provider` which provide a set of resources overlays.
+An implementation for a Cluster API infrastructure provider is primarily declared by the definition of a `xxx-infra-provider` named template  which provides pointers to the different "overlay" named templates that matter for this infrastructure provider.
 
 This named template must return an object with the following properties:
 
-- `cluster-kind`*                          : _kind_ of the `Cluster` resource (ex: `DockerCluster`) [*: mandatory]
-- `machinetemplate-kind`*                  : _kind_ of the `MachineTemplate` resource (ex: `DockerMachineTemplate`) [*: mandatory]
+- `cluster-kind` (mandatory)               : _kind_ of the `Cluster` resource (ex: `DockerCluster`)
+- `machinetemplate-kind` (mandatory)       : _kind_ of the `MachineTemplate` resource (ex: `DockerMachineTemplate`)
 - `controlplane`
   - `controlplane-def-overlay`             : _named_template_(.) specialize the `controlplande-def` object
   - `cluster-resource-overlay`             : _named_template_(., `controlplane-def`) specialize the cluster resource
@@ -55,16 +66,16 @@ This named template must return an object with the following properties:
   - `configtemplate-resource-overlay`      : _named_template_(., `machinedeployment-def`) specialize the <configtemplate-kind> configtemplate resource
   - `machinedeployment-resource-overlay`   : _named_template_(., `machinedeployment-def`) specialize the machinedeployment resource
 
-## Bootstrap provider
+## Bootstrap - Controlplane provider
 
-A custom bootstrap is provided throw a named template `xxx-bootstrap-provider` which provide a set of resources overlays.
+An implementation for a Cluster API bootstrap/control-plane provider is primarily declared by the definition of a `xxx-bootstrap-cp-provider` named template  which provides pointers to the different "overlay" named templates that matter for this bootstrap/control-plane provider.
 
 This named template must return an object with the following properties:
 
-- `controlplane-kind`*                     : _kind_ of the `ControlPlane` resource [*: mandatory]
-- `configtemplate-kind`*                   : _kind_ of the `ConfigTemplate` resource [*: mandatory]
+- `controlplane-kind` (mandatory)          : _kind_ of the `ControlPlane` resource
+- `configtemplate-kind` (mandatory)        : _kind_ of the `ConfigTemplate` resource
 - `controlplane`
-  - `controlplane-def-overlay`             : _named_template_(.) specialize the `controlplande-def` object
+  - `controlplane-def-overlay`             : _named_template_(.) specialize the `controlplane-def` object
   - `cluster-resource-overlay`             : _named_template_(., `controlplane-def`) specialize the cluster resource
   - `x-cluster-resource-overlay`           : _named_template_(., `controlplane-def`) specialize the <cluster-kind> cluster resource
   - `additional-resources`                 : _named_template_(., `controlplane-def`) provide additional resources  (ex: secrets)

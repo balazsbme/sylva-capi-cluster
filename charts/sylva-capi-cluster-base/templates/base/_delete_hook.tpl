@@ -31,5 +31,5 @@ spec:
         runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault
-{{- end }}
+{{ end }}
 {{- end -}}

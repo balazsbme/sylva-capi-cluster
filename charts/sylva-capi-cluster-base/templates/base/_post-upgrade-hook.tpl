@@ -1,6 +1,6 @@
 {{- define "post-upgrade-hook" -}}
 {{- if and (tuple . "cluster-resource" | include "in-resource-groups")
-           .Values.unset_cluster_paused -}}
+           .Values.unset_cluster_paused }}
 ---
 apiVersion: batch/v1
 kind: Job

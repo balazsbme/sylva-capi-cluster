@@ -1,4 +1,4 @@
-{{- define "cabpoa-bootstrap-provider" -}}
+{{- define "cabpoa-bootstrap-cp-provider" -}}
 controlplane-kind: OpenshiftAssistedControlPlane
 configtemplate-kind: OpenshiftAssistedConfigTemplate
 controlplane:

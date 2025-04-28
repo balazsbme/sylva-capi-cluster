@@ -1,4 +1,4 @@
-{{- define "cabpk-bootstrap-provider" -}}
+{{- define "cabpk-bootstrap-cp-provider" -}}
 controlplane-kind: KubeadmControlPlane
 configtemplate-kind: KubeadmConfigTemplate
 controlplane:

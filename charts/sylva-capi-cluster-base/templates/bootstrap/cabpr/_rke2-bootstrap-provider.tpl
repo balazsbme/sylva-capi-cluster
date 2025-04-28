@@ -1,4 +1,4 @@
-{{- define "cabpr-bootstrap-provider" -}}
+{{- define "cabpr-bootstrap-cp-provider" -}}
 controlplane-kind: RKE2ControlPlane
 configtemplate-kind: RKE2ConfigTemplate
 controlplane:

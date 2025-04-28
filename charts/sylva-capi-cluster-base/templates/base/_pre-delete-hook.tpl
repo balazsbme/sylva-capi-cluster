@@ -1,5 +1,5 @@
 {{- define "pre-delete-hook" -}}
-{{- if (tuple . "cluster-resource" | include "in-resource-groups") -}}
+{{- if (tuple . "cluster-resource" | include "in-resource-groups") }}
 ---
 apiVersion: batch/v1
 kind: Job
