@@ -8,7 +8,23 @@ Create the RKE2 containerd config .toml file
   encoding: base64
   # Template copied from https://github.com/k3s-io/k3s/blob/master/pkg/agent/templates/templates_linux.go
   # adapted to use /etc/containerd/registry.d directory for registry configuration (to be consistent with kubeadm)
-  content: {{ include "rke2-config-toml" . | b64enc }}
+  content: |
+{{ .Files.Get "files/rke2.config.toml" | b64enc | indent 4 }}
+{{- end }}
+
+{{/*
+Create the Kubernetes manifest for kubeadm VIP .yaml file
+*/}}
+{{- define "kubernetes_kubeadm_vip" -}}
+- path: /etc/kubernetes/manifests/kube-vip.yaml
+  owner: root:root
+  permissions: "0644"
+  content: |- 
+    {{- include "get-cp-file-content" (tuple . "/etc/kubernetes/manifests/kube-vip.yaml" "kube-vip.yaml.tpl") | nindent 4 }}
+- path: /etc/kube-vip.hosts
+  owner: "root:root"
+  permissions: "0644"
+  content: 127.0.0.1 localhost kubernetes
 {{- end }}
 
 {{/*
@@ -18,66 +34,15 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
 - path: /opt/sylva/rke2/manifests/metallb.yaml
   owner: "root:root"
   permissions: "0644"
-  content: |
-    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/sylva/rke2/manifests/metallb.yaml")) -}}
-    {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
-{{ $existingFile | nindent 6 -}}
-    {{- else }}
-      ---
-      apiVersion: v1
-      kind: Namespace
-      metadata:
-        name: metallb-system
-        labels:
-          pod-security.kubernetes.io/enforce: privileged
-          pod-security.kubernetes.io/audit: privileged
-          pod-security.kubernetes.io/warn: privileged
-      ---
-      apiVersion: helm.cattle.io/v1
-      kind: HelmChart
-      metadata:
-        name: metallb
-        namespace: metallb-system
-      spec:
-        bootstrap: true
-        chart: {{ .Values.helm_oci_url.metallb | default "metallb" }}
-        repo: {{ empty .Values.helm_oci_url.metallb | ternary "https://metallb.github.io/metallb" "" }}
-        version: {{ .Values.helm_versions.metallb }}
-        targetNamespace: metallb-system
-{{- $repoCA := include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "metallb") | trim }}
-{{- if $repoCA }}
-      {{ $repoCA | nindent 8 }}
-{{- end }}
-        valuesContent: |- {{ .Values.metallb_helm_values | toYaml | nindent 10 }}
-    {{- end }}
+  content: |-
+    {{- include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/metallb.yaml" "metallb.yaml.tpl") | nindent 4 }}
 
 - path: /opt/sylva/rke2/manifests/metallb-resources.yaml
   owner: "root:root"
   permissions: "0644"
-  content: |
-    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/sylva/rke2/manifests/metallb-resources.yaml")) -}}
-    {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
-{{ $existingFile | nindent 6 -}}
-    {{- else }}
-      ---
-      apiVersion: helm.cattle.io/v1
-      kind: HelmChart
-      metadata:
-        name: metallb-resources
-        namespace: metallb-system
-      spec:
-        bootstrap: true
-        chart: {{ index .Values.helm_oci_url "metallb-resources" | default "metallb-resources" }}
-        repo: {{ empty (index .Values.helm_oci_url "metallb-resources") | ternary "https://gitlab.com/api/v4/projects/62761003/packages/helm/base" "" }}
-        version: {{ index .Values.helm_versions "metallb-resources" }}
-        targetNamespace: metallb-system
-{{- $repoCA := include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "metallb-resources") | trim -}}
-{{- if $repoCA }}
-      {{ $repoCA | nindent 8 }}
-{{- end }}
-        valuesContent: |-
-          {{ mergeOverwrite (dict "cluster_virtual_ip" .Values.cluster_virtual_ip) (deepCopy .Values.metallb) | toYaml | nindent 10 }}
-    {{- end }}
+  content: |-
+    {{- include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/metallb-resources.yaml" "metallb-resources.yaml.tpl") | nindent 4 }}
+
 {{- end -}}
 
 {{/*
@@ -231,74 +196,13 @@ Create Calico helm charts
   owner: root:root
   permissions: "0644"
   content: |-
-    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/sylva/rke2/manifests/rke2-calico-crd.yaml")) -}}
-    {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
-{{ $existingFile | nindent 4 -}}
-    {{- else }}
-    apiVersion: helm.cattle.io/v1
-    kind: HelmChart
-    metadata:
-      name: rke2-calico-crd
-      namespace: kube-system
-    spec:
-      bootstrap: true
-      chart: {{ index .Values.helm_oci_url "calico-crd" | default "rke2-calico-crd" }}
-      repo: {{ empty (index .Values.helm_oci_url "calico-crd") | ternary "https://rke2-charts.rancher.io" "" }}
-      version: {{ index .Values.helm_versions "calico-crd" }}
-      targetNamespace: kube-system
-{{- $repoCA := include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "calico") | trim -}}
-{{- if $repoCA }}
-      {{ $repoCA | nindent 6 }}
-{{- end -}}
-    {{- end }}
-- path: /opt/sylva/rke2/manifests/rke2-calico.yaml
+    {{- include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/rke2-calico-crd.yaml" "rke2-calico-crd.yaml.tpl") | nindent 4 }}
+
+- path: /opt/rke2/sylva-manifests/rke2-calico.yaml
   owner: root:root
   permissions: "0644"
   content: |-
-    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/sylva/rke2/manifests/rke2-calico.yaml")) -}}
-    {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
-{{ $existingFile | nindent 4 -}}
-    {{- else }}
-    apiVersion: helm.cattle.io/v1
-    kind: HelmChart
-    metadata:
-      name: rke2-calico
-      namespace: kube-system
-    spec:
-      bootstrap: true
-      chart: {{ .Values.helm_oci_url.calico | default "rke2-calico" }}
-      repo: {{ empty .Values.helm_oci_url.calico | ternary "https://rke2-charts.rancher.io" "" }}
-      version: {{ .Values.helm_versions.calico }}
-      targetNamespace: kube-system
-{{- $repoCA := include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "calico") | trim -}}
-{{- if $repoCA }}
-      {{ $repoCA | nindent 6 }}
-{{- end -}}
-    {{- end }}
-{{- end }}
-
-{{/*
-Configure rke2-calico HelmChart to tolerate node.cloudprovider.kubernetes.io/uninitialized and node.kubernetes.io/not-ready,
-enable wireguard, set mtu for capm3 clusters and configure the nodeAddressAutodetection
-*/}}
-{{- define "rke2_calico_helm_chart_config" }}
-- path: /opt/sylva/rke2/manifests/rke2-calico-config.yaml
-  owner: root:root
-  permissions: "0644"
-  content: |
-    {{- $existingFile := include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/rke2-calico-config.yaml") }}  
-    {{- if ne (trim $existingFile) "" }}
-      {{ $existingFile | nindent 6 }}
-    {{- else }}
-      apiVersion: helm.cattle.io/v1
-      kind: HelmChartConfig
-      metadata:
-        name: rke2-calico
-        namespace: kube-system
-      spec:
-        valuesContent: |-
-          {{ .Values.cni.calico.helm_values | toYaml | nindent 10 }}
-    {{- end }}
+    {{- include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/rke2-calico.yaml" "rke2-calico.yaml.tpl") | nindent 4 }}
 {{- end }}
 
 {{/*
@@ -397,8 +301,7 @@ Create a script to install the CNI manifests and Metallb
         while ! $kubectl get -n kube-system job helm-install-rke2-calico-crd ; do sleep 5; done
         $kubectl -n kube-system wait job helm-install-rke2-calico-crd --for=condition=Complete --timeout=300s
         {{- end }}
-        $kubectl apply -f /opt/sylva/rke2/manifests/rke2-{{ .Values.cni.default_provider}}-config.yaml
-        $kubectl apply -f /opt/sylva/rke2/manifests/rke2-{{ .Values.cni.default_provider }}.yaml
+        $kubectl apply -f /opt/rke2/sylva-manifests/rke2-{{ .Values.cni.default_provider }}.yaml
         echo "Waiting for Calico to be ready..."
         while ! $kubectl get -n kube-system job helm-install-rke2-{{ .Values.cni.default_provider }} ; do sleep 5; done
         $kubectl -n kube-system wait job helm-install-rke2-{{ .Values.cni.default_provider }} --for=condition=Complete --timeout=600s

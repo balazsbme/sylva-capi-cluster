@@ -683,19 +683,22 @@ Usage:
 {{- define "get-cp-file-content" -}}
   {{- $envAll := index . 0 }}
   {{- $filepath := index . 1 }}
+  {{- $filename := index . 2 }}
   {{- $namespace := $envAll.Release.Namespace }}
   {{- $clustername := $envAll.Values.name -}}
   {{- $controlPlaneName := printf "%s-control-plane" $clustername -}}
   {{- $result := "" }}
-  {{- if $envAll.Capabilities.APIVersions.Has "controlplane.cluster.x-k8s.io/v1beta1" }}
-    {{- with (lookup "controlplane.cluster.x-k8s.io/v1beta1" "RKE2ControlPlane" $namespace $controlPlaneName) }}
-      {{- range .spec.files }}
-        {{- if eq .path $filepath }}
-          {{- $result = .content }}
-          {{- break -}}
-        {{- end }}
+  {{- with (lookup (printf "controlplane.cluster.x-k8s.io/%s" (include "getApiVersion" "RKE2ControlPlane")) "RKE2ControlPlane" $namespace $controlPlaneName) }}
+    {{- range .spec.files }}
+      {{- if eq .path $filepath }}
+        {{- $result = .content }}
+        {{- break -}}
       {{- end }}
     {{- end }}
   {{- end }}
-  {{- $result }}
+  {{- if (and $envAll.Values.freeze_first_node_files (not (empty $result))) }}
+    {{ $result }}
+  {{- else }}
+{{- tpl ($envAll.Files.Get (printf "files/%s" $filename)) $envAll }}
+  {{- end }}
 {{- end }}
