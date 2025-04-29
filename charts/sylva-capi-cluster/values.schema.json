@@ -2068,6 +2068,9 @@
     "enable_longhorn": {
       "type": "boolean"
     },
+    "enable_volume_encryption": {
+      "type": "boolean"
+    },
     "mgmt_cluster_ip": {
       "type": "string",
       "format": "ipv4"

@@ -27,6 +27,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `cluster_services_cidrs` | network ranges (in CIDR notation) from which Services networks are allocated | `["100.73.0.0/16"]` |
 | `cluster_pods_cidrs` | network ranges (in CIDR notation) from which Pod networks are allocated | `["100.72.0.0/16"]` |
 | `enable_longhorn` |  | `false` |
+| `enable_volume_encryption` | set to true for enabling longhorn volume encryption | `false` |
 | `cluster_virtual_ip` | address for kube-api (and other services) exposure | `"10.122.22.151"` |
 | `cluster_public_ip` | (optional) when set, the cluster apiServerFixedIP will be set to this address and CAPI will connect to the cluster via this address (typically used with CAPO when a Floating IP is bound to `cluster_virtual_ip`) | `""` |
 | `cluster_primary_interfaces` | list, (only for capm3) will default to [control_plane.capm3.networks.primary.interface] | `[]` |

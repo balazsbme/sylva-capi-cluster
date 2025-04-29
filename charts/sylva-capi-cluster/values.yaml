@@ -48,6 +48,7 @@ cni:
     helm_values: {}
 
 enable_longhorn: false
+enable_volume_encryption: false
 
 prevent_deletion: false
 #cluster_virtual_ip: 10.122.22.151 # address for kube-api (and other services) exposure
