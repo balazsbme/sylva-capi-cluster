@@ -55,3 +55,12 @@ image:
     name: {{ $def | dig "image_name" "" | required (printf "%s: neither image_key or image_name was specified" $context) -}}
   {{ end -}}
 {{- end -}}
+
+{{- define "check-cluster-name" -}}
+{{- $envAll := index . 0 -}}
+{{- $cluster_name := index . 1 -}}
+{{- $verify := index . 2 -}}
+{{- if and $verify (not (regexMatch "^[a-zA-Z][a-zA-Z0-9_.-]*$" $cluster_name))}}
+  {{- fail (printf "Cluster name '%s' has an unsupported format.It's not allowed to start with a number" $cluster_name ) -}}
+{{- end }}
+{{- end }}

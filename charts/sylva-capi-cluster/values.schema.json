@@ -1377,6 +1377,9 @@
       "type": "string",
       "format": "hostname"
     },
+    "check_cluster_name": {
+      "type": "boolean"
+    },
     "resource_groups": {
       "type": "array",
       "items": {
