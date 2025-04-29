@@ -86,7 +86,7 @@ spec:
   template:
     spec:
       flavor: {{ pluck "flavor_name" $envAll.Values.capo $machine_capo_specs | last }}
-      configDrive: {{ pluck "configDrive" $envAll.Values.capo  $machine_capo_specs | last | default false }}
+      configDrive: {{ pluck "configDrive" $envAll.Values.capo  $machine_capo_specs | last | default true }}
       identityRef:
         cloudName: capo_cloud
         name: {{ $machine_capo_specs.identity_ref_secret.name }}
