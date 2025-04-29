@@ -41,9 +41,7 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         repo: {{ empty .Values.helm_oci_url.metallb | ternary "https://metallb.github.io/metallb" "" }}
         version: {{ .Values.helm_versions.metallb }}
         targetNamespace: metallb-system
-        {{- if (or .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.metallb)  }}
-        repoCA: |- {{ empty .Values.helm_extra_ca_certs.metallb | ternary .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.metallb | nindent 10 }}
-        {{- end }}
+        {{- include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "metallb") | nindent 8 }}
         valuesContent: |- {{ .Values.metallb_helm_values | toYaml | nindent 10 }}
 
 - path: /opt/rke2/sylva-manifests/metallb-resources.yaml
@@ -61,9 +59,7 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         repo: {{ empty (index .Values.helm_oci_url "metallb-resources") | ternary "https://gitlab.com/api/v4/projects/62761003/packages/helm/base" "" }}
         version: {{ index .Values.helm_versions "metallb-resources" }}
         targetNamespace: metallb-system
-        {{ if (or .Values.helm_extra_ca_certs.default (index .Values.helm_extra_ca_certs "metallb-resources")) }}
-        repoCA: |- {{ empty (index .Values.helm_extra_ca_certs "metallb-resources") | ternary .Values.helm_extra_ca_certs.default (index .Values.helm_extra_ca_certs "metallb-resources") | nindent 10 }}
-        {{ end }}
+        {{- include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "metallb-resources") | nindent 8 }}
         valuesContent: |-
           {{ mergeOverwrite (dict "cluster_virtual_ip" .Values.cluster_virtual_ip) (deepCopy .Values.metallb) | toYaml | nindent 10 }}
 {{- end -}}
@@ -160,6 +156,46 @@ Create the RKE2-agent containerd proxy settings file
     NO_PROXY={{ .Values.proxies.no_proxy }}
 {{- end }}
 
+{{/* Definition for manifest file for rke2-helmchart-repo-ca.pem file */}}
+{{- define "rke2_helm_repo_ca_pem_file" -}}
+  {{- if .Values.helm_extra_ca_certs.default | default "" }}
+- path: /opt/rke2/sylva-manifests/rke2-helmchart-repo-ca.pem
+  owner: root:root
+  permissions: "0644"
+  content: |- {{ .Values.helm_extra_ca_certs.default | nindent 4 }}
+  {{ end -}}
+{{- end -}}
+
+{{/* produce either repoCA or repoCAConfigMap for a given chart
+
+input:
+* .Values.helm_extra_ca_certs
+* key under this dict (referring to a chart to install)
+
+will produce either repoCA with the cert for this chart
+or repoCAConfigMap pointing to the rke2-helmchart-repo-ca containing the default cert
+or nothing if the later is not defined
+
+example: {{- include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "calico") }}
+
+  will return:
+  * either repoCA == .Values.helm_extra_ca_certs.calico, if it's defined and different from .Values.helm_extra_ca_certs.default
+  * or, if .Values.helm_extra_ca_certs.default is defined, repoCAConfigMap pointing to rke2-helmchart-repo-ca ConfigMap (containing .Values.helm_extra_ca_certs.default)
+  * or else nothing
+
+*/}}
+{{- define "rke2_helm_repo_ca" -}}
+  {{- $ca_certs := index . 0 -}}
+  {{- $item := index . 1 -}}
+
+  {{- if and (get $ca_certs $item) (not (eq $ca_certs.default (get $ca_certs $item))) }}
+repoCA: |- {{ (get $ca_certs $item) | nindent 2 -}}
+  {{- else if $ca_certs.default }}
+repoCAConfigMap:
+  name: rke2-helmchart-repo-ca
+  {{- end }}
+{{- end -}}
+
 {{/*
 Create Calico helm charts
 */}}
@@ -179,9 +215,7 @@ Create Calico helm charts
       repo: {{ empty (index .Values.helm_oci_url "calico-crd") | ternary "https://rke2-charts.rancher.io" "" }}
       version: {{ index .Values.helm_versions "calico-crd" }}
       targetNamespace: kube-system
-      {{- if (or .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.calico) }}
-      repoCA: |- {{ empty .Values.helm_extra_ca_certs.calico | ternary .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.calico | nindent 10 }}
-      {{- end }}
+      {{- include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "calico") | nindent 6 }}
 - path: /opt/rke2/sylva-manifests/rke2-calico.yaml
   owner: root:root
   permissions: "0644"
@@ -197,9 +231,7 @@ Create Calico helm charts
       repo: {{ empty .Values.helm_oci_url.calico | ternary "https://rke2-charts.rancher.io" "" }}
       version: {{ .Values.helm_versions.calico }}
       targetNamespace: kube-system
-      {{- if (or .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.calico) }}
-      repoCA: |- {{ empty .Values.helm_extra_ca_certs.calico | ternary .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.calico | nindent 10 }}
-      {{- end }}
+      {{- include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "calico") | nindent 6 }}
 {{- end }}
 
 {{/*
@@ -291,6 +323,12 @@ Create a script to install the CNI manifests and Metallb
     # (nodes that come up after the first one will have "server: https://<VIP>:9345" in /etc/rancher/rke2/config.yaml)
     kubectl="/var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml"
     if ! grep -q "^server: " /etc/rancher/rke2/config.yaml; then
+        {{ if .Values.helm_extra_ca_certs.default | default "" -}}
+        if [ -f /opt/rke2/sylva-manifests/rke2-helmchart-repo-ca.pem ]; then
+          echo "Defining rke2-helmchart-repo-ca ConfigMap"
+          $kubectl create configmap -n kube-system --from-file=/opt/rke2/sylva-manifests/rke2-helmchart-repo-ca.pem rke2-helmchart-repo-ca
+        fi
+        {{- end }}
         echo "Installing CNI"
         {{- if (eq .Values.cni.default_provider "calico") }}
         $kubectl apply -f /opt/rke2/sylva-manifests/rke2-calico-crd.yaml
@@ -303,6 +341,12 @@ Create a script to install the CNI manifests and Metallb
         while ! $kubectl get -n kube-system job helm-install-rke2-{{ .Values.cni.default_provider }} ; do sleep 5; done
         $kubectl -n kube-system wait job helm-install-rke2-{{ .Values.cni.default_provider }} --for=condition=Complete --timeout=600s
         echo "Installing Metallb"
+        {{ if .Values.helm_extra_ca_certs.default | default "" -}}
+        if [ -f /opt/rke2/sylva-manifests/rke2-helmchart-repo-ca.pem ]; then
+          $kubectl create namespace metallb-system
+          $kubectl create configmap -n metallb-system --from-file=/opt/rke2/sylva-manifests/rke2-helmchart-repo-ca.pem rke2-helmchart-repo-ca
+        fi
+        {{- end }}
         $kubectl apply -f /opt/rke2/sylva-manifests/metallb.yaml
         echo "Waiting for Metallb to be ready..."
         while ! $kubectl get -n metallb-system service metallb-webhook-service; do sleep 5; done

@@ -33,3 +33,23 @@ tests:
     asserts:
       - failedTemplate:
           errorMessage: ".capo/.control_plane.capo: both .image_key/.os_image_selector and .image_name are set or inherited, you need to use only one"
+
+  - it: check that HelmChart defined RKE2Controlplane.spec.files have proper repoCA/repoCAConfigMap
+    template: resources.yaml
+    values:
+      - ../test-values/rke2-capo/values.yaml
+    asserts:
+      # for .Values.helm_extra_ca_certs.calico is same as .Values.helm_extra_ca_certs.default so should have repoCAConfigMap pointing to rke2-helmchart-repo-ca
+      - documentSelector:
+          path: kind
+          value: RKE2ControlPlane
+        matchRegex:
+          path: spec.files[?(@.path=="/opt/rke2/sylva-manifests/rke2-calico.yaml")].content
+          pattern: "repoCAConfigMap:\n +name: rke2-helmchart-repo-ca"
+      # for .Values.helm_extra_ca_certs.metallb is different from .Values.helm_extra_ca_certs.default so should have its own repoCA
+      - documentSelector:
+          path: kind
+          value: RKE2ControlPlane
+        matchRegex:
+          path: spec.files[?(@.path=="/opt/rke2/sylva-manifests/metallb.yaml")].content
+          pattern: "repoCA:"
