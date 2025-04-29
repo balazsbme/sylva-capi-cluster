@@ -6,6 +6,7 @@ spec:
   template:
     spec:
       flavor: {{ pluck "flavor_name" $envAll.Values.capo ($control_plane_def.capo | default dict) | last }}
+      configDrive: {{ pluck "configDrive" $envAll.Values.capo ($control_plane_def.capo | default dict) | last | default true }}
       identityRef:
         cloudName: capo_cloud
         name: {{ $envAll.Values.name }}-capo-cloud-config
