@@ -112,3 +112,68 @@ metallb:
         addresses:
           - 192.168.155.150/32
           - 192.168.155.151/32
+
+helm_extra_ca_certs:
+  default: |-
+    -----BEGIN CERTIFICATE-----
+    Fooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
+    BQAwPzELMAkGA1UEBhMCRlIxCzAJBgNVBAgMAkZSMQwwCgYDVQQHDANWRFIxFTAT
+    BgNVBAMMDHJvY2tldC5sb2NhbDAeFw0yNDAxMzAxMzEwNTZaFw0yNzAxMjkxMzEw
+    NTZaMD8xCzAJBgNVBAYTAkZSMQswCQYDVQQIDAJGUjEMMAoGA1UEBwwDVkRSMRUw
+    EwYDVQQDDAxyb2NrZXQubG9jYWwwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+    Fooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
+    /aGxKFRaBpsMhQZYH4Vj9k0ThB/2y/HgIn0igLNlxLW7MdzsUOJXv0MWQy4UIy7J
+    L2rzgdWRxXlmiuIoPULO+Po9MujJWgWeF6IsIRWJEUv7qwwBpFiXtJv4P6yjZjwL
+    ccwTuEcUdKtnf64eixpGiZ1pghlCSEb1aADrqc+/0wejTrC4tqaE1R9pvmiyAG/u
+    5bZ4WndQCIUV0NbgQAGyEbOro1hhVXMMtdUPYPYeYRslhPF7/nUxhkVVPzOP372B
+    LGypHqjRYZ19+UyknOFt5JAEG+01AgMBAAGjUzBRMB0GA1UdDgQWBBTrdI1WzQC+
+    nXVf6Rr4P42ptNZ+oTAfBgNVHSMEGDAWgBTrdI1WzQC+nXVf6Rr4P42ptNZ+oTAP
+    BgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBAQCawm9jWR7zxpJDlT3J
+    vN9N2Su4EsLsDbf08oooCxAzlf6ibAVvlEzLxCtHtmSFn4/k8TfD/RHrmFbGh3MI
+    QmahM9lxIrHHXrLE1ptDGMHcpxUeMu8eCknnq1PpSA+RukBMCYbK5V4YHUa7Om+l
+    YShOtrSpcUi8dRYq2fDWM4KMu7Uz1dv1zwBYYl6Ged0BrTeQ8iBN0YjK6HLqQ9RN
+    ZWFLVau30LB6b6/nwvXSOLQbbExyuajS6ZrFYnwfrfR9Pjcpx11P9+6IrbPC1CfZ
+    Fooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
+    -----END CERTIFICATE-----
+  calico: |- # same as default
+    -----BEGIN CERTIFICATE-----
+    Fooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
+    BQAwPzELMAkGA1UEBhMCRlIxCzAJBgNVBAgMAkZSMQwwCgYDVQQHDANWRFIxFTAT
+    BgNVBAMMDHJvY2tldC5sb2NhbDAeFw0yNDAxMzAxMzEwNTZaFw0yNzAxMjkxMzEw
+    NTZaMD8xCzAJBgNVBAYTAkZSMQswCQYDVQQIDAJGUjEMMAoGA1UEBwwDVkRSMRUw
+    EwYDVQQDDAxyb2NrZXQubG9jYWwwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+    Fooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
+    /aGxKFRaBpsMhQZYH4Vj9k0ThB/2y/HgIn0igLNlxLW7MdzsUOJXv0MWQy4UIy7J
+    L2rzgdWRxXlmiuIoPULO+Po9MujJWgWeF6IsIRWJEUv7qwwBpFiXtJv4P6yjZjwL
+    ccwTuEcUdKtnf64eixpGiZ1pghlCSEb1aADrqc+/0wejTrC4tqaE1R9pvmiyAG/u
+    5bZ4WndQCIUV0NbgQAGyEbOro1hhVXMMtdUPYPYeYRslhPF7/nUxhkVVPzOP372B
+    LGypHqjRYZ19+UyknOFt5JAEG+01AgMBAAGjUzBRMB0GA1UdDgQWBBTrdI1WzQC+
+    nXVf6Rr4P42ptNZ+oTAfBgNVHSMEGDAWgBTrdI1WzQC+nXVf6Rr4P42ptNZ+oTAP
+    BgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBAQCawm9jWR7zxpJDlT3J
+    vN9N2Su4EsLsDbf08oooCxAzlf6ibAVvlEzLxCtHtmSFn4/k8TfD/RHrmFbGh3MI
+    QmahM9lxIrHHXrLE1ptDGMHcpxUeMu8eCknnq1PpSA+RukBMCYbK5V4YHUa7Om+l
+    YShOtrSpcUi8dRYq2fDWM4KMu7Uz1dv1zwBYYl6Ged0BrTeQ8iBN0YjK6HLqQ9RN
+    ZWFLVau30LB6b6/nwvXSOLQbbExyuajS6ZrFYnwfrfR9Pjcpx11P9+6IrbPC1CfZ
+    Fooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
+    -----END CERTIFICATE-----
+  metallb: |- # different from default
+    -----BEGIN CERTIFICATE-----
+    Baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaar
+    BQAwPzELMAkGA1UEBhMCRlIxCzAJBgNVBAgMAkZSMQwwCgYDVQQHDANWRFIxFTAT
+    BgNVBAMMDHJvY2tldC5sb2NhbDAeFw0yNDAxMzAxMzEwNTZaFw0yNzAxMjkxMzEw
+    NTZaMD8xCzAJBgNVBAYTAkZSMQswCQYDVQQIDAJGUjEMMAoGA1UEBwwDVkRSMRUw
+    EwYDVQQDDAxyb2NrZXQubG9jYWwwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+    Baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaar
+    /aGxKFRaBpsMhQZYH4Vj9k0ThB/2y/HgIn0igLNlxLW7MdzsUOJXv0MWQy4UIy7J
+    L2rzgdWRxXlmiuIoPULO+Po9MujJWgWeF6IsIRWJEUv7qwwBpFiXtJv4P6yjZjwL
+    ccwTuEcUdKtnf64eixpGiZ1pghlCSEb1aADrqc+/0wejTrC4tqaE1R9pvmiyAG/u
+    5bZ4WndQCIUV0NbgQAGyEbOro1hhVXMMtdUPYPYeYRslhPF7/nUxhkVVPzOP372B
+    LGypHqjRYZ19+UyknOFt5JAEG+01AgMBAAGjUzBRMB0GA1UdDgQWBBTrdI1WzQC+
+    nXVf6Rr4P42ptNZ+oTAfBgNVHSMEGDAWgBTrdI1WzQC+nXVf6Rr4P42ptNZ+oTAP
+    BgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBAQCawm9jWR7zxpJDlT3J
+    vN9N2Su4EsLsDbf08oooCxAzlf6ibAVvlEzLxCtHtmSFn4/k8TfD/RHrmFbGh3MI
+    QmahM9lxIrHHXrLE1ptDGMHcpxUeMu8eCknnq1PpSA+RukBMCYbK5V4YHUa7Om+l
+    YShOtrSpcUi8dRYq2fDWM4KMu7Uz1dv1zwBYYl6Ged0BrTeQ8iBN0YjK6HLqQ9RN
+    ZWFLVau30LB6b6/nwvXSOLQbbExyuajS6ZrFYnwfrfR9Pjcpx11P9+6IrbPC1CfZ
+    Baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaar
+    -----END CERTIFICATE-----
