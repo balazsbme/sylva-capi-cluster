@@ -82,6 +82,7 @@ return: |
 {{- $machine_network_interfaces := $machine_deployment_def.network_interfaces -}}
 {{- $machine_capo_specs := $machine_deployment_def.capo -}}
 flavor: {{ pluck "flavor_name" $envAll.Values.capo $machine_capo_specs | last }}
+configDrive: {{ pluck "configDrive" $envAll.Values.capo  $machine_capo_specs | last | default false }}
 identityRef:
   cloudName: capo_cloud
   name: {{ $machine_capo_specs.identity_ref_secret.name }}
