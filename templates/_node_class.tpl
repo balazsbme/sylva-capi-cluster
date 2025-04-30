@@ -53,7 +53,7 @@ Update grub to configure hugepage and add extra option to GRUB_CMDLINE_LINUX
 {{- if or (or (eq $hugepages_enabled true) (ne $grub_extra_options "")) (ne $grub_system_cores 0) -}}
 if [ ! -f "/var/lib/grub-init" ]; then
   {{- if (ne $grub_system_cores 0) }}
-  /opt/rke2/sylva-manifests/define_isolated_cpus.py --reserved-system-cores {{ $grub_system_cores }}  --output-file /var/lib/misc-sylva/cpus_config
+  /opt/rke2/sylva-manifests/define-isolated-cpus.py --reserved-system-cores {{ $grub_system_cores }}  --output-file /var/lib/misc-sylva/cpus_config
   {{- end }}
   touch "/var/lib/grub-init"
   total_ram=$(awk '/MemTotal/ { printf "%.0f", $2/1024 }' /proc/meminfo)
