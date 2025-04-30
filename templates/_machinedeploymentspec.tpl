@@ -51,6 +51,10 @@ template:
       apiVersion: {{ include "getApiVersion" "VSphereMachineTemplate" }}
       kind: VSphereMachineTemplate
       name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.capv | include "VSphereMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
+{{ else if eq $machine_deployment_def.infra_provider "capone" }}
+      apiVersion: {{ include "getApiVersion" "ONEMachineTemplate" }}
+      kind: ONEMachineTemplate
+      name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_name $machine_deployment_def.capone | include "ONEMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
 {{ else if eq $machine_deployment_def.infra_provider "capm3" }}
       apiVersion: {{ include "getApiVersion" "Metal3MachineTemplate" }}
       kind: Metal3MachineTemplate

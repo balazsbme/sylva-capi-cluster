@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 #
 # This script takes multiple YAML files as inputs, merges them
 # as Helm would do for values, and outputs the result on stdout as YAML or JSON.

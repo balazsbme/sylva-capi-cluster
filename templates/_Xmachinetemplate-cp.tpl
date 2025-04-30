@@ -39,6 +39,18 @@ spec:
   template:
     spec:
 {{ include "VSphereMachineTemplateSpec-CP" . | indent 6 }}
+{{ else if eq .Values.capi_providers.infra_provider "capone" }}
+apiVersion: {{ include "getApiVersion" "ONEMachineTemplate" }}
+kind: ONEMachineTemplate
+metadata:
+  name: {{ .Values.name }}-cp-{{ include "ONEMachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    "helm.sh/resource-policy": keep
+spec:
+  template:
+    spec:
+{{ include "ONEMachineTemplateSpec-CP" . | indent 6 }}
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
 apiVersion: {{ include "getApiVersion" "Metal3MachineTemplate" }}
 kind: Metal3MachineTemplate

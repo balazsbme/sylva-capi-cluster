@@ -109,3 +109,26 @@ postKubeadmCommands:
   - | {{ include "clean-ironic-efi-boot-options" . | nindent 4 }}
 users: []
 {{- end }}
+
+{{- define "capone-kubeadmConfigSpec-CP" }}
+initConfiguration:
+  nodeRegistration:
+    kubeletExtraArgs:
+      cloud-provider: external
+joinConfiguration:
+  nodeRegistration:
+    kubeletExtraArgs:
+      cloud-provider: external
+clusterConfiguration:
+  apiServer:
+    extraArgs:
+      cloud-provider: external
+      kubelet-preferred-address-types: InternalIP,ExternalIP
+  controllerManager:
+    extraArgs:
+      cloud-provider: external
+ntp: {}
+preKubeadmCommands: []
+files: []
+users: []
+{{- end }}
