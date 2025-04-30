@@ -142,6 +142,22 @@ spec:
     name: {{ $envAll.Values.name }}
   server: {{ $envAll.Values.capv.server }}
   thumbprint: {{ $envAll.Values.capv.tlsThumbprint }}
+{{ else if eq $machine_deployment_def.infra_provider "capone" }}
+apiVersion: {{ include "getApiVersion" "ONECluster" }}
+kind: ONECluster
+metadata:
+  name: {{ $envAll.Values.name }}
+  namespace: {{ $envAll.Release.Namespace }}
+  labels: {{ $labels | toYaml | nindent 4 }}
+spec:
+  secretName: {{ .Values.name }}
+  controlPlaneEndpoint:
+    host: {{ $envAll.Values.cluster_virtual_ip }}
+    port: 6443
+  publicNetwork:
+    name: {{ .Values.capone.public_network }}
+  images: {{ .Values.capone.images | toYaml | nindent 4 }}
+  templates: {{ .Values.capone.templates | toYaml | nindent 4 }}
 {{ else if eq $machine_deployment_def.infra_provider "capm3" }}
 apiVersion: {{ include "getApiVersion" "Metal3Cluster" }}
 kind: Metal3Cluster

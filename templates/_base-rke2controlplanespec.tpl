@@ -59,6 +59,9 @@ preRKE2Commands:
   {{- end }}
 files:
 {{ $rke2cpfiles := list }}
+{{- if (eq .Values.capi_providers.infra_provider "capone") }}
+{{- $rke2cpfiles = include "caponeCCM-files" . | append $rke2cpfiles -}}
+{{- end }}
 {{- $rke2cpfiles = include "rke2-kubelet-config-file" (tuple . "kubelet_config_file_options" .Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | append $rke2cpfiles -}}
 {{- $rke2cpfiles = include "sylva-manifests-install" . | append $rke2cpfiles -}}
 {{ if ne ($reserved_system_cores | int) 0 -}}
@@ -72,7 +75,7 @@ files:
     {{- $rke2cpfiles = include "rke2_server_containerd_proxy" . | append $rke2cpfiles -}}
     {{- $rke2cpfiles = include "rke2_agent_containerd_proxy" . | append $rke2cpfiles -}}
 {{- end }}
-{{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") (eq .Values.capi_providers.infra_provider "capm3") }}
+{{- if or (eq .Values.capi_providers.infra_provider "capo") (eq .Values.capi_providers.infra_provider "capv") (eq .Values.capi_providers.infra_provider "capm3") (eq .Values.capi_providers.infra_provider "capone") }}
     {{- $rke2cpfiles = include "kubernetes_rke2_metallb" . | append $rke2cpfiles  -}}
     {{- $rke2cpfiles = include "kubernetes_rke2_vip" . | append $rke2cpfiles  -}}
     {{- $rke2cpfiles = include "kubernetes_rke2_api_vip_svc" . | append $rke2cpfiles  -}}

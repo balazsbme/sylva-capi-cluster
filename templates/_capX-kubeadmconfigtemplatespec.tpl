@@ -56,3 +56,13 @@ files: []
 postKubeadmCommands:
   - | {{ include "clean-ironic-efi-boot-options" . | nindent 4 }}
 {{- end }}
+
+{{- define "capone-KubeadmConfigTemplateSpec" }}
+joinConfiguration:
+  nodeRegistration:
+    kubeletExtraArgs:
+      cloud-provider: external
+ntp: {}
+preKubeadmCommands: []
+files: []
+{{- end }}

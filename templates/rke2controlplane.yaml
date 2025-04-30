@@ -42,6 +42,10 @@ spec:
       apiVersion: {{ include "getApiVersion" "VSphereMachineTemplate" }}
       kind: VSphereMachineTemplate
       name: {{ .Values.name }}-cp-{{ include "VSphereMachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
+  {{ else if eq .Values.capi_providers.infra_provider "capone" }}
+      apiVersion: {{ include "getApiVersion" "ONEMachineTemplate" }}
+      kind: ONEMachineTemplate
+      name: {{ .Values.name }}-cp-{{ include "ONEMachineTemplateSpec-CP" . | sha1sum | trunc 10 }}
   {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
       apiVersion: {{ include "getApiVersion" "Metal3MachineTemplate" }}
       kind: Metal3MachineTemplate

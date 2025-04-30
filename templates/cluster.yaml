@@ -43,6 +43,9 @@ spec:
 {{ else if eq .Values.capi_providers.infra_provider "capv" }}
     apiVersion: {{ include "getApiVersion" "VSphereCluster" }}
     kind: VSphereCluster
+{{ else if eq .Values.capi_providers.infra_provider "capone" }}
+    apiVersion: {{ include "getApiVersion" "ONECluster" }}
+    kind: ONECluster
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
     apiVersion: {{ include "getApiVersion" "Metal3Cluster" }}
     kind: Metal3Cluster
@@ -102,6 +105,21 @@ spec:
     name: {{ .Values.name }}
   server: {{ .Values.capv.server }}
   thumbprint: {{ .Values.capv.tlsThumbprint }}
+{{ else if eq .Values.capi_providers.infra_provider "capone" }}
+apiVersion: {{ include "getApiVersion" "ONECluster" }}
+kind: ONECluster
+metadata:
+  name: {{ .Values.name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  secretName: {{ .Values.name }}
+  controlPlaneEndpoint:
+    host: {{ .Values.cluster_virtual_ip }}
+    port: 6443
+  publicNetwork:
+    name: {{ .Values.capone.public_network }}
+  images: {{ .Values.capone.images | toYaml | nindent 4 }}
+  templates: {{ .Values.capone.templates | toYaml | nindent 4 }}
 {{ else if eq .Values.capi_providers.infra_provider "capm3" }}
 apiVersion: {{ include "getApiVersion" "Metal3Cluster" }}
 kind: Metal3Cluster

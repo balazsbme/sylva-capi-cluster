@@ -52,3 +52,14 @@ files: []
 postRKE2Commands:
   - | {{ include "clean-ironic-efi-boot-options" . | nindent 4 }}
 {{- end }}
+
+{{- define "capone-RKE2ConfigTemplateSpec" }}
+agentConfig:
+  kubelet:
+    extraArgs:
+      cloud-provider: "external"
+preRKE2Commands:
+  - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
+  - (RETRY=60; while ! nslookup get.rke2.io; do ((--RETRY)) || break; sleep 5; done)
+files: []
+{{- end }}

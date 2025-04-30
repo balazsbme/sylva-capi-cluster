@@ -49,6 +49,21 @@ spec:
   template:
     spec:
 {{ tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.capv | include "VSphereMachineTemplateSpec-MD" | indent 6 }}
+{{ else if eq $machine_deployment_def.infra_provider "capone" }}
+apiVersion: {{ include "getApiVersion" "ONEMachineTemplate" }}
+kind: ONEMachineTemplate
+metadata:
+  name: {{ $envAll.Values.name }}-md-{{ $machine_deployment_name }}-{{ tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.capone | include "ONEMachineTemplateSpec-MD" | sha1sum | trunc 10 }}
+  namespace: {{ $envAll.Release.Namespace }}
+  labels:
+    role: worker
+{{ $labels | toYaml | indent 4 }}
+  annotations:
+    "helm.sh/resource-policy": keep
+spec:
+  template:
+    spec:
+{{ tuple $envAll $machine_deployment_def.network_interfaces $machine_deployment_def.capone | include "ONEMachineTemplateSpec-MD" | indent 6 }}
 {{ else if eq $machine_deployment_def.infra_provider "capm3" }}
 apiVersion: {{ include "getApiVersion" "Metal3MachineTemplate" }}
 kind: Metal3MachineTemplate

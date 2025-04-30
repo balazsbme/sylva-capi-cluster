@@ -143,6 +143,15 @@ capv:
   template_clone_mode: "fullClone" # possible values: "fullClone", "linkedClone"
   storagePolicyName: "" # vSphere storage policy name
 
+capone:
+  ONE_XMLRPC: replace_me
+  ONE_AUTH: replace_me
+  public_network: replace_me
+  master_template: replace_me
+  worker_template: replace_me
+  images: []
+  templates: []
+
 capm3:
 #  networks:
 #    primary:
