@@ -1,0 +1,14 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+suite: test cabpoa
+tests:
+  - it: Cluster has not spec.clusterNetwork.serviceDomain
+    template: resources.yaml
+    values:
+      - ../test-values/okd-capm3/values.yaml
+    asserts:
+      - notExists:
+          path: spec.clusterNetwork.serviceDomain
+        documentSelector:
+          path: kind
+          value: Cluster

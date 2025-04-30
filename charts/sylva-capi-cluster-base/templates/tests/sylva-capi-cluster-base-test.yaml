@@ -1,0 +1,11 @@
+---
+# Dummy k8s object for creating something during test
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dummy-cm
+data:
+  test_power_merge:
+    {{- $result := (default (dict "one" "thing" "two" "stuff") .Values.layer1) -}}
+    {{- tuple $result (default dict .Values.layer2) | include "power-merge" -}}
+    {{- $result | toYaml | nindent 4 -}}

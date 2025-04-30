@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+---
+suite: Base test
+tests:
+  - it: Cluster resources are generated as expected
+    template: resources.yaml
+    values:
+      - ../test-values/base/values.yaml
+    asserts:
+      - containsDocument:
+          apiVersion: cluster.x-k8s.io/v1beta1
+          kind: Cluster
+          any: true
+      - containsDocument:
+          apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+          kind: DockerCluster
+          any: true
+      - containsDocument:
+          apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+          kind: DockerMachineTemplate
+          any: true
+      - containsDocument:
+          apiVersion: controlplane.cluster.x-k8s.io/v1beta1
+          kind: KubeadmControlPlane
+          any: true
+
+  - it: fail when image_key and image_name are set
+    template: resources.yaml
+    values:
+      - ../test-values/kubeadm-capo-image-key-image-name/values.yaml
+    set:
+      control_plane.capo.image_name: ubuntu-jammy-plain-rke2-1-26-9
+    asserts:
+      - failedTemplate:
+          errorMessage: ".capo/.control_plane.capo: both .image_key/.os_image_selector and .image_name are set or inherited, you need to use only one"
