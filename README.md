@@ -25,7 +25,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `cluster_primary_interfaces` | list, (only for capm3) will default to [control_plane.capm3.networks.primary.interface] | `[]` |
 | `cluster_api_cert_extra_SANs` | (optional) list of extra subjectAltNames to be added to cluster api endpoint certificate, useful if you want to access the api through a NAT or reverse-proxy | `[]` |
 | `mgmt_cluster_ip` | management cluster external IP | `"11.11.11.11"` |
-| `metallb_helm_extra_ca_certs' | Additional CA certs to be trusted for pulling metallb helm artifacts (one string in PEM-format, with one or more certificates) | "" |
+| `metallb_helm_extra_ca_certs` | Additional CA certs to be trusted for pulling metallb helm artifacts (one string in PEM-format, with one or more certificates) | "" |
 | `etcd.quota-backend-bytes`|configure the quota of the backend db size (etcd recommendations min: "2147483648", max: "8589934592" )|`"4294967296"`|
 | `etcd.auto-compaction-mode`| set to automatically compact the keyspace ["periodic"|"revision"]| `"periodic"` |
 | `etcd.auto-compaction-retention`| compaction interval in min or hour (example: 30m or 12h) | `"12h"` |
