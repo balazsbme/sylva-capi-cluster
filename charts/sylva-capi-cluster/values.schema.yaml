@@ -222,6 +222,50 @@ $defs:
               type: array
               items:
                 type: string
+
+  ck8s-users:
+    type: object
+    properties:
+      # Reflect the API from kubeadmconfig that differs from cloud-init one
+      # it prevents user from setting values like lock_passw that would be ignored
+      users:  # -------------------------------
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required:
+            - name
+          properties:
+            name:  # -------------------------------
+              type: string
+              maxLength: 32
+            gecos:  # -------------------------------
+              type: string
+            groups:  # -------------------------------
+              type: string
+            homedir:  # -------------------------------
+              type: string
+            inactive:  # -------------------------------
+              type: boolean
+            shell:  # -------------------------------
+              type: string
+            passwd:  # -------------------------------
+              type: string
+            primary-group:  # -------------------------------
+              type: string
+            lock_passwd:  # -------------------------------
+              type: boolean
+            sudo:  # -------------------------------
+              type: string
+            ssh-authorized-keys:  # -------------------------------
+              type: array
+              items:
+                type: string
+            ssh-import-id:  # -------------------------------
+              type: array
+              items:
+                type: string
+
   update-strategy:  # -------------------------------
     type: object
     additionalProperties: false
@@ -849,6 +893,9 @@ $defs:
       kubeadm:  # -------------------------------
         $ref: "#/$defs/kubeadm-users"
 
+      ck8s:  # -------------------------------
+        $ref: "#/$defs/ck8s-users"
+
       additional_commands:  # -------------------------------
         $ref: "#/$defs/bootstrap-additional-commands"
 
@@ -1067,6 +1114,7 @@ properties:
           - cabpk
           - cabpr
           - cabpoa
+          - cabpck
 
   k8s_version:  # -------------------------------
     type: string
@@ -1592,6 +1640,9 @@ properties:
   kubeadm:  # -------------------------------
     $ref: "#/$defs/kubeadm-users"
 
+  ck8s:  # -------------------------------
+    $ref: "#/$defs/ck8s-users"
+
   control_plane: # -------------------------------
     type: object
     additionalProperties: false
@@ -1648,6 +1699,11 @@ properties:
                         - key
                         - value
                         - effect
+
+      ck8s:
+        # -------------------------------
+        allOf:
+          - $ref: "#/$defs/ck8s-users"
 
       additional_commands:  # -------------------------------
         $ref: "#/$defs/bootstrap-additional-commands"
@@ -1860,7 +1916,7 @@ properties:
             pattern: "[raw|qcow2]"
           k8s-flavor:  # -------------------------------
             type: string
-            pattern: "[rke2|kubeadm]"
+            pattern: "[rke2|kubeadm|ck8s]"
           k8s-version:  # -------------------------------
             type: string
           md5:  # -------------------------------
