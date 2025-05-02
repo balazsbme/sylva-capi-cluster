@@ -48,6 +48,7 @@ spec:
       - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
       - | {{ include "kernel-inotify-limits" . | nindent 8 }}
       - | {{ include "containerd-config.toml-registry-config" . | nindent 8 }}
+      - update-ca-certificates
     {{- if $controlplane_def.additional_commands.pre_bootstrap_commands }}
     additional_preKubeadmCommands:
       {{- $controlplane_def.additional_commands.pre_bootstrap_commands | toYaml | nindent 6 }}
@@ -67,6 +68,7 @@ spec:
     {{- if $additional_files }}
         {{- $kubeadmcpfiles = tuple . $additional_files | include "additional_files" | append $kubeadmcpfiles -}}
     {{- end }}
+    {{- $kubeadmcpfiles = include "additional_ca" (list $envAll $controlplane_def) | append $kubeadmcpfiles -}}
     {{- if $kubeadmcpfiles -}}
       {{- range $kubeadmcpfiles -}}
         {{ . | nindent 6 }}

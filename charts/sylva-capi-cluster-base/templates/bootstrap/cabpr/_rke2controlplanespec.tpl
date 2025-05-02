@@ -110,6 +110,7 @@ spec:
   {{- if $envAll.Values.audit_policies }}
       {{- $rke2cpfiles = include "audit_policy_config_file" $envAll | append $rke2cpfiles -}}
   {{- end }}
+  {{- $rke2cpfiles = include "additional_ca" (list $envAll $control_plane_def ) | append $rke2cpfiles -}}
   {{- if $rke2cpfiles -}}
   {{- range $rke2cpfiles }}
   {{ . | nindent 4 }} {{/* this line needs to have no leading spaces to ensure correct rendering */}}

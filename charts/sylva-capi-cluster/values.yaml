@@ -340,6 +340,20 @@ additional_files: {}
   #   path: "/my/custom/file"  # the full path on disk where to store the CAPI Machine file
   #   permissions: "0640"  # the permissions to assign to the CAPI Machine file, e.g. "0640"
 
+additional_ca: ""  #Certificate or chain of certificate to be added which later get injected in OS at trusted path
+  # -----BEGIN CERTIFICATE-----
+  # MIIBvDCCAWKgAwIBAgIQB5Ldc1FOT/rQ90yfG9MVZDAKBggqhkjOPQQDAjA+MQsw
+  # CQYDVQQGEwJldTEOMAwGA1UEChMFU3lsdmExDDAKBgNVBAsTA0RFVjERMA8GA1UE
+  # AxMIU3lsdmEgQ0EwHhcNMjUwNDE5MTQzOTQxWhcNMjgwNDAzMTQzOTQxWjA+MQsw
+  # CQYDVQQGEwJldTEOMAwGA1UEChMFU3lsdmExDDAKBgNVBAsTA0RFVjERMA8GA1UE
+  # AxMIU3lsdmEgQ0EwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAAQBO5Z9L4Eka2g0
+  # BAUuCAPyagPPchtdClszClV6zTGJGmhSm2z3WLKCX4CMwKcMuFK2dxH8sj+sLmCA
+  # mx0x72Mlo0IwQDAOBgNVHQ8BAf8EBAMCAqQwDwYDVR0TAQH/BAUwAwEB/zAdBgNV
+  # HQ4EFgQU+zPHIZV5Ki0gib3bhlzi1ZsVkn0wCgYIKoZIzj0EAwIDSAAwRQIgPkL0
+  # BfZrdA2zuGOw5OduIm3qZek0zNMDN27ZNN8+hWMCIQDNFmW9BswI0x2bEbKVRmYz
+  # 6WVaVj3OXICF5DrnkW3p9Q==
+  # -----END CERTIFICATE-----
+
 control_plane:
   # node_class: generic
   kubelet_extra_args:
@@ -385,6 +399,7 @@ control_plane:
     pre_bootstrap_commands: [] # set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider)
     post_bootstrap_commands: [] # set additional postKubeadmCommands (for cabpk bootstrap_provider) or postRKE2Commands (for cabpr bootstrap_provider)
   additional_files: {} # set of additional file declarations for machines, where contents can be injected from an external file
+  additional_ca: ""  #Certificate or chain of certificate to be added which later get injected in OS at trusted path
   capd: {}
     # image_name: <replace_me> # image used for CAPD CP nodes
   capo: {}
@@ -494,7 +509,7 @@ machine_deployment_default: # set of default values for MachineDeployments
     pre_bootstrap_commands: [] # set additional preKubeadmCommands (for cabpk bootstrap_provider) or preRKE2Commands (for cabpr bootstrap_provider)
     post_bootstrap_commands: [] # set additional postKubeadmCommands (for cabpk bootstrap_provider) or postRKE2Commands (for cabpr bootstrap_provider)
   additional_files: {} # set of additional file declarations for machines, where contents can be injected from an external file
-
+  additional_ca: ""  #Certificate or chain of certificate to be added which later get injected in OS at trusted path
   capo: {}
     # network_id: 6bc87ec1-821b-4ee5-bd88-01151a45f3b3 # the OpenStack VN to attach MD nodes to, defaults to .capo.network_id
     # failure_domain: region0 # the AZ for CAPO MD nodes
