@@ -85,6 +85,17 @@ return: |
 spec:
   template:
     spec:
+      {{ if (or $envAll.Values.additional_volume $machine_deployment_def.additional_volume) }}
+      additionalBlockDevices:
+      - name: additionalDisk
+        sizeGib: {{ (mergeOverwrite (deepCopy ($envAll.Values.additional_volume | default dict)) ($machine_deployment_def.additional_volume | default dict)).sizeGiB }}
+        storage:
+          type: Volume
+          {{ if (mergeOverwrite (deepCopy ($envAll.Values.additional_volume | default dict)) ($machine_deployment_def.additional_volume | default dict)).type }}
+          volume:
+            type: {{ (mergeOverwrite (deepCopy ($envAll.Values.additional_volume | default dict)) ($machine_deployment_def.additional_volume | default dict)).type }}
+          {{ end }}
+      {{ end }}
       flavor: {{ pluck "flavor_name" $envAll.Values.capo $machine_capo_specs | last }}
       configDrive: {{ pluck "configDrive" $envAll.Values.capo  $machine_capo_specs | last | default false }}
       identityRef:

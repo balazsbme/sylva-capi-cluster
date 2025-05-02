@@ -42,6 +42,10 @@ control_plane_replicas: 1
 cluster_virtual_ip: 172.27.0.100 # use the .100 (or any other that wouldn't be assigned by Docker) IP from the local kind subnet, returned by: docker network inspect -f '{{json .}}' kind | jq -r .IPAM.Config[0].Subnet
 cluster_public_ip: 137.23.10.10 # emulate the usage of a floating ip
 
+additional_volume:
+  sizeGiB: 1
+  type: test
+
 cni:
   calico:
     autodetection_method:
@@ -53,9 +57,31 @@ machine_deployment_default:
     - capo-cluster-security-group-workers
     - common_security_group_name
     server_group_id: 7fb8d72f-f25c-4ada-ab49-9a4fba4b6d91
+  additional_volume:
+    sizeGiB: 2
+    type: mdd
 
 machine_deployments:
   md0:
+    replicas: 1
+    machine_deployment_spec:
+      strategy:
+        rollingUpdate:
+          maxUnavailable: 2
+          maxSurge: 1
+    metadata:
+      labels:
+        foo: bar
+    network_interfaces:
+      secondary:
+        network:
+          id: 8c174480-57ec-4162-81fe-5487db9002f7
+        vnicType: normal
+        disablePortSecurity: true
+    additional_volume:
+      sizeGiB: 3
+      type: mdd specific
+  md1:
     replicas: 1
     machine_deployment_spec:
       strategy:

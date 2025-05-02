@@ -5,6 +5,17 @@
 spec:
   template:
     spec:
+      {{ if (or $envAll.Values.additional_volume $control_plane_def.additional_volume) }}
+      additionalBlockDevices:
+      - name: additionalDisk
+        sizeGib: {{ (mergeOverwrite (deepCopy ($envAll.Values.additional_volume | default dict)) ($control_plane_def.additional_volume | default dict)).sizeGiB }}
+        storage:
+          type: Volume
+          {{ if (mergeOverwrite (deepCopy ($envAll.Values.additional_volume | default dict)) ($control_plane_def.additional_volume | default dict)).type }}
+          volume:
+            type: {{ (mergeOverwrite (deepCopy ($envAll.Values.additional_volume | default dict)) ($control_plane_def.additional_volume | default dict)).type}}
+          {{ end }}
+      {{ end }}
       flavor: {{ pluck "flavor_name" $envAll.Values.capo ($control_plane_def.capo | default dict) | last }}
       configDrive: {{ pluck "configDrive" $envAll.Values.capo ($control_plane_def.capo | default dict) | last | default false }}
       identityRef:

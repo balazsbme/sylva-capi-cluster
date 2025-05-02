@@ -39,6 +39,9 @@ kubeadm:
       sshAuthorizedKeys:
         - ssh-rsa AA....
 
+additional_volume:
+  sizeGiB: 1
+  type: test
 
 control_plane:
   capo:
@@ -51,6 +54,8 @@ control_plane:
       network:
         id: 2af435f0-e4a4-4584-af7f-1034ae87b008
       vnicType: direct
+  additional_volume:
+    sizeGiB: 2
 
 # kubernetes version to be used
 k8s_version: v1.27.10 # add "+rke2r1" for cabpr (RKE2) clusters
@@ -66,6 +71,8 @@ machine_deployment_default:
     - capo-cluster-security-group-workers
     - common_security_group_name
     server_group_id: 7fb8d72f-f25c-4ada-ab49-9a4fba4b6d91
+  additional_volume:
+    sizeGiB: 2
 
 machine_deployments:
   md0:
@@ -87,7 +94,18 @@ machine_deployments:
     metadata:
       labels:
         foo: bar
+    additional_volume:
+      sizeGiB: 3
+      type: specific type
   md1:
+    replicas: 1
+    capo:
+      os_image_selector:
+        hardened: false
+      image_key: ubuntu-jammy-plain-kubeadm-1-27-10
+    additional_volume:
+      sizeGiB: 3
+  md2:
     replicas: 1
     capo:
       os_image_selector:
