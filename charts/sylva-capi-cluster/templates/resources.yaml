@@ -1,0 +1,5 @@
+{{- include "controlplane" . -}}
+
+{{- include "machinedeployments" . -}}
+
+{{- include "hooks" . -}}

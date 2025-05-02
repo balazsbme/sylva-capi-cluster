@@ -13,7 +13,6 @@ workflow:
 
 variables:
   GITLEAKS_ARGS: '--verbose --log-opts=$CI_COMMIT_SHA'
-  TEST_VALUES: "--values $CHART_DIR/test-values/base/values.yaml"
   ADDITIONNAL_REPO_CHARTS: "sylva-library=https://gitlab.com/api/v4/projects/56163211/packages/helm/base"
   SYLVA_CORE_BRANCH:
     value: main
@@ -51,6 +50,19 @@ include:
   needs: []
   rules:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+
+.template-helm-base:
+  parallel:
+    matrix:
+      - CHART_DIR: charts/sylva-capi-cluster
+        TEST_VALUES: "--values $CHART_DIR/test-values/base/values.yaml"
+      - CHART_DIR: charts/sylva-capi-cluster-base
+        HELM_PUBLISH_DISABLED: "false"
+
+helm-unit-tests:
+  before_script:
+    - sed -i 's/^type:/# type:/' $CHART_DIR/Chart.yaml  # helm doesn't allow to generate template from library charts
+    - cat $CHART_DIR/Chart.yaml
 
 avoid-typo-on-bootstrap:
   extends: .lint-base
