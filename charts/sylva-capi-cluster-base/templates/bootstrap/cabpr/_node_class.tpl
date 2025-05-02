@@ -52,6 +52,9 @@ Update grub to configure hugepage and add extra option to GRUB_CMDLINE_LINUX
 {{/*  Only reboot if HugePages is enabled or Kernel has extra options */}}
 {{- if or (or (eq $hugepages_enabled true) (ne $grub_extra_options "")) (ne $grub_system_cores 0) -}}
 if [ ! -f "/var/lib/grub-init" ]; then
+  {{- if eq $envAll.Values.agent_config_format "ignition" }}
+  transactional-update shell << "EOF"
+  {{- end }}
   {{- if (ne $grub_system_cores 0) }}
   /opt/rke2/sylva-manifests/define_isolated_cpus.py --reserved-system-cores {{ $grub_system_cores }}  --output-file /var/lib/misc-sylva/cpus_config
   {{- end }}
@@ -68,7 +71,7 @@ if [ ! -f "/var/lib/grub-init" ]; then
   sed -i -e '/GRUB_TIMEOUT=5/ d' /etc/default/grub
   current_grub_cmdline_linux_default=$(grep '^GRUB_CMDLINE_LINUX_DEFAULT=' /etc/default/grub | tail -1 | sed -e "s/^[^=]*=[\"']\\?//" -e "s/['\"]$//")
   sed -i -e '/^GRUB_CMDLINE_LINUX_DEFAULT=/ d' /etc/default/grub
-  echo "GRUB_RECORDFAIL_TIMEOUT=1" >> /etc/default/grub
+  echo "GRUB_RECORDFAIL_TIMEOUT=1" | tee -a /etc/default/grub
   if [ -f "/var/lib/misc-sylva/cpus_config" ]; then
     kernel_cpu_args=$(grep cmdline /var/lib/misc-sylva/cpus_config | cut -d":" -f 2 | sed 's/^ //')
     status=$(grep status /var/lib/misc-sylva/cpus_config | cut -d":" -f 2 | sed 's/^ //')
@@ -77,9 +80,9 @@ if [ ! -f "/var/lib/grub-init" ]; then
       echo "Cloud init error"
       exit 1
     fi
-    echo "GRUB_CMDLINE_LINUX_DEFAULT=\"$current_grub_cmdline_linux_default $next_grub $kernel_cpu_args\"" >> /etc/default/grub
+    echo "GRUB_CMDLINE_LINUX_DEFAULT=\"$current_grub_cmdline_linux_default $next_grub $kernel_cpu_args\"" | tee -a /etc/default/grub
   else
-    echo "GRUB_CMDLINE_LINUX_DEFAULT=\"$current_grub_cmdline_linux_default $next_grub\"" >> /etc/default/grub
+    echo "GRUB_CMDLINE_LINUX_DEFAULT=\"$current_grub_cmdline_linux_default $next_grub\"" | tee -a /etc/default/grub
   fi
 
   if type grub2-mkconfig >/dev/null; then
@@ -94,8 +97,16 @@ if [ ! -f "/var/lib/grub-init" ]; then
   fi
   $GRUB_MKCONFIG -o $GRUB_CFG
 
+  {{- if eq $envAll.Values.agent_config_format "ignition" }}
+EOF
+  {{- end }}
+  {{- if eq $envAll.Values.agent_config_format "cloud-init" }}
   echo "cloud-init clean issued at: $(date -Iseconds)"
   cloud-init clean --reboot
+  {{ else }}
+  echo "Reboot system to apply the new GRUB params. Issued at: $(date -Iseconds), system will reboot in 1 minute..."
+  shutdown -r +1
+  {{- end }}
   sleep 86400  # ensure that this script does not finish before the reboot is effective, to make sure that following modules won't be executed by cloud-init before it receives the SIGTERM signal
 fi
 {{- else -}}

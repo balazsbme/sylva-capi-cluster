@@ -22,6 +22,7 @@ Check the air_gapped RKE2 version matches the requested one and the present of r
 */}}
 {{- define "check-rke2-version" -}}
 if [ -d /opt/rke2-artifacts ]; then
+  cd /opt
   tar -zxvf /opt/rke2-artifacts/rke2.linux-amd64.tar.gz bin/rke2
   rke2version=$(./bin/rke2 -v | head -1 | cut -d " " -f 3)
   if [ "$rke2version" != "{{ .Values.k8s_version }}" ]; then

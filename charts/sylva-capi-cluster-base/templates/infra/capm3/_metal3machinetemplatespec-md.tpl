@@ -238,7 +238,6 @@ return: |
 # https://gitlab.com/sylva-projects/sylva-core/-/merge_requests/368
 # TODO: try to templatize, get diff with https://github.com/metal3-io/cluster-api-provider-metal3/blob/6a9fe1d9e9fbea791094a709d5e79ad99c63b34b/examples/machinedeployment/machinedeployment.yaml#LL56C1-L136C18
 clusterName: {{ $envAll.Values.name }}
-  {{- if ne $envAll.Values.agent_config_format "ignition" }}
 metaData:
   objectNames:
   - key: name
@@ -257,6 +256,7 @@ metaData:
     object: baremetalhost
     annotation: sylvaproject.org/default-longhorn-disks-config
   {{- end }}
+  {{- if ne $envAll.Values.agent_config_format "ignition" }}
 networkData:
   links:
     ethernets:
