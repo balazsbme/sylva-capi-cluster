@@ -13,7 +13,6 @@
 {{- $bootstrap := include (printf "%s-bootstrap-cp-provider" .bootstrap_provider) . | fromYaml -}}
 
 {{- $_ := required (printf "The infra controlplane overlay must provide x-cluster resource kind using `cluster-kind` property in `%s-infra-provider` named-template" .infra_provider) (index $infra "cluster-kind") -}}
-{{- $_ := required (printf "The infra controlplane overlay must provide x-machinetemplate resource kind using `machinetemplate-kind` property in `%s-infra-provider` named-template" .infra_provider) (index $infra "machinetemplate-kind") -}}
 
 {{- $_ := required (printf "The infra controlplane overlay must provide x-controlplane resource kind using `controlplane-kind` property in `%s-bootstrap-cp-provider` named-template" .bootstrap_provider) (index $bootstrap "controlplane-kind") -}}
 
@@ -75,7 +74,9 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
   {{- $_ := index $provider_config.infra "cluster-kind" | set $controlplane_def "cluster_resource_kind" -}}
   {{- $_ := .Values.name | set $controlplane_def "cluster_resource_name" -}}
 
-  {{- $_ := index $provider_config.infra "machinetemplate-kind" | set $controlplane_def "machinetemplate_resource_kind" -}}
+  {{- if hasKey $provider_config.infra "machinetemplate-kind" -}}
+    {{- $_ := index $provider_config.infra "machinetemplate-kind" | set $controlplane_def "machinetemplate_resource_kind" -}}
+  {{- end -}}
 
   {{- $_ := index $provider_config.bootstrap "controlplane-kind" | set $controlplane_def "controlplane_resource_kind" -}}
   {{- $_ := printf "%s-control-plane" .Values.name | set $controlplane_def "controlplane_resource_name" -}}
@@ -144,29 +145,34 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
 # {{ $debug_x_cluster_resource }}
 {{ $x_cluster_resource | toYaml }}
 
-    {{- /* Init MachineTemplate resource */ -}}
-    {{- $machinetemplate_resource := tuple . $controlplane_def | include "MachineTemplateResourceBase-CP" | fromYaml -}}
-    {{- $debug_machinetemplate_resource := "machinetemplate_resource = MachineTemplateResourceBase-CP" -}}
+    {{/* Build the MachineTemplate resource if kind is provided by the infra (not required for managed clusters) */}}
+    {{ if hasKey $controlplane_def "machinetemplate_resource_kind" }}
 
-    {{- /* Apply overlay from infra provider */ -}}
-    {{- $overlay := $provider_config.infra | dig "controlplane" "machinetemplate-resource-overlay" nil -}}
-    {{- if $overlay -}}
-      {{- $debug_machinetemplate_resource = printf "%s < %s(infra machinetemplate-resource-overlay)" $debug_machinetemplate_resource $overlay -}}
-      {{- tuple $machinetemplate_resource (tuple . $controlplane_def | include $overlay | fromYaml) | include "power-merge" -}}
-    {{- end -}}
+      {{- /* Init MachineTemplate resource */ -}}
+      {{- $machinetemplate_resource := tuple . $controlplane_def | include "MachineTemplateResourceBase-CP" | fromYaml -}}
+      {{- $debug_machinetemplate_resource := "machinetemplate_resource = MachineTemplateResourceBase-CP" -}}
 
-    {{- /* Compute MachineTemplate resource name */ -}}
-    {{- $machinetemplate_resource_spec_for_name := $machinetemplate_resource.spec -}}
-    {{- $machinetemplate_name_spec_preprocess := $provider_config.infra | dig "controlplane" "machinetemplate-name-spec-preprocess" nil -}}
-    {{- if $machinetemplate_name_spec_preprocess -}}
-      {{- $machinetemplate_resource_spec_for_name = $machinetemplate_resource_spec_for_name | include $machinetemplate_name_spec_preprocess -}}
-    {{- end -}}
-    {{- $_ := set $machinetemplate_resource.metadata "name" (printf "%s-cp-%s" .Values.name ($machinetemplate_resource_spec_for_name | toYaml | sha1sum | trunc 10)) }}
-    {{- $_ := set $controlplane_def "machinetemplate_resource_name" $machinetemplate_resource.metadata.name }}
+      {{- /* Apply overlay from infra provider */ -}}
+      {{- $overlay := $provider_config.infra | dig "controlplane" "machinetemplate-resource-overlay" nil -}}
+      {{- if $overlay -}}
+        {{- $debug_machinetemplate_resource = printf "%s < %s(infra machinetemplate-resource-overlay)" $debug_machinetemplate_resource $overlay -}}
+        {{- tuple $machinetemplate_resource (tuple . $controlplane_def | include $overlay | fromYaml) | include "power-merge" -}}
+      {{- end -}}
+
+      {{- /* Compute MachineTemplate resource name */ -}}
+      {{- $machinetemplate_resource_spec_for_name := $machinetemplate_resource.spec -}}
+      {{- $machinetemplate_name_spec_preprocess := $provider_config.infra | dig "controlplane" "machinetemplate-name-spec-preprocess" nil -}}
+      {{- if $machinetemplate_name_spec_preprocess -}}
+        {{- $machinetemplate_resource_spec_for_name = $machinetemplate_resource_spec_for_name | include $machinetemplate_name_spec_preprocess -}}
+      {{- end -}}
+      {{- $_ := set $machinetemplate_resource.metadata "name" (printf "%s-cp-%s" .Values.name ($machinetemplate_resource_spec_for_name | toYaml | sha1sum | trunc 10)) }}
+      {{- $_ := set $controlplane_def "machinetemplate_resource_name" $machinetemplate_resource.metadata.name }}
 
 ---
 # {{ $debug_machinetemplate_resource }}
 {{ $machinetemplate_resource | toYaml }}
+
+    {{- end -}}
 
     {{- /* Init ControlPlane resource */ -}}
     {{- $controlplane_resource := tuple . $controlplane_def | include "ControlPlaneResourceBase" | fromYaml -}}
