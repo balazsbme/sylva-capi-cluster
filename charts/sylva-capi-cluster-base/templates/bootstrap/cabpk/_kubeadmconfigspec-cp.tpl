@@ -92,13 +92,13 @@ spec:
         {{- $kubectl_command := "kubectl --kubeconfig /etc/kubernetes/admin.conf" }}
       - | {{ tuple $controlplane_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 8 }}
       {{- end }}
+      {{- if (and $hasVol $hasResize) }}
+      - sudo sh /usr/bin/sylva-growparts-resize
+      - sudo fdisk -l
+      {{- end }}
     {{- if $controlplane_def.additional_commands.post_bootstrap_commands }}
     additional_postKubeadmCommands:
       {{- $controlplane_def.additional_commands.post_bootstrap_commands | toYaml | nindent 6 }}
-    {{- end }}
-    {{- if (and $hasVol $hasResize) }}
-      - sudo sh /usr/bin/sylva-growparts-resize
-      - sudo fdisk -l
     {{- end }}
     users: {{ mergeOverwrite (deepCopy $envAll.Values.kubeadm) (deepCopy $controlplane_def.kubeadm) | dig "users" list | toYaml | nindent 6 }}
   {{ include "control-plane-rollout-strategy" $envAll | nindent 2 }}
