@@ -1,0 +1,16 @@
+{{- define "getApiVersion" -}}
+  {{- $key := . -}}
+
+  {{- $allApiVersions := (include "apiVersions" . |fromYaml) -}}
+  {{- tuple $allApiVersions (include "azureApiVersions" . |fromYaml) | include "power-merge" -}}
+
+  {{- if hasKey $allApiVersions $key -}}
+  {{ get $allApiVersions $key }}
+  {{- else -}}
+  {{- fail (printf "api version for object %s not defined in sylva-library" $key)}}
+  {{- end -}}
+{{- end -}}
+
+{{- include "controlplane" . -}}
+
+{{- include "machinepools" . -}}
