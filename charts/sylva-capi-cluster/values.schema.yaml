@@ -226,8 +226,8 @@ $defs:
   ck8s-users:
     type: object
     properties:
-      # Reflect the API from kubeadmconfig that differs from cloud-init one
-      # it prevents user from setting values like lock_passw that would be ignored
+      # The ck8s-users schema is the same as the cloud-init one.
+      # The kubeadm-users use lockPassword instead of lock_passwd, thus cannot be reused.
       users:  # -------------------------------
         type: array
         items:
