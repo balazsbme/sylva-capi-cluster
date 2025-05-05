@@ -58,6 +58,18 @@ spec:
           {{- $rke2ctfiles = include "rke2_agent_containerd_proxy" $envAll | append $rke2ctfiles -}}
       {{- end }}
       {{- $rke2ctfiles = include "rke2-kubelet-config-file" (tuple $envAll "kubelet_config_file_options" $machine_deployment_def.node_class | include "get_node_class_argument" | fromYaml) | append $rke2ctfiles -}}
+      {{- $hasVol := or $machine_deployment_def.additional_volume $envAll.Values.additional_volume }}
+      {{- $hasResize := or $machine_deployment_def.logical_volumes_resize $envAll.Values.logical_volumes_resize }}
+      {{- if or $hasVol $hasResize }}
+          {{- if ne $machine_deployment_def.infra_provider "capo" }}
+              {{- fail "Error: additional_volume and/or logical_volumes_resize only work with infra_provider='capo'" }}
+          {{- end }}
+          {{- if (and $hasVol $hasResize) }}
+              {{- $rke2ctfiles = include "sylva-growparts-resize" $hasResize | append $rke2ctfiles -}}
+          {{- else if $hasResize }}
+              {{- fail (printf "logical_volumes_resize has been defined without additional volume for %s" (index $machine_deployment_def.labels "sylva/md-name")) }}
+          {{- end }}
+      {{- end }}
 
       {{- $additional_files := mergeOverwrite (deepCopy $envAll.Values.additional_files) $machine_deployment_def.additional_files }}
       {{- if $additional_files }}
@@ -80,6 +92,10 @@ spec:
         {{- if $md_additional_commands.post_bootstrap_commands }}
           {{ $md_additional_commands.post_bootstrap_commands | toYaml | nindent 8 }}
         {{- end }}
+      {{- if (and $hasVol $hasResize) }}
+        - sudo sh /usr/bin/sylva-growparts-resize
+        - sudo fdisk -l
+      {{- end }}
       {{/* workaround for the fact that CABPR v0.2.0 RKE2ConfigTemplate.spec.template.spec.agentConfig.nodeAnnotations does not result in node annotations; see https://gitlab.com/sylva-projects/sylva-core/-/issues/417#note_1668330146 */}}
       {{- if $md_rke2_nodeAnnotations -}}
         {{ range $node_annotation_key, $node_annotation_value := $md_rke2_nodeAnnotations }}

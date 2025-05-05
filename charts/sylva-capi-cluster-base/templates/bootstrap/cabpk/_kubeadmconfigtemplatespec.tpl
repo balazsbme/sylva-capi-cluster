@@ -35,6 +35,18 @@ spec:
       {{- if $envAll.Values.proxies.http_proxy }}
           {{-  $kubeadmctfiles = include "containerd_proxy_conf" $envAll | append $kubeadmctfiles -}}
       {{- end }}
+      {{- $hasVol := or $machine_deployment_def.additional_volume $envAll.Values.additional_volume }}
+      {{- $hasResize := or $machine_deployment_def.logical_volumes_resize $envAll.Values.logical_volumes_resize }}
+      {{- if or $hasVol $hasResize }}
+          {{- if ne $machine_deployment_def.infra_provider "capo" }}
+              {{- fail "Error: additional_volume and/or logical_volumes_resize only work with infra_provider='capo'" }}
+          {{- end }}
+          {{- if (and $hasVol $hasResize) }}
+              {{- $kubeadmctfiles = include "sylva-growparts-resize" $hasResize | append $kubeadmctfiles -}}
+          {{- else if $hasResize }}
+              {{- fail (printf "logical_volumes_resize has been defined without additional volume for %s" (index $machine_deployment_def.labels "sylva/md-name")) }}
+          {{- end }}
+      {{- end }}
       {{- $additional_files := mergeOverwrite (deepCopy $envAll.Values.additional_files) $machine_additional_files }}
       {{- if $additional_files }}
           {{- $kubeadmctfiles = tuple $envAll $additional_files | include "additional_files" | append $kubeadmctfiles -}}
@@ -52,5 +64,9 @@ spec:
         {{- if $envAll.Values.enable_longhorn }}
           {{- $kubectl_command := "kubectl --kubeconfig /etc/kubernetes/kubelet.conf" }}
         - | {{ tuple $machine_deployment_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 10 }}
+        {{- end }}
+        {{- if (and $hasVol $hasResize) }}
+        - sudo sh /usr/bin/sylva-growparts-resize
+        - sudo fdisk -l
         {{- end }}
 {{- end }}

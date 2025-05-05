@@ -94,6 +94,18 @@ spec:
   {{- end }}
       {{- $rke2cpfiles = include "rke2_coredns_helm_chart_config" $envAll | append $rke2cpfiles -}}
   {{- end }}
+  {{- $hasVol := or $control_plane_def.additional_volume $envAll.Values.additional_volume }}
+  {{- $hasResize := or $control_plane_def.logical_volumes_resize $envAll.Values.logical_volumes_resize }}
+  {{- if or $hasVol $hasResize }}
+      {{- if ne $control_plane_def.infra_provider "capo" }}
+          {{- fail "Error: additional_volume and/or logical_volumes_resize only work with infra_provider='capo'" }}
+      {{- end }}
+      {{- if (and $hasVol $hasResize) }}
+          {{- $rke2cpfiles = include "sylva-growparts-resize" $hasResize | append $rke2cpfiles -}}
+      {{- else if $hasResize }}
+          {{- fail "logical_volumes_resize has been defined without additional volume for control plane" }}
+      {{- end }}
+  {{- end }}
   {{- $additional_files := mergeOverwrite (deepCopy $envAll.Values.additional_files) (deepCopy $envAll.Values.control_plane.additional_files) }}
   {{- if $additional_files }}
       {{- $rke2cpfiles = tuple $envAll $additional_files | include "additional_files" | append $rke2cpfiles -}}
@@ -119,6 +131,10 @@ spec:
     {{- end }}
   {{- if $cp_additional_commands.post_bootstrap_commands }}
     {{ $cp_additional_commands.post_bootstrap_commands | toYaml | nindent 4 }}
+  {{- end }}
+  {{- if (and $hasVol $hasResize) }}
+    - sudo sh /usr/bin/sylva-growparts-resize
+    - sudo fdisk -l
   {{- end }}
   {{ include "control-plane-rollout-strategy" $envAll | indent 2 }}
 
