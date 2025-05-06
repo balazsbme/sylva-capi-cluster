@@ -227,6 +227,66 @@
         }
       }
     },
+    "ck8s-users": {
+      "type": "object",
+      "properties": {
+        "users": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 32
+              },
+              "gecos": {
+                "type": "string"
+              },
+              "groups": {
+                "type": "string"
+              },
+              "homedir": {
+                "type": "string"
+              },
+              "inactive": {
+                "type": "boolean"
+              },
+              "shell": {
+                "type": "string"
+              },
+              "passwd": {
+                "type": "string"
+              },
+              "primary-group": {
+                "type": "string"
+              },
+              "lock_passwd": {
+                "type": "boolean"
+              },
+              "sudo": {
+                "type": "string"
+              },
+              "ssh-authorized-keys": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "ssh-import-id": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "update-strategy": {
       "type": "object",
       "additionalProperties": false,
@@ -1096,6 +1156,9 @@
         "kubeadm": {
           "$ref": "#/$defs/kubeadm-users"
         },
+        "ck8s": {
+          "$ref": "#/$defs/ck8s-users"
+        },
         "additional_commands": {
           "$ref": "#/$defs/bootstrap-additional-commands"
         },
@@ -1457,7 +1520,8 @@
           "enum": [
             "cabpk",
             "cabpr",
-            "cabpoa"
+            "cabpoa",
+            "cabpck"
           ]
         }
       }
@@ -2133,6 +2197,9 @@
     "kubeadm": {
       "$ref": "#/$defs/kubeadm-users"
     },
+    "ck8s": {
+      "$ref": "#/$defs/ck8s-users"
+    },
     "control_plane": {
       "type": "object",
       "additionalProperties": false,
@@ -2205,6 +2272,13 @@
                   }
                 }
               }
+            }
+          ]
+        },
+        "ck8s": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ck8s-users"
             }
           ]
         },
@@ -2515,7 +2589,7 @@
             },
             "k8s-flavor": {
               "type": "string",
-              "pattern": "[rke2|kubeadm]"
+              "pattern": "[rke2|kubeadm|ck8s]"
             },
             "k8s-version": {
               "type": "string"
