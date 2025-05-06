@@ -87,7 +87,7 @@ Create the machine files defined from external files through chart values .addit
 {{- $machine := index . 1 -}}
 {{- $provider := $envAll.Values.capi_providers.infra_provider -}}
 {{- $image_detail :=  ternary (index $machine $provider) (index $envAll.Values $provider) (hasKey (index $machine $provider) "os_image_selector") -}} 
-{{- $additional_ca := ternary ($machine.additional_ca) ($envAll.Values.additional_ca) (ne $machine.additional_ca "") -}}
+{{- $additional_ca := $envAll.Values.additional_ca -}}
 {{- if $additional_ca }}
 - path: {{ ternary "/usr/local/share/ca-certificates/ca.crt" "/etc/pki/trust/anchors/ca.crt" (eq $image_detail.os_image_selector.os "ubuntu") }}
   owner: root:root
