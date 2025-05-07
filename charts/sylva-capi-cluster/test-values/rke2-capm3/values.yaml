@@ -162,6 +162,7 @@ capm3:
   dns_servers:
   - 192.168.130.1
   image_provisioning_host: 2.2.2.2
+  image_provisioning_scheme: http
   os_image_selector:
     os: opensuse
   nodeReuse: false

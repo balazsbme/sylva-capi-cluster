@@ -170,6 +170,7 @@ capm3:
   - 8.8.8.8
   use_os_image_server_service_urls: false # Set to true in the case of libvirt-metal
   # image_provisioning_host: .Values.mgmt_cluster_ip # The hostname/IP on which os-image-server is serving images for this cluster's hosts
+  image_provisioning_scheme: "http" # The http scheme (http or https) used for download image from image_provisioning_host
   # os_image_selector: # see TBC link to doc on OS image selectors
   # image_key: replace_me # image used for CAPM3 CP & MD nodes (key of .Values.capm3.os_images)
   # machine_image_url: http://55.55.55.55/ubuntu-22.04-plain.qcow2 # URL for BM CP & MD node image on a webserver
