@@ -2065,6 +2065,9 @@
     "enable_longhorn": {
       "type": "boolean"
     },
+    "mgmt_service_names": {
+      "type": "string"
+    },
     "mgmt_cluster_ip": {
       "type": "string",
       "format": "ipv4"
