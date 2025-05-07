@@ -52,13 +52,13 @@ Update grub to configure hugepage and add extra option to GRUB_CMDLINE_LINUX
 {{/*  Only reboot if HugePages is enabled or Kernel has extra options */}}
 {{- if or (or (eq $hugepages_enabled true) (ne $grub_extra_options "")) (ne $grub_system_cores 0) -}}
 if [ ! -f "/var/lib/grub-init" ]; then
+  touch "/var/lib/grub-init"
   {{- if eq $envAll.Values.agent_config_format "ignition" }}
   transactional-update shell << "EOF"
   {{- end }}
   {{- if (ne $grub_system_cores 0) }}
   /opt/rke2/sylva-manifests/define_isolated_cpus.py --reserved-system-cores {{ $grub_system_cores }}  --output-file /var/lib/misc-sylva/cpus_config
   {{- end }}
-  touch "/var/lib/grub-init"
   total_ram=$(awk '/MemTotal/ { printf "%.0f", $2/1024 }' /proc/meminfo)
   hugepages_mem=$(( 2 * {{ $hugepagesz_2M }} + 1024 * {{ $hugepagesz_1G }} ))
   system_mem=$(( 1024 * {{ $non_hugepages_minimum_memory_gb }} ))
