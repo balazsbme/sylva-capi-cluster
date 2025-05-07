@@ -72,6 +72,7 @@ spec:
     {{- if not (eq $envAll.Values.capi_providers.infra_provider "capd") }}
     - systemctl enable --now kube-api-vip-dnat.service
     {{- end }}
+    - | {{ include "host-entries" (list $envAll) | nindent 10 }}
   {{- if $cp_additional_commands.pre_bootstrap_commands }}
   additional_preRKE2Commands:
     {{- $cp_additional_commands.pre_bootstrap_commands | toYaml | nindent 4 }}
