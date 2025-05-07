@@ -69,7 +69,7 @@ spec:
 {{- define "OpenStackCluster-resource-overlay" -}}
   {{- $envAll := index . 0 -}}
   {{- $controlplane_def := index . 1 -}}
-{{ include "check-cluster-name" (tuple $envAll $envAll.Values.name $envAll.Values.check_cluster_name) }}
+
 spec:
   externalNetwork:
     id: {{ $envAll.Values.capo.network_id }}

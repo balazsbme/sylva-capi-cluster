@@ -2629,7 +2629,42 @@
               "resources_tag"
             ]
           }
-        }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "format": "hostname",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_.-]*$"
+              },
+              "check_cluster_name": {
+                "enum": [
+                  true
+                ]
+              }
+            }
+          },
+          {
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "format": "hostname"
+              },
+              "check_cluster_name": {
+                "enum": [
+                  false
+                ]
+              }
+            }
+          }
+        ]
       }
     },
     {
