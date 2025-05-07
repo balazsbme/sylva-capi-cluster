@@ -50,10 +50,10 @@ It is called, for instance:
 
 which would produce:
 
-    checksum: https://11.11.11.11/opensuse-15-5-hardened-rke2-1-28-8.raw.sha256sum
+    checksum: http://11.11.11.11/opensuse-15-5-hardened-rke2-1-28-8.raw.sha256sum
     checksumType: sha256
     format: raw
-    url: https://11.11.11.11/opensuse-15-5-hardened-rke2-1-28-8.raw
+    url: http://11.11.11.11/opensuse-15-5-hardened-rke2-1-28-8.raw
 
 */}}
 
