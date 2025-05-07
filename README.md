@@ -76,6 +76,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `capv.template_clone_mode` | possible values: "fullClone", "linkedClone" | `"fullClone"` |
 | `capm3.use_os_image_server_service_urls` | boolean conditioning the machine_image_url to http://os-image-server-<image_key>.os-images.svc.cluster.local:8080/<filename>, to be used in [libvirt-metal](https://gitlab.com/sylva-projects/sylva-elements/container-images/libvirt-metal/-/tree/main) management cluster | `false` |
 | `capm3.image_provisioning_host` | hostname/IP on which os-image-server is serving images, defaults to mgmt_cluster_ip value | `"11.11.11.11"` |
+| `capm3.image_provisioning_scheme` | http or https for image download, defaults to "http" for backward compatibility | `"http"` |
 | `capm3.networks` | definition of networks provisioned in metal3 IPPools |  |
 | `capm3.networks.primary` | primary network definition used to expose the cluster VIP |  |
 | `capm3.networks.primary.network` |  | `"172.20.36.128"` |
