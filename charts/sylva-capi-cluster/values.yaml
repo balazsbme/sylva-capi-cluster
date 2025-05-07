@@ -58,6 +58,7 @@ cluster_api_cert_extra_SANs: [] # list of extra subjectAltNames to be added to c
 
 #mgmt_cluster_ip: 11.11.11.11 # management cluster external IP
 
+mgmt_service_names: "harbor.sylva keycloak.sylva rancher.sylva" # Default service names of management cluster services which can be resolved from OS of workload cluster nodes
 helm_oci_url: # OCI registry endpoints for charts used in RKE2 deployments; leave it unset/empty for non-OCI based deployments (with Internet access)
   metallb: ""
   metallb-resources: ""

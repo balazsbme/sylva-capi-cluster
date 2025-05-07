@@ -202,6 +202,16 @@ if [ "${OS_DISTRIBUTOR}" = "openSUSE" ] || [ "${OS_DISTRIBUTOR}" = "SUSE" ]; the
 fi
 {{- end -}}
 
+{{/*********** Adds management services names in /etc/hosts so that OS can resolve names of those services
+For example if workload cluster uses harbor of management cluster whose ingress name is harbor.sylva, so such entries with
+corresponding management cluster's virtual ip is made in /etc/hosts based on OS type */}}
+
+{{- define "host-entries" }}
+{{- $envAll := index . 0 -}}
+{{- $mgmt_ip := ternary $envAll.Values.mgmt_cluster_ip $envAll.Values.cluster_virtual_ip (hasKey $envAll.Values "mgmt_cluster_ip") -}}
+ echo "{{ $mgmt_ip }}$(printf '\t'){{ $envAll.Values.mgmt_service_names }}" >> /etc/hosts
+{{- end }}
+
 {{/*
 Define the source for the <customized default disks JSON> Longhorn configuration depending on infrastructure provider
 and annotate node with `node.longhorn.io/default-disks-config: <customized default disks JSON>`
