@@ -57,6 +57,7 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         name: metallb-resources
         namespace: metallb-system
       spec:
+        bootstrap: true
         chart: {{ index .Values.helm_oci_url "metallb-resources" | default "metallb-resources" }}
         repo: {{ empty (index .Values.helm_oci_url "metallb-resources") | ternary "https://gitlab.com/api/v4/projects/62761003/packages/helm/base" "" }}
         version: {{ index .Values.helm_versions "metallb-resources" }}
