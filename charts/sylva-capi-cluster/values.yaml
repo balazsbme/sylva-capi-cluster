@@ -62,6 +62,11 @@ cluster_primary_interfaces: [] ## list, (only for capm3) will default to [contro
 
 cluster_api_cert_extra_SANs: [] # list of extra subjectAltNames to be added to cluster api endpoint certificate, useful if you want to access the api through a NAT or reverse-proxy
 
+mgmt_service_names: # Default service names of management cluster services which can be resolved from OS of workload cluster nodes
+- harbor.sylva 
+- keycloak.sylva 
+- rancher.sylva
+
 #mgmt_cluster_ip: 11.11.11.11 # management cluster external IP
 
 helm_oci_url: # OCI registry endpoints for charts used in RKE2 deployments; leave it unset/empty for non-OCI based deployments (with Internet access)
