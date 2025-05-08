@@ -1455,6 +1455,12 @@ properties:
   enable_longhorn:
     type: boolean
 
+  mgmt_service_names:  # -------------------------------
+    type: array
+    items:
+      type: string
+      format: hostname
+    
   mgmt_cluster_ip:  # -------------------------------
     type: string
     format: ipv4
