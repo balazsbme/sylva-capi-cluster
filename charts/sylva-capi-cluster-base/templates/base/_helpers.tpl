@@ -638,3 +638,24 @@ Result:
     {{- end }}
     {{- $dst := $result }}
 {{- end -}}
+
+{{/*
+safe-include template: fail if the result of a provided named template is an Error dictionary. Else return the result
+
+Usage:
+
+    tuple $template $arg0 ... $argN | include "safe-include"
+
+*/}}
+{{- define "safe-include" }}
+    {{- $template := index . 0 }}
+    {{- $args := slice . 1 }}
+
+    {{- $result := include $template $args | fromYaml -}}
+
+    {{- if hasKey $result "Error" -}}
+        {{- fail (printf "The named template '%s' failed with error: %s" $template (get $result "Error")) }}
+    {{- end }}
+
+    {{- $result | toYaml -}}
+{{- end }}
