@@ -1,3 +1,7 @@
 *~
 
 **/report.xml  # from helm unittest
+
+**/Chart.lock
+charts/*.tgz
+charts/*/charts/*
