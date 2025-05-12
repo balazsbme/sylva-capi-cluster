@@ -95,10 +95,10 @@ url: {{ $def.machine_image_url }}
 {{- define "capm3-sylva-longhorn-disks" -}}
   {{- $envAll := index . 0 -}}
 sylva_longhorn_disks: |
-  {{- if eq $envAll.Values.agent_config_format "ignition" -}}
+  {{- if eq $envAll.Values.agent_config_format "ignition" }}
   sylva_longhorn_disks_base64e=$(grep -oP "(?<=\"sylva_longhorn_disks\": \")[a-zA-Z0-9=]*(?=\")" /mnt/openstack/latest/meta_data.json)
-  {{- else -}}
+  {{- else }}
   sylva_longhorn_disks_base64e="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"
-  {{- end -}}
+  {{- end }}
   sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
 {{- end -}}
