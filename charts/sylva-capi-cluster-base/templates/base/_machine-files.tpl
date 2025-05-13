@@ -91,7 +91,6 @@ Create the machine files defined from external files through chart values .addit
   permissions: "0640"
   content: |
     {{-  $additional_ca | trim | nindent 4 }}
-    
 - path: "/usr/local/bin/sylva-update-ca.sh"
   owner: root:root
   permissions: "0755"
@@ -102,7 +101,7 @@ Create the machine files defined from external files through chart values .addit
     then
            cp /var/lib/misc-sylva/sylva-ca.crt  /usr/local/share/ca-certificates/sylva-ca.crt
     else
-           cp /var/lib/misc-sylva/sylva-ca.crt  /etc/pki/ca-trust/source/anchors/sylva-ca.crt
+           cp /var/lib/misc-sylva/sylva-ca.crt  /etc/pki/trust/anchors/sylva-ca.crt
     fi
     update-ca-certificates
 {{- end }}
