@@ -8,8 +8,7 @@ Create the RKE2 containerd config .toml file
   encoding: base64
   # Template copied from https://github.com/k3s-io/k3s/blob/master/pkg/agent/templates/templates_linux.go
   # adapted to use /etc/containerd/registry.d directory for registry configuration (to be consistent with kubeadm)
-  content:
-{{ include "rke2-config-toml" . | b64enc | indent 4 }}
+  content: {{ include "rke2-config-toml" . | b64enc }}
 {{- end }}
 
 {{/*
