@@ -42,11 +42,9 @@ fi
 {{- define "get-cp-file-content" -}}
   {{- $envAll := index . 0 }}
   {{- $filepath := index . 1 }}
-  {{- $namespace := $envAll.Release.Namespace }}
-  {{- $clustername := $envAll.Values.name -}}
-  {{- $controlPlaneName := printf "%s-control-plane" $clustername -}}
+  {{- $controlPlaneName := printf "%s-control-plane" $envAll.Values.name -}}
   {{- $result := "" }}
-  {{- with (lookup (include "getApiVersion" "RKE2ControlPlane") "RKE2ControlPlane" $namespace $controlPlaneName) }}
+  {{- with (lookup (include "getApiVersion" "RKE2ControlPlane") "RKE2ControlPlane" $envAll.Release.Namespace $controlPlaneName) }}
     {{- range .spec.files }}
       {{- if eq .path $filepath }}
         {{- $result = .content }}
