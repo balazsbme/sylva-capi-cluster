@@ -84,15 +84,25 @@ Create the machine files defined from external files through chart values .addit
 
 {{- define "additional_ca" -}}
 {{- $envAll := index . 0 -}}
-{{- $machine := index . 1 -}}
-{{- $provider := $envAll.Values.capi_providers.infra_provider -}}
-{{- $image_detail :=  ternary (index $machine $provider) (index $envAll.Values $provider) (hasKey (index $machine $provider) "os_image_selector") -}} 
 {{- $additional_ca := $envAll.Values.additional_ca -}}
 {{- if $additional_ca }}
-- path: {{ ternary "/usr/local/share/ca-certificates/ca.crt" "/etc/pki/trust/anchors/ca.crt" (eq $image_detail.os_image_selector.os "ubuntu") }}
+- path: "/var/lib/misc-sylva/sylva-ca.crt"
   owner: root:root
   permissions: "0640"
   content: |
     {{-  $additional_ca | trim | nindent 4 }}
+- path: "/usr/local/bin/sylva-update-ca.sh"
+  owner: root:root
+  permissions: "0755"
+  content: |
+    #!/bin/bash
+    distro=$(lsb_release -i -s)
+    if [[ $distro == "Ubuntu" ]];
+    then
+           cp /var/lib/misc-sylva/sylva-ca.crt  /usr/local/share/ca-certificates/sylva-ca.crt
+    else
+           cp /var/lib/misc-sylva/sylva-ca.crt  /etc/pki/trust/anchors/sylva-ca.crt
+    fi
+    update-ca-certificates
 {{- end }}
 {{- end }}
