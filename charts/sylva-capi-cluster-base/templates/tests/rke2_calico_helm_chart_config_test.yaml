@@ -1,0 +1,9 @@
+---
+# Dummy k8s object for creating something during test
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dummy-cm
+data:
+  files: {{- include "rke2_calico_helm_chart_config" . | nindent 2 }}
+
