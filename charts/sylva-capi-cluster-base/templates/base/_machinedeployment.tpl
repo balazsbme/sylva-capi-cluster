@@ -47,6 +47,7 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
       {{- $machinedeployment_def := omit (deepCopy ($envAll.Values.machine_deployment_default | default dict)) "additional_commands" -}}{{/* special case for "additional_commands" because that one is merged separately below */}}
       {{- tuple $machinedeployment_def $machine_deployment_specs | include "power-merge" -}}
       {{- $_ := set $machinedeployment_def "machinedeployment_name" $machine_deployment_name -}}
+      {{- $debug_machinedeployment_def := printf "machinedeployment_def (%s) = machine_deployment_default + ..." $machine_deployment_name -}}
 
       {{/*********** Prepare complete labels used in generated object */}}
       {{- $_ := set $machinedeployment_def "labels" (dict "sylva/md-name" $machine_deployment_name) -}}
@@ -74,12 +75,14 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
       {{/*********** Overwrite machinedeployment_def regarding the infrastructure using templates provided as parameter */}}
       {{- $overlay := $provider_config.infra | dig "machinedeployment" "machinedeployment-def-overlay" nil -}}
       {{- if $overlay -}}
+        {{- $debug_machinedeployment_def = printf "%s < %s(infra machinedeployment-def-overlay)" $debug_machinedeployment_def $overlay -}}
         {{- tuple $machinedeployment_def (tuple $envAll $machinedeployment_def | include $overlay | fromYaml) | include "power-merge" -}}
       {{- end -}}
 
       {{/*********** Overwrite machinedeployment_def regarding the bootstrap using templates provided as parameter */}}
       {{- $overlay := $provider_config.bootstrap | dig "machinedeployment" "machinedeployment-def-overlay" nil -}}
       {{- if $overlay -}}
+        {{- $debug_machinedeployment_def = printf "%s < %s(bootstrap machinedeployment-def-overlay)" $debug_machinedeployment_def $overlay -}}
         {{- tuple $machinedeployment_def (tuple $envAll $machinedeployment_def | include $overlay | fromYaml) | include "power-merge" -}}
       {{- end -}}
 
@@ -87,6 +90,7 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
 
       {{- $_ := index $provider_config.bootstrap "configtemplate-kind" | set $machinedeployment_def "configtemplate_resource_kind" -}}
 
+# {{ $debug_machinedeployment_def }} : {{ $machinedeployment_def | toJson }}
 
       {{- $addition_resources_template := $provider_config.infra | dig "machinedeployment" "additional-resources" nil }}
       {{- if $addition_resources_template }}
