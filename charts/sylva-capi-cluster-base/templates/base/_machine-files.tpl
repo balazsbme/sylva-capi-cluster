@@ -83,9 +83,9 @@ Create the machine files defined from external files through chart values .addit
 {{ end }}
 
 {{- define "additional_ca" -}}
-{{- $envAll := index . 0 -}}
-{{- $additional_ca := $envAll.Values.additional_ca -}}
-{{- if $additional_ca }}
+  {{- $values := . -}}
+  {{- $additional_ca := $values.additional_ca -}}
+  {{- if $additional_ca }}
 - path: "/var/lib/misc-sylva/sylva-ca.crt"
   owner: root:root
   permissions: "0640"
@@ -96,6 +96,7 @@ Create the machine files defined from external files through chart values .addit
   permissions: "0755"
   content: |
     #!/bin/bash
+    set -e
     distro=$(lsb_release -i -s)
     if [[ $distro == "Ubuntu" ]];
     then
@@ -104,5 +105,11 @@ Create the machine files defined from external files through chart values .addit
            cp /var/lib/misc-sylva/sylva-ca.crt  /etc/pki/trust/anchors/sylva-ca.crt
     fi
     update-ca-certificates
-{{- end }}
+  {{- else }}{{/* generate a dummy "noop" script for the case where .Values.additional_ca was not defined */}}
+- path: "/usr/local/bin/sylva-update-ca.sh"
+  owner: root:root
+  permissions: "0755"
+  content: |
+    #!/bin/true
+  {{ end }}
 {{- end }}

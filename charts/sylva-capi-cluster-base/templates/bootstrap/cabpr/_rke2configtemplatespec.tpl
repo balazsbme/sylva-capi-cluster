@@ -74,7 +74,7 @@ spec:
       {{- if $additional_files }}
           {{- $rke2ctfiles = tuple $envAll $additional_files | include "additional_files" | append $rke2ctfiles -}}
       {{- end }}
-      {{- $rke2ctfiles = include "additional_ca" (list $envAll) | append $rke2ctfiles -}}
+      {{- $rke2ctfiles = include "additional_ca" $envAll.Values | append $rke2ctfiles -}}
       {{- if $rke2ctfiles -}}
         {{- range $rke2ctfiles -}}
           {{ . | nindent 8 }}

@@ -41,7 +41,7 @@ spec:
       {{- if $additional_files }}
           {{- $kubeadmctfiles = tuple $envAll $additional_files | include "additional_files" | append $kubeadmctfiles -}}
       {{- end }}
-      {{- $kubeadmctfiles = include "additional_ca" (list $envAll) | append $kubeadmctfiles -}}
+      {{- $kubeadmctfiles = include "additional_ca" $envAll.Values | append $kubeadmctfiles -}}
       {{- if $kubeadmctfiles }}
           {{- range $kubeadmctfiles -}}
               {{ . | nindent 8 }}

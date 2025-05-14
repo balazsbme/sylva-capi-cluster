@@ -68,7 +68,7 @@ spec:
     {{- if $additional_files }}
         {{- $kubeadmcpfiles = tuple . $additional_files | include "additional_files" | append $kubeadmcpfiles -}}
     {{- end }}
-    {{- $kubeadmcpfiles = include "additional_ca" (list $envAll) | append $kubeadmcpfiles -}}
+    {{- $kubeadmcpfiles = include "additional_ca" $envAll.Values | append $kubeadmcpfiles -}}
     {{- if $kubeadmcpfiles -}}
       {{- range $kubeadmcpfiles -}}
         {{ . | nindent 6 }}
