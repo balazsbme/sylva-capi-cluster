@@ -4,7 +4,7 @@
 
 name: workload-cluster # name of the CAPI cluster
 
-check_cluster_name: true # check if the cluster name is starting with a number, set to false to bypass this check 
+check_cluster_name: true # check if the cluster name is starting with a number, set to false to bypass this check
 
 # agent_config_format can be either ignition or cloud-config
 agent_config_format: cloud-config
@@ -282,6 +282,7 @@ rke2:
   nodeLabels: {}
   # sylva.org/label-scope: "test"
   nodeAnnotations: {}
+  nodeTaints: {} # dict specifying taints for CP & MD nodes
 kubeadm: {}
   # users:
   #   - name: ubuntu
@@ -366,6 +367,7 @@ control_plane:
       #            XPL6yIQySw=="
     # nodeLabels: {} # dict specifying labels for CP nodes
     # nodeAnnotations: {} # dict specifying annotations for CP nodes
+    # nodeTaints: {} # dict specifying taints for CP nodes
   kubeadm:
     nodeRegistration:
       taints: []
@@ -477,6 +479,7 @@ machine_deployment_default: # set of default values for MachineDeployments
       #            XPL6yIQySw=="
     # nodeLabels: {} # dict specifying labels for MD nodes
     # nodeAnnotations: {} # dict specifying annotations for MD nodes
+    # nodeTaints: {} # dict specifying taints for MD node
   #kubeadm:
   #  users:
   #    - name: ubuntu
