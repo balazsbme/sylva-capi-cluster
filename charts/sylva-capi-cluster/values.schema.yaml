@@ -1459,6 +1459,9 @@ properties:
   enable_longhorn:
     type: boolean
 
+  default_storage_class:
+    type: string
+
   mgmt_cluster_ip:  # -------------------------------
     type: string
     format: ipv4
@@ -1991,6 +1994,8 @@ allOf:
       required:
         - capo
       properties:
+        default_storage_class:
+          enum: ["cinder-ceph-ssd", "cinder-csi", "nfs-ganesha"]
         control_plane:  # -------------------------------
           # we need control_plane.network_interfaces to match what is expected for capo
           properties:
@@ -2034,6 +2039,8 @@ allOf:
               const: capv
     then:
       properties:
+        default_storage_class:
+          enum: ["vsphere-csi"]
         control_plane:  # -------------------------------
           # we need control_plane.network_interfaces to match what is expected for capv
           properties:
@@ -2052,7 +2059,7 @@ allOf:
             - folder
             - networks
             - server
-
+  
   ########## things we can enforce when infra_provider is capm3 ########
 
   - if:
@@ -2096,7 +2103,7 @@ allOf:
     then:
       required:
         - cis_profile
-
+  
   ########## validate calico autodetection method ########
   - if:
       properties:
@@ -2124,3 +2131,30 @@ allOf:
                       - interface
                     - required:
                       - skipInterface
+
+  ########## things we can enforce when bootstrap provider is cabpoa ########
+
+  - if:
+      properties:
+        capi_providers:
+          properties:
+            infra_provider:
+              const: capm3
+            bootstrap_provider:
+              const: cabpoa
+    then:
+      properties:
+        default_storage_class:
+          enum: ["cephfs-csi", "ceph-csi-cephfs", "ceph-rbd-csi"]
+    else:
+      if:
+        properties:
+          capi_providers:
+            properties:
+              infra_provider:
+                const: capm3
+      then:
+        properties:
+          default_storage_class:
+            enum: ["single-replica-storageclass", "two-replicas-storageclass", "longhorn"]
+
