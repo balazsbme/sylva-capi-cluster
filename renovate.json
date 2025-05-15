@@ -3,16 +3,17 @@
   "extends": [
     "gitlab>sylva-projects/sylva-elements/renovate-config:default"
   ],
-  "customManagers":[
+  "customManagers": [
     {
       "description": "Match docker image define in HELM_TOOLBOX",
       "customType": "regex",
-      "fileMatch": ["scripts/helm-validate.sh"],
+      "managerFilePatterns": [
+        "/scripts/helm-validate.sh/"
+      ],
       "matchStrings": [
-            "\\s+datasource=(?<datasource>.*?)\\s+.*?_IMAGE=\\${.*?:-(?<registryUrl>.*?)\/(?<depName>.*?):(?<currentValue>.*?)}"
-          ],
+        "\\s+datasource=(?<datasource>.*?)\\s+.*?_IMAGE=\\${.*?:-(?<registryUrl>.*?)/(?<depName>.*?):(?<currentValue>.*?)}"
+      ],
       "registryUrlTemplate": "https://{{{ registryUrl }}}"
     }
   ]
 }
-
