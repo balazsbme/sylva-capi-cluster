@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+---
+suite: RKE2 Node taints
+templates:
+  - resources.yaml
+set:
+  generateUnitTestData: true
+tests:
+  - it: No taints when no taints provided
+    values:
+      - ../test-values/rke2-capo/values.yaml
+    asserts:
+      - isNullOrEmpty:
+          path: spec.agentConfig.nodeTaints
+        documentSelector:
+          path: kind
+          value: RKE2ControlPlane
+      - isNullOrEmpty:
+          path: spec.template.spec.agentConfig.nodeTaints
+        documentSelector:
+          path: kind
+          value: RKE2ConfigTemplate
+  - it: Taints configuration merged as expected
+    values:
+      - ../test-values/rke2-capo/values.yaml
+    set:
+      rke2.nodeTaints:
+        foo: bar
+      control_plane.rke2.nodeTaints:
+        baz: qux
+      machine_deployment_default.rke2.nodeTaints:
+        quxx: foobar
+    asserts:
+      - isSubset:
+          path: spec.agentConfig
+          content:
+            nodeTaints:
+              - baz=qux
+              - foo=bar
+        documentSelector:
+          path: kind
+          value: RKE2ControlPlane
+      - isSubset:
+          path: spec.template.spec.agentConfig
+          content:
+            nodeTaints:
+              - foo=bar
+              - quxx=foobar
+        documentSelector:
+          path: kind
+          value: RKE2ConfigTemplate

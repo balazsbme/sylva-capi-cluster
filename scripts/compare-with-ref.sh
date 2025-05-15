@@ -89,7 +89,7 @@ echo "--- Cloning repository..."
 git clone -q git@gitlab.com:sylva-projects/sylva-elements/helm-charts/sylva-capi-cluster.git "$REF_CODEBASE"
 WORK_DIR=$(pwd)
 cd "$REF_CODEBASE" && git checkout -q "$COMMIT_OR_BRANCH" && cd "$WORK_DIR"
-helm dependencies update "$REF_CODEBASE"
+helm dependencies update "$REF_CODEBASE/charts/sylva-capi-cluster"
 
 for VALUES_DIR in $(find "$TEST_VALUES_DIR" -type f -name "*.yaml" -exec dirname {} \; | sort | uniq); do
     if [ -d "$VALUES_DIR" ]; then
@@ -100,7 +100,7 @@ for VALUES_DIR in $(find "$TEST_VALUES_DIR" -type f -name "*.yaml" -exec dirname
 
         echo -e "\n┌── $VALUES_DIR"
 
-        helm template cluster "$REF_CODEBASE" --values "$VALUES_DIR/values.yaml" 2> >(sed -e 's#^#│\t#g') > "$REF"
+        helm template cluster "$REF_CODEBASE/charts/sylva-capi-cluster" --values "$VALUES_DIR/values.yaml" 2> >(sed -e 's#^#│\t#g') > "$REF"
         helm template cluster charts/sylva-capi-cluster --values "$VALUES_DIR/values.yaml" 2> >(sed -e 's#^#│\t#g') > "$NEW"
 
         prepare "$REF" "$REF_DIR"

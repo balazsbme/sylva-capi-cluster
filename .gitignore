@@ -1,6 +1,9 @@
 *~
 
-**/report.xml  # from helm unittest
+# Helm unittest output
+**/report.xml
+.debug/
+**/tests/__snapshot__
 
 **/Chart.lock
 charts/*.tgz
