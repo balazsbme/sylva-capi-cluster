@@ -76,14 +76,14 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
       {{- $overlay := $provider_config.infra | dig "machinedeployment" "machinedeployment-def-overlay" nil -}}
       {{- if $overlay -}}
         {{- $debug_machinedeployment_def = printf "%s < %s(infra machinedeployment-def-overlay)" $debug_machinedeployment_def $overlay -}}
-        {{- tuple $machinedeployment_def (tuple $envAll $machinedeployment_def | include $overlay | fromYaml) | include "power-merge" -}}
+        {{- tuple $machinedeployment_def (tuple $overlay $envAll $machinedeployment_def | include "safe-include" | fromYaml) | include "power-merge" -}}
       {{- end -}}
 
       {{/*********** Overwrite machinedeployment_def regarding the bootstrap using templates provided as parameter */}}
       {{- $overlay := $provider_config.bootstrap | dig "machinedeployment" "machinedeployment-def-overlay" nil -}}
       {{- if $overlay -}}
         {{- $debug_machinedeployment_def = printf "%s < %s(bootstrap machinedeployment-def-overlay)" $debug_machinedeployment_def $overlay -}}
-        {{- tuple $machinedeployment_def (tuple $envAll $machinedeployment_def | include $overlay | fromYaml) | include "power-merge" -}}
+        {{- tuple $machinedeployment_def (tuple $overlay $envAll $machinedeployment_def | include "safe-include" | fromYaml) | include "power-merge" -}}
       {{- end -}}
 
       {{- $_ := index $provider_config.infra "machinetemplate-kind" | set $machinedeployment_def "machinetemplate_resource_kind" -}}
@@ -113,7 +113,7 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
       {{- $overlay := $provider_config.infra | dig "machinedeployment" "machinetemplate-resource-overlay" nil -}}
       {{- if $overlay -}}
         {{- $debug_machinetemplate_resource = printf "%s < %s(infra machinetemplate-resource-overlay)" $debug_machinetemplate_resource $overlay -}}
-        {{- tuple $machinetemplate_resource (tuple $envAll $machinedeployment_def | include $overlay | fromYaml) | include "power-merge" -}}
+        {{- tuple $machinetemplate_resource (tuple $overlay $envAll $machinedeployment_def | include "safe-include" | fromYaml) | include "power-merge" -}}
       {{- end -}}
 
       {{- /* Compute MachineTemplate resource name */ -}}
@@ -134,14 +134,14 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
       {{- $overlay := $provider_config.bootstrap | dig "machinedeployment" "configtemplate-resource-overlay" nil -}}
       {{- if $overlay -}}
         {{- $debug_configtemplate_resource = printf "%s < %s(bootstrap configtemplate-resource-overlay)" $debug_configtemplate_resource $overlay -}}
-        {{- tuple $configtemplate_resource (tuple $envAll $machinedeployment_def | include $overlay | fromYaml) | include "power-merge" -}}
+        {{- tuple $configtemplate_resource (tuple $overlay $envAll $machinedeployment_def | include "safe-include" | fromYaml) | include "power-merge" -}}
       {{- end -}}
 
       {{- /* Apply overlay from infra provider */ -}}
       {{- $overlay := $provider_config.infra | dig "machinedeployment" "configtemplate-resource-overlay" nil -}}
       {{- if $overlay -}}
         {{- $debug_configtemplate_resource = printf "%s < %s(infra configtemplate-resource-overlay)" $debug_configtemplate_resource $overlay -}}
-        {{- tuple $configtemplate_resource (tuple $envAll $machinedeployment_def | include $overlay | fromYaml) | include "power-merge" -}}
+        {{- tuple $configtemplate_resource (tuple $overlay $envAll $machinedeployment_def | include "safe-include" | fromYaml) | include "power-merge" -}}
       {{- end }}
 
       {{- /* Call post hook from bootstrap provider */ -}}
@@ -164,14 +164,14 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
       {{- $overlay := $provider_config.infra | dig "machinedeployment" "machinedeployment-resource-overlay" nil -}}
       {{- if $overlay -}}
         {{- $debug_machinedeployment_resource = printf "%s < %s(infra machinedeployment-resource-overlay)" $debug_machinedeployment_resource $overlay -}}
-        {{- tuple $machinedeployment_resource (tuple $envAll $machinedeployment_def | include $overlay | fromYaml) | include "power-merge" -}}
+        {{- tuple $machinedeployment_resource (tuple $overlay $envAll $machinedeployment_def | include "safe-include" | fromYaml) | include "power-merge" -}}
       {{- end -}}
 
       {{- /* Apply overlay from bootstrap provider */ -}}
       {{- $overlay := $provider_config.bootstrap | dig "machinedeployment" "machinedeployment-resource-overlay" nil -}}
       {{- if $overlay -}}
         {{- $debug_machinedeployment_resource = printf "%s < %s(bootstrap machinedeployment-resource-overlay)" $debug_machinedeployment_resource $overlay -}}
-        {{- tuple $machinedeployment_resource (tuple $envAll $machinedeployment_def | include $overlay | fromYaml) | include "power-merge" -}}
+        {{- tuple $machinedeployment_resource (tuple $overlay $envAll $machinedeployment_def | include "safe-include" | fromYaml) | include "power-merge" -}}
       {{- end }}
 
 ---
@@ -195,14 +195,14 @@ both owned by one common Cluster.cluster.x-k8s.io resource */}}
   {{- $overlay := $provider_config.infra | dig "controlplane" "x-cluster-resource-overlay" nil -}}
   {{- if $overlay -}}
     {{- $debug_x_cluster_resource = printf "%s < %s(infra x-cluster-resource-overlay)" $debug_x_cluster_resource $overlay -}}
-    {{- tuple $x_cluster_resource (tuple . $controlplane_def | include $overlay | fromYaml) | include "power-merge" -}}
+    {{- tuple $x_cluster_resource (tuple $overlay . $controlplane_def | include "safe-include" | fromYaml) | include "power-merge" -}}
   {{- end -}}
 
   {{- /* Apply overlay from bootstrap provider */ -}}
   {{- $overlay := $provider_config.bootstrap | dig "controlplane" "x-cluster-resource-overlay" nil -}}
   {{- if $overlay -}}
     {{- $debug_x_cluster_resource = printf "%s < %s(bootstrap x-cluster-resource-overlay)" $debug_x_cluster_resource $overlay -}}
-    {{- tuple $x_cluster_resource (tuple . $controlplane_def | include $overlay | fromYaml) | include "power-merge" -}}
+    {{- tuple $x_cluster_resource (tuple $overlay . $controlplane_def | include "safe-include" | fromYaml) | include "power-merge" -}}
   {{- end }}
 
 ---

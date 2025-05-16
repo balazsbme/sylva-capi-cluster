@@ -62,14 +62,14 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
   {{- $overlay := $provider_config.infra | dig "controlplane" "controlplane-def-overlay" nil -}}
   {{- if $overlay -}}
     {{- $debug_controlplane_def = printf "%s < %s(infra controlplane-def-overlay)" $debug_controlplane_def $overlay -}}
-    {{- tuple $controlplane_def (include $overlay (tuple . $controlplane_def) | fromYaml) | include "power-merge" -}}
+    {{- tuple $controlplane_def (tuple $overlay . $controlplane_def | include "safe-include" | fromYaml) | include "power-merge" -}}
   {{- end -}}
 
   {{- /* Apply overlay from bootstrap provider */ -}}
   {{- $overlay := $provider_config.bootstrap | dig "controlplane" "controlplane-def-overlay" nil -}}
   {{- if $overlay -}}
     {{- $debug_controlplane_def = printf "%s < %s(bootstrap controlplane-def-overlay)" $debug_controlplane_def $overlay -}}
-    {{- tuple $controlplane_def (include $overlay (tuple . $controlplane_def) | fromYaml) | include "power-merge" -}}
+    {{- tuple $controlplane_def (tuple $overlay . $controlplane_def | include "safe-include" | fromYaml) | include "power-merge" -}}
   {{- end -}}
 
   {{- $_ := index $provider_config.infra "cluster-kind" | set $controlplane_def "cluster_resource_kind" -}}
@@ -92,14 +92,14 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
     {{- $overlay := $provider_config.infra | dig "controlplane" "cluster-resource-overlay" nil -}}
     {{- if $overlay -}}
       {{- $debug_cluster_resource = printf "%s < %s(infra cluster-resource-overlay)" $debug_cluster_resource $overlay -}}
-      {{- tuple $cluster_resource (tuple . $controlplane_def | include $overlay | fromYaml) | include "power-merge" -}}
+      {{- tuple $cluster_resource (tuple $overlay . $controlplane_def | include "safe-include" | fromYaml) | include "power-merge" -}}
     {{- end -}}
 
     {{- /* Apply overlay from bootstrap provider */ -}}
     {{- $overlay := $provider_config.bootstrap | dig "controlplane" "cluster-resource-overlay" nil -}}
     {{- if $overlay -}}
       {{- $debug_cluster_resource = printf "%s < %s(bootstrap cluster-resource-overlay)" $debug_cluster_resource $overlay -}}
-      {{- tuple $cluster_resource (tuple . $controlplane_def | include $overlay | fromYaml) | include "power-merge" -}}
+      {{- tuple $cluster_resource (tuple $overlay . $controlplane_def | include "safe-include" | fromYaml) | include "power-merge" -}}
     {{- end }}
 
 ---
@@ -130,14 +130,14 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
     {{- $overlay := $provider_config.infra | dig "controlplane" "x-cluster-resource-overlay" nil -}}
     {{- if $overlay -}}
       {{- $debug_x_cluster_resource = printf "%s < %s(infra x-cluster-resource-overlay)" $debug_x_cluster_resource $overlay -}}
-      {{- tuple $x_cluster_resource (tuple . $controlplane_def | include $overlay | fromYaml) | include "power-merge" -}}
+      {{- tuple $x_cluster_resource (tuple $overlay . $controlplane_def | include "safe-include" | fromYaml) | include "power-merge" -}}
     {{- end -}}
 
     {{- /* Apply overlay from bootstrap provider */ -}}
     {{- $overlay := $provider_config.bootstrap | dig "controlplane" "x-cluster-resource-overlay" nil -}}
     {{- if $overlay -}}
       {{- $debug_x_cluster_resource = printf "%s < %s(bootstrap x-cluster-resource-overlay)" $debug_x_cluster_resource $overlay -}}
-      {{- tuple $x_cluster_resource (tuple . $controlplane_def | include $overlay | fromYaml) | include "power-merge" -}}
+      {{- tuple $x_cluster_resource (tuple $overlay . $controlplane_def | include "safe-include" | fromYaml) | include "power-merge" -}}
     {{- end }}
 
 ---
@@ -152,7 +152,7 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
     {{- $overlay := $provider_config.infra | dig "controlplane" "machinetemplate-resource-overlay" nil -}}
     {{- if $overlay -}}
       {{- $debug_machinetemplate_resource = printf "%s < %s(infra machinetemplate-resource-overlay)" $debug_machinetemplate_resource $overlay -}}
-      {{- tuple $machinetemplate_resource (tuple . $controlplane_def | include $overlay | fromYaml) | include "power-merge" -}}
+      {{- tuple $machinetemplate_resource (tuple $overlay . $controlplane_def | include "safe-include" | fromYaml) | include "power-merge" -}}
     {{- end -}}
 
     {{- /* Compute MachineTemplate resource name */ -}}
@@ -176,14 +176,14 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
     {{- $overlay := $provider_config.bootstrap | dig "controlplane" "controlplane-resource-overlay" nil -}}
     {{- if $overlay }}
       {{- $debug_controlplane_resource = printf "%s < %s(bootstrap controlplane-resource-overlay)" $debug_controlplane_resource $overlay -}}
-      {{- tuple $controlplane_resource (tuple . $controlplane_def | include $overlay | fromYaml) | include "power-merge" -}}
+      {{- tuple $controlplane_resource (tuple $overlay . $controlplane_def | include "safe-include" | fromYaml) | include "power-merge" -}}
     {{- end -}}
 
     {{- /* Apply overlay from infra provider */ -}}
     {{- $overlay := $provider_config.infra | dig "controlplane" "controlplane-resource-overlay" nil -}}
     {{- if $overlay }}
       {{- $debug_controlplane_resource = printf "%s < %s(infra controlplane-resource-overlay)" $debug_controlplane_resource $overlay -}}
-      {{- tuple $controlplane_resource (tuple . $controlplane_def | include $overlay | fromYaml) | include "power-merge" -}}
+      {{- tuple $controlplane_resource (tuple $overlay . $controlplane_def | include "safe-include" | fromYaml) | include "power-merge" -}}
     {{- end -}}
 
     {{- /* Call post hook from bootstrap provider */ -}}
