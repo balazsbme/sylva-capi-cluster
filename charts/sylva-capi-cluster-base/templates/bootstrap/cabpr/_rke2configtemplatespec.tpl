@@ -50,6 +50,7 @@ spec:
         Verify if the local binaries are the same version as the requested one
         */}}
         - | {{- include "check-rke2-version" $envAll | nindent 10 }}
+        - /usr/local/bin/sylva-update-ca.sh
       {{- if $md_additional_commands.pre_bootstrap_commands }}
       additional_preRKE2Commands:
         {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 8 }}
@@ -73,6 +74,7 @@ spec:
       {{- if $additional_files }}
           {{- $rke2ctfiles = tuple $envAll $additional_files | include "additional_files" | append $rke2ctfiles -}}
       {{- end }}
+      {{- $rke2ctfiles = include "additional_ca" $envAll.Values | append $rke2ctfiles -}}
       {{- if $rke2ctfiles -}}
         {{- range $rke2ctfiles -}}
           {{ . | nindent 8 }}
