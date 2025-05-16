@@ -1892,6 +1892,9 @@ properties:
       cluster_delete_hook_job_timeout:  # -------------------------------
         type: integer
 
+  additional_ca: # -------------------------------
+    type: string
+
   additional_files: # -------------------------------
     $ref: "#/$defs/bootstrap-additional-files"
 

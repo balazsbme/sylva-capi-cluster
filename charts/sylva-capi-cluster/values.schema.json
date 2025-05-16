@@ -2581,6 +2581,9 @@
         }
       }
     },
+    "additional_ca": {
+      "type": "string"
+    },
     "additional_files": {
       "$ref": "#/$defs/bootstrap-additional-files"
     },
