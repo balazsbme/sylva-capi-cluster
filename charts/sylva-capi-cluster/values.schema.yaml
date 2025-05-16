@@ -1973,6 +1973,9 @@ properties:
   unset_cluster_paused:  # -------------------------------
     type: boolean
 
+  freeze_first_node_files:  # -------------------------------
+    type: boolean
+
   generateUnitTestData:  # -------------------------------
     type: boolean
 
