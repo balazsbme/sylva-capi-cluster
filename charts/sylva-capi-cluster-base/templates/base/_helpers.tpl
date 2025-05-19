@@ -191,8 +191,9 @@ Usage:
 {{- $assign_dns_from_dhcp := index . 0 -}}
 {{- $dns_servers:= index . 1 -}}
 
-OS_DISTRIBUTOR=$(grep PRETTY_NAME /etc/os-release | awk -F'[ "]' '{print $2}')
-if [ "${OS_DISTRIBUTOR}" = "openSUSE" ] || [ "${OS_DISTRIBUTOR}" = "SUSE" ]; then
+source /etc/os-release
+OS_DISTRIBUTOR="${NAME%% *}"
+if [ "${OS_DISTRIBUTOR}" = "openSUSE" ] || [ "${OS_DISTRIBUTOR}" = "SLES" ]; then
   ASSIGN_DNS_FROM_DHCP={{ $assign_dns_from_dhcp }}
   # for SUSE OS, the NETCONFIG_DNS_STATIC_SERVERS needs to be of form "1.1.1.1 8.8.8.8 8.8.4.4" if more IPs are to be used
   DNS_STATIC_SERVERS="{{ $dns_servers | join " " }}"
