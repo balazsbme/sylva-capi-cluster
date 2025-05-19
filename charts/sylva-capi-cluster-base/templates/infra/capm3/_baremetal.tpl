@@ -69,7 +69,7 @@
     {{- $_ := dict "bmc" (dict "credentialsName" (printf "%s-%s-secret" $envAll.Values.name $bmh_name)) | mergeOverwrite $bmh_spec }}
 
     {{/*********** Validate only a single gateway is defined */}}
-    {{- $matching_machine_group_values := include "getMatchingMachineForBmh" (tuple $envAll $bmh_name $bmh_def) | fromJson }}
+    {{- $matching_machine_group_values := include "getMatchingValuesDefinitionForBmh" (tuple $envAll $bmh_name $bmh_def) | fromJson }}
     {{- tuple $matching_machine_group_values $bmh_name | include "validate-gateway" -}}
 
     {{- if and (hasKey $bmh_data "ip_preallocations") (ne (dig "ip_preallocations" "primary" "" $bmh_data) "") }}
