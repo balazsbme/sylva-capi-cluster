@@ -114,7 +114,14 @@ metadata:
 {{- end }}
 spec:
   controlPlaneEndpoint:
+    {{- if and (eq .Values.capi_providers.bootstrap_provider "cabpoa") (eq (len .Values.baremetal_hosts) 1) }}
+    {{- range $bmh_name, $bmh_data := .Values.baremetal_hosts }}
+    host: {{ dig "ip_preallocations" "primary" $.Values.cluster_virtual_ip $bmh_data }}
+    {{- break }}
+    {{- end }}
+    {{- else }}
     host: {{ .Values.cluster_virtual_ip }}
+    {{- end }}
     port: 6443
   noCloudProvider: true
 {{ end }}
