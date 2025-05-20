@@ -47,7 +47,7 @@ spec:
       - | {{ tuple $envAll $machine_deployment_def.node_class | include "get_node_class_grub_command" | nindent 8 }}
       - | {{ include "kernel-inotify-limits" $envAll | nindent 8 }}
       {{- if $envAll.Values.enable_longhorn }}
-      - | {{ include "shell-longhorn-mounts" . | nindent 8 }}
+      - | {{ include "shell-longhorn-mounts" $envAll | nindent 8 }}
       {{- end }}
       {{- if $md_additional_commands.pre_bootstrap_commands }}
         {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 6 }}
