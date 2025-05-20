@@ -56,7 +56,7 @@ spec:
         Verify if the local binaries are the same version as the requested one
         */}}
         - | {{- include "check-rke2-version" $envAll | nindent 10 }}
-        - /usr/local/bin/sylva-update-ca.sh
+        - /opt/rke2/sylva-manifests/sylva-update-ca.sh
       {{- if $md_additional_commands.pre_bootstrap_commands }}
       additional_preRKE2Commands:
         {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 8 }}
