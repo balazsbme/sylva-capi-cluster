@@ -73,7 +73,7 @@ spec:
         {{- if eq $envAll.Values.agent_config_format "ignition" }}
         - |
           if ! mount | grep /mnt > /dev/null; then
-          mount -L config-2 /mnt
+            mount -L config-2 /mnt
           fi
         - |
           export PROVIDER_ID=$(grep -oP "(?<=\"providerid\": \")[a-z0-9\-/]*(?=\")" /mnt/openstack/latest/meta_data.json)
