@@ -90,7 +90,7 @@ spec:
     {{- end }}
   (append)preRKE2Commands:
     {{- if eq $envAll.Values.agent_config_format "ignition" }}
-    - | {{ include "rke2-configdrive" $envAll | nindent 6 }}
+    - | {{ include "rke2-configdrive-ignition" $envAll | nindent 6 }}
     {{- end }}
     {{- if ne $envAll.Values.agent_config_format "ignition" }}
     - | {{ tuple "false" $envAll.Values.capm3.dns_servers | include "shell-opensuse-dns" | nindent 6 }}
