@@ -100,7 +100,7 @@ if [ ! -f "/var/lib/grub-init" ]; then
   {{- if eq $envAll.Values.agent_config_format "ignition" }}
 EOF
   {{- end }}
-  {{- if eq $envAll.Values.agent_config_format "cloud-init" }}
+  {{- if eq $envAll.Values.agent_config_format "cloud-config" }}
   echo "cloud-init clean issued at: $(date -Iseconds)"
   cloud-init clean --reboot
   {{ else }}
