@@ -42,7 +42,7 @@ spec:
         - export HTTPS_PROXY={{ $envAll.Values.proxies.https_proxy }}
         - export NO_PROXY={{ $envAll.Values.proxies.no_proxy }}
         {{- end }}
-        {{- if eq $envAll.Values.agent_config_format "cloud-init" }}
+        {{- if eq $envAll.Values.agent_config_format "cloud-config" }}
         - | {{ include "kernel-inotify-limits" $envAll | nindent 10 }}
           {{- if ne ($reserved_system_cores | int) 0 }}
         - /opt/rke2/sylva-manifests/kubelet-cpu-isol-update.sh &
