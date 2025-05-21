@@ -81,7 +81,8 @@ spec:
           export NODENAME=$(grep -oP "(?<=\"name\": \")[a-z0-9\-/]*(?=\")" /mnt/openstack/latest/meta_data.json)
         - 'sed -i "s|{{`{{ ds.meta_data.providerid }}`}}|$PROVIDER_ID|g" /etc/rancher/rke2/config.yaml'
         - 'echo "node-name: $NODENAME" | tee -a /etc/rancher/rke2/config.yaml'
-        {{- else }}
+        {{- end }}
+        {{- if ne $envAll.Values.agent_config_format "ignition" }}
         - | {{ tuple "false" $envAll.Values.capm3.dns_servers | include "shell-opensuse-dns" | nindent 10 }}
         {{- end }}
         {{- if $envAll.Values.enable_longhorn }}
