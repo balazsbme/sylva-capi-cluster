@@ -665,7 +665,7 @@ Usage:
     {{- $result | toYaml -}}
 {{- end }}
 
-{{- define "rke2-configdrive" -}}
+{{- define "rke2-configdrive-ignition" -}}
 # set PROVIDER_ID and node-name using configDrive metadata
 if ! mount | grep /mnt > /dev/null; then
   mount -L config-2 /mnt

@@ -71,7 +71,7 @@ spec:
       (append)preRKE2Commands:
         - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
         {{- if eq $envAll.Values.agent_config_format "ignition" }}
-        - | {{ include "rke2-configdrive" $envAll | nindent 10 }}
+        - | {{ include "rke2-configdrive-ignition" $envAll | nindent 10 }}
         {{- end }}
         {{- if ne $envAll.Values.agent_config_format "ignition" }}
         - | {{ tuple "false" $envAll.Values.capm3.dns_servers | include "shell-opensuse-dns" | nindent 10 }}
