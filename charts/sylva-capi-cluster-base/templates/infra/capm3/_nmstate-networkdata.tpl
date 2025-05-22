@@ -92,7 +92,6 @@ interfaces:
     {{- /* If mac address was provided in interface_mappings, use it as identifier (see https://nmstate.io/features/mac_identifier.html) */}}
     {{- /* The following will cause issue for cabpoa */}}
     {{- if ne $capi_provider "cabpoa" }}
-    identifier: mac-address
     mac-address: {{ $mac_address }}
     {{- end }}
   {{- end }}
