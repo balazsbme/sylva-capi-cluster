@@ -228,7 +228,7 @@ Create Calico helm charts
   content: |
     {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/rke2-calico-crd.yaml")) -}}
     {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
-{{ $existingFile | nindent 6 -}}
+{{ $existingFile | nindent 4 -}}
     {{- else }}
     apiVersion: helm.cattle.io/v1
     kind: HelmChart
@@ -249,7 +249,7 @@ Create Calico helm charts
   content: |
     {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/rke2-calico.yaml")) -}}
     {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
-{{ $existingFile | nindent 6 -}}
+{{ $existingFile | nindent 4 -}}
     {{- else }}
     apiVersion: helm.cattle.io/v1
     kind: HelmChart
@@ -356,9 +356,10 @@ Create a script to install the CNI manifests and Metallb
   content: |
     {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/manifests-install.sh")) -}}
     {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
-{{ $existingFile | nindent 6 -}}
+{{ $existingFile | nindent 4 -}}
     {{- else }}
     #!/bin/bash
+
     # on installation of the _first_ node, we install MetalLB
     # (nodes that come up after the first one will have "server: https://<VIP>:9345" in /etc/rancher/rke2/config.yaml)
     kubectl="/var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml"
