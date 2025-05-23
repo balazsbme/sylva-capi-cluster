@@ -241,7 +241,7 @@ Create Calico helm charts
       repo: {{ empty (index .Values.helm_oci_url "calico-crd") | ternary "https://rke2-charts.rancher.io" "" }}
       version: {{ index .Values.helm_versions "calico-crd" }}
       targetNamespace: kube-system
-      {{- include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "calico") | nindent 8 }}
+      {{- include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "calico") | nindent 6 }}
     {{- end }}
 - path: /opt/rke2/sylva-manifests/rke2-calico.yaml
   owner: root:root
@@ -262,7 +262,7 @@ Create Calico helm charts
       repo: {{ empty .Values.helm_oci_url.calico | ternary "https://rke2-charts.rancher.io" "" }}
       version: {{ .Values.helm_versions.calico }}
       targetNamespace: kube-system
-      {{- include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "calico") | nindent 8 }}
+      {{- include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "calico") | nindent 6 }}
     {{- end }}
 {{- end }}
 
