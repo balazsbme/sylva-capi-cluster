@@ -44,12 +44,12 @@ tests:
           path: kind
           value: RKE2ControlPlane
         matchRegex:
-          path: spec.files[?(@.path=="/opt/rke2/sylva-manifests/rke2-calico.yaml")].content
+          path: spec.files[?(@.path=="/opt/sylva/rke2/manifests/rke2-calico.yaml")].content
           pattern: "repoCAConfigMap:\n +name: rke2-helmchart-repo-ca"
       # for .Values.helm_extra_ca_certs.metallb is different from .Values.helm_extra_ca_certs.default so should have its own repoCA
       - documentSelector:
           path: kind
           value: RKE2ControlPlane
         matchRegex:
-          path: spec.files[?(@.path=="/opt/rke2/sylva-manifests/metallb.yaml")].content
+          path: spec.files[?(@.path=="/opt/sylva/rke2/manifests/metallb.yaml")].content
           pattern: "repoCA:"

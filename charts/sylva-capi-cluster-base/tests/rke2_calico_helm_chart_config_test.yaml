@@ -20,7 +20,7 @@ kubernetesProvider:
         namespace: sylva-system
       spec:
         files:
-          - path: /opt/rke2/sylva-manifests/rke2-calico-config.yaml
+          - path: /opt/sylva/rke2/manifests/rke2-calico-config.yaml
             content: "already configured"
 set:
   name: management-cluster
@@ -64,4 +64,3 @@ tests:
       - matchRegex:
           path: data.files[0].content
           pattern: first configuration
-
