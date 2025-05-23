@@ -18,6 +18,7 @@ spec:
       {{- if $envAll.Values.cis_profile }}
         cisProfile: {{ $envAll.Values.cis_profile }}
       {{- end }}
+        format: {{ $envAll.Values.agent_config_format }}
         additionalUserData:
           config: |{{ mergeOverwrite (deepCopy $envAll.Values.rke2.additionalUserData.config) (deepCopy $machine_deployment_def.rke2.additionalUserData.config) | toYaml | nindent 12 }}
           strict: {{ pluck "strict" $envAll.Values.rke2.additionalUserData $machine_deployment_def.rke2.additionalUserData | last | default false | toYaml }}
@@ -36,21 +37,26 @@ spec:
         {{- end }}
       preRKE2Commands:
         - | {{ tuple $envAll $machine_deployment_def.node_class | include "get_node_class_grub_command" | nindent 10 }}
-        - | {{ include "kernel-inotify-limits" $envAll | nindent 10 }}
-        {{- if ne ($reserved_system_cores | int) 0 }}
-        - /opt/rke2/sylva-manifests/kubelet-cpu-isol-update.sh &
-        {{- end }}
         {{- if $envAll.Values.proxies.http_proxy }}
         - export HTTP_PROXY={{ $envAll.Values.proxies.http_proxy }}
         - export HTTPS_PROXY={{ $envAll.Values.proxies.https_proxy }}
         - export NO_PROXY={{ $envAll.Values.proxies.no_proxy }}
         {{- end }}
+        {{- if eq $envAll.Values.agent_config_format "cloud-config" }}
+        - | {{ include "kernel-inotify-limits" $envAll | nindent 10 }}
+          {{- if ne ($reserved_system_cores | int) 0 }}
+        - /opt/rke2/sylva-manifests/kubelet-cpu-isol-update.sh &
+          {{- end }}
         {{- include "rke2-alias-commands" (tuple "md") | nindent 8 }}
+        {{- else }}
+        - shopt -s expand_aliases
+        - alias kubectl="KUBECONFIG=/etc/rancher/rke2/rke2.yaml /var/lib/rancher/rke2/bin/kubectl"
+        {{- end }}
         {{/*
         Verify if the local binaries are the same version as the requested one
         */}}
         - | {{- include "check-rke2-version" $envAll | nindent 10 }}
-        - /usr/local/bin/sylva-update-ca.sh
+        - /opt/rke2/sylva-manifests/sylva-update-ca.sh
       {{- if $md_additional_commands.pre_bootstrap_commands }}
       additional_preRKE2Commands:
         {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 8 }}

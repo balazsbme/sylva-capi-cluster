@@ -48,7 +48,7 @@ spec:
       - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
       - | {{ include "kernel-inotify-limits" . | nindent 8 }}
       - | {{ include "containerd-config.toml-registry-config" . | nindent 8 }}
-      - /usr/local/bin/sylva-update-ca.sh
+      - /opt/rke2/sylva-manifests/sylva-update-ca.sh
     {{- if $controlplane_def.additional_commands.pre_bootstrap_commands }}
     additional_preKubeadmCommands:
       {{- $controlplane_def.additional_commands.pre_bootstrap_commands | toYaml | nindent 6 }}

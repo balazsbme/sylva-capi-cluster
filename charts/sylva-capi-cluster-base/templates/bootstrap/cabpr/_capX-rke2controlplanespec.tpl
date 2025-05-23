@@ -42,6 +42,11 @@ spec:
   {{- end }}
   (append)preRKE2Commands:
     - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
+    {{- if eq $envAll.Values.agent_config_format "ignition" }}
+    - |
+      export PROVIDER_ID=$(curl -s -x "" http://169.254.169.254/openstack/latest/meta_data.json| grep -oP "(?<=\"uuid\": \")[a-z0-9\-]*(?=\")")
+    - 'sed -i "s/{{`{{ ds.meta_data.uuid }}`}}/$PROVIDER_ID/g" /etc/rancher/rke2/config.yaml'
+    {{- end }}
   {{/* workaround for the fact that CABPR v0.2.0 RKE2ControlPlane.spec.agentConfig.nodeAnnotations does not result in node annotations for CAPO infra; see https://gitlab.com/sylva-projects/sylva-core/-/issues/417#note_1696524256 */}}
   {{- $cp_rke2_nodeAnnotations := mergeOverwrite (deepCopy $envAll.Values.rke2.nodeAnnotations) ($envAll.Values.control_plane.rke2.nodeAnnotations | default dict) -}}
   {{- if $cp_rke2_nodeAnnotations }}
@@ -84,7 +89,12 @@ spec:
       node.longhorn.io/create-default-disk: "config"
     {{- end }}
   (append)preRKE2Commands:
+    {{- if eq $envAll.Values.agent_config_format "ignition" }}
+    - | {{ include "rke2-configdrive-ignition" $envAll | nindent 6 }}
+    {{- end }}
+    {{- if ne $envAll.Values.agent_config_format "ignition" }}
     - | {{ tuple "false" $envAll.Values.capm3.dns_servers | include "shell-opensuse-dns" | nindent 6 }}
+    {{- end }}
     {{- if $envAll.Values.enable_longhorn }}
     - | {{ include "shell-longhorn-mounts" $envAll | nindent 6 }}
     {{- end }}
