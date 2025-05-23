@@ -1875,7 +1875,9 @@ properties:
       "^[a-z0-9][a-z0-9-]*[a-z0-9]$":  # -------------------------------
         allOf:
           - $ref: "#/$defs/node_class"
-
+ 
+  freeze_first_node_files:  # -------------------------------
+    type: boolean
 
   generateUnitTestData:  # -------------------------------
     type: boolean
