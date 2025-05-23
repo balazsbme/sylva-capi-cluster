@@ -182,8 +182,8 @@ Create the RKE2-agent containerd proxy settings file
     {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/rke2-helmchart-repo-ca.pem")) -}}
     {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
 {{ $existingFile | nindent 6 -}}
-    {{- else }}
-  {{ .Values.helm_extra_ca_certs.default | nindent 6 }}
+    {{- else -}}
+{{ .Values.helm_extra_ca_certs.default | nindent 6 }}
     {{ end -}}
   {{ end -}}
 {{- end -}}
