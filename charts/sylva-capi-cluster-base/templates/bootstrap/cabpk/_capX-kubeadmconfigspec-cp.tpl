@@ -42,8 +42,6 @@ spec:
         kubeletExtraArgs:
           provider-id: openstack:///{{`{{ ds.meta_data.uuid }}`}}
         name: {{`'{{ ds.meta_data.name }}'`}}
-    kubeletConfiguration:
-      serverTLSBootstrap: true
     clusterConfiguration:
       apiServer:
         (append)certSANs:

@@ -101,3 +101,16 @@ Create the containerd proxy.conf file
     Environment="NO_PROXY={{ .Values.proxies.no_proxy }}"
 {{- end }}
 
+{{/*
+Create the kubeadm config file
+*/}}
+{{- define "kubeadm_conf" }}
+- path: /var/lib/kubelet/config.yaml
+  owner: root
+  permissions: "0644"
+  content: |
+    kind: KubeletConfiguration
+    apiVersion: kubelet.config.k8s.io/v1beta1
+    serverTLSBootstrap: true
+{{- end }}
+
