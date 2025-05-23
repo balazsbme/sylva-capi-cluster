@@ -43,9 +43,7 @@ spec:
   (append)preRKE2Commands:
     - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
     {{- if eq $envAll.Values.agent_config_format "ignition" }}
-    - |
-      export PROVIDER_ID=$(curl -s -x "" http://169.254.169.254/openstack/latest/meta_data.json| grep -oP "(?<=\"uuid\": \")[a-z0-9\-]*(?=\")")
-    - 'sed -i "s/{{`{{ ds.meta_data.uuid }}`}}/$PROVIDER_ID/g" /etc/rancher/rke2/config.yaml'
+    - | {{ include "rke2-configdrive-ignition" $envAll | nindent 6 }}
     {{- end }}
   {{/* workaround for the fact that CABPR v0.2.0 RKE2ControlPlane.spec.agentConfig.nodeAnnotations does not result in node annotations for CAPO infra; see https://gitlab.com/sylva-projects/sylva-core/-/issues/417#note_1696524256 */}}
   {{- $cp_rke2_nodeAnnotations := mergeOverwrite (deepCopy $envAll.Values.rke2.nodeAnnotations) ($envAll.Values.control_plane.rke2.nodeAnnotations | default dict) -}}
