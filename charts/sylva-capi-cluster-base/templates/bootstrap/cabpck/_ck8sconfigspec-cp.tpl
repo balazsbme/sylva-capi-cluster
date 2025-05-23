@@ -60,7 +60,7 @@ spec:
 
     preRunCommands:
     {{- if $envAll.Values.enable_longhorn }}
-    - | {{ include "shell-longhorn-mounts" . | nindent 6 }}
+    - | {{ include "shell-longhorn-mounts" $envAll | nindent 6 }}
     {{- end }}
     - | {{ tuple $envAll $envAll.Values.control_plane.node_class | include "get_node_class_grub_command" | nindent 6 }}
     - | {{ include "kernel-inotify-limits" . | nindent 6 }}

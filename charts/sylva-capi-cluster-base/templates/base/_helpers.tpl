@@ -61,7 +61,11 @@ sysctl --system
 
 {{- define "shell-longhorn-mounts" -}}
 # handle longhorn disk mounts defined via Metal3DataTemplate based on BareMetalHost annotations
+{{- if eq .Values.agent_config_format "ignition" }}
+sylva_longhorn_disks_base64e=$(grep -oP "(?<=\"sylva_longhorn_disks\": \")[a-zA-Z0-9=]*(?=\")" /mnt/openstack/latest/meta_data.json)
+{{- else }}
 sylva_longhorn_disks_base64e="{{`{{ds.meta_data.sylva_longhorn_disks}}`}}"
+{{- end }}
 sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
 
 if [ -n "$sylva_longhorn_disks" ] ; then
@@ -81,7 +85,7 @@ if [ -n "$sylva_longhorn_disks" ] ; then
     fi
 
     mkdir -p $mnt
-    echo "$dev $mnt ext4 defaults 0 0" >> /etc/fstab
+    echo "$dev $mnt ext4 defaults 0 0" | tee -a /etc/fstab
     if ! mount --target $mnt; then
         echo "Failed to mount $dev"
         exit 1
@@ -187,8 +191,9 @@ Usage:
 {{- $assign_dns_from_dhcp := index . 0 -}}
 {{- $dns_servers:= index . 1 -}}
 
-OS_DISTRIBUTOR=$(lsb_release -i | awk -F ' ' '{print $3}')
-if [ "${OS_DISTRIBUTOR}" = "openSUSE" ] || [ "${OS_DISTRIBUTOR}" = "SUSE" ]; then
+source /etc/os-release
+OS_DISTRIBUTOR="${NAME%% *}"
+if [ "${OS_DISTRIBUTOR}" = "openSUSE" ] || [ "${OS_DISTRIBUTOR}" = "SLES" ]; then
   ASSIGN_DNS_FROM_DHCP={{ $assign_dns_from_dhcp }}
   # for SUSE OS, the NETCONFIG_DNS_STATIC_SERVERS needs to be of form "1.1.1.1 8.8.8.8 8.8.4.4" if more IPs are to be used
   DNS_STATIC_SERVERS="{{ $dns_servers | join " " }}"
@@ -659,3 +664,14 @@ Usage:
 
     {{- $result | toYaml -}}
 {{- end }}
+
+{{- define "rke2-configdrive-ignition" -}}
+# set PROVIDER_ID and node-name using configDrive metadata
+if ! mount | grep /mnt > /dev/null; then
+  mount -L config-2 /mnt
+fi
+export PROVIDER_ID=$(grep -oP "(?<=\"providerid\": \")[a-z0-9\-/]*(?=\")" /mnt/openstack/latest/meta_data.json)
+export NODENAME=$(grep -oP "(?<=\"name\": \")[a-z0-9\-/]*(?=\")" /mnt/openstack/latest/meta_data.json)
+sed -i "s|{{`{{ ds.meta_data.providerid }}`}}|$PROVIDER_ID|g" /etc/rancher/rke2/config.yaml
+echo "node-name: $NODENAME" | tee -a /etc/rancher/rke2/config.yaml
+{{- end -}}
