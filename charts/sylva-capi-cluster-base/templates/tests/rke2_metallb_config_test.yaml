@@ -1,0 +1,9 @@
+---
+# Dummy k8s object for creating something during test
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dummy-cm
+data:
+  files: {{- include "kubernetes_rke2_metallb" . | nindent 2 }}
+
