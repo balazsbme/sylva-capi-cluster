@@ -91,7 +91,7 @@ Create the machine files defined from external files through chart values .addit
   permissions: "0640"
   content: |
     {{-  $additional_ca | trim | nindent 4 }}
-- path: "/opt/rke2/sylva-manifests/sylva-update-ca.sh"
+- path: "/opt/sylva/bin/sylva-update-ca.sh"
   owner: root:root
   permissions: "0755"
   content: |
@@ -106,7 +106,7 @@ Create the machine files defined from external files through chart values .addit
     fi
     update-ca-certificates
   {{- else }}{{/* generate a dummy "noop" script for the case where .Values.additional_ca was not defined */}}
-- path: "/opt/rke2/sylva-manifests/sylva-update-ca.sh"
+- path: "/opt/sylva/bin/sylva-update-ca.sh"
   owner: root:root
   permissions: "0755"
   content: |

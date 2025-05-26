@@ -45,7 +45,7 @@ spec:
         {{- if eq $envAll.Values.agent_config_format "cloud-config" }}
         - | {{ include "kernel-inotify-limits" $envAll | nindent 10 }}
           {{- if ne ($reserved_system_cores | int) 0 }}
-        - /opt/rke2/sylva-manifests/kubelet-cpu-isol-update.sh &
+        - /opt/sylva/bin/kubelet-cpu-isol-update.sh &
           {{- end }}
         {{- include "rke2-alias-commands" (tuple "md") | nindent 8 }}
         {{- else }}
@@ -56,7 +56,7 @@ spec:
         Verify if the local binaries are the same version as the requested one
         */}}
         - | {{- include "check-rke2-version" $envAll | nindent 10 }}
-        - /opt/rke2/sylva-manifests/sylva-update-ca.sh
+        - /opt/sylva/bin/sylva-update-ca.sh
       {{- if $md_additional_commands.pre_bootstrap_commands }}
       additional_preRKE2Commands:
         {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 8 }}
