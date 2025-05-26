@@ -20,6 +20,10 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
   owner: "root:root"
   permissions: "0644"
   content: |
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/metallb.yaml")) -}}
+    {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
+{{ $existingFile | nindent 6 -}}
+    {{- else }}
       ---
       apiVersion: v1
       kind: Namespace
@@ -43,11 +47,16 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         targetNamespace: metallb-system
         {{- include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "metallb") | nindent 8 }}
         valuesContent: |- {{ .Values.metallb_helm_values | toYaml | nindent 10 }}
+    {{- end }}
 
 - path: /opt/rke2/sylva-manifests/metallb-resources.yaml
   owner: "root:root"
   permissions: "0644"
   content: |
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/metallb-resources.yaml")) -}}
+    {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
+{{ $existingFile | nindent 6 -}}
+    {{- else }}
       ---
       apiVersion: helm.cattle.io/v1
       kind: HelmChart
@@ -63,6 +72,7 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         {{- include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "metallb-resources") | nindent 8 }}
         valuesContent: |-
           {{ mergeOverwrite (dict "cluster_virtual_ip" .Values.cluster_virtual_ip) (deepCopy .Values.metallb) | toYaml | nindent 10 }}
+    {{- end }}    
 {{- end -}}
 
 {{/*
@@ -73,6 +83,10 @@ Create the Kubernetes manifest for RKE2 VIP .yaml file
   owner: "root:root"
   permissions: "0644"
   content: |
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/cluster-vip.yaml")) -}}
+    {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
+{{ $existingFile | nindent 6 -}}
+    {{- else }}
       ---
       apiVersion: v1
       kind: Service
@@ -96,7 +110,8 @@ Create the Kubernetes manifest for RKE2 VIP .yaml file
           targetPort: 54321
         selector:
           component: kube-apiserver
-{{- end }}
+    {{- end }}    
+{{- end -}}
 
 {{/*
 Create a service file to enable access to API service
@@ -163,7 +178,13 @@ Create the RKE2-agent containerd proxy settings file
 - path: /opt/rke2/sylva-manifests/rke2-helmchart-repo-ca.pem
   owner: root:root
   permissions: "0644"
-  content: |- {{ .Values.helm_extra_ca_certs.default | nindent 4 }}
+  content: |- 
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/rke2-helmchart-repo-ca.pem")) -}}
+    {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
+{{ $existingFile | nindent 6 -}}
+    {{- else -}}
+{{ .Values.helm_extra_ca_certs.default | nindent 6 }}
+    {{ end -}}
   {{ end -}}
 {{- end -}}
 
@@ -205,6 +226,10 @@ Create Calico helm charts
   owner: root:root
   permissions: "0644"
   content: |
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/rke2-calico-crd.yaml")) -}}
+    {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
+{{ $existingFile | nindent 4 -}}
+    {{- else }}
     apiVersion: helm.cattle.io/v1
     kind: HelmChart
     metadata:
@@ -217,10 +242,15 @@ Create Calico helm charts
       version: {{ index .Values.helm_versions "calico-crd" }}
       targetNamespace: kube-system
       {{- include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "calico") | nindent 6 }}
+    {{- end }}
 - path: /opt/rke2/sylva-manifests/rke2-calico.yaml
   owner: root:root
   permissions: "0644"
   content: |
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/rke2-calico.yaml")) -}}
+    {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
+{{ $existingFile | nindent 4 -}}
+    {{- else }}
     apiVersion: helm.cattle.io/v1
     kind: HelmChart
     metadata:
@@ -233,6 +263,7 @@ Create Calico helm charts
       version: {{ .Values.helm_versions.calico }}
       targetNamespace: kube-system
       {{- include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "calico") | nindent 6 }}
+    {{- end }}
 {{- end }}
 
 {{/*
@@ -323,6 +354,10 @@ Create a script to install the CNI manifests and Metallb
   owner: root:root
   permissions: "0755"
   content: |
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/manifests-install.sh")) -}}
+    {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
+{{ $existingFile | nindent 4 -}}
+    {{- else }}
     #!/bin/bash
 
     # on installation of the _first_ node, we install MetalLB
@@ -379,6 +414,7 @@ Create a script to install the CNI manifests and Metallb
         $kubectl annotate felixconfiguration default  meta.helm.sh/release-namespace=kube-system
         $kubectl label  felixconfiguration default  app.kubernetes.io/managed-by=Helm
     fi
+    {{- end }}
 {{- end }}
 
 {{/*
