@@ -57,13 +57,13 @@ if [ ! -f "/var/lib/grub-init" ]; then
   transactional-update shell << "EOF"
   {{- end }}
   {{- if (ne $grub_system_cores 0) }}
-  /opt/rke2/sylva-manifests/define_isolated_cpus.py --reserved-system-cores {{ $grub_system_cores }}  --output-file /var/lib/misc-sylva/cpus_config
+  /opt/sylva/bin/define_isolated_cpus.py --reserved-system-cores {{ $grub_system_cores }}  --output-file /var/lib/misc-sylva/cpus_config
   {{- end }}
   total_ram=$(awk '/MemTotal/ { printf "%.0f", $2/1024 }' /proc/meminfo)
   hugepages_mem=$(( 2 * {{ $hugepagesz_2M }} + 1024 * {{ $hugepagesz_1G }} ))
   system_mem=$(( 1024 * {{ $non_hugepages_minimum_memory_gb }} ))
-  
-  if [ $((hugepages_mem + system_mem)) -ge $total_ram ]; then 
+
+  if [ $((hugepages_mem + system_mem)) -ge $total_ram ]; then
     echo "ERROR: The combined hugepages and non-hugepages minimum memory exceeds total memory! ($hugepages_mem hugepages + $system_mem non-hugepages minimum > $total_ram total)" && exit 1
   fi
   next_grub="{{ $grub_extra_options }} hugepagesz=1G hugepages={{ $hugepagesz_1G }} hugepagesz=2M hugepages={{ $hugepagesz_2M }} default_hugepagesz={{ $hugepages_default_size }} transparent_hugepage=never"
@@ -113,4 +113,3 @@ fi
 echo "No update" > /var/lib/grub-init
 {{- end -}}
 {{- end }}
-

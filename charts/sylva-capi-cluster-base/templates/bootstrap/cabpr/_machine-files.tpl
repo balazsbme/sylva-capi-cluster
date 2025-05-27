@@ -15,7 +15,7 @@ Create the RKE2 containerd config .toml file
 Create the Kubernetes manifest for RKE2 MetalLB .yaml file
 */}}
 {{- define "kubernetes_rke2_metallb" -}}
-- path: /opt/rke2/sylva-manifests/metallb.yaml
+- path: /opt/sylva/rke2/manifests/metallb.yaml
   owner: "root:root"
   permissions: "0644"
   content: |
@@ -48,7 +48,7 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         valuesContent: |- {{ .Values.metallb_helm_values | toYaml | nindent 10 }}
     {{- end }}
 
-- path: /opt/rke2/sylva-manifests/metallb-resources.yaml
+- path: /opt/sylva/rke2/manifests/metallb-resources.yaml
   owner: "root:root"
   permissions: "0644"
   content: |
@@ -71,14 +71,14 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         {{- include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "metallb-resources") | nindent 8 }}
         valuesContent: |-
           {{ mergeOverwrite (dict "cluster_virtual_ip" .Values.cluster_virtual_ip) (deepCopy .Values.metallb) | toYaml | nindent 10 }}
-    {{- end }}    
+    {{- end }}
 {{- end -}}
 
 {{/*
 Create the Kubernetes manifest for RKE2 VIP .yaml file
 */}}
 {{- define "kubernetes_rke2_vip" -}}
-- path: /opt/rke2/sylva-manifests/cluster-vip.yaml
+- path: /opt/sylva/rke2/manifests/cluster-vip.yaml
   owner: "root:root"
   permissions: "0644"
   content: |
@@ -109,7 +109,7 @@ Create the Kubernetes manifest for RKE2 VIP .yaml file
           targetPort: 54321
         selector:
           component: kube-apiserver
-    {{- end }}    
+    {{- end }}
 {{- end -}}
 
 {{/*
@@ -125,7 +125,7 @@ Create a service file to enable access to API service
     After=network.target
 
     [Service]
-    ExecStart=/opt/rke2/sylva-manifests/kube-api-vip-dnat.sh
+    ExecStart=/opt/sylva/bin/kube-api-vip-dnat.sh
 
     [Install]
     WantedBy=multi-user.target
@@ -135,7 +135,7 @@ Create a service file to enable access to API service
 Create a service file to enable access to API service
 */}}
 {{- define "kubernetes_rke2_api_vip_rule" -}}
-- path: /opt/rke2/sylva-manifests/kube-api-vip-dnat.sh
+- path: /opt/sylva/bin/kube-api-vip-dnat.sh
   owner: "root:root"
   permissions: "0755"
   content: |
@@ -174,10 +174,10 @@ Create the RKE2-agent containerd proxy settings file
 {{/* Definition for manifest file for rke2-helmchart-repo-ca.pem file */}}
 {{- define "rke2_helm_repo_ca_pem_file" -}}
   {{- if .Values.helm_extra_ca_certs.default | default "" }}
-- path: /opt/rke2/sylva-manifests/rke2-helmchart-repo-ca.pem
+- path: /opt/sylva/rke2/manifests/rke2-helmchart-repo-ca.pem
   owner: root:root
   permissions: "0644"
-  content: |- 
+  content: |-
     {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/rke2-helmchart-repo-ca.pem")) -}}
     {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
 {{ $existingFile | nindent 6 -}}
@@ -221,7 +221,7 @@ repoCAConfigMap:
 Create Calico helm charts
 */}}
 {{- define "rke2_calico_helm_charts" }}
-- path: /opt/rke2/sylva-manifests/rke2-calico-crd.yaml
+- path: /opt/sylva/rke2/manifests/rke2-calico-crd.yaml
   owner: root:root
   permissions: "0644"
   content: |
@@ -242,7 +242,7 @@ Create Calico helm charts
       targetNamespace: kube-system
       {{- include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "calico") | nindent 6 }}
     {{- end }}
-- path: /opt/rke2/sylva-manifests/rke2-calico.yaml
+- path: /opt/sylva/rke2/manifests/rke2-calico.yaml
   owner: root:root
   permissions: "0644"
   content: |
@@ -270,11 +270,11 @@ Configure rke2-calico HelmChart to tolerate node.cloudprovider.kubernetes.io/uni
 enable wireguard, set mtu for capm3 clusters and configure the nodeAddressAutodetection
 */}}
 {{- define "rke2_calico_helm_chart_config" }}
-- path: /opt/rke2/sylva-manifests/rke2-calico-config.yaml
+- path: /opt/sylva/rke2/manifests/rke2-calico-config.yaml
   owner: root:root
   permissions: "0644"
   content: |
-    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/rke2-calico-config.yaml")) -}}
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/sylva/rke2/manifests/rke2-calico-config.yaml")) -}}
     {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
 {{ $existingFile | nindent 6 -}}
     {{- else }}
@@ -349,7 +349,7 @@ Create the kubernetes audit policy file defined from  policy rules defines in us
 Create a script to install the CNI manifests and Metallb
 */}}
 {{- define "sylva-manifests-install" -}}
-- path: /opt/rke2/sylva-manifests/manifests-install.sh
+- path: /opt/sylva/bin/manifests-install.sh
   owner: root:root
   permissions: "0755"
   content: |
@@ -364,37 +364,37 @@ Create a script to install the CNI manifests and Metallb
     kubectl="/var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml"
     if ! grep -q "^server: " /etc/rancher/rke2/config.yaml; then
         {{ if .Values.helm_extra_ca_certs.default | default "" -}}
-        if [ -f /opt/rke2/sylva-manifests/rke2-helmchart-repo-ca.pem ]; then
+        if [ -f /opt/sylva/rke2/manifests/rke2-helmchart-repo-ca.pem ]; then
           echo "Defining rke2-helmchart-repo-ca ConfigMap"
-          $kubectl create configmap -n kube-system --from-file=/opt/rke2/sylva-manifests/rke2-helmchart-repo-ca.pem rke2-helmchart-repo-ca
+          $kubectl create configmap -n kube-system --from-file=/opt/sylva/rke2/manifests/rke2-helmchart-repo-ca.pem rke2-helmchart-repo-ca
         fi
         {{- end }}
         echo "Installing CNI"
         {{- if (eq .Values.cni.default_provider "calico") }}
-        $kubectl apply -f /opt/rke2/sylva-manifests/rke2-calico-crd.yaml
+        $kubectl apply -f /opt/sylva/rke2/manifests/rke2-calico-crd.yaml
         while ! $kubectl get -n kube-system job helm-install-rke2-calico-crd ; do sleep 5; done
         $kubectl -n kube-system wait job helm-install-rke2-calico-crd --for=condition=Complete --timeout=300s
         {{- end }}
-        $kubectl apply -f /opt/rke2/sylva-manifests/rke2-{{ .Values.cni.default_provider}}-config.yaml
-        $kubectl apply -f /opt/rke2/sylva-manifests/rke2-{{ .Values.cni.default_provider }}.yaml
+        $kubectl apply -f /opt/sylva/rke2/manifests/rke2-{{ .Values.cni.default_provider}}-config.yaml
+        $kubectl apply -f /opt/sylva/rke2/manifests/rke2-{{ .Values.cni.default_provider }}.yaml
         echo "Waiting for Calico to be ready..."
         while ! $kubectl get -n kube-system job helm-install-rke2-{{ .Values.cni.default_provider }} ; do sleep 5; done
         $kubectl -n kube-system wait job helm-install-rke2-{{ .Values.cni.default_provider }} --for=condition=Complete --timeout=600s
         echo "Installing Metallb"
         {{ if .Values.helm_extra_ca_certs.default | default "" -}}
-        if [ -f /opt/rke2/sylva-manifests/rke2-helmchart-repo-ca.pem ]; then
+        if [ -f /opt/sylva/rke2/manifests/rke2-helmchart-repo-ca.pem ]; then
           $kubectl create namespace metallb-system
-          $kubectl create configmap -n metallb-system --from-file=/opt/rke2/sylva-manifests/rke2-helmchart-repo-ca.pem rke2-helmchart-repo-ca
+          $kubectl create configmap -n metallb-system --from-file=/opt/sylva/rke2/manifests/rke2-helmchart-repo-ca.pem rke2-helmchart-repo-ca
         fi
         {{- end }}
-        $kubectl apply -f /opt/rke2/sylva-manifests/metallb.yaml
+        $kubectl apply -f /opt/sylva/rke2/manifests/metallb.yaml
         echo "Waiting for Metallb to be ready..."
         while ! $kubectl get -n metallb-system service metallb-webhook-service; do sleep 5; done
         $kubectl -n metallb-system wait deployment metallb-controller --for=jsonpath='{.status.readyReplicas}'=1 --timeout=300s
         echo "Create/update metallb resources to be controlled by Helm"
-        $kubectl apply -f /opt/rke2/sylva-manifests/metallb-resources.yaml
+        $kubectl apply -f /opt/sylva/rke2/manifests/metallb-resources.yaml
         echo "Creating kubernetes-vip service"
-        $kubectl apply -f /opt/rke2/sylva-manifests/cluster-vip.yaml
+        $kubectl apply -f /opt/sylva/rke2/manifests/cluster-vip.yaml
         echo "Waiting for the vip to be advertised"
         $kubectl -n kube-system wait svc cluster-vip --for=jsonpath='{.status.loadBalancer.ingress[0].ip}'='{{ .Values.cluster_virtual_ip }}'
         echo "Cleanup helm.cattle.io resources for metallb and calico"
@@ -421,7 +421,7 @@ Create a script to configure reservedSystemCpus in the kubelet server configurat
 */}}
 
 {{- define "kubelet-cpu-isol-update" }}
-- path: /opt/rke2/sylva-manifests/kubelet-cpu-isol-update.sh
+- path: /opt/sylva/bin/kubelet-cpu-isol-update.sh
   owner: root:root
   permissions: "0755"
   content: |-{{ .Files.Get "files/kubelet-cpu-isol-update.sh" | nindent 4 }}
@@ -432,7 +432,7 @@ Create a Python script to for grub and reservedSystemCPUs
 */}}
 
 {{- define "define_isolated_cpus" }}
-- path: /opt/rke2/sylva-manifests/define-isolated-cpus.py
+- path: /opt/sylva/bin/define-isolated-cpus.py
   owner: root:root
   permissions: "0755"
   content: |-{{ .Files.Get "files/define-isolated-cpus.py" | nindent 4 }}
