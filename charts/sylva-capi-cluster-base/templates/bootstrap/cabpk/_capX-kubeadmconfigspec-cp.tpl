@@ -36,6 +36,7 @@ spec:
       nodeRegistration:
         kubeletExtraArgs:
           provider-id: openstack:///{{`{{ ds.meta_data.uuid }}`}}
+          server-tls-bootstrap: "true"
         name: {{`'{{ ds.meta_data.name }}'`}}
     joinConfiguration:
       nodeRegistration:
