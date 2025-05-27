@@ -1,0 +1,653 @@
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: release-name-pre-delete-hook-sa
+  namespace: default
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: my-capo-cluster-capo-cloud-config
+  labels:
+data:
+
+  clouds.yaml: Y2xvdWRzOgogIGNhcG9fY2xvdWQ6CiAgICBhdXRoOgogICAgICBhdXRoX3VybDogaHR0cHM6Ly8xLjIuMy40OjEzMDAyL3YzCiAgICAgIHBhc3N3b3JkOiBfcGFzc3dvcmRfCiAgICAgIHByb2plY3RfZG9tYWluX25hbWU6IGRlZmF1bHQKICAgICAgcHJvamVjdF9uYW1lOiBGb28KICAgICAgdXNlcl9kb21haW5fbmFtZTogRGVmYXVsdAogICAgICB1c2VybmFtZTogTXlVc2VyTmFtZQogICAgcmVnaW9uX25hbWU6IFJlZ2lvbk9uZQogICAgdmVyaWZ5OiBmYWxzZQ==
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: release-name-pre-delete-hook-cr
+  namespace: default
+rules:
+- apiGroups: ["cluster.x-k8s.io"]
+  resources: ["clusters"]
+  verbs: ["get", "delete", "list", "watch"]
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: release-name-pre-delete-hook-crb
+  namespace: default
+subjects:
+- kind: ServiceAccount
+  name: release-name-pre-delete-hook-sa
+  namespace: default
+roleRef:
+  kind: Role
+  name: release-name-pre-delete-hook-cr
+  apiGroup: rbac.authorization.k8s.io
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# controlplane_def = capi_providers + ... : {"additional_commands":{"post_bootstrap_commands":[],"pre_bootstrap_commands":[]},"additional_files":{},"bootstrap_provider":"cabpr","capd":{},"capm3":{"hostSelector":{"matchLabels":{"host-type":"generic"}},"networks":{"primary":{}}},"capo":{"security_group_names":["capo-cluster-security-group-ctrl-plane","common_security_group_name"],"server_group_id":"2af435f0-e4a4-4584-af7f-1034ae87b008"},"capv":{},"cluster_resource_kind":"OpenStackCluster","cluster_resource_name":"my-capo-cluster","control_plane_replicas":1,"controlplane_resource_kind":"RKE2ControlPlane","controlplane_resource_name":"my-capo-cluster-control-plane","infra_provider":"capo","kubeadm":{"nodeRegistration":{"taints":[]}},"kubelet_extra_args":{"anonymous-auth":"false"},"labels":{"app.kubernetes.io/instance":"release-name","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"sylva-capi-cluster","app.kubernetes.io/version":"0.0.0","helm.sh/chart":"sylva-capi-cluster-0.0.0"},"machinetemplate_resource_kind":"OpenStackMachineTemplate","network_interfaces":{},"rke2":{"additionalUserData":{"config":{}}}}
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# cluster_resource = ClusterResourceBase
+apiVersion: cluster.x-k8s.io/v1beta1
+kind: Cluster
+metadata:
+  labels:
+    cluster.x-k8s.io/cluster-name: my-capo-cluster
+  name: my-capo-cluster
+  namespace: default
+spec:
+  clusterNetwork:
+    pods:
+      cidrBlocks:
+      - 100.72.0.0/16
+    serviceDomain: cluster.local
+    services:
+      cidrBlocks:
+      - 100.73.0.0/16
+  controlPlaneRef:
+    apiVersion: controlplane.cluster.x-k8s.io/v1beta1
+    kind: RKE2ControlPlane
+    name: my-capo-cluster-control-plane
+    namespace: default
+  infrastructureRef:
+    apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+    kind: OpenStackCluster
+    name: my-capo-cluster
+    namespace: default
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# machinedeployment_resource = MachineDeploymentResourceBase + machinedeployment_def.machine_deployment_spec < capo-machinedeployment-resource-overlay(infra machinedeployment-resource-overlay)
+apiVersion: cluster.x-k8s.io/v1beta1
+kind: MachineDeployment
+metadata:
+  annotations: {}
+  labels:
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sylva-capi-cluster
+    app.kubernetes.io/version: 0.0.0
+    cluster.x-k8s.io/cluster-name: my-capo-cluster
+    foo: bar
+    helm.sh/chart: sylva-capi-cluster-0.0.0
+    sylva/md-name: md0
+  name: my-capo-cluster-md0
+  namespace: default
+spec:
+  clusterName: my-capo-cluster
+  replicas: 1
+  selector:
+    matchLabels:
+      cluster.x-k8s.io/cluster-name: my-capo-cluster
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 2
+  template:
+    metadata:
+      labels:
+        cluster.x-k8s.io/cluster-name: my-capo-cluster
+    spec:
+      bootstrap:
+        configRef:
+          apiVersion: bootstrap.cluster.x-k8s.io/v1beta1
+          kind: RKE2ConfigTemplate
+          name: my-capo-cluster-md0-5b99c92158
+      clusterName: my-capo-cluster
+      infrastructureRef:
+        apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+        kind: OpenStackMachineTemplate
+        name: my-capo-cluster-md-md0-654654784e
+      nodeDeletionTimeout: 0s
+      version: v1.26.9+rke2r1
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# x_cluster_resource = XClusterResourceBase < OpenStackCluster-resource-overlay(infra x-cluster-resource-overlay)
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: OpenStackCluster
+metadata:
+  name: my-capo-cluster
+  namespace: default
+spec:
+  apiServerFixedIP: 137.23.10.10
+  disableAPIServerFloatingIP: true
+  externalNetwork:
+    id: 8c174480-57ec-4162-81fe-5487db9002f7
+  identityRef:
+    cloudName: capo_cloud
+    name: my-capo-cluster-capo-cloud-config
+  managedSecurityGroups:
+    allowAllInClusterTraffic: true
+  network:
+    id: 8c174480-57ec-4162-81fe-5487db9002f7
+  tags:
+  - my-tag
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# machinetemplate_resource = MachineTemplateResourceBase-CP < OpenStackMachineTemplate-resource-CP-overlay(infra machinetemplate-resource-overlay)
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: OpenStackMachineTemplate
+metadata:
+  annotations:
+    helm.sh/resource-policy: keep
+  labels:
+    role: control-plane
+  name: my-capo-cluster-cp-47bcfe97c1
+  namespace: default
+spec:
+  template:
+    spec:
+      configDrive: false
+      flavor: m1.large
+      identityRef:
+        cloudName: capo_cloud
+        name: my-capo-cluster-capo-cloud-config
+      image:
+        filter:
+          name: ubuntu-jammy-plain-rke2-1-26-9
+      ports:
+      - allowedAddressPairs:
+        - ipAddress: 172.27.0.100
+        - ipAddress: 192.168.1.224
+        - ipAddress: 172.18.1.248
+        - ipAddress: 172.18.1.249
+        - ipAddress: 172.18.1.250
+        - ipAddress: 192.168.155.150
+        - ipAddress: 192.168.155.151
+        - ipAddress: 10.122.22.151
+        - ipAddress: 10.10.10.10
+        - ipAddress: 10.10.10.11
+        - ipAddress: 10.10.10.12
+        network:
+          id: 8c174480-57ec-4162-81fe-5487db9002f7
+        securityGroups:
+        - filter:
+            name: k8s-cluster-default-my-capo-cluster-secgroup-controlplane
+        - filter:
+            name: capo-cluster-security-group-ctrl-plane
+        - filter:
+            name: common_security_group_name
+      serverGroup:
+        id: 2af435f0-e4a4-4584-af7f-1034ae87b008
+      sshKeyName: my-ssh-key
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# machinetemplate_resource = MachineTemplateResourceBase-MD < OpenStackMachineTemplate-resource-MD-overlay(infra machinetemplate-resource-overlay)
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: OpenStackMachineTemplate
+metadata:
+  annotations:
+    helm.sh/resource-policy: keep
+  labels:
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sylva-capi-cluster
+    app.kubernetes.io/version: 0.0.0
+    foo: bar
+    helm.sh/chart: sylva-capi-cluster-0.0.0
+    role: worker
+    sylva/md-name: md0
+  name: my-capo-cluster-md-md0-654654784e
+  namespace: default
+spec:
+  template:
+    spec:
+      configDrive: false
+      flavor: m1.large
+      identityRef:
+        cloudName: capo_cloud
+        name: my-capo-cluster-capo-cloud-config
+      image:
+        filter:
+          name: ubuntu-jammy-plain-rke2-1-26-9
+      ports:
+      - description: primary
+        network:
+          id: 8c174480-57ec-4162-81fe-5487db9002f7
+        securityGroups:
+        - filter:
+            name: k8s-cluster-default-my-capo-cluster-secgroup-worker
+        - filter:
+            name: capo-cluster-security-group-workers
+        - filter:
+            name: common_security_group_name
+      - description: secondary
+        disablePortSecurity: true
+        network:
+          id: 8c174480-57ec-4162-81fe-5487db9002f7
+        vnicType: normal
+      serverGroup:
+        id: 7fb8d72f-f25c-4ada-ab49-9a4fba4b6d91
+      sshKeyName: my-ssh-key
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# configtemplate_resource = ConfigTemplateResourceBase < RKE2ConfigTemplate-resource-overlay(bootstrap configtemplate-resource-overlay) < capo-cabpr-configtemplate-resource-overlay(infra configtemplate-resource-overlay) | cabpr-post-configtemplate-resource(bootstrap post-configtemplate-resource)
+apiVersion: bootstrap.cluster.x-k8s.io/v1beta1
+kind: RKE2ConfigTemplate
+metadata:
+  annotations:
+    helm.sh/resource-policy: keep
+  labels:
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sylva-capi-cluster
+    app.kubernetes.io/version: 0.0.0
+    foo: bar
+    helm.sh/chart: sylva-capi-cluster-0.0.0
+    sylva/md-name: md0
+  name: my-capo-cluster-md0-5b99c92158
+  namespace: default
+spec:
+  template:
+    spec:
+      agentConfig:
+        additionalUserData:
+          config: |
+            {}
+          strict: false
+        airGapped: false
+        format: cloud-config
+        kubelet:
+          extraArgs:
+          - anonymous-auth=false
+          - config=/var/lib/rancher/rke2/server/kubelet-configuration-file.yaml
+          - eviction-hard=imagefs.available<5%,nodefs.available<5%,memory.available<1Gi
+          - provider-id=openstack:///{{ ds.meta_data.uuid }}
+        nodeLabels: []
+        nodeTaints: []
+      files:
+      - content: IyBGaWxlIGdlbmVyYXRlZCBieSBya2UyIHVzaW5nIGN1c3RvbSBjb25maWcudG9tbC50bXBsIERPIE5PVCBFRElULgp2ZXJzaW9uID0gMgoKW3BsdWdpbnMuImlvLmNvbnRhaW5lcmQuaW50ZXJuYWwudjEub3B0Il0KICBwYXRoID0gInt7IC5Ob2RlQ29uZmlnLkNvbnRhaW5lcmQuT3B0IH19IgpbcGx1Z2lucy4iaW8uY29udGFpbmVyZC5ncnBjLnYxLmNyaSJdCiAgc3RyZWFtX3NlcnZlcl9hZGRyZXNzID0gIjEyNy4wLjAuMSIKICBzdHJlYW1fc2VydmVyX3BvcnQgPSAiMTAwMTAiCiAgZW5hYmxlX3NlbGludXggPSB7eyAuTm9kZUNvbmZpZy5TRUxpbnV4IH19CiAgZW5hYmxlX3VucHJpdmlsZWdlZF9wb3J0cyA9IHt7IC5FbmFibGVVbnByaXZpbGVnZWQgfX0KICBlbmFibGVfdW5wcml2aWxlZ2VkX2ljbXAgPSB7eyAuRW5hYmxlVW5wcml2aWxlZ2VkIH19Cgp7ey0gaWYgLkRpc2FibGVDZ3JvdXB9fQogIGRpc2FibGVfY2dyb3VwID0gdHJ1ZQp7e2VuZH19Cnt7LSBpZiAuSXNSdW5uaW5nSW5Vc2VyTlMgfX0KICBkaXNhYmxlX2FwcGFybW9yID0gdHJ1ZQogIHJlc3RyaWN0X29vbV9zY29yZV9hZGogPSB0cnVlCnt7ZW5kfX0KCnt7LSBpZiAuTm9kZUNvbmZpZy5BZ2VudENvbmZpZy5QYXVzZUltYWdlIH19CiAgc2FuZGJveF9pbWFnZSA9ICJ7eyAuTm9kZUNvbmZpZy5BZ2VudENvbmZpZy5QYXVzZUltYWdlIH19Igp7e2VuZH19Cgp7ey0gaWYgLk5vZGVDb25maWcuQWdlbnRDb25maWcuU25hcHNob3R0ZXIgfX0KW3BsdWdpbnMuImlvLmNvbnRhaW5lcmQuZ3JwYy52MS5jcmkiLmNvbnRhaW5lcmRdCiAgc25hcHNob3R0ZXIgPSAie3sgLk5vZGVDb25maWcuQWdlbnRDb25maWcuU25hcHNob3R0ZXIgfX0iCiAgZGlzYWJsZV9zbmFwc2hvdF9hbm5vdGF0aW9ucyA9IHt7IGlmIGVxIC5Ob2RlQ29uZmlnLkFnZW50Q29uZmlnLlNuYXBzaG90dGVyICJzdGFyZ3oiIH19ZmFsc2V7e2Vsc2V9fXRydWV7e2VuZH19Cnt7IGlmIGVxIC5Ob2RlQ29uZmlnLkFnZW50Q29uZmlnLlNuYXBzaG90dGVyICJzdGFyZ3oiIH19Cnt7IGlmIC5Ob2RlQ29uZmlnLkFnZW50Q29uZmlnLkltYWdlU2VydmljZVNvY2tldCB9fQpbcGx1Z2lucy4iaW8uY29udGFpbmVyZC5zbmFwc2hvdHRlci52MS5zdGFyZ3oiXQpjcmlfa2V5Y2hhaW5faW1hZ2Vfc2VydmljZV9wYXRoID0gInt7IC5Ob2RlQ29uZmlnLkFnZW50Q29uZmlnLkltYWdlU2VydmljZVNvY2tldCB9fSIKW3BsdWdpbnMuImlvLmNvbnRhaW5lcmQuc25hcHNob3R0ZXIudjEuc3Rhcmd6Ii5jcmlfa2V5Y2hhaW5dCmVuYWJsZV9rZXljaGFpbiA9IHRydWUKe3tlbmR9fQp7eyBpZiAuUHJpdmF0ZVJlZ2lzdHJ5Q29uZmlnIH19Cnt7IGlmIC5Qcml2YXRlUmVnaXN0cnlDb25maWcuTWlycm9ycyB9fQpbcGx1Z2lucy4iaW8uY29udGFpbmVyZC5zbmFwc2hvdHRlci52MS5zdGFyZ3oiLnJlZ2lzdHJ5Lm1pcnJvcnNde3tlbmR9fQp7e3JhbmdlICRrLCAkdiA6PSAuUHJpdmF0ZVJlZ2lzdHJ5Q29uZmlnLk1pcnJvcnMgfX0KW3BsdWdpbnMuImlvLmNvbnRhaW5lcmQuc25hcHNob3R0ZXIudjEuc3Rhcmd6Ii5yZWdpc3RyeS5taXJyb3JzLiJ7eyRrfX0iXQogIGVuZHBvaW50ID0gW3t7cmFuZ2UgJGksICRqIDo9ICR2LkVuZHBvaW50c319e3tpZiAkaX19LCB7e2VuZH19e3twcmludGYgIiVxIiAufX17e2VuZH19XQp7e2lmICR2LlJld3JpdGVzfX0KICBbcGx1Z2lucy4iaW8uY29udGFpbmVyZC5zbmFwc2hvdHRlci52MS5zdGFyZ3oiLnJlZ2lzdHJ5Lm1pcnJvcnMuInt7JGt9fSIucmV3cml0ZV0Ke3tyYW5nZSAkcGF0dGVybiwgJHJlcGxhY2UgOj0gJHYuUmV3cml0ZXN9fQogICAgInt7JHBhdHRlcm59fSIgPSAie3skcmVwbGFjZX19Igp7e2VuZH19Cnt7ZW5kfX0Ke3tlbmR9fQp7e3JhbmdlICRrLCAkdiA6PSAuUHJpdmF0ZVJlZ2lzdHJ5Q29uZmlnLkNvbmZpZ3MgfX0Ke3sgaWYgJHYuQXV0aCB9fQpbcGx1Z2lucy4iaW8uY29udGFpbmVyZC5zbmFwc2hvdHRlci52MS5zdGFyZ3oiLnJlZ2lzdHJ5LmNvbmZpZ3MuInt7JGt9fSIuYXV0aF0KICB7eyBpZiAkdi5BdXRoLlVzZXJuYW1lIH19dXNlcm5hbWUgPSB7eyBwcmludGYgIiVxIiAkdi5BdXRoLlVzZXJuYW1lIH19e3tlbmR9fQogIHt7IGlmICR2LkF1dGguUGFzc3dvcmQgfX1wYXNzd29yZCA9IHt7IHByaW50ZiAiJXEiICR2LkF1dGguUGFzc3dvcmQgfX17e2VuZH19CiAge3sgaWYgJHYuQXV0aC5BdXRoIH19YXV0aCA9IHt7IHByaW50ZiAiJXEiICR2LkF1dGguQXV0aCB9fXt7ZW5kfX0KICB7eyBpZiAkdi5BdXRoLklkZW50aXR5VG9rZW4gfX1pZGVudGl0eXRva2VuID0ge3sgcHJpbnRmICIlcSIgJHYuQXV0aC5JZGVudGl0eVRva2VuIH19e3tlbmR9fQp7e2VuZH19Cnt7IGlmICR2LlRMUyB9fQpbcGx1Z2lucy4iaW8uY29udGFpbmVyZC5zbmFwc2hvdHRlci52MS5zdGFyZ3oiLnJlZ2lzdHJ5LmNvbmZpZ3MuInt7JGt9fSIudGxzXQogIHt7IGlmICR2LlRMUy5DQUZpbGUgfX1jYV9maWxlID0gInt7ICR2LlRMUy5DQUZpbGUgfX0ie3tlbmR9fQogIHt7IGlmICR2LlRMUy5DZXJ0RmlsZSB9fWNlcnRfZmlsZSA9ICJ7eyAkdi5UTFMuQ2VydEZpbGUgfX0ie3tlbmR9fQogIHt7IGlmICR2LlRMUy5LZXlGaWxlIH19a2V5X2ZpbGUgPSAie3sgJHYuVExTLktleUZpbGUgfX0ie3tlbmR9fQogIHt7IGlmICR2LlRMUy5JbnNlY3VyZVNraXBWZXJpZnkgfX1pbnNlY3VyZV9za2lwX3ZlcmlmeSA9IHRydWV7e2VuZH19Cnt7ZW5kfX0Ke3tlbmR9fQp7e2VuZH19Cnt7ZW5kfX0Ke3tlbmR9fQoKe3stIGlmIG5vdCAuTm9kZUNvbmZpZy5Ob0ZsYW5uZWwgfX0KW3BsdWdpbnMuImlvLmNvbnRhaW5lcmQuZ3JwYy52MS5jcmkiLmNuaV0KICBiaW5fZGlyID0gInt7IC5Ob2RlQ29uZmlnLkFnZW50Q29uZmlnLkNOSUJpbkRpciB9fSIKICBjb25mX2RpciA9ICJ7eyAuTm9kZUNvbmZpZy5BZ2VudENvbmZpZy5DTklDb25mRGlyIH19Igp7e2VuZH19CgpbcGx1Z2lucy4iaW8uY29udGFpbmVyZC5ncnBjLnYxLmNyaSIuY29udGFpbmVyZC5ydW50aW1lcy5ydW5jXQogIHJ1bnRpbWVfdHlwZSA9ICJpby5jb250YWluZXJkLnJ1bmMudjIiCgpbcGx1Z2lucy4iaW8uY29udGFpbmVyZC5ncnBjLnYxLmNyaSIuY29udGFpbmVyZC5ydW50aW1lcy5ydW5jLm9wdGlvbnNdCiAgU3lzdGVtZENncm91cCA9IHt7IC5TeXN0ZW1kQ2dyb3VwIH19CgpbcGx1Z2lucy4iaW8uY29udGFpbmVyZC5ncnBjLnYxLmNyaSIucmVnaXN0cnldCiAgY29uZmlnX3BhdGggPSAiL2V0Yy9jb250YWluZXJkL3JlZ2lzdHJ5LmQiCgp7e3JhbmdlICRrLCAkdiA6PSAuRXh0cmFSdW50aW1lc319CltwbHVnaW5zLiJpby5jb250YWluZXJkLmdycGMudjEuY3JpIi5jb250YWluZXJkLnJ1bnRpbWVzLiJ7eyRrfX0iXQogIHJ1bnRpbWVfdHlwZSA9ICJ7eyR2LlJ1bnRpbWVUeXBlfX0iCltwbHVnaW5zLiJpby5jb250YWluZXJkLmdycGMudjEuY3JpIi5jb250YWluZXJkLnJ1bnRpbWVzLiJ7eyRrfX0iLm9wdGlvbnNdCiAgQmluYXJ5TmFtZSA9ICJ7eyR2LkJpbmFyeU5hbWV9fSIKe3tlbmR9fQo=
+        encoding: base64
+        owner: root:root
+        path: /var/lib/rancher/rke2/agent/etc/containerd/config.toml.tmpl
+        permissions: "0640"
+      - content: |
+          ---
+          apiVersion: kubelet.config.k8s.io/v1beta1
+          kind: KubeletConfiguration
+        owner: root:root
+        path: /var/lib/rancher/rke2/server/kubelet-configuration-file.yaml
+        permissions: "0644"
+      - content: |
+          #!/bin/true
+        owner: root:root
+        path: /opt/rke2/sylva-manifests/sylva-update-ca.sh
+        permissions: "0755"
+      postRKE2Commands:
+      - set -e
+      preRKE2Commands:
+      - |
+        echo "No update" > /var/lib/grub-init
+      - |
+        echo "fs.inotify.max_user_watches = 1048576" >> /etc/sysctl.conf
+        echo "fs.inotify.max_user_instances = 1024" >> /etc/sysctl.conf
+        sysctl --system
+      - echo 'alias ctr="/var/lib/rancher/rke2/bin/ctr --namespace k8s.io --address
+        /run/k3s/containerd/containerd.sock"' >> /root/.bashrc
+      - echo 'alias crictl="/var/lib/rancher/rke2/bin/crictl --runtime-endpoint unix:///run/k3s/containerd/containerd.sock"'
+        >> /root/.bashrc
+      - echo 'alias kubectl="KUBECONFIG=/var/lib/rancher/rke2/agent/kubelet.kubeconfig
+        /var/lib/rancher/rke2/bin/kubectl"' >> /root/.bashrc
+      - |
+        if [ -d /opt/rke2-artifacts ]; then
+          cd /opt
+          tar -zxvf /opt/rke2-artifacts/rke2.linux-amd64.tar.gz bin/rke2
+          rke2version=$(./bin/rke2 -v | head -1 | cut -d " " -f 3)
+          if [ "$rke2version" != "v1.26.9+rke2r1" ]; then
+            echo "WARNING: Ignoring local RKE2 artifacts because local version $rke2version is different than the expected v1.26.9+rke2r1"
+            mv /opt/rke2-artifacts/rke2.linux-amd64.tar.gz /opt/rke2-artifacts/rke2-wrong-version.linux-amd64.tar.gz
+            rm -rf bin/rke2
+          else
+            echo "exporting INSTALL_RKE2_ARTIFACT_PATH so that RKE2 installation will be done from binaries in /opt/rke2-artifacts"
+            export INSTALL_RKE2_ARTIFACT_PATH=/opt/rke2-artifacts
+          fi
+        fi
+      - /opt/rke2/sylva-manifests/sylva-update-ca.sh
+      - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
+      - 'echo "node-ip: "{{ ds.ec2_metadata.local_ipv4  }}"" >> /etc/rancher/rke2/config.yaml'
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# controlplane_resource = ControlPlaneResourceBase < RKE2ControlPlane-resource-overlay(bootstrap controlplane-resource-overlay) < capo-cabpr-controlplane-resource-overlay(infra controlplane-resource-overlay) | cabpr-post-controlplane-resource(bootstrap post-controlplane-resource)
+apiVersion: controlplane.cluster.x-k8s.io/v1beta1
+kind: RKE2ControlPlane
+metadata:
+  name: my-capo-cluster-control-plane
+  namespace: default
+spec:
+  agentConfig:
+    additionalUserData:
+      config: |
+        {}
+      strict: false
+    airGapped: false
+    format: cloud-config
+    kubelet:
+      extraArgs:
+      - anonymous-auth=false
+      - config=kubelet-configuration-file.yaml
+      - eviction-hard=imagefs.available<5%,nodefs.available<5%,memory.available<1Gi
+      - provider-id=openstack:///{{ ds.meta_data.uuid }}
+    nodeAnnotations: {}
+    nodeLabels: []
+    nodeTaints: []
+  files:
+  - content: "---\napiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\n
+      \n"
+    owner: root:root
+    path: /var/lib/rancher/rke2/server/kubelet-configuration-file.yaml
+    permissions: "0644"
+  - content: "#!/bin/bash\n\n# on installation of the _first_ node, we install MetalLB\n#
+      (nodes that come up after the first one will have \"server: https://<VIP>:9345\"
+      in /etc/rancher/rke2/config.yaml)\nkubectl=\"/var/lib/rancher/rke2/bin/kubectl
+      --kubeconfig /etc/rancher/rke2/rke2.yaml\"\nif ! grep -q \"^server: \" /etc/rancher/rke2/config.yaml;
+      then\n    if [ -f /opt/rke2/sylva-manifests/rke2-helmchart-repo-ca.pem ]; then\n
+      \     echo \"Defining rke2-helmchart-repo-ca ConfigMap\"\n      $kubectl create
+      configmap -n kube-system --from-file=/opt/rke2/sylva-manifests/rke2-helmchart-repo-ca.pem
+      rke2-helmchart-repo-ca\n    fi\n    echo \"Installing CNI\"\n    $kubectl apply
+      -f /opt/rke2/sylva-manifests/rke2-calico-crd.yaml\n    while ! $kubectl get
+      -n kube-system job helm-install-rke2-calico-crd ; do sleep 5; done\n    $kubectl
+      -n kube-system wait job helm-install-rke2-calico-crd --for=condition=Complete
+      --timeout=300s\n    $kubectl apply -f /opt/rke2/sylva-manifests/rke2-calico-config.yaml\n
+      \   $kubectl apply -f /opt/rke2/sylva-manifests/rke2-calico.yaml\n    echo \"Waiting
+      for Calico to be ready...\"\n    while ! $kubectl get -n kube-system job helm-install-rke2-calico
+      ; do sleep 5; done\n    $kubectl -n kube-system wait job helm-install-rke2-calico
+      --for=condition=Complete --timeout=600s\n    echo \"Installing Metallb\"\n    if
+      [ -f /opt/rke2/sylva-manifests/rke2-helmchart-repo-ca.pem ]; then\n      $kubectl
+      create namespace metallb-system\n      $kubectl create configmap -n metallb-system
+      --from-file=/opt/rke2/sylva-manifests/rke2-helmchart-repo-ca.pem rke2-helmchart-repo-ca\n
+      \   fi\n    $kubectl apply -f /opt/rke2/sylva-manifests/metallb.yaml\n    echo
+      \"Waiting for Metallb to be ready...\"\n    while ! $kubectl get -n metallb-system
+      service metallb-webhook-service; do sleep 5; done\n    $kubectl -n metallb-system
+      wait deployment metallb-controller --for=jsonpath='{.status.readyReplicas}'=1
+      --timeout=300s\n    echo \"Create/update metallb resources to be controlled
+      by Helm\"\n    $kubectl apply -f /opt/rke2/sylva-manifests/metallb-resources.yaml\n
+      \   echo \"Creating kubernetes-vip service\"\n    $kubectl apply -f /opt/rke2/sylva-manifests/cluster-vip.yaml\n
+      \   echo \"Waiting for the vip to be advertised\"\n    $kubectl -n kube-system
+      wait svc cluster-vip --for=jsonpath='{.status.loadBalancer.ingress[0].ip}'='172.27.0.100'\n
+      \   echo \"Cleanup helm.cattle.io resources for metallb and calico\"\n    $kubectl
+      -n metallb-system delete cm chart-content-metallb chart-content-metallb-resources\n
+      \   $kubectl -n metallb-system delete secret chart-values-metallb chart-values-metallb-resources\n
+      \   $kubectl -n metallb-system delete secret -l name=metallb,owner=helm\n    $kubectl
+      -n metallb-system delete secret -l name=metallb-resources,owner=helm\n    $kubectl
+      -n metallb-system patch helmchart --type merge -p '{\"metadata\":{\"finalizers\":
+      [], \"annotations\":{\"helmcharts.helm.cattle.io/unmanaged\":\"\"}}}' metallb
+      metallb-resources\n    $kubectl -n metallb-system delete helmchart metallb metallb-resources\n
+      \   $kubectl -n kube-system delete cm chart-content-rke2-calico chart-content-rke2-calico-crd\n
+      \   $kubectl -n kube-system delete secret chart-values-rke2-calico chart-values-rke2-calico-crd\n
+      \   $kubectl -n kube-system delete secret -l 'name in (rke2-calico, rke2-calico-crd)',owner=helm\n
+      \   $kubectl -n kube-system patch helmchart --type merge -p '{\"metadata\":{\"finalizers\":
+      [], \"annotations\":{\"helmcharts.helm.cattle.io/unmanaged\":\"\"}}}' rke2-calico
+      rke2-calico-crd\n    $kubectl -n kube-system delete helmchart.helm.cattle.io
+      rke2-calico\n    $kubectl annotate felixconfiguration default meta.helm.sh/release-name=rke2-calico\n
+      \   $kubectl annotate felixconfiguration default  meta.helm.sh/release-namespace=kube-system\n
+      \   $kubectl label  felixconfiguration default  app.kubernetes.io/managed-by=Helm\nfi
+      \n"
+    owner: root:root
+    path: /opt/rke2/sylva-manifests/manifests-install.sh
+    permissions: "0755"
+  - content: |-
+      -----BEGIN CERTIFICATE-----
+      Fooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
+      BQAwPzELMAkGA1UEBhMCRlIxCzAJBgNVBAgMAkZSMQwwCgYDVQQHDANWRFIxFTAT
+      BgNVBAMMDHJvY2tldC5sb2NhbDAeFw0yNDAxMzAxMzEwNTZaFw0yNzAxMjkxMzEw
+      NTZaMD8xCzAJBgNVBAYTAkZSMQswCQYDVQQIDAJGUjEMMAoGA1UEBwwDVkRSMRUw
+      EwYDVQQDDAxyb2NrZXQubG9jYWwwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+      Fooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
+      /aGxKFRaBpsMhQZYH4Vj9k0ThB/2y/HgIn0igLNlxLW7MdzsUOJXv0MWQy4UIy7J
+      L2rzgdWRxXlmiuIoPULO+Po9MujJWgWeF6IsIRWJEUv7qwwBpFiXtJv4P6yjZjwL
+      ccwTuEcUdKtnf64eixpGiZ1pghlCSEb1aADrqc+/0wejTrC4tqaE1R9pvmiyAG/u
+      5bZ4WndQCIUV0NbgQAGyEbOro1hhVXMMtdUPYPYeYRslhPF7/nUxhkVVPzOP372B
+      LGypHqjRYZ19+UyknOFt5JAEG+01AgMBAAGjUzBRMB0GA1UdDgQWBBTrdI1WzQC+
+      nXVf6Rr4P42ptNZ+oTAfBgNVHSMEGDAWgBTrdI1WzQC+nXVf6Rr4P42ptNZ+oTAP
+      BgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBAQCawm9jWR7zxpJDlT3J
+      vN9N2Su4EsLsDbf08oooCxAzlf6ibAVvlEzLxCtHtmSFn4/k8TfD/RHrmFbGh3MI
+      QmahM9lxIrHHXrLE1ptDGMHcpxUeMu8eCknnq1PpSA+RukBMCYbK5V4YHUa7Om+l
+      YShOtrSpcUi8dRYq2fDWM4KMu7Uz1dv1zwBYYl6Ged0BrTeQ8iBN0YjK6HLqQ9RN
+      ZWFLVau30LB6b6/nwvXSOLQbbExyuajS6ZrFYnwfrfR9Pjcpx11P9+6IrbPC1CfZ
+      Fooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
+      -----END CERTIFICATE-----
+    owner: root:root
+    path: /opt/rke2/sylva-manifests/rke2-helmchart-repo-ca.pem
+    permissions: "0644"
+  - content: "---\napiVersion: v1\nkind: Namespace\nmetadata:\n  name: metallb-system\n
+      \ labels:\n    pod-security.kubernetes.io/enforce: privileged\n    pod-security.kubernetes.io/audit:
+      privileged\n    pod-security.kubernetes.io/warn: privileged\n---\napiVersion:
+      helm.cattle.io/v1\nkind: HelmChart\nmetadata:\n  name: metallb\n  namespace:
+      metallb-system\nspec:\n  bootstrap: true\n  chart: metallb\n  repo: https://metallb.github.io/metallb\n
+      \ version: 0.13.9\n  targetNamespace: metallb-system\n  \n  repoCA: |- \n    -----BEGIN
+      CERTIFICATE-----\n    Baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaar\n
+      \   BQAwPzELMAkGA1UEBhMCRlIxCzAJBgNVBAgMAkZSMQwwCgYDVQQHDANWRFIxFTAT\n    BgNVBAMMDHJvY2tldC5sb2NhbDAeFw0yNDAxMzAxMzEwNTZaFw0yNzAxMjkxMzEw\n
+      \   NTZaMD8xCzAJBgNVBAYTAkZSMQswCQYDVQQIDAJGUjEMMAoGA1UEBwwDVkRSMRUw\n    EwYDVQQDDAxyb2NrZXQubG9jYWwwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK\n
+      \   Baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaar\n    /aGxKFRaBpsMhQZYH4Vj9k0ThB/2y/HgIn0igLNlxLW7MdzsUOJXv0MWQy4UIy7J\n
+      \   L2rzgdWRxXlmiuIoPULO+Po9MujJWgWeF6IsIRWJEUv7qwwBpFiXtJv4P6yjZjwL\n    ccwTuEcUdKtnf64eixpGiZ1pghlCSEb1aADrqc+/0wejTrC4tqaE1R9pvmiyAG/u\n
+      \   5bZ4WndQCIUV0NbgQAGyEbOro1hhVXMMtdUPYPYeYRslhPF7/nUxhkVVPzOP372B\n    LGypHqjRYZ19+UyknOFt5JAEG+01AgMBAAGjUzBRMB0GA1UdDgQWBBTrdI1WzQC+\n
+      \   nXVf6Rr4P42ptNZ+oTAfBgNVHSMEGDAWgBTrdI1WzQC+nXVf6Rr4P42ptNZ+oTAP\n    BgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBAQCawm9jWR7zxpJDlT3J\n
+      \   vN9N2Su4EsLsDbf08oooCxAzlf6ibAVvlEzLxCtHtmSFn4/k8TfD/RHrmFbGh3MI\n    QmahM9lxIrHHXrLE1ptDGMHcpxUeMu8eCknnq1PpSA+RukBMCYbK5V4YHUa7Om+l\n
+      \   YShOtrSpcUi8dRYq2fDWM4KMu7Uz1dv1zwBYYl6Ged0BrTeQ8iBN0YjK6HLqQ9RN\n    ZWFLVau30LB6b6/nwvXSOLQbbExyuajS6ZrFYnwfrfR9Pjcpx11P9+6IrbPC1CfZ\n
+      \   Baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaar\n    -----END
+      CERTIFICATE-----\n  valuesContent: |- \n    {}\n"
+    owner: root:root
+    path: /opt/rke2/sylva-manifests/metallb.yaml
+    permissions: "0644"
+  - content: "---\napiVersion: helm.cattle.io/v1\nkind: HelmChart\nmetadata:\n  name:
+      metallb-resources\n  namespace: metallb-system\nspec:\n  bootstrap: true\n  chart:
+      metallb-resources\n  repo: https://gitlab.com/api/v4/projects/62761003/packages/helm/base\n
+      \ version: 0.2.0\n  targetNamespace: metallb-system\n  \n  repoCAConfigMap:\n
+      \   name: rke2-helmchart-repo-ca\n  valuesContent: |-\n    \n    bgp_lbs:\n
+      \     address_pools:\n      - addresses:\n        - 192.168.1.224/27\n        -
+      172.18.1.248-172.18.1.250\n        name: my-custom-pool-1\n      - addresses:\n
+      \       - 192.168.155.150/32\n        - 192.168.155.151/32\n        name: my-custom-pool-2\n
+      \     l3_options:\n        bgp_peers:\n        - advertised_pools:\n          -
+      my-custom-pool-1\n          local_asn: 64512\n          name: test-peer-1\n
+      \         peer_address: 192.168.1.1\n          peer_asn: 64512\n        - advertised_pools:\n
+      \         - my-custom-pool-1\n          - my-custom-pool-2\n          local_asn:
+      64512\n          name: test-peer-2\n          peer_address: 192.168.2.1\n          peer_asn:
+      64511\n    cluster_virtual_ip: 172.27.0.100\n    l2_lbs:\n      address_pools:\n
+      \     - addresses:\n        - 10.122.22.151/32\n        - 10.10.10.10-10.10.10.12\n
+      \       name: my-custom-pool\n      l2_options:\n        advertisements:\n        -
+      advertised_pools:\n          - my-custom-pool\n          interface: eth1\n          name:
+      my-custom-advertisement\n          node_selectors:\n          - kubernetes.io/hostname:
+      hostB \n"
+    owner: root:root
+    path: /opt/rke2/sylva-manifests/metallb-resources.yaml
+    permissions: "0644"
+  - content: "---\napiVersion: v1\nkind: Service\nmetadata:\n  name: cluster-vip\n
+      \ namespace: kube-system\n  annotations:\n    metallb.io/allow-shared-ip: cluster-external-ip\n
+      \   metallb.io/loadBalancerIPs: 172.27.0.100\nspec:\n  # metallb will only start
+      handling the VIP once it has a corresponding service with endpoints\n  # but
+      we don't want that the API access (6443) relies on kube-proxy, because on agent
+      nodes,\n  # kube-proxy uses rke2-proxy that may fall-back to the VIP to access
+      the API,\n  # which could create a dead lock if endpoints are not up-to-date\n
+      \ type: LoadBalancer\n  loadBalancerClass: \"sylva.org/metallb-class\"\n  ports:\n
+      \ - name: rke2-proxy\n    port: 54321\n    protocol: TCP\n    targetPort: 54321\n
+      \ selector:\n    component: kube-apiserver \n"
+    owner: root:root
+    path: /opt/rke2/sylva-manifests/cluster-vip.yaml
+    permissions: "0644"
+  - content: "[Unit]\nDescription=Enable access to k8S and rke2 APIs via cluster VIP\nAfter=network.target\n\n[Service]\nExecStart=/opt/rke2/sylva-manifests/kube-api-vip-dnat.sh\n\n[Install]\nWantedBy=multi-user.target
+      \n"
+    owner: root:root
+    path: /etc/systemd/system/kube-api-vip-dnat.service
+    permissions: "0644"
+  - content: "#!/bin/bash\n\niptables -t nat -I PREROUTING 1 -d 172.27.0.100/32 -p
+      tcp --dport 6443 -m tcp -j DNAT --to-destination 127.0.0.1:6443\niptables -t
+      nat -I PREROUTING 1 -d 172.27.0.100/32 -p tcp --dport 9345 -m tcp -j DNAT --to-destination
+      127.0.0.1:9345 \n"
+    owner: root:root
+    path: /opt/rke2/sylva-manifests/kube-api-vip-dnat.sh
+    permissions: "0755"
+  - content: IyBGaWxlIGdlbmVyYXRlZCBieSBya2UyIHVzaW5nIGN1c3RvbSBjb25maWcudG9tbC50bXBsIERPIE5PVCBFRElULgp2ZXJzaW9uID0gMgoKW3BsdWdpbnMuImlvLmNvbnRhaW5lcmQuaW50ZXJuYWwudjEub3B0Il0KICBwYXRoID0gInt7IC5Ob2RlQ29uZmlnLkNvbnRhaW5lcmQuT3B0IH19IgpbcGx1Z2lucy4iaW8uY29udGFpbmVyZC5ncnBjLnYxLmNyaSJdCiAgc3RyZWFtX3NlcnZlcl9hZGRyZXNzID0gIjEyNy4wLjAuMSIKICBzdHJlYW1fc2VydmVyX3BvcnQgPSAiMTAwMTAiCiAgZW5hYmxlX3NlbGludXggPSB7eyAuTm9kZUNvbmZpZy5TRUxpbnV4IH19CiAgZW5hYmxlX3VucHJpdmlsZWdlZF9wb3J0cyA9IHt7IC5FbmFibGVVbnByaXZpbGVnZWQgfX0KICBlbmFibGVfdW5wcml2aWxlZ2VkX2ljbXAgPSB7eyAuRW5hYmxlVW5wcml2aWxlZ2VkIH19Cgp7ey0gaWYgLkRpc2FibGVDZ3JvdXB9fQogIGRpc2FibGVfY2dyb3VwID0gdHJ1ZQp7e2VuZH19Cnt7LSBpZiAuSXNSdW5uaW5nSW5Vc2VyTlMgfX0KICBkaXNhYmxlX2FwcGFybW9yID0gdHJ1ZQogIHJlc3RyaWN0X29vbV9zY29yZV9hZGogPSB0cnVlCnt7ZW5kfX0KCnt7LSBpZiAuTm9kZUNvbmZpZy5BZ2VudENvbmZpZy5QYXVzZUltYWdlIH19CiAgc2FuZGJveF9pbWFnZSA9ICJ7eyAuTm9kZUNvbmZpZy5BZ2VudENvbmZpZy5QYXVzZUltYWdlIH19Igp7e2VuZH19Cgp7ey0gaWYgLk5vZGVDb25maWcuQWdlbnRDb25maWcuU25hcHNob3R0ZXIgfX0KW3BsdWdpbnMuImlvLmNvbnRhaW5lcmQuZ3JwYy52MS5jcmkiLmNvbnRhaW5lcmRdCiAgc25hcHNob3R0ZXIgPSAie3sgLk5vZGVDb25maWcuQWdlbnRDb25maWcuU25hcHNob3R0ZXIgfX0iCiAgZGlzYWJsZV9zbmFwc2hvdF9hbm5vdGF0aW9ucyA9IHt7IGlmIGVxIC5Ob2RlQ29uZmlnLkFnZW50Q29uZmlnLlNuYXBzaG90dGVyICJzdGFyZ3oiIH19ZmFsc2V7e2Vsc2V9fXRydWV7e2VuZH19Cnt7IGlmIGVxIC5Ob2RlQ29uZmlnLkFnZW50Q29uZmlnLlNuYXBzaG90dGVyICJzdGFyZ3oiIH19Cnt7IGlmIC5Ob2RlQ29uZmlnLkFnZW50Q29uZmlnLkltYWdlU2VydmljZVNvY2tldCB9fQpbcGx1Z2lucy4iaW8uY29udGFpbmVyZC5zbmFwc2hvdHRlci52MS5zdGFyZ3oiXQpjcmlfa2V5Y2hhaW5faW1hZ2Vfc2VydmljZV9wYXRoID0gInt7IC5Ob2RlQ29uZmlnLkFnZW50Q29uZmlnLkltYWdlU2VydmljZVNvY2tldCB9fSIKW3BsdWdpbnMuImlvLmNvbnRhaW5lcmQuc25hcHNob3R0ZXIudjEuc3Rhcmd6Ii5jcmlfa2V5Y2hhaW5dCmVuYWJsZV9rZXljaGFpbiA9IHRydWUKe3tlbmR9fQp7eyBpZiAuUHJpdmF0ZVJlZ2lzdHJ5Q29uZmlnIH19Cnt7IGlmIC5Qcml2YXRlUmVnaXN0cnlDb25maWcuTWlycm9ycyB9fQpbcGx1Z2lucy4iaW8uY29udGFpbmVyZC5zbmFwc2hvdHRlci52MS5zdGFyZ3oiLnJlZ2lzdHJ5Lm1pcnJvcnNde3tlbmR9fQp7e3JhbmdlICRrLCAkdiA6PSAuUHJpdmF0ZVJlZ2lzdHJ5Q29uZmlnLk1pcnJvcnMgfX0KW3BsdWdpbnMuImlvLmNvbnRhaW5lcmQuc25hcHNob3R0ZXIudjEuc3Rhcmd6Ii5yZWdpc3RyeS5taXJyb3JzLiJ7eyRrfX0iXQogIGVuZHBvaW50ID0gW3t7cmFuZ2UgJGksICRqIDo9ICR2LkVuZHBvaW50c319e3tpZiAkaX19LCB7e2VuZH19e3twcmludGYgIiVxIiAufX17e2VuZH19XQp7e2lmICR2LlJld3JpdGVzfX0KICBbcGx1Z2lucy4iaW8uY29udGFpbmVyZC5zbmFwc2hvdHRlci52MS5zdGFyZ3oiLnJlZ2lzdHJ5Lm1pcnJvcnMuInt7JGt9fSIucmV3cml0ZV0Ke3tyYW5nZSAkcGF0dGVybiwgJHJlcGxhY2UgOj0gJHYuUmV3cml0ZXN9fQogICAgInt7JHBhdHRlcm59fSIgPSAie3skcmVwbGFjZX19Igp7e2VuZH19Cnt7ZW5kfX0Ke3tlbmR9fQp7e3JhbmdlICRrLCAkdiA6PSAuUHJpdmF0ZVJlZ2lzdHJ5Q29uZmlnLkNvbmZpZ3MgfX0Ke3sgaWYgJHYuQXV0aCB9fQpbcGx1Z2lucy4iaW8uY29udGFpbmVyZC5zbmFwc2hvdHRlci52MS5zdGFyZ3oiLnJlZ2lzdHJ5LmNvbmZpZ3MuInt7JGt9fSIuYXV0aF0KICB7eyBpZiAkdi5BdXRoLlVzZXJuYW1lIH19dXNlcm5hbWUgPSB7eyBwcmludGYgIiVxIiAkdi5BdXRoLlVzZXJuYW1lIH19e3tlbmR9fQogIHt7IGlmICR2LkF1dGguUGFzc3dvcmQgfX1wYXNzd29yZCA9IHt7IHByaW50ZiAiJXEiICR2LkF1dGguUGFzc3dvcmQgfX17e2VuZH19CiAge3sgaWYgJHYuQXV0aC5BdXRoIH19YXV0aCA9IHt7IHByaW50ZiAiJXEiICR2LkF1dGguQXV0aCB9fXt7ZW5kfX0KICB7eyBpZiAkdi5BdXRoLklkZW50aXR5VG9rZW4gfX1pZGVudGl0eXRva2VuID0ge3sgcHJpbnRmICIlcSIgJHYuQXV0aC5JZGVudGl0eVRva2VuIH19e3tlbmR9fQp7e2VuZH19Cnt7IGlmICR2LlRMUyB9fQpbcGx1Z2lucy4iaW8uY29udGFpbmVyZC5zbmFwc2hvdHRlci52MS5zdGFyZ3oiLnJlZ2lzdHJ5LmNvbmZpZ3MuInt7JGt9fSIudGxzXQogIHt7IGlmICR2LlRMUy5DQUZpbGUgfX1jYV9maWxlID0gInt7ICR2LlRMUy5DQUZpbGUgfX0ie3tlbmR9fQogIHt7IGlmICR2LlRMUy5DZXJ0RmlsZSB9fWNlcnRfZmlsZSA9ICJ7eyAkdi5UTFMuQ2VydEZpbGUgfX0ie3tlbmR9fQogIHt7IGlmICR2LlRMUy5LZXlGaWxlIH19a2V5X2ZpbGUgPSAie3sgJHYuVExTLktleUZpbGUgfX0ie3tlbmR9fQogIHt7IGlmICR2LlRMUy5JbnNlY3VyZVNraXBWZXJpZnkgfX1pbnNlY3VyZV9za2lwX3ZlcmlmeSA9IHRydWV7e2VuZH19Cnt7ZW5kfX0Ke3tlbmR9fQp7e2VuZH19Cnt7ZW5kfX0Ke3tlbmR9fQoKe3stIGlmIG5vdCAuTm9kZUNvbmZpZy5Ob0ZsYW5uZWwgfX0KW3BsdWdpbnMuImlvLmNvbnRhaW5lcmQuZ3JwYy52MS5jcmkiLmNuaV0KICBiaW5fZGlyID0gInt7IC5Ob2RlQ29uZmlnLkFnZW50Q29uZmlnLkNOSUJpbkRpciB9fSIKICBjb25mX2RpciA9ICJ7eyAuTm9kZUNvbmZpZy5BZ2VudENvbmZpZy5DTklDb25mRGlyIH19Igp7e2VuZH19CgpbcGx1Z2lucy4iaW8uY29udGFpbmVyZC5ncnBjLnYxLmNyaSIuY29udGFpbmVyZC5ydW50aW1lcy5ydW5jXQogIHJ1bnRpbWVfdHlwZSA9ICJpby5jb250YWluZXJkLnJ1bmMudjIiCgpbcGx1Z2lucy4iaW8uY29udGFpbmVyZC5ncnBjLnYxLmNyaSIuY29udGFpbmVyZC5ydW50aW1lcy5ydW5jLm9wdGlvbnNdCiAgU3lzdGVtZENncm91cCA9IHt7IC5TeXN0ZW1kQ2dyb3VwIH19CgpbcGx1Z2lucy4iaW8uY29udGFpbmVyZC5ncnBjLnYxLmNyaSIucmVnaXN0cnldCiAgY29uZmlnX3BhdGggPSAiL2V0Yy9jb250YWluZXJkL3JlZ2lzdHJ5LmQiCgp7e3JhbmdlICRrLCAkdiA6PSAuRXh0cmFSdW50aW1lc319CltwbHVnaW5zLiJpby5jb250YWluZXJkLmdycGMudjEuY3JpIi5jb250YWluZXJkLnJ1bnRpbWVzLiJ7eyRrfX0iXQogIHJ1bnRpbWVfdHlwZSA9ICJ7eyR2LlJ1bnRpbWVUeXBlfX0iCltwbHVnaW5zLiJpby5jb250YWluZXJkLmdycGMudjEuY3JpIi5jb250YWluZXJkLnJ1bnRpbWVzLiJ7eyRrfX0iLm9wdGlvbnNdCiAgQmluYXJ5TmFtZSA9ICJ7eyR2LkJpbmFyeU5hbWV9fSIKe3tlbmR9fQo=
+    encoding: base64
+    owner: root:root
+    path: /var/lib/rancher/rke2/agent/etc/containerd/config.toml.tmpl
+    permissions: "0640"
+  - content: "apiVersion: helm.cattle.io/v1\nkind: HelmChart\nmetadata:\n  name: rke2-calico-crd\n
+      \ namespace: kube-system\nspec:\n  bootstrap: true\n  chart: rke2-calico-crd\n
+      \ repo: https://rke2-charts.rancher.io\n  version: v3.27.002\n  targetNamespace:
+      kube-system\n  \n  repoCAConfigMap:\n    name: rke2-helmchart-repo-ca\n"
+    owner: root:root
+    path: /opt/rke2/sylva-manifests/rke2-calico-crd.yaml
+    permissions: "0644"
+  - content: "apiVersion: helm.cattle.io/v1\nkind: HelmChart\nmetadata:\n  name: rke2-calico\n
+      \ namespace: kube-system\nspec:\n  bootstrap: true\n  chart: rke2-calico\n  repo:
+      https://rke2-charts.rancher.io\n  version: v3.27.002\n  targetNamespace: kube-system\n
+      \ \n  repoCAConfigMap:\n    name: rke2-helmchart-repo-ca \n"
+    owner: root:root
+    path: /opt/rke2/sylva-manifests/rke2-calico.yaml
+    permissions: "0644"
+  - content: "apiVersion: helm.cattle.io/v1\nkind: HelmChartConfig\nmetadata:\n  name:
+      rke2-calico\n  namespace: kube-system\nspec:\n  valuesContent: |-\n\n    {}
+      \n"
+    owner: root:root
+    path: /opt/rke2/sylva-manifests/rke2-calico-config.yaml
+    permissions: "0644"
+  - content: "apiVersion: helm.cattle.io/v1\nkind: HelmChartConfig\nmetadata:\n  name:
+      rke2-coredns\n  namespace: kube-system\nspec:\n  valuesContent: |-\n    tolerations:\n
+      \     - key: \"node.cloudprovider.kubernetes.io/uninitialized\"\n        effect:
+      \"NoSchedule\"\n        value: \"true\" \n"
+    owner: root:root
+    path: /var/lib/rancher/rke2/server/manifests/rke2-coredns-toleration.yaml
+    permissions: "0644"
+  - content: |
+      #!/bin/true
+    owner: root:root
+    path: /opt/rke2/sylva-manifests/sylva-update-ca.sh
+    permissions: "0755"
+  machineTemplate:
+    infrastructureRef:
+      apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+      kind: OpenStackMachineTemplate
+      name: my-capo-cluster-cp-47bcfe97c1
+  postRKE2Commands:
+  - set -e
+  - timeout 900 /opt/rke2/sylva-manifests/manifests-install.sh
+  preRKE2Commands:
+  - |
+    echo "No update" > /var/lib/grub-init
+  - |
+    echo "fs.inotify.max_user_watches = 1048576" >> /etc/sysctl.conf
+    echo "fs.inotify.max_user_instances = 1024" >> /etc/sysctl.conf
+    sysctl --system
+  - echo 'alias ctr="/var/lib/rancher/rke2/bin/ctr --namespace k8s.io --address /run/k3s/containerd/containerd.sock"'
+    >> /root/.bashrc
+  - echo 'alias crictl="/var/lib/rancher/rke2/bin/crictl --runtime-endpoint unix:///run/k3s/containerd/containerd.sock"'
+    >> /root/.bashrc
+  - echo 'alias kubectl="KUBECONFIG=/etc/rancher/rke2/rke2.yaml /var/lib/rancher/rke2/bin/kubectl"'
+    >> /root/.bashrc
+  - alias kubectl="KUBECONFIG=/etc/rancher/rke2/rke2.yaml /var/lib/rancher/rke2/bin/kubectl"
+  - |
+    if [ -d /opt/rke2-artifacts ]; then
+      cd /opt
+      tar -zxvf /opt/rke2-artifacts/rke2.linux-amd64.tar.gz bin/rke2
+      rke2version=$(./bin/rke2 -v | head -1 | cut -d " " -f 3)
+      if [ "$rke2version" != "v1.26.9+rke2r1" ]; then
+        echo "WARNING: Ignoring local RKE2 artifacts because local version $rke2version is different than the expected v1.26.9+rke2r1"
+        mv /opt/rke2-artifacts/rke2.linux-amd64.tar.gz /opt/rke2-artifacts/rke2-wrong-version.linux-amd64.tar.gz
+        rm -rf bin/rke2
+      else
+        echo "exporting INSTALL_RKE2_ARTIFACT_PATH so that RKE2 installation will be done from binaries in /opt/rke2-artifacts"
+        export INSTALL_RKE2_ARTIFACT_PATH=/opt/rke2-artifacts
+      fi
+    fi
+  - systemctl enable --now kube-api-vip-dnat.service
+  - /opt/rke2/sylva-manifests/sylva-update-ca.sh
+  - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
+  registrationAddress: 172.27.0.100
+  registrationMethod: address
+  replicas: 1
+  rolloutStrategy:
+    type: RollingUpdate
+  serverConfig:
+    cni: none
+    disableComponents:
+      pluginComponents:
+      - rke2-ingress-nginx
+    etcd:
+      customConfig:
+        extraArgs:
+        - auto-compaction-mode=periodic
+        - auto-compaction-retention=12h
+        - quota-backend-bytes=4294967296
+    kubeAPIServer:
+      extraArgs: []
+    tlsSan:
+    - 172.27.0.100
+  version: v1.26.9+rke2r1
+
+      
+      
+
+      
+      
+
+      # machinedeployment_def (md0) = machine_deployment_default + ... < capo-machinedeployment-def-overlay(infra machinedeployment-def-overlay) : {"additional_commands":{"post_bootstrap_commands":[],"pre_bootstrap_commands":[]},"additional_files":{},"capm3":{"hostSelector":{"matchLabels":{"host-type":"generic"}}},"capo":{"identity_ref_secret":{"name":"my-capo-cluster-capo-cloud-config"},"security_group_names":["capo-cluster-security-group-workers","common_security_group_name"],"server_group_id":"7fb8d72f-f25c-4ada-ab49-9a4fba4b6d91"},"capv":{},"configtemplate_resource_kind":"RKE2ConfigTemplate","infra_provider":"capo","kubelet_extra_args":{"anonymous-auth":"false"},"labels":{"app.kubernetes.io/instance":"release-name","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"sylva-capi-cluster","app.kubernetes.io/version":"0.0.0","foo":"bar","helm.sh/chart":"sylva-capi-cluster-0.0.0","sylva/md-name":"md0"},"machine_deployment_spec":{"strategy":{"rollingUpdate":{"maxSurge":1,"maxUnavailable":2}}},"machinedeployment_name":"md0","machinetemplate_resource_kind":"OpenStackMachineTemplate","metadata":{"annotations":{},"labels":{"foo":"bar"}},"network_interfaces":{"secondary":{"disablePortSecurity":true,"network":{"id":"8c174480-57ec-4162-81fe-5487db9002f7"},"vnicType":"normal"}},"replicas":1,"rke2":{"additionalUserData":{"config":{}}}}
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: release-name-pre-delete-hook
+  namespace: default
+  annotations:
+    "helm.sh/hook": pre-delete
+    "helm.sh/hook-weight": "-5"
+spec:
+  template:
+    metadata:
+      name: release-name-pre-delete-hook
+    spec:
+      serviceAccountName: release-name-pre-delete-hook-sa
+      restartPolicy: OnFailure
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
+        runAsNonRoot: true
+        runAsUser: 1000
+        privileged: false
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: pre-delete-hook
+        image: registry.gitlab.com/sylva-projects/sylva-elements/container-images/kube-job:v1.0.5
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+          runAsNonRoot: true
+          runAsUser: 1000
+          privileged: false
+          seccompProfile:
+            type: RuntimeDefault
+        command:
+        - "/bin/sh"
+        - "-c"
+        - |
+          set -e
+          if kubectl get clusters.cluster.x-k8s.io my-capo-cluster -n default; then
+          echo "Going to delete cluster object"
+          kubectl delete --timeout=300s clusters.cluster.x-k8s.io my-capo-cluster -n default --wait
+          echo "Cluster object deleted"
+          fi
+      imagePullSecrets:
+      - name: registry-secret
