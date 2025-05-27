@@ -19,6 +19,17 @@ spec:
           kubeletExtraArgs:
             provider-id: 'openstack:///{{`{{ ds.meta_data.uuid }}`}}'
           name: {{`'{{ ds.meta_data.name }}'`}}
+      (append)postKubeadmCommands:
+        - |
+          FILE=/var/lib/kubelet/config.yaml
+          KEY=serverTLSBootstrap
+          VALUE=true
+          if grep -q "^${KEY}:" "$FILE"; then
+             sed -i "s/^${KEY}:.*/${KEY}: ${VALUE}/" "$FILE"
+          else
+             echo "${KEY}: ${VALUE}" >> "$FILE"
+          fi
+          systemctl restart kubelet
 {{- end }}
 
 {{- define "capv-cabpk-configtemplate-resource-overlay" }}
