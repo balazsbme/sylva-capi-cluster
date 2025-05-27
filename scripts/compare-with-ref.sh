@@ -6,7 +6,7 @@ Usage: $0 -j JOB_ID [-u URI] [-d DIR]
 
 This script compares two versions of sylva-capi-cluster by comparing each pair of manifests generated using the helm template command.
 The local version is compared to the one corresponding to the commit or branch provided via the --ref argument.
-The values files used are either supplied locally through the --dir (a values.yaml file per directory) argument, or downloaded from the artifacts of a ci job via the --job_id argument
+The values files used are either supplied locally through the --dir (a values.yaml file per directory) argument, or downloaded from the artifacts of a sylva-core CI job via the --job_id argument
 A markdown report is generated in the output directory: report.md
 
 example:
