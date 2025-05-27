@@ -61,7 +61,7 @@ spec:
     {{- if eq $envAll.Values.agent_config_format "cloud-config" }}
     - | {{ include "kernel-inotify-limits" . | nindent 6 }}
       {{- if ne ($reserved_system_cores | int) 0 }}
-    - /opt/rke2/sylva-manifests/kubelet-cpu-isol-update.sh &
+    - /opt/sylva/bin/kubelet-cpu-isol-update.sh &
       {{- end }}
     {{- include "rke2-alias-commands" (tuple "cp") | nindent 4 }}
     {{- else }}
@@ -78,7 +78,7 @@ spec:
     {{- if not (eq $envAll.Values.capi_providers.infra_provider "capd") }}
     - systemctl enable --now kube-api-vip-dnat.service
     {{- end }}
-    - /opt/rke2/sylva-manifests/sylva-update-ca.sh
+    - /opt/sylva/bin/sylva-update-ca.sh
   {{- if $cp_additional_commands.pre_bootstrap_commands }}
   additional_preRKE2Commands:
     {{- $cp_additional_commands.pre_bootstrap_commands | toYaml | nindent 4 }}
@@ -130,7 +130,7 @@ spec:
   registrationAddress: {{ $envAll.Values.cluster_virtual_ip }}
   postRKE2Commands:
     - set -e
-    - timeout 900 /opt/rke2/sylva-manifests/manifests-install.sh
+    - timeout 900 /opt/sylva/bin/manifests-install.sh
     {{- if $envAll.Values.enable_longhorn }}
       {{- $kubectl_command := "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml" }}
     - | {{ tuple $control_plane_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 6 }}
