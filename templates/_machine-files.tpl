@@ -41,10 +41,6 @@ Create the Kubernetes manifest for kubeadm VIP .yaml file
   owner: root:root
   permissions: "0644"
   content: |
-    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/etc/kubernetes/manifests/kube-vip.yaml")) -}}
-    {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
-{{ $existingFile | nindent 4 -}}
-    {{- else }}
     apiVersion: v1
     kind: Pod
     metadata:
@@ -123,8 +119,7 @@ Create the Kubernetes manifest for kubeadm VIP .yaml file
 - path: /etc/kube-vip.hosts
   owner: "root:root"
   permissions: "0644"
-  content: 127.0.0.1 localhost kubernetes
-    {{- end }}    
+  content: 127.0.0.1 localhost kubernetes    
 {{- end -}}
 
 {{/*
