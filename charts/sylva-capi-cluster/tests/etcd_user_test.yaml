@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+---
+suite: ETCD User creation
+templates:
+  - resources.yaml
+set:
+  generateUnitTestData: true
+tests:
+  - it: ETCD User is created on rke2
+    values:
+      - ../test-values/rke2-capo/values.yaml
+    set:
+      etcd_user:
+        uid: 742
+        gid: 942
+    asserts:
+      - contains:
+          path: spec.preRKE2Commands
+          content:
+            groupadd -r -g 942 etcd
+        documentSelector:
+          path: kind
+          value: RKE2ControlPlane
+      - contains:
+          path: spec.preRKE2Commands
+          content:
+            useradd -r -s /sbin/nologin -M -u 742 -g 942 etcd
+        documentSelector:
+          path: kind
+          value: RKE2ControlPlane
+  - it: ETCD User is created on kubeadm
+    values:
+      - ../test-values/kubeadm-capo/values.yaml
+    set:
+      etcd_user:
+        uid: 742
+        gid: 942
+    asserts:
+      - contains:
+          path: spec.kubeadmConfigSpec.preKubeadmCommands
+          content:
+            groupadd -r -g 942 etcd
+        documentSelector:
+          path: kind
+          value: KubeadmControlPlane
+      - contains:
+          path: spec.kubeadmConfigSpec.preKubeadmCommands
+          content:
+            useradd -r -s /sbin/nologin -M -u 742 -g 942 etcd
+        documentSelector:
+          path: kind
+          value: KubeadmControlPlane

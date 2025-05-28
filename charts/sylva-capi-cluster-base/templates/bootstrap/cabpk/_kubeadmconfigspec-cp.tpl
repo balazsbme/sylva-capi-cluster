@@ -49,6 +49,10 @@ spec:
       - | {{ include "kernel-inotify-limits" . | nindent 8 }}
       - | {{ include "containerd-config.toml-registry-config" . | nindent 8 }}
       - /opt/sylva/bin/sylva-update-ca.sh
+      {{- if $envAll.Values.etcd_user -}} {{/* cloud-init does not support setting gid on group creation: https://github.com/canonical/cloud-init/issues/2314 */}}
+      - groupadd -r -g {{ $envAll.Values.etcd_user.gid }} etcd
+      - useradd -r -s /sbin/nologin -M -u {{ $envAll.Values.etcd_user.uid }} -g {{ $envAll.Values.etcd_user.gid }} etcd
+      {{- end -}}
     {{- if $controlplane_def.additional_commands.pre_bootstrap_commands }}
     additional_preKubeadmCommands:
       {{- $controlplane_def.additional_commands.pre_bootstrap_commands | toYaml | nindent 6 }}
