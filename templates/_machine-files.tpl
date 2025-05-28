@@ -119,8 +119,8 @@ Create the Kubernetes manifest for kubeadm VIP .yaml file
 - path: /etc/kube-vip.hosts
   owner: "root:root"
   permissions: "0644"
-  content: 127.0.0.1 localhost kubernetes    
-{{- end -}}
+  content: 127.0.0.1 localhost kubernetes
+{{- end }}
 
 {{/*
 Create the Kubernetes manifest for RKE2 MetalLB .yaml file
