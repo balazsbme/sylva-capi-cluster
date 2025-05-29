@@ -121,7 +121,7 @@ spec:
   {{- $rke2cpfiles = include "additional_ca" $envAll.Values | append $rke2cpfiles -}}
   {{- if $rke2cpfiles -}}
   {{- range $rke2cpfiles }}
-  {{ . | nindent 4 }} {{/* this line needs to have no leading spaces to ensure correct rendering */}}
+  {{ . | nindent 4 }}{{/* this line needs to have no leading spaces to ensure correct rendering */}}
   {{- end }}
   {{- else }}
       []
