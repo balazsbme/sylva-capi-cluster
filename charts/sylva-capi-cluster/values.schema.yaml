@@ -1570,6 +1570,9 @@ properties:
   kubelet_extra_args:  # -------------------------------
     type: object
 
+  kubeapiserver_extra_args:  # -------------------------------
+    type: object
+
   additional_commands:  # -------------------------------
     $ref: "#/$defs/bootstrap-additional-commands"
 
