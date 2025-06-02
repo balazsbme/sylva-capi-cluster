@@ -835,6 +835,8 @@ node_classes:
       post_bootstrap_commands: []
 
 nodeDeletionTimeout: 0s
+nodeDrainTimeout: 0s
+nodeVolumeDetachTimeout: 0s
 
 timeouts:
   cluster_delete_hook_job_timeout: 300
