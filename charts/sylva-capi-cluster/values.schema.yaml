@@ -1147,6 +1147,20 @@ properties:
           - periodic
           - revision
 
+  etcd_user:  # -------------------------------
+    anyOf:
+      - type: object
+      - type: "null"
+    additionalProperties: false
+    properties:
+      uid:
+        type: integer
+      gid:
+        type: integer
+    required:
+      - uid
+      - gid
+
   control_plane_replicas:  # -------------------------------
     type: integer
     minimum: 1
