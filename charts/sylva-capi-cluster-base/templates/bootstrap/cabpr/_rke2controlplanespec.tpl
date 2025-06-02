@@ -14,6 +14,9 @@ spec:
   version: {{ $envAll.Values.k8s_version }}
   replicas: {{ $control_plane_def.control_plane_replicas }}
   machineTemplate:
+    nodeDeletionTimeout: {{ $envAll.Values.nodeDeletionTimeout }}
+    nodeDrainTimeout: {{ $envAll.Values.nodeDrainTimeout }}
+    nodeVolumeDetachTimeout: {{ $envAll.Values.nodeVolumeDetachTimeout }}
     infrastructureRef:
       apiVersion: {{ include "getApiVersion" $control_plane_def.machinetemplate_resource_kind }}
       kind: {{ $control_plane_def.machinetemplate_resource_kind }}

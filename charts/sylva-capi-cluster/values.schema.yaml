@@ -1767,6 +1767,14 @@ properties:
     type: string
     pattern: "^[0-9]+(s|m|h)$"
 
+  nodeDrainTimeout:  # -------------------------------
+    type: string
+    pattern: "^[0-9]+(s|m|h)$"
+
+  nodeVolumeDetachTimeout:  # -------------------------------
+    type: string
+    pattern: "^[0-9]+(s|m|h)$"
+
   baremetal_host_default: # -------------------------------
     $ref: "#/$defs/baremetal-host"
 
