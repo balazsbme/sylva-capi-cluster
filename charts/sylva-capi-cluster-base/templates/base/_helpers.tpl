@@ -675,3 +675,13 @@ export NODENAME=$(grep -oP "(?<=\"name\": \")[a-z0-9\-/]*(?=\")" /mnt/openstack/
 sed -i "s|{{`{{ ds.meta_data.providerid }}`}}|$PROVIDER_ID|g" /etc/rancher/rke2/config.yaml
 echo "node-name: $NODENAME" | tee -a /etc/rancher/rke2/config.yaml
 {{- end -}}
+
+{{- define "shell-etc-overlay-mount" -}}
+# Create a read-write overlay on top of /etc
+mkdir -p /opt/host-overlay/etc /.rw-etc/upper /.rw-etc/work
+echo "overlay /etc overlay lowerdir=/etc:/opt/host-overlay/etc,upperdir=/.rw-etc/upper,workdir=/.rw-etc/work 0 0" | tee -a /etc/fstab
+if ! mount --target /etc; then
+    echo "Failed to mount /etc overlay"
+    exit 1
+fi
+{{- end -}}

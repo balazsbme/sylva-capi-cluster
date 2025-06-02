@@ -56,6 +56,8 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
   {{- if .Values.control_plane.additional_commands }}
     {{- tuple $control_plane_additional_commands .Values.control_plane.additional_commands | include "merge-append" }}
   {{- end }}
+  {{/*********** We add the /etc overlay as the last command before starting kubernetes, if we do it later it might break some pods using hostpaths on /etc  */}}
+  {{- $_ := set $control_plane_additional_commands "pre_bootstrap_commands" (append $control_plane_additional_commands.pre_bootstrap_commands (include "shell-etc-overlay-mount" .)) -}}
   {{- $_ := set $controlplane_def "additional_commands" $control_plane_additional_commands -}}
 
   {{- /* Apply overlay from infra provider */ -}}
