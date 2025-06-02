@@ -2277,7 +2277,96 @@
           "type": "string"
         },
         "rke2": {
-          "$ref": "#/$defs/rke2"
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "additionalUserData": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "strict": {
+                  "type": "boolean"
+                },
+                "config": {
+                  "type": "object",
+                  "properties": {
+                    "users": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "maxLength": 32
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "nodeLabels": {
+              "$ref": "#/$defs/dict-with-strings"
+            },
+            "nodeAnnotations": {
+              "$ref": "#/$defs/dict-with-strings"
+            },
+            "nodeTaints": {
+              "$ref": "#/$defs/dict-with-strings"
+            },
+            "enableLoadBalancerExclusion": {
+              "type": "boolean"
+            },
+            "gzipUserData": {
+              "type": "boolean"
+            },
+            "backupConfig": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "schedule": {
+                  "type": "string"
+                },
+                "retention": {
+                  "type": "integer"
+                },
+                "s3": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "endpoint": {
+                      "type": "string"
+                    },
+                    "cert": {
+                      "type": "string"
+                    },
+                    "access_key": {
+                      "type": "string"
+                    },
+                    "secret_key": {
+                      "type": "string"
+                    },
+                    "bucket": {
+                      "type": "string"
+                    },
+                    "region": {
+                      "type": "string"
+                    },
+                    "folder": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "endpoint",
+                    "access_key",
+                    "secret_key",
+                    "bucket"
+                  ]
+                }
+              }
+            }
+          }
         },
         "kubeadm": {
           "allOf": [
