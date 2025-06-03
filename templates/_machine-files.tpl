@@ -130,6 +130,10 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
   owner: "root:root"
   permissions: "0644"
   content: |
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/metallb.yaml")) -}}
+    {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
+{{ $existingFile | nindent 6 -}}
+    {{- else }}
       ---
       apiVersion: v1
       kind: Namespace
@@ -158,10 +162,15 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
           {{ if .Values.set_lb_class }}
             {{ dict "loadBalancerClass" .Values.loadBalancerClass | toYaml | nindent 10 }}
           {{- end }}
+    {{- end }}
 - path: /opt/rke2/sylva-manifests/metallb-resources.yaml
   owner: "root:root"
   permissions: "0644"
   content: |
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/metallb-resources.yaml")) -}}
+    {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
+{{ $existingFile | nindent 6 -}}
+    {{- else }}
       ---
       apiVersion: metallb.io/v1beta1
       kind: IPAddressPool
@@ -234,6 +243,7 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         {{- end }}
   {{- end }}
 {{- end }}
+    {{- end }} 
 {{- end }}
 
 {{/*
@@ -330,6 +340,10 @@ Create the Kubernetes manifest for RKE2 VIP .yaml file
   owner: "root:root"
   permissions: "0644"
   content: |
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/cluster-vip.yaml")) -}}
+    {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
+{{ $existingFile | nindent 6 -}}
+    {{- else }}
       ---
       apiVersion: v1
       kind: Service
@@ -355,6 +369,7 @@ Create the Kubernetes manifest for RKE2 VIP .yaml file
           targetPort: 54321
         selector:
           component: kube-apiserver
+    {{- end }}
 {{- end }}
 
 {{/*
@@ -438,6 +453,10 @@ Create Calico helm charts
   owner: root:root
   permissions: "0644"
   content: |
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/rke2-calico-crd.yaml")) -}}
+    {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
+{{ $existingFile | nindent 4 -}}
+    {{- else }}
     apiVersion: helm.cattle.io/v1
     kind: HelmChart
     metadata:
@@ -452,10 +471,15 @@ Create Calico helm charts
       {{- if (or .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.calico) }}
       repoCA: |- {{ empty .Values.helm_extra_ca_certs.calico | ternary .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.calico | nindent 10 }}
       {{- end }}
+    {{- end }}
 - path: /opt/rke2/sylva-manifests/rke2-calico.yaml
   owner: root:root
   permissions: "0644"
   content: |
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/rke2-calico.yaml")) -}}
+    {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
+{{ $existingFile | nindent 4 -}}
+    {{- else }}
     apiVersion: helm.cattle.io/v1
     kind: HelmChart
     metadata:
@@ -470,6 +494,7 @@ Create Calico helm charts
       {{- if (or .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.calico) }}
       repoCA: |- {{ empty .Values.helm_extra_ca_certs.calico | ternary .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.calico | nindent 10 }}
       {{- end }}
+    {{- end }}      
 {{- end }}
 
 {{/*
@@ -612,6 +637,10 @@ Create a script to install the CNI manifests and Metallb
   owner: root:root
   permissions: "0755"
   content: |
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/manifests-install.sh")) -}}
+    {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
+{{ $existingFile | nindent 4 -}}
+    {{- else }}
     #!/bin/bash
 
     # on installation of the _first_ node, we install MetalLB
@@ -654,4 +683,5 @@ Create a script to install the CNI manifests and Metallb
         $kubectl -n kube-system patch helmchart --type merge -p '{"metadata":{"finalizers": [], "annotations":{"helmcharts.helm.cattle.io/unmanaged":""}}}' rke2-calico rke2-calico-crd
         $kubectl -n kube-system delete helmchart.helm.cattle.io rke2-calico
     fi
+    {{- end }}
 {{- end }}
