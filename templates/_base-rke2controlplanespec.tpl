@@ -85,7 +85,7 @@ files:
 {{- end }}
 {{- if $rke2cpfiles -}}
 {{- range $rke2cpfiles }}
-{{ . | indent 2 }} {{/* this line needs to have no leading spaces to ensure correct rendering */}}
+{{ . | indent 2 }}{{/* this line needs to have no leading spaces to ensure correct rendering */}}
 {{- end }}
 {{- else }}
     []
