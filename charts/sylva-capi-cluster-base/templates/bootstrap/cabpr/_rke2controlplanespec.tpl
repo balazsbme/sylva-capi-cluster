@@ -43,6 +43,7 @@ spec:
     disableComponents:
       pluginComponents:
         - rke2-ingress-nginx
+        - rke2-coredns
     tlsSan: {{ $envAll.Values.cluster_api_cert_extra_SANs | default list | toYaml | nindent 6 }}
     {{- if $envAll.Values.etcd }}
     etcd:
@@ -112,7 +113,7 @@ spec:
       {{- $rke2cpfiles = include "rke2_calico_helm_charts" $envAll | append $rke2cpfiles -}}
       {{- $rke2cpfiles = include "rke2_calico_helm_chart_config" $envAll | append $rke2cpfiles -}}
   {{- end }}
-      {{- $rke2cpfiles = include "rke2_coredns_helm_chart_config" $envAll | append $rke2cpfiles -}}
+      {{- $rke2cpfiles = include "rke2_coredns_helm_charts" $envAll | append $rke2cpfiles -}}
   {{- end }}
   {{- $additional_files := mergeOverwrite (deepCopy $envAll.Values.additional_files) (deepCopy $envAll.Values.control_plane.additional_files) }}
   {{- if $additional_files }}
