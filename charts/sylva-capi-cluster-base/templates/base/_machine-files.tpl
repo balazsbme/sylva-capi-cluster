@@ -48,6 +48,48 @@ Create the machine files defined from external files through chart values .addit
 {{- end }}
 {{ end }}
 
+{{- define "prepull" -}}
+- path: "/opt/sylva/bin/prepull.sh"
+  owner: root:root
+  permissions: "0755"
+  content: |
+    #!/bin/bash
+    echo "----START PREPULL----"
+    shopt -s expand_aliases
+    source ~/.bashrc
+    NODES_COUNT=$(kubectl get nodes -l node-role.kubernetes.io/control-plane --no-headers | wc -l)
+    echo $NODES_COUNT
+    if [[ $NODES_COUNT -eq 1 ]]; then
+      READ_FROM_START=true
+    elif [[ $NODES_COUNT -eq 2 ]]; then
+      READ_FROM_START=false
+    else
+      echo "do nothing"
+      exit 0
+    fi
+    while ! kubectl get configmap images -n default &>/dev/null; do
+      echo "wait..."
+      sleep 10s
+    done
+    units_json=$(kubectl get configmap -n default images -o jsonpath='{.data.units}')
+    images_json=$(kubectl get configmap -n default images -o jsonpath='{.data.images}')
+
+    echo "$units_json" | jq -r 'to_entries[] | select(.value == true) | .key' | while IFS= read -r unit; do
+      echo "Unit: $unit"
+
+      images=$(echo "$images_json" | jq -r --arg key "$unit" '.[$key] // empty')
+
+        if [ -n "$images" ]; then
+            echo "$images" | jq -r '.[]' | while IFS= read -r image; do
+                echo "Pull image: $image"
+                crictl pull "$image"
+            done
+        else
+            echo "No image defined for unit : $unit"
+        fi
+    done
+{{- end }}
+
 {{- define "additional_ca" -}}
   {{- $values := . -}}
   {{- $additional_ca := $values.additional_ca -}}

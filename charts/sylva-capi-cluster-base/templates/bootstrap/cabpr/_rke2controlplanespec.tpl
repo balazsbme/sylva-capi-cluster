@@ -121,6 +121,7 @@ spec:
   {{ $rke2cpfiles := list }}
   {{- $rke2cpfiles = include "rke2-kubelet-config-file" (tuple $envAll "kubelet_config_file_options" $envAll.Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | append $rke2cpfiles -}}
   {{- $rke2cpfiles = include "sylva-manifests-install" $envAll | append $rke2cpfiles -}}
+  {{- $rke2cpfiles = include "prepull" $envAll | append $rke2cpfiles -}}
   {{ if ne ($reserved_system_cores | int) 0 -}}
     {{- $rke2cpfiles = include "kubelet-cpu-isol-update" $envAll | append $rke2cpfiles -}}
     {{- $rke2cpfiles = include "define_isolated_cpus" $envAll | append $rke2cpfiles -}}
@@ -172,6 +173,7 @@ spec:
     - | {{ tuple $control_plane_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 6 }}
     {{- end }}
     - {{ $kubectl_command }} label node $(hostname) {{ index $osdetail "node-labels" }}
+    - /opt/sylva/bin/prepull.sh &
   {{- if $cp_additional_commands.post_bootstrap_commands }}
   additional_postRKE2Commands:
     {{ $cp_additional_commands.post_bootstrap_commands | toYaml | nindent 4 }}
