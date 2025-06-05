@@ -79,7 +79,6 @@ spec:
         []
     {{- end }}
     postKubeadmCommands:
-      - set -e
       {{- if $envAll.Values.enable_longhorn }}
         {{- $kubectl_command := "kubectl --kubeconfig /etc/kubernetes/admin.conf" }}
       - | {{ tuple $controlplane_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 8 }}
@@ -94,9 +93,8 @@ spec:
 
 {{/* Move additional commands to the end of command lists */}}
 {{- define "cabpk-post-controlplane-resource" -}}
-  {{- $_ := concat .spec.kubeadmConfigSpec.preKubeadmCommands (.spec.kubeadmConfigSpec.additional_preKubeadmCommands | default list) | set .spec.kubeadmConfigSpec "preKubeadmCommands"  -}}
-  {{- $_ := unset .spec.kubeadmConfigSpec "additional_preKubeadmCommands" -}}
 
-  {{- $_ := concat .spec.kubeadmConfigSpec.postKubeadmCommands (.spec.kubeadmConfigSpec.additional_postKubeadmCommands | default list) | set .spec.kubeadmConfigSpec "postKubeadmCommands"  -}}
-  {{- $_ := unset .spec.kubeadmConfigSpec "additional_postKubeadmCommands" -}}
+  {{- include "script-wrapper" (list .spec.kubeadmConfigSpec "preKubeadmCommands" "additional_preKubeadmCommands" "proxies") -}}
+  {{- include "script-wrapper" (list .spec.kubeadmConfigSpec "postKubeadmCommands" "additional_postKubeadmCommands" "proxies") -}}
+
 {{- end -}}

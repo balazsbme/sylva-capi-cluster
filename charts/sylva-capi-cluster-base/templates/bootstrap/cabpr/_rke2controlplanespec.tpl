@@ -73,11 +73,6 @@ spec:
     {{- end }}
   preRKE2Commands:
     - | {{ tuple $envAll $envAll.Values.control_plane.node_class | include "get_node_class_grub_command" | nindent 6 }}
-    {{- if $envAll.Values.proxies.http_proxy }}
-    - export HTTP_PROXY={{ $envAll.Values.proxies.http_proxy }}
-    - export HTTPS_PROXY={{ $envAll.Values.proxies.https_proxy }}
-    - export NO_PROXY={{ $envAll.Values.proxies.no_proxy }}
-    {{- end }}
     {{- if eq $envAll.Values.agent_config_format "cloud-config" }}
     - | {{ include "kernel-inotify-limits" . | nindent 6 }}
       {{- if ne ($reserved_system_cores | int) 0 }}
@@ -105,6 +100,12 @@ spec:
     {{- $cp_additional_commands.pre_bootstrap_commands | toYaml | nindent 4 }}
   {{- end }}
   gzipUserData: {{ $envAll.Values.rke2.gzipUserData | default false }}
+  proxies:
+    {{- if $envAll.Values.proxies.http_proxy }}
+    - export HTTP_PROXY={{ $envAll.Values.proxies.http_proxy }}
+    - export HTTPS_PROXY={{ $envAll.Values.proxies.https_proxy }}
+    - export NO_PROXY={{ $envAll.Values.proxies.no_proxy }}
+    {{- end }}
   files:
   {{ $rke2cpfiles := list }}
   {{- $rke2cpfiles = include "rke2-kubelet-config-file" (tuple $envAll "kubelet_config_file_options" $envAll.Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | append $rke2cpfiles -}}
@@ -150,7 +151,6 @@ spec:
   registrationMethod: address
   registrationAddress: {{ $envAll.Values.cluster_virtual_ip }}
   postRKE2Commands:
-    - set -e
     - timeout 900 /opt/sylva/bin/manifests-install.sh
     {{- if $envAll.Values.enable_longhorn }}
       {{- $kubectl_command := "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml" }}
@@ -170,9 +170,7 @@ spec:
   {{- $_ := set .spec.agentConfig "nodeLabels" (. | dig "spec" "agentConfig" "nodeLabels" dict | include "transform_dict_to_list" | fromYamlArray) -}}
   {{- $_ := set .spec.agentConfig "nodeTaints" (. | dig "spec" "agentConfig" "nodeTaints" dict | include "transform_dict_to_list" | fromYamlArray) -}}
 
-  {{- $_ := concat .spec.preRKE2Commands (.spec.additional_preRKE2Commands | default list) | set .spec "preRKE2Commands"  -}}
-  {{- $_ := unset .spec "additional_preRKE2Commands" -}}
+  {{- include "script-wrapper" (list .spec "preRKE2Commands" "additional_preRKE2Commands" "proxies") -}}
+  {{- include "script-wrapper" (list .spec "postRKE2Commands" "additional_postRKE2Commands" "proxies") -}}
 
-  {{- $_ := concat .spec.postRKE2Commands (.spec.additional_postRKE2Commands | default list) | set .spec "postRKE2Commands"  -}}
-  {{- $_ := unset .spec "additional_postRKE2Commands" -}}
 {{- end -}}
