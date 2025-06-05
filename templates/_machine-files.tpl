@@ -158,9 +158,9 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         {{- if (or .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.metallb)  }}
         repoCA: |- {{ empty .Values.helm_extra_ca_certs.metallb | ternary .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.metallb | nindent 10 }}
         {{- end }}
-        valuesContent: |- {{ .Values.metallb_helm_values | toYaml | nindent 10 }}
-          {{ if .Values.set_lb_class }}
-            {{ dict "loadBalancerClass" .Values.loadBalancerClass | toYaml | nindent 10 }}
+        valuesContent: |- {{- .Values.metallb_helm_values | toYaml | nindent 10 }}
+          {{- if .Values.set_lb_class }}
+            {{- dict "loadBalancerClass" .Values.loadBalancerClass | toYaml | nindent 10 }}
           {{- end }}
     {{- end }}
 - path: /opt/rke2/sylva-manifests/metallb-resources.yaml
