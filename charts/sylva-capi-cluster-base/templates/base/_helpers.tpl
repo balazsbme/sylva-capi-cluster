@@ -51,6 +51,34 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{/*
+wrap all the pre/post Kubeadm and RKE2 commands in /bash/sh script and annotate the nodes with successfull execution of all the commands
+*/}}
+{{- define "script-wrapper" -}}
+  {{- $path := index . 0 -}}
+  {{- $field := index . 1 -}}
+  {{- $additionalfield := index . 2 -}}
+  {{- $proxies := index . 3 -}}
+  {{- $allcmds := concat (get $path $field | default list) (get $path $additionalfield | default list) -}}
+  {{- $proxy := get $path $proxies | default list -}}
+
+  {{- $script := printf "#!/bin/bash\nset -eo pipefail\n%s\n" (join "\n" $allcmds) -}}
+  {{- $wrapped := list
+      (printf "cat <<'EOF' > /usr/local/bin/%s.sh\n%s\nEOF" $field $script)
+      (printf "bash /usr/local/bin/%s.sh" $field) -}}
+
+  {{- $annonateCmd := list -}}
+  {{- if (eq $field "postRKE2Commands") -}}
+   {{- $annonateCmd = list "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig annotate node $(hostname) post-commands-executed=true" -}}
+  {{- else if (eq $field "postKubeadmCommands") -}}
+   {{- $annonateCmd = list "kubectl --kubeconfig /etc/kubernetes/kubelet.conf annotate node $(hostname) post-commands-executed=true" -}}
+  {{- end -}}
+
+  {{- $_ := set $path $field (concat $proxy $wrapped $annonateCmd) -}}
+  {{- $_ := unset $path $additionalfield -}}
+  {{- $_ := unset $path $proxies -}}
+{{- end -}}
+
+{{/*
 Kernel inotify limits for node
 */}}
 {{- define "kernel-inotify-limits" -}}

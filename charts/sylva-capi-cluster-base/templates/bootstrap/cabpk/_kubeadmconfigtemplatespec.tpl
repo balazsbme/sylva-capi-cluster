@@ -51,7 +51,6 @@ spec:
       {{- end }}
       users: {{ mergeOverwrite (deepCopy ($envAll.Values.kubeadm | default dict)) $machine_kubeadm | dig "users" list | toYaml | nindent 14 }}
       postKubeadmCommands:
-        - set -e
         {{- if $envAll.Values.enable_longhorn }}
           {{- $kubectl_command := "kubectl --kubeconfig /etc/kubernetes/kubelet.conf" }}
         - | {{ tuple $machine_deployment_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 10 }}
@@ -60,6 +59,8 @@ spec:
 
 {{/* Move additional commands to the end of command lists */}}
 {{- define "cabpk-post-configtemplate-resource" -}}
-  {{- $_ := concat .spec.template.spec.preKubeadmCommands (.spec.template.spec.additional_preKubeadmCommands | default list) | set .spec.template.spec "preKubeadmCommands"  -}}
-  {{- $_ := unset .spec.template.spec "additional_preKubeadmCommands" -}}
+
+  {{- include "script-wrapper" (list .spec.template.spec "preKubeadmCommands" "additional_preKubeadmCommands" "proxies") -}}
+  {{- include "script-wrapper" (list .spec.template.spec "postKubeadmCommands" "additional_postKubeadmCommands" "proxies") -}}
+
 {{- end -}}
