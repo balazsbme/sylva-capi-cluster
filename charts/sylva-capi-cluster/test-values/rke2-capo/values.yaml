@@ -33,6 +33,12 @@ control_plane:
     - common_security_group_name
     server_group_id: 2af435f0-e4a4-4584-af7f-1034ae87b008
 
+  network_interfaces:
+    secondary:
+      network:
+        id: 2272627d-86df-47f7-9224-bc55c67d75fc # .network.id; VN needs to exist in OpenStack tenant
+      vnicType: normal
+
 # kubernetes version to be used
 k8s_version: v1.26.9+rke2r1 # add "+rke2r1" for cabpr (RKE2) clusters
 
