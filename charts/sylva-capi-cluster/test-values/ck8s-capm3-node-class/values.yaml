@@ -9,6 +9,10 @@ capi_providers:
 control_plane_replicas: 1
 
 control_plane:
+  kubelet_extra_args:
+    topology-manager-policy: none-control-plane
+    topology-manager-scope: container-control-plane
+
   rolloutStrategy:
     rollingUpdate:
       maxSurge: 0
@@ -131,8 +135,8 @@ node_classes:
         default_size: 1G
       extra_options: "idle=poll intel_pstate=disable intel_iommu=on iommu=pt nohz=on nohz_full=4-63,68-127 systemd.cpu_affinity=0-3,64-67 irqaffinity=0-3,64-67 nosoftlockup" #change me considering the vendor CPU numbering
     kubelet_extra_args:
-      topology-manager-policy: none
-      topology-manager-scope: container
+      topology-manager-policy: none-node-class
+      topology-manager-scope: container-node-class
     # kubelet_config_file_options: {}
     kubelet_config_file_options:
       kubeReserved:
