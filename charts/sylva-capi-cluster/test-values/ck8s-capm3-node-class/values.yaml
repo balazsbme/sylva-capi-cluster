@@ -9,10 +9,6 @@ capi_providers:
 control_plane_replicas: 1
 
 control_plane:
-  kubelet_extra_args:
-    topology-manager-policy: none-control-plane
-    topology-manager-scope: container-control-plane
-
   rolloutStrategy:
     rollingUpdate:
       maxSurge: 0
