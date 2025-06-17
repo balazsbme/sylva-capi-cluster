@@ -33,7 +33,7 @@ spec:
       extraKubeletArgs:
         {{- if (ne (len $kubeletExtraArgs) 0) }}
           {{- range $key, $value := $kubeletExtraArgs }}
-            {{- if (ne $key "eviction-hard") }}
+            {{- if (or (include "k8s-version-match" (tuple ">=1.32.0" $envAll.Values.k8s_version)) (ne $key "eviction-hard")) }}
               {{- $keyVal := printf "--%s: '%s'" ($key | toString) ($value | toString) }}
               {{- $keyVal | nindent 8 }}
             {{- end }}
