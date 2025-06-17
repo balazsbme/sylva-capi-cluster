@@ -2,7 +2,8 @@
   {{- $envAll := first . -}}
   {{- $controlplane_def := index . 1 -}}
   {{- $kubeletExtraArgs := list -}}
-  {{- $kubeletExtraArgs = mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) (deepCopy $envAll.Values.control_plane.kubelet_extra_args) -}}
+
+  {{- $kubeletExtraArgs = mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) (deepCopy $envAll.Values.control_plane.kubelet_extra_args) (deepCopy (tuple $envAll "kubelet_extra_args" $envAll.Values.control_plane.node_class | include "get_node_class_argument" | fromYaml)) -}}
 
   {{- $controlPlane_additional_commands := deepCopy (tuple $envAll "additional_commands" $controlplane_def.node_class | include "get_node_class_argument" | fromYaml) -}}
   {{- $cp_additional_commands := dict -}}
