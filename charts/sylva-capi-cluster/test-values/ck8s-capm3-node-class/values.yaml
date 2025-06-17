@@ -1,4 +1,4 @@
-k8s_version: v1.32.1
+k8s_version: v1.31.6
 cluster_virtual_ip: 1.1.1.1
 
 cis_profile: "cis"
