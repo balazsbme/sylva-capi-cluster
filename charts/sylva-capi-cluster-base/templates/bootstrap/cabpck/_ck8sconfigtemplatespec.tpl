@@ -2,7 +2,6 @@
   {{- $envAll := index . 0 -}}
   {{- $machine_deployment_def := index . 1 -}}
 
-  {{- $machine_kubelet_extra_args := $machine_deployment_def.kubelet_extra_args -}}
   {{- $machine_ck8s := $machine_deployment_def.ck8s -}}
   {{- $machine_additional_files := $machine_deployment_def.additional_files -}}
   {{- $machine_infra_provider := $machine_deployment_def.infra_provider -}}
@@ -11,13 +10,10 @@
   {{- $node_class_nodeAnnotations := deepCopy (tuple $envAll "nodeAnnotations" $machine_deployment_def.node_class | include "get_node_class_argument" | fromYaml) }}
 
   {{- $md_additional_commands := deepCopy ($envAll.Values.additional_commands | default dict) -}}
-  {{- tuple $md_additional_commands $machine_deployment_def.additional_commands $node_class_additional_commands| include "merge-append" }}
+  {{- tuple $md_additional_commands $machine_deployment_def.additional_commands $node_class_additional_commands | include "merge-append" -}}
 
-  {{- $kubeletArgs := list -}}
-  {{- $kubeletArgs = mergeOverwrite (deepCopy $machine_kubelet_extra_args) }}
-  {{- if $envAll.Values.kubelet_extra_args -}}
-    {{- $kubeletArgs = mergeOverwrite $kubeletArgs (deepCopy ($envAll.Values.kubelet_extra_args | default dict )) -}}
-  {{- end -}}
+  {{- $kubeletExtraArgs := list -}}
+  {{- $kubeletExtraArgs = mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) (deepCopy $machine_deployment_def.kubelet_extra_args) (deepCopy (tuple $envAll "kubelet_extra_args" $machine_deployment_def.node_class | include "get_node_class_argument" | fromYaml)) -}}
 
 spec:
   template:
@@ -35,8 +31,8 @@ spec:
         enableDefaultGateway: false
         enableDefaultDNS: true
       extraKubeletArgs:
-        {{- if (ne (len $kubeletArgs) 0) }}
-          {{- range $key, $value := $kubeletArgs }}
+        {{- if (ne (len $kubeletExtraArgs) 0) }}
+          {{- range $key, $value := $kubeletExtraArgs }}
             {{- if (ne $key "eviction-hard") }}
               {{- $keyVal := printf "--%s: '%s'" ($key | toString) ($value | toString) }}
               {{- $keyVal | nindent 8 }}
