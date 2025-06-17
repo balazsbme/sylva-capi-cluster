@@ -1,3 +1,8 @@
+{{/*
+Create the registry hosts .toml file
+*/}}
+
+{{ include "registry-mirrors" (tuple . "") }}
 
 {{/*
 Create the machine files defined from external files through chart values .additional_files
