@@ -129,7 +129,7 @@ node_classes:
         hugepagesz_2M: 1024
         hugepagesz_1G: 32
         default_size: 1G
-      extra_options: ""
+      extra_options: "idle=poll intel_pstate=disable intel_iommu=on iommu=pt nohz=on nohz_full=4-63,68-127 systemd.cpu_affinity=0-3,64-67 irqaffinity=0-3,64-67 nosoftlockup" #change me considering the vendor CPU numbering
     kubelet_extra_args:
       topology-manager-policy: none
       topology-manager-scope: container
