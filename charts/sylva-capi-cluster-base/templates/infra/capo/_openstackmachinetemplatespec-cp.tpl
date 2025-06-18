@@ -54,10 +54,10 @@ spec:
                   {{- end -}}
                 {{- else }}
                   {{- if regexMatch "^[0-9.]*/[0-9.]*$" . }}
-                    {{- $range := split "/" . }}
-                    {{- $ip_add := $range._0 }}
+                    {{- $ip_add_cidr := . }}
+                    {{- $ip_add := (split "/" .)._0 }}
                     {{- if ne $ip_add $envAll.Values.cluster_virtual_ip }}
-            - ipAddress: {{ $ip_add }}
+            - ipAddress: {{ $ip_add_cidr }}
                     {{- end }}
                   {{- end }}
                 {{- end }}
