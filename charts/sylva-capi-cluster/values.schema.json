@@ -393,37 +393,6 @@
         }
       }
     },
-    "metallb_address_pools": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "name",
-          "addresses"
-        ],
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "addresses": {
-            "type": "array",
-            "minItems": 1,
-            "items": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/ipv4-cidr-full"
-                },
-                {
-                  "$ref": "#/$defs/ipv4-range"
-                }
-              ]
-            }
-          }
-        }
-      }
-    },
     "capo-common": {
       "type": "object",
       "properties": {

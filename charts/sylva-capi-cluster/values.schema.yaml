@@ -354,26 +354,6 @@ $defs:
           - type: string
           - type: number
 
-  metallb_address_pools: # -------------------------------
-    type: array
-    minItems: 1
-    items:
-      type: object
-      additionalProperties: false
-      required:
-        - name
-        - addresses
-      properties:
-        name: # -------------------------------
-          type: string
-        addresses: # -------------------------------
-          type: array
-          minItems: 1
-          items:
-            anyOf:
-              - $ref: "#/$defs/ipv4-cidr-full"
-              - $ref: "#/$defs/ipv4-range"
-
   capo-common:
     type: object
     # additionalProperties: false -> can't be used because places using capo-common
@@ -1571,76 +1551,6 @@ properties:
 
   metallb:
     type: object
-#    additionalProperties: false
-#    properties:
-#      l2_lbs:
-#        type: object
-#        additionalProperties: false
-#        properties:
-#          address_pools: # -------------------------------
-#            $ref: "#/$defs/metallb_address_pools"
-#          l2_options:
-#            type: object
-#            additionalProperties: false
-#            properties:
-#              advertisements:
-#                type: array
-#                items:
-#                  type: object
-#                  properties:
-#                    node_selectors:
-#                      type: array
-#                    interface:
-#                      type: string
-#                    advertised_pools:
-#                      type: array
-#
-#      bgp_lbs:  # -------------------------------
-#        type: object
-#        additionalProperties: false
-#        properties:
-#          address_pools: # -------------------------------
-#            $ref: "#/$defs/metallb_address_pools"
-#          l3_options: # -------------------------------
-#            type: object
-#            additionalProperties: false
-#            properties:
-#              bgp_peers: # -------------------------------
-#                type: array
-#                minItems: 1
-#                items:
-#                  type: object
-#                  additionalProperties: false
-#                  required:
-#                    - name
-#                    - local_asn
-#                    - peer_asn
-#                    - peer_address
-#                  properties:
-#                    name: # -------------------------------
-#                      type: string
-#                    local_asn: # -------------------------------
-#                      type: integer
-#                      minimum: 1
-#                      maximum: 4294967295  # 2**32
-#                    peer_asn: # -------------------------------
-#                      type: integer
-#                      minimum: 1
-#                      maximum: 4294967295  # 2**32
-#                    peer_address: # -------------------------------
-#                      type: string
-#                      format: ipv4
-#                    node_selectors:
-#                      type: array
-#                    advertised_pools: # -------------------------------
-#                      type: array
-#                      minItems: 1
-#                      items:
-#                        type: string
-#                    password:
-#                      type: string
-#                    passwordSecret:
-#                      type: string
 
   images: # -------------------------------
     type: object
