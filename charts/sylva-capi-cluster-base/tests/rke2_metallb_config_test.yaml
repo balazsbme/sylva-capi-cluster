@@ -20,7 +20,7 @@ kubernetesProvider:
         namespace: sylva-system
       spec:
         files:
-          - path: /opt/rke2/sylva-manifests/metallb.yaml
+          - path: /opt/sylva/rke2/manifests/metallb.yaml
             content: "already configured"
 set:
   name: management-cluster
