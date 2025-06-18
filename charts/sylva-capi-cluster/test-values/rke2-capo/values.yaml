@@ -81,13 +81,13 @@ machine_deployments:
 metallb:
   l2_lbs:
     address_pools:
-      - name: my-custom-pool
+      my-custom-pool:
         addresses:
           - 10.122.22.151/32
           - 10.10.10.10-10.10.10.12
     l2_options:
       advertisements:
-        - name: my-custom-advertisement
+        my-custom-advertisement:
           node_selectors:
             - kubernetes.io/hostname: hostB
           interface: eth1
@@ -96,13 +96,13 @@ metallb:
   bgp_lbs:
     l3_options:
       bgp_peers:
-        - name: test-peer-1
+        test-peer-1:
           local_asn: 64512
           peer_asn: 64512
           peer_address: 192.168.1.1
           advertised_pools:
             - my-custom-pool-1
-        - name: test-peer-2
+        test-peer-2:
           local_asn: 64512
           peer_asn: 64511
           peer_address: 192.168.2.1
@@ -110,11 +110,11 @@ metallb:
             - my-custom-pool-1
             - my-custom-pool-2
     address_pools:
-      - name: my-custom-pool-1
+      my-custom-pool-1:
         addresses:
           - 192.168.1.224/27
           - 172.18.1.248-172.18.1.250
-      - name: my-custom-pool-2
+      my-custom-pool-2:
         addresses:
           - 192.168.155.150/32
           - 192.168.155.151/32

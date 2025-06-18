@@ -53,22 +53,23 @@ cni:
 metallb:
   l2_lbs: # add your metallb-l2 config if required
     address_pools:
-      - name: my-custom-pool
+      my-custom-pool:
         addresses:
           - 10.122.22.151/32
           - 10.10.10.10-10.10.10.120
     l2_options:
       advertisements:
-        - node_selectors:
+        my-advertisement:
+          node_selectors:
             - kubernetes.io/hostname: hostB #  to limit the set of nodes for a given advertisement, the node selector must be set
           interface: eth1  # interfaces selector can also be used together with node_selectors
           advertised_pools:
             - my-custom-pool # additional IP pools to be advertised to this peer
-  
+
   bgp_lbs: # add your metallb-l3 config if required
     l3_options:
       bgp_peers:
-        - name: peerName
+        peerName:
           local_asn: 64511  # example only, must be updated
           peer_asn: 64510  # example only, must be updated
           peer_address: 10.122.22.129
@@ -77,7 +78,7 @@ metallb:
             - lbpool  # default IP pool used for kube-api and ingress exposure
             - my-custom-pool  # additional IP pools to be advertised to this peer
     address_pools:
-      - name: my-custom-pool
+      my-custom-pool:
         addresses:
           - 10.122.22.151/32
           - 10.10.10.10-10.10.10.120
