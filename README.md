@@ -643,7 +643,7 @@ Helm `unittest` plugin can be use to troubleshoot sylva-capi-cluster
 A few test are already available in both  `sylva-capi-cluster` and `sylva-capi-cluster-base`.
 Please not that as `sylva-capi-cluster` is a library chart, a hack is use to be able to test it: modifying the type of the chart from `library` to `application`
 
-You can run the unit tests in debug mode to have more information. It geenrates also the manifest in `.debug` folder as if you were using `helm template` command.
+You can run the unit tests in debug mode to have more information. It generates also the manifest in `.debug` folder as if you were using `helm template` command.
 
 ```bash
 helm unittest charts/sylva-capi-cluster -d
