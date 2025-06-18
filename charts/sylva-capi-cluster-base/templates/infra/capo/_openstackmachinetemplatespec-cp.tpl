@@ -43,8 +43,8 @@ spec:
           {{- end }}
             - ipAddress: {{ $envAll.Values.cluster_virtual_ip }}
           {{- if (or $envAll.Values.metallb.bgp_lbs $envAll.Values.metallb.l2_lbs) }}
-            {{- range (concat ($envAll.Values.metallb.bgp_lbs.address_pools | default list) ($envAll.Values.metallb.l2_lbs.address_pools | default list) ) }}
-              {{- range .addresses -}}
+            {{- range $address_pool_name, $address_pool := (mergeOverwrite (deepCopy ($envAll.Values.metallb.bgp_lbs.address_pools | default dict)) ($envAll.Values.metallb.l2_lbs.address_pools | default dict) ) }}
+              {{- range $address_pool.addresses -}}
                 {{- if regexMatch "^[0-9.]*-[0-9.]*$" . -}}
                   {{- $range := split "-" . }}
                   {{- $firstIPBits := split "." $range._0 -}}
