@@ -66,7 +66,7 @@ spec:
           {{- end }}
       {{- range $cp_network_interface_name, $cp_network_interface_def := $control_plane_def.network_interfaces }}
         {{- $_ := set $cp_network_interface_def "description" $cp_network_interface_name }}
-        - {{ $cp_network_interface_def | toYaml | nindent 6 }}
+        - {{ $cp_network_interface_def | toYaml | nindent 10 }}
       {{- end }}
       {{ if (or $envAll.Values.capo.rootVolume $control_plane_def.capo.rootVolume) }}
       rootVolume:
