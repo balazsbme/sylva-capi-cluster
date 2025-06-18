@@ -290,14 +290,14 @@ enable wireguard, set mtu for capm3 clusters and configure the nodeAddressAutode
 {{- end }}
 
 {{/*
-Create coredns helm charts
+Create coredns helm chart
 */}}
 {{- define "rke2_coredns_helm_chart" }}
-- path: /opt/rke2/sylva-manifests/rke2-coredns.yaml
+- path: /opt/sylva/rke2/manifests/rke2-coredns.yaml
   owner: root:root
   permissions: "0644"
   content: |
-    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/rke2-coredns.yaml")) -}}
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/sylva/rke2/manifests/rke2-coredns.yaml")) -}}
     {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
 {{ $existingFile | nindent 4 -}}
     {{- else }}
@@ -387,7 +387,7 @@ Create a script to install the CNI manifests and Metallb
         echo "Waiting for Calico to be ready..."
         while ! $kubectl get -n kube-system job helm-install-rke2-{{ .Values.cni.default_provider }} ; do sleep 5; done
         $kubectl -n kube-system wait job helm-install-rke2-{{ .Values.cni.default_provider }} --for=condition=Complete --timeout=600s
-        $kubectl apply -f /opt/rke2/sylva-manifests/rke2-coredns.yaml
+        $kubectl apply -f /opt/sylva/rke2/manifests/rke2-coredns.yaml
         echo "Waiting for Coredns to be ready..."
         while ! $kubectl get -n kube-system job helm-install-rke2-coredns; do sleep 5; done
         $kubectl -n kube-system wait job helm-install-rke2-coredns --for=condition=Complete --timeout=300s
