@@ -53,7 +53,7 @@ metallb:
           interface: eth1  # interfaces selector can also be used together with node_selectors
           advertised_pools:
             - my-custom-pool # additional IP pools to be advertised to this peer
-  
+
   bgp_lbs: # add your metallb-l3 config if required
     l3_options:
       bgp_peers:
