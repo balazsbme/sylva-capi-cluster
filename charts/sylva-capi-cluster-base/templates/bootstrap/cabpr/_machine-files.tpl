@@ -292,7 +292,7 @@ enable wireguard, set mtu for capm3 clusters and configure the nodeAddressAutode
 {{/*
 Create coredns helm charts
 */}}
-{{- define "rke2_coredns_helm_charts" }}
+{{- define "rke2_coredns_helm_chart" }}
 - path: /opt/rke2/sylva-manifests/rke2-coredns.yaml
   owner: root:root
   permissions: "0644"

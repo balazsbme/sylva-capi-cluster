@@ -113,7 +113,7 @@ spec:
       {{- $rke2cpfiles = include "rke2_calico_helm_charts" $envAll | append $rke2cpfiles -}}
       {{- $rke2cpfiles = include "rke2_calico_helm_chart_config" $envAll | append $rke2cpfiles -}}
   {{- end }}
-      {{- $rke2cpfiles = include "rke2_coredns_helm_charts" $envAll | append $rke2cpfiles -}}
+      {{- $rke2cpfiles = include "rke2_coredns_helm_chart" $envAll | append $rke2cpfiles -}}
   {{- end }}
   {{- $additional_files := mergeOverwrite (deepCopy $envAll.Values.additional_files) (deepCopy $envAll.Values.control_plane.additional_files) }}
   {{- if $additional_files }}
