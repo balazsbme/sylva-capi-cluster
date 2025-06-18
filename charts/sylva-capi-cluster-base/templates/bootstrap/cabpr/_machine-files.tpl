@@ -290,24 +290,31 @@ enable wireguard, set mtu for capm3 clusters and configure the nodeAddressAutode
 {{- end }}
 
 {{/*
-Configure rke2-coredns HelmChart to tolerate node.cloudprovider.kubernetes.io/uninitialized
+Create coredns helm chart
 */}}
-{{- define "rke2_coredns_helm_chart_config" }}
-- path: /var/lib/rancher/rke2/server/manifests/rke2-coredns-toleration.yaml
+{{- define "rke2_coredns_helm_chart" }}
+- path: /opt/sylva/rke2/manifests/rke2-coredns.yaml
   owner: root:root
   permissions: "0644"
   content: |
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/sylva/rke2/manifests/rke2-coredns.yaml")) -}}
+    {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
+{{ $existingFile | nindent 4 -}}
+    {{- else }}
     apiVersion: helm.cattle.io/v1
-    kind: HelmChartConfig
+    kind: HelmChart
     metadata:
       name: rke2-coredns
       namespace: kube-system
     spec:
-      valuesContent: |-
-        tolerations:
-          - key: "node.cloudprovider.kubernetes.io/uninitialized"
-            effect: "NoSchedule"
-            value: "true"
+      bootstrap: true
+      chart: {{ index .Values.helm_oci_url "coredns" | default "rke2-coredns" }}
+      repo: {{ empty (index .Values.helm_oci_url "coredns") | ternary "https://rke2-charts.rancher.io" "" }}
+      version: {{ index .Values.helm_versions "coredns" }}
+      targetNamespace: kube-system
+      {{- include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "coredns") | nindent 6 }}
+      valuesContent: |- {{ .Values.coredns.helm_values | toYaml | nindent 10 }}
+    {{- end }}
 {{- end }}
 
 {{/*
@@ -380,6 +387,10 @@ Create a script to install the CNI manifests and Metallb
         echo "Waiting for Calico to be ready..."
         while ! $kubectl get -n kube-system job helm-install-rke2-{{ .Values.cni.default_provider }} ; do sleep 5; done
         $kubectl -n kube-system wait job helm-install-rke2-{{ .Values.cni.default_provider }} --for=condition=Complete --timeout=600s
+        $kubectl apply -f /opt/sylva/rke2/manifests/rke2-coredns.yaml
+        echo "Waiting for Coredns to be ready..."
+        while ! $kubectl get -n kube-system job helm-install-rke2-coredns; do sleep 5; done
+        $kubectl -n kube-system wait job helm-install-rke2-coredns --for=condition=Complete --timeout=300s
         echo "Installing Metallb"
         {{ if .Values.helm_extra_ca_certs.default | default "" -}}
         if [ -f /opt/sylva/rke2/manifests/rke2-helmchart-repo-ca.pem ]; then
@@ -412,6 +423,11 @@ Create a script to install the CNI manifests and Metallb
         $kubectl annotate felixconfiguration default meta.helm.sh/release-name=rke2-calico
         $kubectl annotate felixconfiguration default  meta.helm.sh/release-namespace=kube-system
         $kubectl label  felixconfiguration default  app.kubernetes.io/managed-by=Helm
+        $kubectl -n kube-system delete cm chart-content-rke2-coredns
+        $kubectl -n kube-system delete secret chart-values-rke2-coredns
+        $kubectl -n kube-system delete secret -l name=rke2-coredns,owner=helm
+        $kubectl -n kube-system patch helmchart --type merge -p '{"metadata":{"finalizers": [], "annotations":{"helmcharts.helm.cattle.io/unmanaged":""}}}' rke2-coredns
+        $kubectl -n kube-system delete helmchart.helm.cattle.io rke2-coredns
     fi
     {{- end }}
 {{- end }}
