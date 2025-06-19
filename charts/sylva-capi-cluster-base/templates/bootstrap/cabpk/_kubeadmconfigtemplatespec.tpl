@@ -25,6 +25,7 @@ spec:
         - | {{ include "kernel-inotify-limits" $envAll | nindent 10 }}
         - | {{ include "containerd-config.toml-registry-config" $envAll | nindent 10 }}
         - /opt/sylva/bin/sylva-update-ca.sh
+        - | {{ include "host-entries" $envAll.Values | nindent 8 }}
       {{- if $md_additional_commands.pre_bootstrap_commands }}
       additional_preKubeadmCommands:
         {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 8 }}
