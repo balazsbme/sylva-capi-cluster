@@ -1477,7 +1477,6 @@ properties:
     items:
       type: string
       format: hostname
-      pattern: "^[a-zA-Z][a-zA-Z0-9_.-]*$"
     
   mgmt_cluster_ip:  # -------------------------------
     type: string
