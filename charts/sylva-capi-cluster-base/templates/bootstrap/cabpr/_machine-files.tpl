@@ -224,7 +224,7 @@ Create Calico helm charts
 - path: /opt/sylva/rke2/manifests/rke2-calico-crd.yaml
   owner: root:root
   permissions: "0644"
-  content: |
+  content: |-
     {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/sylva/rke2/manifests/rke2-calico-crd.yaml")) -}}
     {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
 {{ $existingFile | nindent 4 -}}
@@ -245,7 +245,7 @@ Create Calico helm charts
 - path: /opt/sylva/rke2/manifests/rke2-calico.yaml
   owner: root:root
   permissions: "0644"
-  content: |
+  content: |-
     {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/sylva/rke2/manifests/rke2-calico.yaml")) -}}
     {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
 {{ $existingFile | nindent 4 -}}
