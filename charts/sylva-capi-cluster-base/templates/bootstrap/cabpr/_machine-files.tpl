@@ -44,7 +44,10 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         repo: {{ empty .Values.helm_oci_url.metallb | ternary "https://metallb.github.io/metallb" "" }}
         version: {{ .Values.helm_versions.metallb }}
         targetNamespace: metallb-system
-        {{- include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "metallb") | nindent 8 }}
+{{- $repoCA := include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "metallb") | trim }}
+{{- if $repoCA }}
+      {{ $repoCA | nindent 8 }}
+{{- end }}
         valuesContent: |- {{ .Values.metallb_helm_values | toYaml | nindent 10 }}
     {{- end }}
 
@@ -68,7 +71,10 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
         repo: {{ empty (index .Values.helm_oci_url "metallb-resources") | ternary "https://gitlab.com/api/v4/projects/62761003/packages/helm/base" "" }}
         version: {{ index .Values.helm_versions "metallb-resources" }}
         targetNamespace: metallb-system
-        {{- include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "metallb-resources") | nindent 8 }}
+{{- $repoCA := include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "metallb-resources") | trim -}}
+{{- if $repoCA }}
+      {{ $repoCA | nindent 8 }}
+{{- end }}
         valuesContent: |-
           {{ mergeOverwrite (dict "cluster_virtual_ip" .Values.cluster_virtual_ip) (deepCopy .Values.metallb) | toYaml | nindent 10 }}
     {{- end }}
@@ -224,7 +230,7 @@ Create Calico helm charts
 - path: /opt/sylva/rke2/manifests/rke2-calico-crd.yaml
   owner: root:root
   permissions: "0644"
-  content: |
+  content: |-
     {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/sylva/rke2/manifests/rke2-calico-crd.yaml")) -}}
     {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
 {{ $existingFile | nindent 4 -}}
@@ -240,12 +246,15 @@ Create Calico helm charts
       repo: {{ empty (index .Values.helm_oci_url "calico-crd") | ternary "https://rke2-charts.rancher.io" "" }}
       version: {{ index .Values.helm_versions "calico-crd" }}
       targetNamespace: kube-system
-      {{- include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "calico") | nindent 6 }}
+{{- $repoCA := include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "calico") | trim -}}
+{{- if $repoCA }}
+      {{ $repoCA | nindent 6 }}
+{{- end -}}
     {{- end }}
 - path: /opt/sylva/rke2/manifests/rke2-calico.yaml
   owner: root:root
   permissions: "0644"
-  content: |
+  content: |-
     {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/sylva/rke2/manifests/rke2-calico.yaml")) -}}
     {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
 {{ $existingFile | nindent 4 -}}
@@ -261,7 +270,10 @@ Create Calico helm charts
       repo: {{ empty .Values.helm_oci_url.calico | ternary "https://rke2-charts.rancher.io" "" }}
       version: {{ .Values.helm_versions.calico }}
       targetNamespace: kube-system
-      {{- include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "calico") | nindent 6 }}
+{{- $repoCA := include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "calico") | trim -}}
+{{- if $repoCA }}
+      {{ $repoCA | nindent 6 }}
+{{- end -}}
     {{- end }}
 {{- end }}
 
