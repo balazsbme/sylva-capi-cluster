@@ -1144,7 +1144,14 @@ properties:
     minItems: 1
     items:
       $ref: "#/$defs/ipv4-cidr"
-
+  
+  coredns:
+    type: object
+    additionalProperties: true
+    properties:
+      helm_values:
+        type: object
+     
   cni:  # -------------------------------
     type: object
     additionalProperties: true
@@ -1409,6 +1416,11 @@ properties:
         anyOf:
           - pattern: "^oci://.*"
           - const: ""
+      coredns: # -------------------------------
+        type: string
+        anyOf:
+          - pattern: "^oci://.*"
+          - const: ""
 
   helm_versions:
     type: object
@@ -1422,6 +1434,8 @@ properties:
         type: string
       calico: # -------------------------------
         type: string
+      coredns:
+        type: string
 
   helm_extra_ca_certs:
     type: object
@@ -1434,6 +1448,8 @@ properties:
       metallb-resources: # -------------------------------
         type: string
       calico: # -------------------------------
+        type: string
+      coredns: # -------------------------------
         type: string
 
   enable_longhorn:
