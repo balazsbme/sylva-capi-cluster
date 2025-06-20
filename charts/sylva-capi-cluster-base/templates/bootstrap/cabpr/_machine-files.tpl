@@ -19,7 +19,7 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
   owner: "root:root"
   permissions: "0644"
   content: |
-    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/metallb.yaml")) -}}
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/sylva/rke2/manifests/metallb.yaml")) -}}
     {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
 {{ $existingFile | nindent 6 -}}
     {{- else }}
@@ -52,7 +52,7 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
   owner: "root:root"
   permissions: "0644"
   content: |
-    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/metallb-resources.yaml")) -}}
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/sylva/rke2/manifests/metallb-resources.yaml")) -}}
     {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
 {{ $existingFile | nindent 6 -}}
     {{- else }}
@@ -82,7 +82,7 @@ Create the Kubernetes manifest for RKE2 VIP .yaml file
   owner: "root:root"
   permissions: "0644"
   content: |
-    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/cluster-vip.yaml")) -}}
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/sylva/rke2/manifests/cluster-vip.yaml")) -}}
     {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
 {{ $existingFile | nindent 6 -}}
     {{- else }}
@@ -178,7 +178,7 @@ Create the RKE2-agent containerd proxy settings file
   owner: root:root
   permissions: "0644"
   content: |-
-    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/rke2-helmchart-repo-ca.pem")) -}}
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/sylva/rke2/manifests/rke2-helmchart-repo-ca.pem")) -}}
     {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
 {{ $existingFile | nindent 6 -}}
     {{- else -}}
@@ -225,7 +225,7 @@ Create Calico helm charts
   owner: root:root
   permissions: "0644"
   content: |
-    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/rke2-calico-crd.yaml")) -}}
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/sylva/rke2/manifests/rke2-calico-crd.yaml")) -}}
     {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
 {{ $existingFile | nindent 4 -}}
     {{- else }}
@@ -353,7 +353,7 @@ Create a script to install the CNI manifests and Metallb
   owner: root:root
   permissions: "0755"
   content: |
-    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/manifests-install.sh")) -}}
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/sylva/bin/manifests-install.sh")) -}}
     {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
 {{ $existingFile | nindent 4 -}}
     {{- else }}
