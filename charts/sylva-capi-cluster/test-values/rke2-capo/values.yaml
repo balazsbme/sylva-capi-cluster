@@ -9,6 +9,10 @@ capi_providers:
   bootstrap_provider: cabpr
 
 capo:
+  extra:
+    allowed_address_pairs:
+      - ip: 10.95.91.128/29
+      - ip: 11.95.91.128/29
   image_name: ubuntu-jammy-plain-rke2-1-26-9
   ssh_key_name: my-ssh-key
   network_id: 8c174480-57ec-4162-81fe-5487db9002f7
