@@ -1569,6 +1569,15 @@
         "$ref": "#/$defs/ipv4-cidr"
       }
     },
+    "coredns": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "helm_values": {
+          "type": "object"
+        }
+      }
+    },
     "cni": {
       "type": "object",
       "additionalProperties": true,
@@ -1995,6 +2004,17 @@
               "const": ""
             }
           ]
+        },
+        "coredns": {
+          "type": "string",
+          "anyOf": [
+            {
+              "pattern": "^oci://.*"
+            },
+            {
+              "const": ""
+            }
+          ]
         }
       }
     },
@@ -2013,6 +2033,9 @@
         },
         "calico": {
           "type": "string"
+        },
+        "coredns": {
+          "type": "string"
         }
       }
     },
@@ -2030,6 +2053,9 @@
           "type": "string"
         },
         "calico": {
+          "type": "string"
+        },
+        "coredns": {
           "type": "string"
         }
       }

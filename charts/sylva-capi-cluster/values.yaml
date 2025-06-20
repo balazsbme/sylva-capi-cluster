@@ -47,6 +47,9 @@ cni:
   calico:
     helm_values: {}
 
+coredns:
+  helm_values: {}
+
 enable_longhorn: false
 
 prevent_deletion: false
@@ -63,16 +66,19 @@ helm_oci_url: # OCI registry endpoints for charts used in RKE2 deployments; leav
   metallb-resources: ""
   calico-crd: ""
   calico: ""
+  coredns: ""
 helm_versions: # in practice this is overridden by sylva-core
   metallb: "0.13.9"
   metallb-resources: "0.2.0"
   calico-crd: "v3.27.002"
   calico: "v3.27.002"
+  coredns: "1.39.201"
 helm_extra_ca_certs: # Additional CA certs to be trusted for pulling helm artifacts (one string with the content of a PEM format file)
   default: ""
   metallb: ""
   metallb-resources: ""
   calico: ""
+  coredns: ""
 
 etcd:
   # default sylva etcd values, should avoid "panic: etcdserver: mvcc: database space exceeded"
