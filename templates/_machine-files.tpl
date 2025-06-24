@@ -255,7 +255,7 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
   owner: "root:root"
   permissions: "0644"
   content: |
-    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/metallb.yaml")) -}}
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/metallb-l3.yaml")) -}}
     {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
 {{ $existingFile | nindent 6 -}}
     {{- else }}
