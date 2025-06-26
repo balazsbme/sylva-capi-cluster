@@ -70,6 +70,8 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
         {{/* TODO : we should use power-merge but there is an impact in values files */}}
         {{- tuple $machine_deployment_additional_commands $machinedeployment_def.additional_commands | include "merge-append" }}
       {{- end }}
+      {{/*********** We add the /etc overlay as the last command before starting kubernetes, if we do it later it might break some pods using hostpaths on /etc  */}}
+      {{- $_ := set $machine_deployment_additional_commands "pre_bootstrap_commands" (append $machine_deployment_additional_commands.pre_bootstrap_commands (include "shell-etc-overlay-mount" .)) -}}
       {{- $_ := set $machinedeployment_def "additional_commands" $machine_deployment_additional_commands -}}
 
       {{/*********** Overwrite machinedeployment_def regarding the infrastructure using templates provided as parameter */}}
