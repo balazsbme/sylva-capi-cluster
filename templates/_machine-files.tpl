@@ -255,6 +255,10 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
   owner: "root:root"
   permissions: "0644"
   content: |
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/rke2/sylva-manifests/metallb-l3.yaml")) -}}
+    {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
+{{ $existingFile | nindent 6 -}}
+    {{- else }}
     {{- range .Values.metallb.bgp_lbs.address_pools }}
       ---
       apiVersion: metallb.io/v1beta1
@@ -328,6 +332,7 @@ Create the Kubernetes manifest for RKE2 MetalLB-L3 .yaml file
         ipAddressPools: {{ .advertised_pools | toYaml | nindent 8 }}
         peers:
         - {{ .name }}
+    {{- end }}
     {{- end }}
 {{- end }}
 {{- end }}
