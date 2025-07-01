@@ -1,5 +1,5 @@
 {{/*
-create the machine files defined from external files through chart values .additional_files
+Create the machine files defined from external files through chart values .additional_files
 */}}
 {{- define "additional_files" -}}
 {{- $envAll := index . 0 -}}
