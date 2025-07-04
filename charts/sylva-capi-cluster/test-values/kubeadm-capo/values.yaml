@@ -39,9 +39,41 @@ kubeadm:
       sshAuthorizedKeys:
         - ssh-rsa AA....
 
-additional_volume:
-  sizeGiB: 1
-  type: test
+additional_volumes:
+  # NOTE: 'root' is a reserved volume name and cannot be used
+  # root:
+  #   sizeGiB: 20
+  #   storage:
+  #     type: Volume
+  #     volume:
+  #       availabilityZone:
+  #         name: my-az
+  #       type: cinder-csi
+  simple:
+    sizeGiB: 5
+  data:
+    sizeGiB: 10
+    storage:
+      type: Volume
+  logs:
+    sizeGiB: 5
+    storage:
+      type: Local
+  backup:
+    sizeGiB: 20
+    storage:
+      type: Volume
+      volume:
+        availabilityZone:
+          name: my-az
+        type: cinder-csi
+  other:
+    sizeGiB: 15
+    storage:
+      type: Volume
+      volume:
+        availabilityZone:
+          from: Machine
 
 control_plane:
   capo:
@@ -52,13 +84,20 @@ control_plane:
     rootVolume:
       diskSize: 100
       volumeType: something
+  additional_volumes:
+    data:
+      sizeGiB: 10000
+      storage:
+        type: Volume
+    logs:
+      sizeGiB: 50000
+      storage:
+        type: Local
   network_interfaces:
     myinterface2:
       network:
         id: 2af435f0-e4a4-4584-af7f-1034ae87b008
       vnicType: direct
-  additional_volume:
-    sizeGiB: 2
 
 # kubernetes version to be used
 k8s_version: v1.27.10 # add "+rke2r1" for cabpr (RKE2) clusters
@@ -74,8 +113,15 @@ machine_deployment_default:
     - capo-cluster-security-group-workers
     - common_security_group_name
     server_group_id: 7fb8d72f-f25c-4ada-ab49-9a4fba4b6d91
-  additional_volume:
-    sizeGiB: 2
+  additional_volumes:
+    data:
+      sizeGiB: 564
+      storage:
+        type: Volume
+    logs:
+      sizeGiB: 326
+      storage:
+        type: Local
 
 machine_deployments:
   md0:
@@ -100,17 +146,25 @@ machine_deployments:
     metadata:
       labels:
         foo: bar
-    additional_volume:
-      sizeGiB: 3
-      type: specific type
+    additional_volumes:
+      data:
+        sizeGiB: 150
+        storage:
+          type: Volume
+      backup:
+        sizeGiB: 200
+        storage:
+          type: Volume
+          volume:
+            availabilityZone:
+              name: my-az
+            type: cinder-csi
   md1:
     replicas: 1
     capo:
       os_image_selector:
         hardened: false
       image_key: ubuntu-jammy-plain-kubeadm-1-27-10
-    additional_volume:
-      sizeGiB: 3
   md2:
     replicas: 1
     capo:
