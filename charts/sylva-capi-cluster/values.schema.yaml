@@ -355,9 +355,30 @@ $defs:
     properties:
       sizeGiB:
         type: integer
-        minimum: 0
-      type:
-        type: string
+        minimum: 1
+      storage:
+        type: object
+        additionalProperties: false
+        properties:
+          type:
+            type: string
+            enum: ["Volume", "Local"]
+          volume:
+            type: object
+            additionalProperties: false
+            properties:
+              availabilityZone:
+                type: object
+                additionalProperties: false
+                properties:
+                  from:
+                    type: string
+                    enum: ["Name", "Machine"]
+                  name:
+                    type: string
+                    pattern: ^[^ ]+$
+              type:
+                type: string
 
   container-image:
     type: object
@@ -906,8 +927,11 @@ $defs:
       additional_files: # -------------------------------
         $ref: "#/$defs/bootstrap-additional-files"
 
-      additional_volume:
-        $ref: "#/$defs/additional_volume_definition"
+      additional_volumes:
+        type: object
+        patternProperties:
+          "^[a-z0-9][a-z0-9-]*[a-z0-9]$":
+            $ref: "#/$defs/additional_volume_definition"
 
       capo:  # -------------------------------
         type: object
@@ -1684,8 +1708,11 @@ properties:
       additional_files: # -------------------------------
         $ref: "#/$defs/bootstrap-additional-files"
 
-      additional_volume:
-        $ref: "#/$defs/additional_volume_definition"
+      additional_volumes:
+        type: object
+        patternProperties:
+          "^[a-z0-9][a-z0-9-]*[a-z0-9]$":
+            $ref: "#/$defs/additional_volume_definition"
 
       capo:  # -------------------------------
         type: object
@@ -1873,8 +1900,11 @@ properties:
   additional_files: # -------------------------------
     $ref: "#/$defs/bootstrap-additional-files"
 
-  additional_volume:
-    $ref: "#/$defs/additional_volume_definition"
+  additional_volumes:
+    type: object
+    patternProperties:
+      "^[a-z0-9][a-z0-9-]*[a-z0-9]$":
+        $ref: "#/$defs/additional_volume_definition"
 
   prevent_deletion:
     type: boolean
