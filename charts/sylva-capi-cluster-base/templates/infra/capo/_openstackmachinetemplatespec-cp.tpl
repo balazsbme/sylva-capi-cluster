@@ -70,8 +70,8 @@ spec:
       {{- end }}
       {{ if (or $envAll.Values.capo.rootVolume $control_plane_def.capo.rootVolume) }}
       rootVolume:
-        sizeGiB: {{ (mergeOverwrite (deepCopy $envAll.Values.capo.rootVolume) ($control_plane_def.capo.rootVolume | default dict)).diskSize | int }}
-        type: {{ (mergeOverwrite (deepCopy $envAll.Values.capo.rootVolume) ($control_plane_def.capo.rootVolume | default dict)).volumeType }}
+        sizeGiB: {{ (mergeOverwrite (deepCopy ($envAll.Values.capo.rootVolume | default dict)) ($control_plane_def.capo.rootVolume | default dict)).diskSize | int }}
+        type: {{ (mergeOverwrite (deepCopy ($envAll.Values.capo.rootVolume | default dict)) ($control_plane_def.capo.rootVolume | default dict)).volumeType }}
       {{ end }}
 
 {{ end }}

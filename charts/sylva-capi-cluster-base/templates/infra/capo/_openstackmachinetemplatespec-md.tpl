@@ -117,7 +117,7 @@ spec:
       {{- end }}
       {{- if (or $envAll.Values.capo.rootVolume $machine_capo_specs.rootVolume) }}
       rootVolume:
-        sizeGiB: {{ (mergeOverwrite (deepCopy $envAll.Values.capo.rootVolume) ($machine_capo_specs.rootVolume | default dict)).diskSize | int }}
-        type: {{ (mergeOverwrite (deepCopy $envAll.Values.capo.rootVolume) ($machine_capo_specs.rootVolume | default dict)).volumeType }}
+        sizeGiB: {{ (mergeOverwrite (deepCopy ($envAll.Values.capo.rootVolume | default dict)) ($machine_capo_specs.rootVolume | default dict)).diskSize | int }}
+        type: {{ (mergeOverwrite (deepCopy ($envAll.Values.capo.rootVolume | default dict)) ($machine_capo_specs.rootVolume | default dict)).volumeType }}
       {{- end }}
 {{- end -}}
