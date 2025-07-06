@@ -156,6 +156,8 @@ Create and update journal config for persistent storage of logs when distro is o
     [Journal]
     Storage=persistent
     EOF
+    systemctl restart systemd-journald
+    journalctl --flush
     fi
 {{- end }}
 
