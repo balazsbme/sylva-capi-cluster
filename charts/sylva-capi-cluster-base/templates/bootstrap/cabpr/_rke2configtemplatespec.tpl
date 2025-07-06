@@ -57,6 +57,7 @@ spec:
         */}}
         - | {{- include "check-rke2-version" $envAll | nindent 10 }}
         - /opt/sylva/bin/sylva-update-ca.sh
+        - /opt/sylva/bin/configure-journald.sh
       {{- if $md_additional_commands.pre_bootstrap_commands }}
       additional_preRKE2Commands:
         {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 8 }}
@@ -81,6 +82,7 @@ spec:
           {{- $rke2ctfiles = tuple $envAll $additional_files | include "additional_files" | append $rke2ctfiles -}}
       {{- end }}
       {{- $rke2ctfiles = include "additional_ca" $envAll.Values | append $rke2ctfiles -}}
+      {{- $rke2ctfiles = include "persistent-journal-log" $envAll.Values | append $rke2ctfiles -}}
       {{- if $rke2ctfiles -}}
         {{- range $rke2ctfiles -}}
           {{ . | nindent 8 }}

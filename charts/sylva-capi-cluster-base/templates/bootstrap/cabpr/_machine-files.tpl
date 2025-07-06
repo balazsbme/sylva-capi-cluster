@@ -138,6 +138,31 @@ Create a service file to enable access to API service
 {{- end }}
 
 {{/*
+Create and update journal config for persistent storage of logs when distro is opensSUSE
+*/}}
+{{- define "persistent-journal-log" -}}
+- path: "/opt/sylva/bin/configure-journald.sh"
+  owner: root:root
+  permissions: "0755"
+  content: |
+    #!/bin/bash
+    set -e
+
+    distro=$(lsb_release -i -s)
+
+    if [[ "$distro" == "openSUSE" ]]; then
+        mkdir -p /var/log/journal
+        chown root:systemd-journal /var/log/journal
+        chmod 2755 /var/log/journal
+
+        cat > /etc/systemd/journald.conf <<EOF
+    [Journal]
+    Storage=persistent
+    EOF
+    fi
+{{- end }}
+
+{{/*
 Create a service file to enable access to API service
 */}}
 {{- define "kubernetes_rke2_api_vip_rule" -}}

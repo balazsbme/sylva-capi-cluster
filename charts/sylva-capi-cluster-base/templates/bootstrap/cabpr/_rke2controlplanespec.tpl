@@ -83,6 +83,7 @@ spec:
     - systemctl enable --now kube-api-vip-dnat.service
     {{- end }}
     - /opt/sylva/bin/sylva-update-ca.sh
+    - /opt/sylva/bin/configure-journald.sh
   {{- if $cp_additional_commands.pre_bootstrap_commands }}
   additional_preRKE2Commands:
     {{- $cp_additional_commands.pre_bootstrap_commands | toYaml | nindent 4 }}
@@ -123,6 +124,7 @@ spec:
       {{- $rke2cpfiles = include "audit_policy_config_file" $envAll | append $rke2cpfiles -}}
   {{- end }}
   {{- $rke2cpfiles = include "additional_ca" $envAll.Values | append $rke2cpfiles -}}
+  {{- $rke2cpfiles = include "persistent-journal-log" $envAll.Values | append $rke2cpfiles -}}
   {{- if $rke2cpfiles -}}
   {{- range $rke2cpfiles }}
   {{ . | nindent 4 }}{{/* this line needs to have no leading spaces to ensure correct rendering */}}
