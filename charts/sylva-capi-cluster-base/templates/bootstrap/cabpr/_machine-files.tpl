@@ -147,14 +147,11 @@ Create and update journal config for persistent storage of logs when distro is o
   content: |
     #!/bin/bash
     set -e
-
     distro=$(lsb_release -i -s)
-
     if [[ "$distro" == "openSUSE" ]]; then
         mkdir -p /var/log/journal
         chown root:systemd-journal /var/log/journal
         chmod 2755 /var/log/journal
-
         cat > /etc/systemd/journald.conf <<EOF
     [Journal]
     Storage=persistent
