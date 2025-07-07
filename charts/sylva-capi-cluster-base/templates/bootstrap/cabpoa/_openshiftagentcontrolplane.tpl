@@ -16,9 +16,6 @@ spec:
   openshiftAssistedConfigSpec:
     {{- /* openshiftAssistedConfigSpec have an additionalNTPSources, so set the second arg to true */}}
     {{ tuple $envAll true | include "openshiftCommonBootstrapSpec" | nindent 4 }}
-    nodeRegistration:
-      kubeletExtraLabels:
-        - 'metal3.io/uuid="${METADATA_UUID}"'
     nmStateConfigLabelSelector:
       matchLabels:
         sylva.org/nmstate: {{ $envAll.Values.name }}-control-plane
@@ -58,11 +55,20 @@ spec:
 {{- define "capm3-cabpoa-controlplane-resource-overlay" }}
   {{- $envAll := index . 0 -}}
   {{- $control_plane_def := index . 1 -}}
-
+  spec:
+    openshiftAssistedConfigSpec:
+      nodeRegistration:
+        kubeletExtraLabels:
+        - 'metal3.io/uuid="${METADATA_UUID}"'
 {{- end }}
 
 {{- define "capm3-cabpoa-configtemplate-resource-overlay" }}
   {{- $envAll := index . 0 -}}
   {{- $control_plane_def := index . 1 -}}
-
+  spec:
+    template:
+      spec:
+        nodeRegistration:
+          kubeletExtraLabels:
+          - 'metal3.io/uuid="${METADATA_UUID}"'
 {{- end }}

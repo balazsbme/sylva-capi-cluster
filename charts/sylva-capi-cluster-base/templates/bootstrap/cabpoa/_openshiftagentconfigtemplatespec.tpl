@@ -10,7 +10,4 @@ spec:
           sylva.org/nmstate: {{ printf "%s-%s" $envAll.Values.name $machine_deployment_def.machinedeployment_name }}
     {{- /* OpenshiftAssistedConfigTemplate has a additionalNTPSources, so set second arg to true */}}
     {{ tuple $envAll true | include "openshiftCommonBootstrapSpec" | nindent 6 }}
-      nodeRegistration:
-        kubeletExtraLabels:
-        - 'metal3.io/uuid="${METADATA_UUID}"'
 {{- end }}
