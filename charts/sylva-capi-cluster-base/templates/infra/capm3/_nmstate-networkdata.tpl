@@ -44,11 +44,8 @@ interfaces:
   {{- $mac_address := dig "interface_mappings" $machine_network_interface_name "mac_address" false $bmh_values -}}
   {{- if and $mac_address (eq $machine_network_interface_values.type "ethernet") }}
     {{- /* If mac address was provided in interface_mappings, use it as identifier (see https://nmstate.io/features/mac_identifier.html) */}}
-    {{- /* The following will cause issue for cabpoa */}}
-    {{- if ne $capi_provider "cabpoa" }}
     identifier: mac-address
     mac-address: {{ $mac_address }}
-    {{- end }}
   {{- end }}
   {{- if eq $machine_network_interface_values.type "bond" }}
     link-aggregation:
