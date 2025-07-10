@@ -6,7 +6,7 @@
 
 spec:
   replicas: {{ $control_plane_def.control_plane_replicas }}
-  version: {{ $envAll.Values.openshift.version }}
+  distributionVersion: {{ $envAll.Values.openshift.version }}
   machineTemplate:
     infrastructureRef:
       namespace: {{ $envAll.Release.Namespace }}
@@ -26,11 +26,18 @@ spec:
     imageRegistryRef:
       name: {{ $envAll.Values.name }}-mirror-registry-config
     {{- end }}
-    releaseImage: {{ $envAll.Values.openshift.releaseImage }}
     {{- if dig "baseDomain" "" $envAll.Values.openshift | eq "" }}
       {{- fail (printf "openshift cluster requires openshift.baseDomain") }}
     {{- end }}
     baseDomain: {{ $envAll.Values.openshift.baseDomain }}
+    {{- /* cabpoa set baselineCapabilitySet to None; additionalEnabledCapabilities can be customized */}}
+    {{- if $envAll.Values.openshift.additionalEnabledCapabilities }}
+    capabilities:
+      additionalEnabledCapabilities:
+        {{- range $envAll.Values.openshift.additionalEnabledCapabilities }}
+        - {{ . }}
+        {{- end }}
+    {{- end }}
     {{- /* only multiple node will have a VIP, single node does not have VIP */}}
     {{- if gt (len $envAll.Values.baremetal_hosts) 1 }}
     # OpenShift need two VIPs, for kube api only on control nodes; one for workload services, on ALL nodes
@@ -48,11 +55,20 @@ spec:
 {{- define "capm3-cabpoa-controlplane-resource-overlay" }}
   {{- $envAll := index . 0 -}}
   {{- $control_plane_def := index . 1 -}}
-
+  spec:
+    openshiftAssistedConfigSpec:
+      nodeRegistration:
+        kubeletExtraLabels:
+        - 'metal3.io/uuid="${METADATA_UUID}"'
 {{- end }}
 
 {{- define "capm3-cabpoa-configtemplate-resource-overlay" }}
   {{- $envAll := index . 0 -}}
   {{- $control_plane_def := index . 1 -}}
-
+  spec:
+    template:
+      spec:
+        nodeRegistration:
+          kubeletExtraLabels:
+          - 'metal3.io/uuid="${METADATA_UUID}"'
 {{- end }}
