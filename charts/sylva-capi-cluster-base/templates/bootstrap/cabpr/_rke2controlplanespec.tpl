@@ -44,6 +44,7 @@ spec:
       pluginComponents:
         - rke2-ingress-nginx
         - rke2-coredns
+        - rke2-metrics-server
     tlsSan: {{ $envAll.Values.cluster_api_cert_extra_SANs | default list | toYaml | nindent 6 }}
     {{- if $envAll.Values.etcd }}
     etcd:
