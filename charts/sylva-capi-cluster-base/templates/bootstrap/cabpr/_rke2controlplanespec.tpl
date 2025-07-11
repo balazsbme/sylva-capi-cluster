@@ -54,8 +54,13 @@ spec:
           - {{ $key }}={{ $value }}
         {{ end -}}
     {{- end }}
+    {{- if $envAll.Values.kubeapiserver_extra_args }}
     kubeAPIServer:
-      extraArgs: []
+      extraArgs:
+      {{- range $key, $val := $envAll.Values.kubeapiserver_extra_args }}
+        - {{ $key }}={{ $val }}
+      {{ end -}}
+    {{- end }}
   preRKE2Commands:
     - | {{ tuple $envAll $envAll.Values.control_plane.node_class | include "get_node_class_grub_command" | nindent 6 }}
     {{- if $envAll.Values.proxies.http_proxy }}
