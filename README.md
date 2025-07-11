@@ -109,6 +109,7 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `baremetal_hosts.x.interface_mappings.if.mac_address` | Mac address of the physical interface "if" defined in network_interfaces for BM node x | `"52:54:00:01:00:01"` |
 | `baremetal_hosts.x.interface_mappings.if.inspection_name` | Inspection name of the physical interface "if" defined in network_interfaces for BM node x | `"ens1f1"` |
 | `kubelet_extra_args` | dict of kubelet args | `anonymous-auth: "false"` |
+| `kubeapiserver_extra_args` | dict of KubeAPIServer args | `feature-gates: "ValidatingAdmissionPolicy=true"` |
 | `rke2.additionalUserData` | mapped to `RKE2ControlPlane.spec.agentConfig.additionalUserData` & `RKE2ConfigTemplate.spec.template.spec.agentConfig.additionalUserData` (with `.config` being a dictionary) | `{}` |
 | `rke2.nodeLabels` | dict specifying labels for CP & MD nodes | `{}` |
 | `rke2.nodeAnnotations` | dict specifying annotations for CP & MD nodes | `{}` |
