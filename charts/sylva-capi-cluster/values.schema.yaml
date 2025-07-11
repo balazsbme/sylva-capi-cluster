@@ -1572,6 +1572,9 @@ properties:
 
   kubeapiserver_extra_args:  # -------------------------------
     type: object
+    patternProperties:
+      '.*':
+        type: string
 
   additional_commands:  # -------------------------------
     $ref: "#/$defs/bootstrap-additional-commands"

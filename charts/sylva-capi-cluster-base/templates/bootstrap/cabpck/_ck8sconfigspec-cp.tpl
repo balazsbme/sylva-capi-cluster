@@ -45,7 +45,7 @@ spec:
       {{- if $envAll.Values.kubeapiserver_extra_args }}
       extraKubeAPIServerArgs:
       {{- range $key, $value := $envAll.Values.kubeapiserver_extra_args }}
-        {{- $keyVal := printf "--%s: '%s'" ($key | toString) ($value | toString) }}
+        {{- $keyVal := printf "--%s: '%s'" $key ($value | quote) }}
         {{- $keyVal | nindent 8 }}
       {{- end }}
       {{- end }}
