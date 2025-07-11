@@ -42,6 +42,13 @@ spec:
         {{- end }}
       {{- end }}
     controlPlane:
+      {{- if $envAll.Values.kubeapiserver_extra_args }}
+      extraKubeAPIServerArgs:
+      {{- range $key, $value := $envAll.Values.kubeapiserver_extra_args }}
+        {{- $keyVal := printf "--%s: '%s'" $key ($value | quote) }}
+        {{- $keyVal | nindent 8 }}
+      {{- end }}
+      {{- end }}
       {{- if $envAll.Values.cluster_api_cert_extra_SANs }}
       extraSANs: {{ $envAll.Values.cluster_api_cert_extra_SANs | toYaml | nindent 6 }}
       {{- end }}
