@@ -3,6 +3,7 @@
   {{- $controlplane_def := index . 1 -}}
 
   {{- $no_longhorn_disk_bmh_list := list -}}
+  {{- $bmc_addresses := dict -}}
   {{- range $bmh_name, $bmh_data := $envAll.Values.baremetal_hosts }}
 
     {{/*********** Finalize the definition of the baremetal_host.X
@@ -10,6 +11,16 @@
     {{- $bmh_def := dict -}}
     {{- $bmh_def := deepCopy ($envAll.Values.baremetal_host_default | default dict) -}}
     {{- $bmh_def := mergeOverwrite $bmh_def $bmh_data -}}
+
+    {{/*********** Validate unique BMC addresses */}}
+    {{- $bmc_address := dig "bmh_spec" "bmc" "address" "" $bmh_def -}}
+    {{- if $bmc_address -}}
+      {{- if hasKey $bmc_addresses $bmc_address -}}
+        {{- fail (printf "Duplicate BMC address '%s' found. Each BMC address must be unique across all baremetal hosts." $bmc_address) -}}
+      {{- else -}}
+        {{- $_ := set $bmc_addresses $bmc_address $bmh_name -}}
+      {{- end -}}
+    {{- end -}}
 
     {{/*********** Prepare complete labels used in generated object */}}
     {{- $labels := dict -}}

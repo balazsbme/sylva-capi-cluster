@@ -138,7 +138,7 @@ baremetal_hosts:  # corresponding credentials need to be set in secrets.yaml
     bmh_spec:
       description: worker node 1
       bmc:
-        address: redfish-virtualmedia+http://192.168.222.1:8000/redfish/v1/Systems/28487fc8-bf86-4da2-adb6-1d002e7e5601
+        address: redfish-virtualmedia+http://192.168.222.1:8000/redfish/v1/Systems/28487fc8-bf86-4da2-adb6-1d002e7e5604
         disableCertificateVerification: true
       bootMACAddress: 00:60:2f:31:81:71
     interface_mappings:
