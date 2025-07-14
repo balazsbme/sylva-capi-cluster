@@ -1835,6 +1835,8 @@ properties:
     properties:
       cluster_delete_hook_job_timeout:  # -------------------------------
         type: integer
+      APPLY_WC_WATCH_TIMEOUT_MIN:  # -------------------------------
+        type: integer
 
   additional_ca: # -------------------------------
     type: string
