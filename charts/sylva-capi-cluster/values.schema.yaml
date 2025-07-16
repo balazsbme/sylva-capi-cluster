@@ -166,6 +166,19 @@ $defs:
                     name:
                       type: string
                       maxLength: 32
+      kube_apiserver_requests:
+        type: object
+        description: Resource requests for kube-apiserver
+        properties:
+          cpu:
+            type: string
+            description: CPU request (e.g., 500m)
+          memory:
+            type: string
+            description: Memory request (e.g., 512Mi)
+        required:
+          - cpu
+          - memory
 
       nodeLabels:  # -------------------------------
         $ref: "#/$defs/dict-with-strings"
