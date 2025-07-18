@@ -60,7 +60,7 @@ spec:
         {{- $kubeadmcpfiles = include "kubernetes_kubeadm_vip" $envAll | append $kubeadmcpfiles }}
     {{- end }}
     {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") }}
-        {{- $kubeadmcpfiles = include "registry_mirrors" (tuple $envAll "") | append $kubeadmcpfiles  -}}
+        {{- $kubeadmcpfiles = include "registry_mirrors" $envAll | append $kubeadmcpfiles  -}}
     {{- end }}
     {{- if $envAll.Values.proxies.http_proxy }}
         {{-  $kubeadmcpfiles = include "containerd_proxy_conf" $envAll | append $kubeadmcpfiles -}}

@@ -102,7 +102,7 @@ spec:
     {{- $rke2cpfiles = include "define_isolated_cpus" . | append $rke2cpfiles -}}
   {{- end }}
   {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") }}
-      {{- $rke2cpfiles = include "registry_mirrors" (tuple $envAll "") | append $rke2cpfiles  -}}
+      {{- $rke2cpfiles = include "registry_mirrors" $envAll | append $rke2cpfiles  -}}
   {{- end }}
   {{- if $envAll.Values.proxies.http_proxy }}
       {{- $rke2cpfiles = include "rke2_server_containerd_proxy" $envAll | append $rke2cpfiles -}}
