@@ -45,7 +45,7 @@ spec:
           ln -s /etc/kubernetes/admin.conf /etc/kubernetes/kube-vip.admin.conf
         fi
       {{- end }}
-      - | {{- include "kubeadm-alias-commands" (tuple "cp") | nindent 6 }}
+      {{- include "kubeadm-alias-commands" (tuple "cp") | nindent 6 }}
       - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
       - | {{ include "kernel-inotify-limits" . | nindent 8 }}
       - | {{ include "containerd-config.toml-registry-config" . | nindent 8 }}
