@@ -20,7 +20,7 @@ spec:
       ntp: {{ $envAll.Values.ntp | toYaml | nindent 8 }}
       {{- end }}
       preKubeadmCommands:
-        - | {{- include "kubeadm-alias-commands" (tuple "md") | nindent 8 }}
+        {{- include "kubeadm-alias-commands" (tuple "md") | nindent 8 }}
         - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
         - | {{ include "kernel-inotify-limits" $envAll | nindent 10 }}
         - | {{ include "containerd-config.toml-registry-config" $envAll | nindent 10 }}
