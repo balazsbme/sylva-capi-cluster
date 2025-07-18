@@ -69,7 +69,7 @@ spec:
         {{- $rke2ctfiles = include "define_isolated_cpus" $envAll | append $rke2ctfiles -}}
       {{- end }}
       {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") }}
-          {{- $rke2ctfiles = include "registry_mirrors" $envAll | append $rke2ctfiles -}}
+          {{- $rke2ctfiles = include "registry_mirrors" (tuple $envAll "") | append $rke2ctfiles -}}
       {{- end }}
       {{- if $envAll.Values.proxies.http_proxy }}
           {{- $rke2ctfiles = include "rke2_agent_containerd_proxy" $envAll | append $rke2ctfiles -}}

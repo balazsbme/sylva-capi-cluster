@@ -1,38 +1,4 @@
 {{/*
-Create the registry hosts .toml file
-*/}}
-{{- define "registry_mirrors" -}}
-{{- $registryMirrors := get .Values "registry_mirrors" | default dict -}}
-{{- $defaultSettings := get $registryMirrors "default_settings" | default dict -}}
-{{- range $registry, $mirrors := get $registryMirrors "hosts_config" | default dict }}
-
-  {{- $registryUrl := printf "https://%s" $registry }}
-  {{- $defaultMirror := $registryUrl }}
-
-  {{- range $_, $config := $mirrors }}
-    {{- if get $config "is_default_mirror" }}
-        {{- if (ne $defaultMirror $registryUrl) }}
-          {{- fail (printf "Error: More than one default mirror found for registry '%s'" $registry) }}
-        {{- end }}
-        {{- $defaultMirror = $config.mirror_url }}
-    {{- end }}
-  {{- end }}
-
-- path: /etc/containerd/registry.d/{{ $registry }}/hosts.toml
-  owner: root
-  permissions: "0644"
-  content: |
-    server = "{{ $defaultMirror }}"
-    {{- range $_, $config := $mirrors }}
-    [host."{{ $config.mirror_url }}"]
-    {{- range $setting,$value := mergeOverwrite (deepCopy $defaultSettings) (get $config "registry_settings" | default dict) }}
-      {{ $setting }} = {{ $value | toJson }}
-{{- end }}
-{{- end }}
-{{- end }}
-{{ end }}
-
-{{/*
 Create the machine files defined from external files through chart values .additional_files
 */}}
 {{- define "additional_files" -}}
