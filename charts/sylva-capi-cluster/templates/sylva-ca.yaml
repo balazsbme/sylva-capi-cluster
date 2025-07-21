@@ -1,0 +1,23 @@
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: secret-node-files
+stringData:
+  sylva-ca.crt: |
+    {{ .Values.additional_ca | default "" | nindent 4 | trim }}
+  sylva-update-ca.sh: |
+    {{- if .Values.additional_ca }}
+     #!/bin/bash
+     set -e
+     distro=$(lsb_release -i -s)
+     if [[ $distro == "Ubuntu" ]];
+     then
+            cp /var/lib/misc-sylva/sylva-ca.crt  /usr/local/share/ca-certificates/sylva-ca.crt
+     else
+            cp /var/lib/misc-sylva/sylva-ca.crt  /etc/pki/trust/anchors/sylva-ca.crt
+     fi
+     update-ca-certificates
+     {{- else }}
+     #!/bin/bash
+    {{- end }}

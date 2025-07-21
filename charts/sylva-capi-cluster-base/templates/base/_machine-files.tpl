@@ -55,27 +55,16 @@ Create the machine files defined from external files through chart values .addit
 - path: "/var/lib/misc-sylva/sylva-ca.crt"
   owner: root:root
   permissions: "0640"
-  content: |
-    {{-  $additional_ca | trim | nindent 4 }}
-- path: "/opt/sylva/bin/sylva-update-ca.sh"
-  owner: root:root
-  permissions: "0755"
-  content: |
-    #!/bin/bash
-    set -e
-    distro=$(lsb_release -i -s)
-    if [[ $distro == "Ubuntu" ]];
-    then
-           cp /var/lib/misc-sylva/sylva-ca.crt  /usr/local/share/ca-certificates/sylva-ca.crt
-    else
-           cp /var/lib/misc-sylva/sylva-ca.crt  /etc/pki/trust/anchors/sylva-ca.crt
-    fi
-    update-ca-certificates
-  {{- else }}{{/* generate a dummy "noop" script for the case where .Values.additional_ca was not defined */}}
-- path: "/opt/sylva/bin/sylva-update-ca.sh"
-  owner: root:root
-  permissions: "0755"
-  content: |
-    #!/bin/true
+  contentFrom:
+    secret:
+      name: secret-node-files
+      key: sylva-ca.crt
   {{ end }}
+- path: "/opt/sylva/bin/sylva-update-ca.sh"
+  owner: root:root
+  permissions: "0755"
+  contentFrom:
+    secret:
+      name: secret-node-files
+      key: sylva-update-ca.sh
 {{- end }}
