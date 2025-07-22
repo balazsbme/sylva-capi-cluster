@@ -55,3 +55,14 @@ fi
   {{- end }}
   {{- $result }}
 {{- end }}
+
+{{- define "rke2-configdrive-ignition" -}}
+# set PROVIDER_ID and node-name using configDrive metadata
+if ! mount | grep /mnt > /dev/null; then
+  mount -L config-2 /mnt
+fi
+export PROVIDER_ID=$(grep -oP "(?<=\"providerid\": \")[a-z0-9\-/]*(?=\")" /mnt/openstack/latest/meta_data.json)
+export NODENAME=$(grep -oP "(?<=\"name\": \")[a-z0-9\-/]*(?=\")" /mnt/openstack/latest/meta_data.json)
+sed -i "s|{{`{{ ds.meta_data.providerid }}`}}|$PROVIDER_ID|g" /etc/rancher/rke2/config.yaml
+echo "node-name: $NODENAME" | tee -a /etc/rancher/rke2/config.yaml
+{{- end -}}
