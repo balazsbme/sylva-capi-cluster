@@ -176,6 +176,9 @@ $defs:
       nodeTaints:  # -------------------------------
         $ref: "#/$defs/dict-with-strings"
 
+      enableLoadBalancerExclusion:  # -------------------------------
+        type: boolean
+
   kubeadm-users:
     type: object
     properties:

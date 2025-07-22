@@ -10,6 +10,12 @@
 
   {{- $reserved_system_cores := tuple $envAll "kernel_cmdline" $envAll.Values.control_plane.node_class | include "get_node_class_argument" | fromYaml | dig "reserved_system_cores" 0 -}}
 
+{{- if $envAll.Values.rke2.enableLoadBalancerExclusion }}
+metadata:
+  annotations:
+    rke2.controlplane.cluster.x-k8s.io/load-balancer-exclusion: "true"
+{{- end }}
+
 spec:
   version: {{ $envAll.Values.k8s_version }}
   replicas: {{ $control_plane_def.control_plane_replicas }}
