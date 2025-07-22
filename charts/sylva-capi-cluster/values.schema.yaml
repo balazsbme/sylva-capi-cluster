@@ -179,6 +179,9 @@ $defs:
       enableLoadBalancerExclusion:  # -------------------------------
         type: boolean
 
+      gzipUserData:  # -------------------------------
+        type: boolean
+
   kubeadm-users:
     type: object
     properties:

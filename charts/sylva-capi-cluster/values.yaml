@@ -295,6 +295,7 @@ rke2:
   nodeAnnotations: {}
   nodeTaints: {} # dict specifying taints for CP & MD nodes
   enableLoadBalancerExclusion: true # Apply node.kubernetes.io/exclude-from-external-load-balancers annotations to nodes being drained
+  gzipUserData: false #  Enable Gzip compression of UserData (note that all some infr providers like capm3 are not compatible with that feature)
 kubeadm: {}
   # users:
   #   - name: ubuntu
