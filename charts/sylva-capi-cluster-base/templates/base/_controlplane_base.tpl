@@ -85,4 +85,14 @@ metadata:
   annotations:
     "helm.sh/resource-policy": keep
 {{- end }}
+{{- if $envAll.Values.ordered_updates }}
+  # Annotate controlplane machines to ensure that controlplane generation is bumped
+  # this won't trigger any rolling update, but allows us to assert when the
+  # controlplane controller has finished to handle the current controlplane definition
+spec:
+  machineTemplate:
+    metadata:
+      annotations:
+        sylva-capi-cluster-helm-revision: "{{ $envAll.Release.Revision }}"
+{{- end -}}
 {{- end -}}

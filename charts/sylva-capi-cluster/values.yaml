@@ -57,6 +57,8 @@ coredns:
 
 enable_longhorn: false
 
+ordered_updates: false # ensure that machine-deployments are rolled out after the control plane
+
 prevent_deletion: false
 #cluster_virtual_ip: 10.122.22.151 # address for kube-api (and other services) exposure
 cluster_public_ip: ""  # (optional) when set, the cluster apiServerFixedIP will be set to this address and CAPI will connect to the cluster via this address (typically used with CAPO when a Floating IP is bound to `cluster_virtual_ip`)

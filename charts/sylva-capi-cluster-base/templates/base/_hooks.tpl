@@ -6,4 +6,6 @@
 
     {{ include "post-upgrade-hook" . -}}
 
+    {{ include "ordered-updates-hooks" . -}}
+
 {{- end -}}
