@@ -913,6 +913,9 @@ $defs:
             items:
               type: string
 
+          disable_port_security:  # -------------------------------
+            type: boolean
+
           identity_ref_secret:  # -------------------------------
             type: object
             additionalProperties: false
@@ -1674,6 +1677,9 @@ properties:
             type: array
             items:
               type: string
+
+          disable_port_security:  # -------------------------------
+            type: boolean
 
       capv:  # -------------------------------
         $ref: "#/$defs/capv-common"

@@ -1202,6 +1202,9 @@
                 "type": "string"
               }
             },
+            "disable_port_security": {
+              "type": "boolean"
+            },
             "identity_ref_secret": {
               "type": "object",
               "additionalProperties": false,
@@ -2374,6 +2377,9 @@
               "items": {
                 "type": "string"
               }
+            },
+            "disable_port_security": {
+              "type": "boolean"
             }
           }
         },

@@ -17,6 +17,7 @@ spec:
       ports:
         - network:
             id: {{ $envAll.Values.capo.network_id }}
+          {{- if not $envAll.Values.capo.disable_port_security }}
           securityGroups:
             - filter:
                 name: k8s-cluster-{{ $envAll.Release.Namespace }}-{{ $envAll.Values.name }}-secgroup-controlplane
@@ -29,6 +30,7 @@ spec:
             - filter:
                 name: {{ . }}
           {{ end }}
+          {{- end }}
           {{- end }}
           allowedAddressPairs:
           {{- if $envAll.Values.capo.extra }}

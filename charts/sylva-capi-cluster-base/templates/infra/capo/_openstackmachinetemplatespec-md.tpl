@@ -98,6 +98,7 @@ spec:
         - network:
             id: {{ $machine_capo_specs.network_id | default $envAll.Values.capo.network_id }}
           description: primary
+          {{- if not $machine_capo_specs.disable_port_security -}}
           securityGroups:
             - filter:
                 name: k8s-cluster-{{ $envAll.Release.Namespace }}-{{ $envAll.Values.name }}-secgroup-worker
@@ -110,6 +111,7 @@ spec:
             - filter:
                 name: {{ . }}
           {{ end }}
+          {{- end }}
           {{- end }}
       {{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
       {{- $_ := set $machine_network_interface_def "description" $machine_network_interface_name }}
