@@ -15,5 +15,5 @@ spec:
 spec:
   spec:
     extraKubeletArgs:
-      --provider-id: 'openstack://{{`{{ ds.meta_data.uuid }}`}}'
+      --provider-id: 'openstack:///{{`{{ ds.meta_data.uuid }}`}}'
 {{- end }}
