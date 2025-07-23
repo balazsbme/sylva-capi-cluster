@@ -9,8 +9,12 @@ metadata:
   namespace: {{ $envAll.Release.Namespace }}
   labels:
     cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
-{{ $machinedeployment_def.labels | toYaml | indent 4 }}
-  annotations: {{ $machinedeployment_def | dig "metadata" "annotations" dict | toYaml | nindent 4 }}
+    {{- $machinedeployment_def.labels | toYaml | nindent 4 }}
+  annotations:
+    "release.helm.sh/revision": "{{ $envAll.Release.Revision }}"
+    {{- with $machinedeployment_def.annotations }}
+      {{- $machinedeployment_def.annotations | toYaml | nindent 4 }}
+    {{- end }}
 spec:
   clusterName: {{ $envAll.Values.name }}
   replicas: {{ $machinedeployment_def.replicas }}
@@ -21,6 +25,8 @@ spec:
     metadata:
       labels:
         cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
+      annotations:
+        "release.helm.sh/revision": "{{ $envAll.Release.Revision }}"
     spec:
       nodeDeletionTimeout: {{ $envAll.Values.nodeDeletionTimeout }}
       version: >-
@@ -52,6 +58,7 @@ metadata:
   labels:
 {{ $machinedeployment_def.labels | toYaml | indent 4 }}
   annotations:
+    "release.helm.sh/revision": "{{ $envAll.Release.Revision }}"
     "helm.sh/resource-policy": keep
 {{- end -}}
 
@@ -70,6 +77,7 @@ metadata:
     role: worker
 {{ $machinedeployment_def.labels | toYaml | indent 4 }}
   annotations:
+    "release.helm.sh/revision": "{{ $envAll.Release.Revision }}"
     "helm.sh/resource-policy": keep
 spec:
   template:

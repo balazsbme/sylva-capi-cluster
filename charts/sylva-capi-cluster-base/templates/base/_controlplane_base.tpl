@@ -6,8 +6,10 @@
 apiVersion: {{ include "getApiVersion" "Cluster" }}
 kind: Cluster
 metadata:
-  {{- if $envAll.Values.prevent_deletion }}
   annotations:
+    "release.helm.sh/revision": {{ $envAll.Release.Revision }}
+  {{- if $envAll.Values.prevent_deletion }}
+    "foo": "bar"
     "helm.sh/resource-policy": keep
   {{- end }}
   labels:
@@ -45,6 +47,9 @@ kind: {{ $controlplane_def.cluster_resource_kind }}
 metadata:
   name: {{ $controlplane_def.cluster_resource_name }}
   namespace: {{ $envAll.Release.Namespace }}
+  annotations:
+    "release.helm.sh/revision": "{{ $envAll.Release.Revision }}"
+
 {{- end -}}
 
 
@@ -61,6 +66,7 @@ metadata:
   labels:
     role: control-plane
   annotations:
+    "release.helm.sh/revision": "{{ $envAll.Release.Revision }}"
     "helm.sh/resource-policy": keep
 spec:
   template:
@@ -79,8 +85,14 @@ kind: {{ $controlplane_def.controlplane_resource_kind }}
 metadata:
   name: {{ $controlplane_def.controlplane_resource_name }}
   namespace: {{ $envAll.Release.Namespace }}
-{{- if $envAll.Values.prevent_deletion }}
   annotations:
+    "release.helm.sh/revision": "{{ $envAll.Release.Revision }}"
+    {{- if $envAll.Values.prevent_deletion }}
     "helm.sh/resource-policy": keep
-{{- end }}
+    {{- end }}
+  spec:
+    machineTemplate:
+      metadata:
+        annotations:
+          "release.helm.sh/revision": "{{ $envAll.Release.Revision }}"
 {{- end -}}
