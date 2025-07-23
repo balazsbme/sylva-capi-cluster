@@ -10,6 +10,12 @@
 
   {{- $reserved_system_cores := tuple $envAll "kernel_cmdline" $envAll.Values.control_plane.node_class | include "get_node_class_argument" | fromYaml | dig "reserved_system_cores" 0 -}}
 
+{{- if $envAll.Values.rke2.enableLoadBalancerExclusion }}
+metadata:
+  annotations:
+    rke2.controlplane.cluster.x-k8s.io/load-balancer-exclusion: "true"
+{{- end }}
+
 spec:
   version: {{ $envAll.Values.k8s_version }}
   replicas: {{ $control_plane_def.control_plane_replicas }}
@@ -93,6 +99,7 @@ spec:
   additional_preRKE2Commands:
     {{- $cp_additional_commands.pre_bootstrap_commands | toYaml | nindent 4 }}
   {{- end }}
+  gzipUserData: {{ $envAll.Values.rke2.gzipUserData | default false }}
   files:
   {{ $rke2cpfiles := list }}
   {{- $rke2cpfiles = include "rke2-kubelet-config-file" (tuple $envAll "kubelet_config_file_options" $envAll.Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | append $rke2cpfiles -}}
