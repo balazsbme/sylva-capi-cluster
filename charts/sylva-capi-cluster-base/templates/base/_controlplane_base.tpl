@@ -2,14 +2,16 @@
 {{- $envAll := index . 0 -}}
 {{- $controlplane_def := index . 1 -}}
 
+{{- $cp_annotations := deepCopy $envAll.Values.annotations.cluster | default dict }}
+{{- if $envAll.Values.prevent_deletion }}
+{{- $_ := mergeOverwrite $cp_annotations dict "helm.sh/resource-policy" "keep" }}
+{{- end }}
+
 ---
 apiVersion: {{ include "getApiVersion" "Cluster" }}
 kind: Cluster
 metadata:
-  {{- if $envAll.Values.prevent_deletion }}
-  annotations:
-    "helm.sh/resource-policy": keep
-  {{- end }}
+  annotations: {{ $cp_annotations | toYaml | nindent 4 }}
   labels:
     cluster.x-k8s.io/cluster-name: {{ $controlplane_def.cluster_resource_name }}
   name: {{ $controlplane_def.cluster_resource_name }}
