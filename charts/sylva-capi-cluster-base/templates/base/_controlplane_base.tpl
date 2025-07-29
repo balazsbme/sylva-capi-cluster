@@ -4,7 +4,7 @@
 
 {{- $cp_annotations := deepCopy $envAll.Values.annotations.cluster | default dict }}
 {{- if $envAll.Values.prevent_deletion }}
-{{- $_ := mergeOverwrite $cp_annotations dict "helm.sh/resource-policy" "keep" }}
+{{- $_ := set $cp_annotations "helm.sh/resource-policy" "keep" }}
 {{- end }}
 
 ---
