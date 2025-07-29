@@ -21,6 +21,9 @@ spec:
       {{- end }}
       preKubeadmCommands:
         {{- include "kubeadm-alias-commands" (tuple "md") | nindent 8 }}
+        {{- if eq $envAll.Values.cni.default_provider "cilium" }}
+        - sysctl -w net.ipv4.conf.all.route_localnet=1
+        {{- end }}
         - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
         - | {{ include "kernel-inotify-limits" $envAll | nindent 10 }}
         - | {{ include "containerd-config.toml-registry-config" $envAll | nindent 10 }}

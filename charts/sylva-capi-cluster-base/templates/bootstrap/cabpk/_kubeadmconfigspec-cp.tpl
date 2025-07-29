@@ -36,6 +36,9 @@ spec:
     ntp: {{ $envAll.Values.ntp | toYaml | nindent 6 }}
     {{- end }}
     preKubeadmCommands:
+      {{- if eq $envAll.Values.cni.default_provider "cilium" }}
+      - sysctl -w net.ipv4.conf.all.route_localnet=1
+      {{- end }}
       {{- if (include "k8s-version-match" (tuple ">=1.29.0" $envAll.Values.k8s_version)) }}
       - |
         if [ -f "/run/kubeadm/kubeadm.yaml" ]; then

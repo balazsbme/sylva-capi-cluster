@@ -40,6 +40,9 @@ spec:
           {{- end }}
         {{- end }}
       preRunCommands:
+      {{- if eq $envAll.Values.cni.default_provider "cilium" }}
+      - sysctl -w net.ipv4.conf.all.route_localnet=1
+      {{- end }}
       - | {{ tuple $envAll $machine_deployment_def.node_class | include "get_node_class_grub_command" | nindent 8 }}
       - | {{ include "kernel-inotify-limits" $envAll | nindent 8 }}
       {{- if $envAll.Values.enable_longhorn }}

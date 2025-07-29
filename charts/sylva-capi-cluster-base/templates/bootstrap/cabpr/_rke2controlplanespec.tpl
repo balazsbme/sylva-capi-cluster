@@ -76,6 +76,9 @@ spec:
       {{ end -}}
     {{- end }}
   preRKE2Commands:
+    {{- if eq $envAll.Values.cni.default_provider "cilium" }}
+    - sysctl -w net.ipv4.conf.all.route_localnet=1
+    {{- end }}
     - | {{ tuple $envAll $envAll.Values.control_plane.node_class | include "get_node_class_grub_command" | nindent 6 }}
     {{- if $envAll.Values.proxies.http_proxy }}
     - export HTTP_PROXY={{ $envAll.Values.proxies.http_proxy }}

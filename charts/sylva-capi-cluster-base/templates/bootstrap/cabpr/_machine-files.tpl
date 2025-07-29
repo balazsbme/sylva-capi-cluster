@@ -444,7 +444,7 @@ Create a script to install the CNI manifests and Metallb
         {{- end }}
         echo "Installing CNI"
         default_cni={{ .Values.cni.default_provider }}
-        if [ $default_ni == calico" ] ; then
+        if [ $default_cni == "calico" ] ; then
           $kubectl apply -f /opt/sylva/rke2/manifests/rke2-calico-crd.yaml
           while ! $kubectl get -n kube-system job helm-install-rke2-calico-crd ; do sleep 5; done
           $kubectl -n kube-system wait job helm-install-rke2-calico-crd --for=condition=Complete --timeout=300s
