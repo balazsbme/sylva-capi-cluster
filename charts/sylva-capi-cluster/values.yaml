@@ -6,6 +6,9 @@ name: workload-cluster # name of the CAPI cluster
 
 check_cluster_name: true # check if the cluster name is starting with a number, set to false to bypass this check
 
+annotations:
+  cluster: {} # annotations to add to the cluster object
+
 # agent_config_format can be either ignition or cloud-config
 agent_config_format: cloud-config
 
