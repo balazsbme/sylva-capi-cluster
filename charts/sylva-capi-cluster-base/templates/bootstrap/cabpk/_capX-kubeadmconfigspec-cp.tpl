@@ -97,6 +97,36 @@ spec:
         sudo: ALL=(ALL) NOPASSWD:ALL
 {{- end }}
 
+{{- define "capone-cabpk-controlplane-resource-overlay" }}
+  {{- $envAll := first . -}}
+  {{- $controlplane_def := index . 1 -}}
+
+spec:
+  machineTemplate:
+    metadata:
+      labels:
+        health-check: control-plane
+  kubeadmConfigSpec:
+    initConfiguration:
+      nodeRegistration:
+        kubeletExtraArgs:
+          cloud-provider: external
+    joinConfiguration:
+      nodeRegistration:
+        kubeletExtraArgs:
+          cloud-provider: external
+    clusterConfiguration:
+      apiServer:
+        (append)certSANs:
+          - {{ $envAll.Values.cluster_virtual_ip }}
+        extraArgs:
+          cloud-provider: external
+          kubelet-preferred-address-types: InternalIP,ExternalIP
+      controllerManager:
+        extraArgs:
+          cloud-provider: external
+{{- end }}
+
 {{- define "capm3-cabpk-controlplane-resource-overlay" }}
   {{- $envAll := first . -}}
   {{- $controlplane_def := index . 1 -}}

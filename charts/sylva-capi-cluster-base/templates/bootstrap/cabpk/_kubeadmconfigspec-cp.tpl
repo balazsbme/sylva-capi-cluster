@@ -56,7 +56,7 @@ spec:
     {{- end }}
     files:
     {{ $kubeadmcpfiles := list }}
-    {{- if or (eq $envAll.Values.capi_providers.infra_provider "capo") (eq $envAll.Values.capi_providers.infra_provider "capv") (eq $envAll.Values.capi_providers.infra_provider "capm3") }}
+    {{- if or (eq $envAll.Values.capi_providers.infra_provider "capo") (eq $envAll.Values.capi_providers.infra_provider "capv") (eq $envAll.Values.capi_providers.infra_provider "capone") (eq $envAll.Values.capi_providers.infra_provider "capm3") }}
         {{- $kubeadmcpfiles = include "kubernetes_kubeadm_vip" $envAll | append $kubeadmcpfiles }}
     {{- end }}
     {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") }}

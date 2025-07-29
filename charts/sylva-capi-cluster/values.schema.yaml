@@ -680,6 +680,57 @@ $defs:
               - phy
               - bond
 
+  capone-common:
+    type: object
+    additionalProperties: false  # -> cannot be used because other properties need
+    #                                 to be allowed in places where capm3-common is used
+    properties: &capone-common-properties
+
+      public_network:  # -------------------------------
+        type: string
+
+      master_template:  # -------------------------------
+        type: string
+
+      worker_template:  # -------------------------------
+        type: string
+
+      images:  # -------------------------------
+        type: array
+        minItems: 0
+        items:
+          $ref: "#/$defs/capone-image"
+
+      templates:  # -------------------------------
+        type: array
+        minItems: 0
+        items:
+          $ref: "#/$defs/capone-template"
+
+  capone-image:
+    type: object
+    additionalProperties: false
+    required: [imageName, imageContent]
+    properties:
+      imageName:
+        type: string
+        minLength: 1
+      imageContent:
+        type: string
+        minLength: 1
+
+  capone-template:
+    type: object
+    additionalProperties: false
+    required: [templateName, templateContent]
+    properties:
+      templateName:
+        type: string
+        minLength: 1
+      templateContent:
+        type: string
+        minLength: 1
+
   baremetal-host:
     type: object
     additionalProperties: false
@@ -948,6 +999,9 @@ $defs:
                 properties:
                   <<: *capm3-networks-common-properties
 
+      capone:  # -------------------------------
+        $ref: "#/$defs/capone-common"
+
       network_interfaces:  # -------------------------------
         type: object
         anyOf:
@@ -1115,6 +1169,7 @@ properties:
           - capo
           - capv
           - capm3
+          - capone
       bootstrap_provider:  # -------------------------------
         enum:
           - cabpk
@@ -1386,6 +1441,19 @@ properties:
             type: integer
             min: 1280  # set to ipv6 minimum
             max: 9000
+  capone: # -------------------------------
+    type: object
+    # required:  # we don't require properties here, this is done further down this
+                 # schema under an 'if', only if capi_provider.infra_provider == capone
+    additionalProperties: false
+    properties:
+      <<: *capone-common-properties
+
+      ONE_XMLRPC:  # -------------------------------
+        type: string
+
+      ONE_AUTH:  # -------------------------------
+        type: string
 
   cluster_virtual_ip:  # -------------------------------
     type: string
@@ -1693,6 +1761,9 @@ properties:
 
       capm3:  # -------------------------------
         $ref: "#/$defs/capm3-machine"
+
+      capone:  # -------------------------------
+        $ref: "#/$defs/capone-common"
 
       network_interfaces:  # -------------------------------
         type: object

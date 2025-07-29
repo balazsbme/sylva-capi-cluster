@@ -862,6 +862,71 @@
         }
       }
     },
+    "capone-common": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "public_network": {
+          "type": "string"
+        },
+        "master_template": {
+          "type": "string"
+        },
+        "worker_template": {
+          "type": "string"
+        },
+        "images": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/capone-image"
+          }
+        },
+        "templates": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/capone-template"
+          }
+        }
+      }
+    },
+    "capone-image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "imageName",
+        "imageContent"
+      ],
+      "properties": {
+        "imageName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "imageContent": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "capone-template": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "templateName",
+        "templateContent"
+      ],
+      "properties": {
+        "templateName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "templateContent": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
     "baremetal-host": {
       "type": "object",
       "additionalProperties": false,
@@ -1307,6 +1372,9 @@
             }
           }
         },
+        "capone": {
+          "$ref": "#/$defs/capone-common"
+        },
         "network_interfaces": {
           "type": "object",
           "anyOf": [
@@ -1526,7 +1594,8 @@
             "capd",
             "capo",
             "capv",
-            "capm3"
+            "capm3",
+            "capone"
           ]
         },
         "bootstrap_provider": {
@@ -1945,6 +2014,41 @@
               "max": 9000
             }
           }
+        }
+      }
+    },
+    "capone": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "public_network": {
+          "type": "string"
+        },
+        "master_template": {
+          "type": "string"
+        },
+        "worker_template": {
+          "type": "string"
+        },
+        "images": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/capone-image"
+          }
+        },
+        "templates": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/capone-template"
+          }
+        },
+        "ONE_XMLRPC": {
+          "type": "string"
+        },
+        "ONE_AUTH": {
+          "type": "string"
         }
       }
     },
@@ -2397,6 +2501,9 @@
         },
         "capm3": {
           "$ref": "#/$defs/capm3-machine"
+        },
+        "capone": {
+          "$ref": "#/$defs/capone-common"
         },
         "network_interfaces": {
           "type": "object"
