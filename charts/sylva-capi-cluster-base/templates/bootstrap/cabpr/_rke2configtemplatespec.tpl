@@ -61,6 +61,7 @@ spec:
       additional_preRKE2Commands:
         {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 8 }}
       {{- end }}
+      gzipUserData: {{ $envAll.Values.rke2.gzipUserData | default false }}
       files:
       {{ $rke2ctfiles := list }}
       {{ $rke2ctfiles = include "rke2_config_toml" $envAll | append $rke2ctfiles -}}
