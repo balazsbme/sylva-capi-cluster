@@ -93,7 +93,7 @@ spec:
           {{- fail (printf "additional_volumes.%s: 'root' is a reserved volume name and cannot be used" $vol_name) }}
         {{- end }}
         - name: {{ $vol_name }}
-          sizeGib: {{ $vol_def.sizeGiB }}
+          sizeGiB: {{ $vol_def.sizeGiB }}
           storage:
             type: {{ (default dict $vol_def.storage).type | default "Volume" }}
             {{- if (default dict $vol_def.storage).volume }}
