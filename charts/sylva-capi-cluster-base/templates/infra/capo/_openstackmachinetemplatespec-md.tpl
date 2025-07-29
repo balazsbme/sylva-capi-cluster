@@ -85,7 +85,7 @@ return: |
 spec:
   template:
     spec:
-      {{- $additional_volumes := (mergeOverwrite (deepCopy ($envAll.Values.additional_volumes | default dict)) ($machine_deployment_def.additional_volumes | default dict)) }}
+      {{- $additional_volumes := (mergeOverwrite (deepCopy ($envAll.Values.capo.additional_volumes | default dict)) ($machine_deployment_def.capo.additional_volumes | default dict)) }}
       {{- if not (empty $additional_volumes) }}
       additionalBlockDevices:
       {{- range $vol_name, $vol_def := $additional_volumes }}

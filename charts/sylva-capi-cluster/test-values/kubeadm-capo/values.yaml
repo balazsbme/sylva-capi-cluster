@@ -27,6 +27,12 @@ capo:
         region_name: RegionOne
         verify: false
   resources_tag: my-tag
+  additional_volumes:
+    all-nodes-additional:
+      sizeGiB: 16
+      storage:
+        volume:
+          type: cinder-csi
 
 kubeadm:
   users:
@@ -39,42 +45,6 @@ kubeadm:
       sshAuthorizedKeys:
         - ssh-rsa AA....
 
-additional_volumes:
-  # NOTE: 'root' is a reserved volume name and cannot be used
-  # root:
-  #   sizeGiB: 20
-  #   storage:
-  #     type: Volume
-  #     volume:
-  #       availabilityZone:
-  #         name: my-az
-  #       type: cinder-csi
-  simple:
-    sizeGiB: 5
-  data:
-    sizeGiB: 10
-    storage:
-      type: Volume
-  logs:
-    sizeGiB: 5
-    storage:
-      type: Local
-  backup:
-    sizeGiB: 20
-    storage:
-      type: Volume
-      volume:
-        availabilityZone:
-          name: my-az
-        type: cinder-csi
-  other:
-    sizeGiB: 15
-    storage:
-      type: Volume
-      volume:
-        availabilityZone:
-          from: Machine
-
 control_plane:
   capo:
     security_group_names:
@@ -84,15 +54,11 @@ control_plane:
     rootVolume:
       diskSize: 100
       volumeType: something
-  additional_volumes:
-    data:
-      sizeGiB: 10000
-      storage:
-        type: Volume
-    logs:
-      sizeGiB: 50000
-      storage:
-        type: Local
+    additional_volumes:
+      data:
+        sizeGiB: 10000
+      logs:
+        sizeGiB: 50000
   network_interfaces:
     myinterface2:
       network:
@@ -113,15 +79,39 @@ machine_deployment_default:
     - capo-cluster-security-group-workers
     - common_security_group_name
     server_group_id: 7fb8d72f-f25c-4ada-ab49-9a4fba4b6d91
-  additional_volumes:
-    data:
-      sizeGiB: 564
-      storage:
-        type: Volume
-    logs:
-      sizeGiB: 326
-      storage:
-        type: Local
+    additional_volumes:
+      # NOTE: 'root' is a reserved volume name and cannot be used
+      # root:
+      #   sizeGiB: 20
+      #   storage:
+      #     type: Volume
+      #     volume:
+      #       availabilityZone:
+      #         name: my-az
+      #       type: cinder-csi
+      simple:
+        sizeGiB: 5
+      data:
+        sizeGiB: 10
+        storage:
+          type: Volume
+      logs:
+        sizeGiB: 5
+      backup:
+        sizeGiB: 20
+        storage:
+          type: Volume
+          volume:
+            availabilityZone:
+              name: my-az
+            type: cinder-csi
+      other:
+        sizeGiB: 15
+        storage:
+          type: Volume
+          volume:
+            availabilityZone:
+              from: Machine
 
 machine_deployments:
   md0:
@@ -132,6 +122,19 @@ machine_deployments:
       rootVolume:
         diskSize: 100
         volumeType: something
+      additional_volumes:
+        data:
+          sizeGiB: 150
+          storage:
+            type: Volume
+        backup:
+          sizeGiB: 200
+          storage:
+            type: Volume
+            volume:
+              availabilityZone:
+                name: my-az
+              type: cinder-csi
     network_interfaces:
       myinterface2:
         network:
@@ -146,19 +149,6 @@ machine_deployments:
     metadata:
       labels:
         foo: bar
-    additional_volumes:
-      data:
-        sizeGiB: 150
-        storage:
-          type: Volume
-      backup:
-        sizeGiB: 200
-        storage:
-          type: Volume
-          volume:
-            availabilityZone:
-              name: my-az
-            type: cinder-csi
   md1:
     replicas: 1
     capo:
