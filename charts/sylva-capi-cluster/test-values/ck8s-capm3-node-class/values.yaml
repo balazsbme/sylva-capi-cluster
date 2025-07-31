@@ -1,4 +1,4 @@
-k8s_version: v1.32.1
+k8s_version: v1.31.6
 cluster_virtual_ip: 1.1.1.1
 
 cis_profile: "cis"
@@ -129,10 +129,10 @@ node_classes:
         hugepagesz_2M: 1024
         hugepagesz_1G: 32
         default_size: 1G
-      extra_options: ""
+      extra_options: "idle=poll intel_pstate=disable intel_iommu=on iommu=pt nohz=on nohz_full=4-63,68-127 systemd.cpu_affinity=0-3,64-67 irqaffinity=0-3,64-67 nosoftlockup" #change me considering the vendor CPU numbering
     kubelet_extra_args:
-      topology-manager-policy: none
-      topology-manager-scope: container
+      topology-manager-policy: none-node-class
+      topology-manager-scope: container-node-class
     # kubelet_config_file_options: {}
     kubelet_config_file_options:
       kubeReserved:
