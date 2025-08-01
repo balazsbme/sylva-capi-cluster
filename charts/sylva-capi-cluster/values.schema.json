@@ -1445,6 +1445,15 @@
         ]
       }
     },
+    "annotations": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cluster": {
+          "type": "object"
+        }
+      }
+    },
     "air_gapped": {
       "type": "boolean"
     },
