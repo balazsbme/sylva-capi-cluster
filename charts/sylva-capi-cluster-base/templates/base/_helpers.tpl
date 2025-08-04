@@ -70,7 +70,7 @@ corresponding management cluster's virtual ip is made in /etc/hosts */}}
 {{- $service_names :=  compact $values.mgmt_service_names | join " " -}}
 echo "{{ $mgmt_ip }}$(printf '\t'){{ $service_names }}" >> /etc/hosts
 {{- else }}
-{{- fail (printf "The parameter mgmt_service_names should not be empty else it will break /etc/hosts") }}
+echo "No mgmt_service_names items defined so skipping /etc/hosts entries of nodes"
 {{- end }}
 {{- end }}
 
