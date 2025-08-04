@@ -66,8 +66,12 @@ corresponding management cluster's virtual ip is made in /etc/hosts */}}
 {{- define "host-entries" -}}
 {{- $values := . -}}
 {{- $mgmt_ip := ternary $values.mgmt_cluster_ip $values.cluster_virtual_ip (hasKey $values "mgmt_cluster_ip") -}}
+{{- if $values.mgmt_service_names -}}
 {{- $service_names :=  compact $values.mgmt_service_names | join " " -}}
 echo "{{ $mgmt_ip }}$(printf '\t'){{ $service_names }}" >> /etc/hosts
+{{- else }}
+{{- fail (printf "The parameter mgmt_service_names should not be empty else it will break /etc/hosts") }}
+{{- end }}
 {{- end }}
 
 {{- define "shell-longhorn-mounts" -}}
