@@ -33,7 +33,7 @@ spec:
     clusterConfiguration:
       apiServer:
         extraArgs: {{ ($envAll.Values.kubeapiserver_extra_args | default dict) | include "quote-dict-values" | nindent 10 }}
-        certSANs: {{ ($envAll.Values.cluster_api_cert_extra_SANs | default list) }}
+        certSANs: {{ $envAll.Values.cluster_api_cert_extra_SANs | default list }}
       {{- if $envAll.Values.etcd }}
       etcd:
         local:
