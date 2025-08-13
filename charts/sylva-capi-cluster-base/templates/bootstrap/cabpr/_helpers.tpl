@@ -40,22 +40,6 @@ if [ -d /opt/rke2-artifacts ]; then
 fi
 {{- end -}}
 
-{{- define "get-cp-file-content" -}}
-  {{- $envAll := index . 0 }}
-  {{- $filepath := index . 1 }}
-  {{- $controlPlaneName := printf "%s-control-plane" $envAll.Values.name -}}
-  {{- $result := "" }}
-  {{- with (lookup (include "getApiVersion" "RKE2ControlPlane") "RKE2ControlPlane" $envAll.Release.Namespace $controlPlaneName) }}
-    {{- range .spec.files }}
-      {{- if eq .path $filepath }}
-        {{- $result = .content }}
-        {{- break -}}
-      {{- end }}
-    {{- end }}
-  {{- end }}
-  {{- $result }}
-{{- end }}
-
 {{- define "rke2-configdrive-ignition" -}}
 # set PROVIDER_ID and node-name using configDrive metadata
 if ! mount | grep /mnt > /dev/null; then

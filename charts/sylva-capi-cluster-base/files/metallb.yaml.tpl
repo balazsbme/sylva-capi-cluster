@@ -22,4 +22,4 @@ spec:
   {{- if (or .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.metallb)  }}
   repoCA: |- {{ empty .Values.helm_extra_ca_certs.metallb | ternary .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.metallb | nindent 10 }}
   {{- end }}
-  valuesContent: |- {{ .Values.metallb_helm_values | toYaml | nindent 10 }}
+  valuesContent: |- {{ .Values.metallb_helm_values | toYaml | nindent 4 }}

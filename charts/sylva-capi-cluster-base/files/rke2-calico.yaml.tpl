@@ -12,5 +12,3 @@ spec:
   {{- if (or .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.calico) }}
   repoCA: |- {{ empty .Values.helm_extra_ca_certs.calico | ternary .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.calico | nindent 10 }}
   {{- end }}
-  valuesContent: |-
-    {{ .Values.cni.calico.helm_values | toYaml | nindent 10 }}

@@ -682,23 +682,22 @@ Usage:
 
 {{- define "get-cp-file-content" -}}
   {{- $envAll := index . 0 }}
-  {{- $filepath := index . 1 }}
+  {{- $fileproperties := index . 1 }}
   {{- $filename := index . 2 }}
   {{- $namespace := $envAll.Release.Namespace }}
   {{- $clustername := $envAll.Values.name -}}
   {{- $controlPlaneName := printf "%s-control-plane" $clustername -}}
-  {{- $result := "" }}
   {{- with (lookup (printf "controlplane.cluster.x-k8s.io/%s" (include "getApiVersion" "RKE2ControlPlane")) "RKE2ControlPlane" $namespace $controlPlaneName) }}
     {{- range .spec.files }}
-      {{- if eq .path $filepath }}
-        {{- $result = .content }}
+      {{- if eq .path $fileproperties.path }}
+        {{- $_ := set $fileproperties "content" .content }}
         {{- break -}}
       {{- end }}
     {{- end }}
   {{- end }}
-  {{- if (and $envAll.Values.freeze_first_node_files (not (empty $result))) }}
-    {{ $result }}
-  {{- else }}
-{{- tpl ($envAll.Files.Get (printf "files/%s" $filename)) $envAll }}
+  {{- if (not (and $envAll.Values.freeze_first_node_files $fileproperties.content)) }}
+    {{- $files := $envAll.Subcharts | dig "sylva-capi-cluster-base" "Files" dict }}
+    {{ $_ := set $fileproperties "content" (tpl ($files.Get (printf "files/%s" $filename)) $envAll) }}
   {{- end }}
+{{ $fileproperties | toYaml }}
 {{- end }}
