@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.name }}-debug-cm
+  namespace: {{ .Release.Namespace }}
+data:
+  clustername: "{{ .Values.name }}"
+  controlplane-name: "{{ printf "%s-control-plane" .Values.name }}"
+  namespace: "{{ .Release.Namespace }}"
+  lookup-result: |
+    {{- with (lookup "controlplane.cluster.x-k8s.io/v1beta1" "RKE2ControlPlane" .Release.Namespace (printf "%s-control-plane" .Values.name)) }}
+{{ . | toYaml | nindent 4 }}
+    {{- else }}
+    lookup returned empty
+    {{- end }}
+---
+# Dummy k8s object for creating something during test
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dummy-cm
+data:
+  files: {{- include "rke2_calico_helm_charts" . | nindent 2 }}
+

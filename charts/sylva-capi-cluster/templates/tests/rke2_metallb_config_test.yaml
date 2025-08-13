@@ -5,5 +5,5 @@ kind: ConfigMap
 metadata:
   name: dummy-cm
 data:
-  files: {{- include "rke2_calico_helm_chart_config" . | nindent 2 }}
+  files: {{- include "kubernetes_rke2_metallb" . | nindent 2 }}
 
