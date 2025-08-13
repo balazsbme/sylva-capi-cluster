@@ -1,12 +1,12 @@
 ---
-suite: rke2_calico_helm_charts test
+suite: rke2_calico_helm_chart_config test
 templates:
-  - tests/rke2_calico_helm_charts_test.yaml
+  - tests/rke2_calico_helm_chart_config_test.yaml
 release:
   namespace: sylva-system
 kubernetesProvider:
   scheme:
-    "RKE2ControlPlane":
+    "controlplane.cluster.x-k8s.io/v1beta1/RKE2ControlPlane":
       gvr:
         group: controlplane.cluster.x-k8s.io
         version: v1beta1
@@ -26,13 +26,10 @@ set:
   name: management-cluster
   cni:
     calico:
-      helm_values:
-        first configuration: ""
+      helm_values: first configuration
 
 tests:
-  - it: Renew the RKE2 Calico helm charts when freeze_first_node_files is false
-    values:
-      - ../test-values/rke2-capm3/values.yaml
+  - it: Renew the RKE2 Calico helm chart config when freeze_first_node_files is false
     set:
       freeze_first_node_files: false
     documentSelector:
@@ -40,12 +37,10 @@ tests:
       value: dummy-cm
     asserts:
       - matchRegex:
-          path: data.files[2].content
+          path: data.files[0].content
           pattern: first configuration
 
-  - it: Keep the existing RKE2 Calico helm charts when freeze_first_node_files is true
-    values:
-      - ../test-values/rke2-capm3/values.yaml
+  - it: Keep the existing RKE2 Calico helm chart config when freeze_first_node_files is true
     set:
       freeze_first_node_files: true
     documentSelector:
@@ -53,14 +48,12 @@ tests:
       value: dummy-cm
     asserts:
       - isSubset:
-          path: data.files[2]
+          path: data.files[0]
           content:
             content: |
               already configured
 
-  - it: Create a RKE2 Calico helm charts on fresh install
-    values:
-      - ../test-values/rke2-capm3/values.yaml
+  - it: Create a RKE2 Calico helm chart config on fresh install
     set:
       name: other-management-cluster
       freeze_first_node_files: true
@@ -69,5 +62,5 @@ tests:
       value: dummy-cm
     asserts:
       - matchRegex:
-          path: data.files[2].content
+          path: data.files[0].content
           pattern: first configuration

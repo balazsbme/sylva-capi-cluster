@@ -695,7 +695,7 @@ Usage:
       {{- end }}
     {{- end }}
   {{- end }}
-  {{- if (or (not $envAll.Values.freeze_first_node_files) (not $fileproperties.content)) }}
+  {{- if (not (and $envAll.Values.freeze_first_node_files $fileproperties.content)) }}
     {{- $files := $envAll.Subcharts | dig "sylva-capi-cluster-base" "Files" dict }}
     {{ $_ := set $fileproperties "content" (tpl ($files.Get (printf "files/%s" $filename)) $envAll) }}
   {{- end }}
