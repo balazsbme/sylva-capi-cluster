@@ -95,7 +95,7 @@ spec:
     - systemctl enable --now kube-api-vip-dnat.service
     {{- end }}
     - /opt/sylva/bin/sylva-update-ca.sh
-    - | {{ include "host-entries" $envAll.Values | nindent 10 }}
+    - | {{ include "host-entries" $envAll.Values | nindent 8 }}
   {{- if $cp_additional_commands.pre_bootstrap_commands }}
   additional_preRKE2Commands:
     {{- $cp_additional_commands.pre_bootstrap_commands | toYaml | nindent 4 }}
