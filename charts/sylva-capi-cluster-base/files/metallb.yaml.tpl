@@ -19,7 +19,8 @@ spec:
   repo: {{ empty .Values.helm_oci_url.metallb | ternary "https://metallb.github.io/metallb" "" }}
   version: {{ .Values.helm_versions.metallb }}
   targetNamespace: metallb-system
-  {{- if (or .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.metallb)  }}
-  repoCA: |- {{ empty .Values.helm_extra_ca_certs.metallb | ternary .Values.helm_extra_ca_certs.default .Values.helm_extra_ca_certs.metallb | nindent 10 }}
-  {{- end }}
+{{- $repoCA := include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "metallb") | trim }}
+{{- if $repoCA }}
+      {{ $repoCA | nindent 2 }}
+{{- end }}
   valuesContent: |- {{ .Values.metallb_helm_values | toYaml | nindent 4 }}
