@@ -83,6 +83,7 @@ spec:
           {{- $rke2ctfiles = tuple $envAll $additional_files | include "additional_files" | append $rke2ctfiles -}}
       {{- end }}
       {{- $rke2ctfiles = include "additional_ca" $envAll.Values | append $rke2ctfiles -}}
+      {{- $rke2ctfiles = include "set-sssd-config" $envAll.Values.security.sssd | append $rke2ctfiles -}}
       {{- if $rke2ctfiles -}}
         {{- range $rke2ctfiles -}}
           {{ . | nindent 8 }}

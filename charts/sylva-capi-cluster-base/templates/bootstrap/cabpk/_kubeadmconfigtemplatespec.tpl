@@ -43,6 +43,7 @@ spec:
           {{- $kubeadmctfiles = tuple $envAll $additional_files | include "additional_files" | append $kubeadmctfiles -}}
       {{- end }}
       {{- $kubeadmctfiles = include "additional_ca" $envAll.Values | append $kubeadmctfiles -}}
+      {{- $kubeadmctfiles = include "set-sssd-config" $envAll.Values.security.sssd | append $kubeadmctfiles -}}
       {{- if $kubeadmctfiles }}
           {{- range $kubeadmctfiles -}}
               {{ . | nindent 8 }}
