@@ -21,7 +21,8 @@ kubernetesProvider:
       spec:
         files:
           - path: /opt/sylva/rke2/manifests/metallb.yaml
-            content: "already configured"
+            content: |
+              already configured
 set:
   name: management-cluster
   metallb: 

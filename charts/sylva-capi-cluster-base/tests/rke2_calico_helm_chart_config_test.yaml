@@ -21,12 +21,19 @@ kubernetesProvider:
       spec:
         files:
           - path: /opt/sylva/rke2/manifests/rke2-calico-config.yaml
-            content: "already configured"
+            content: |
+              already configured
 set:
   name: management-cluster
   cni:
     calico:
       helm_values: first configuration
+  helm_oci_url:
+    calico: ""
+    calico-crd: ""
+  helm_versions:
+    calico: ""
+    calico-crd: ""
 
 tests:
   - it: Renew the RKE2 Calico helm chart config when freeze_first_node_files is false
@@ -37,7 +44,7 @@ tests:
       value: dummy-cm
     asserts:
       - matchRegex:
-          path: data.files[0].content
+          path: data.files[2].content
           pattern: first configuration
 
   - it: Keep the existing RKE2 Calico helm chart config when freeze_first_node_files is true
@@ -48,7 +55,7 @@ tests:
       value: dummy-cm
     asserts:
       - isSubset:
-          path: data.files[0]
+          path: data.files[2]
           content:
             content: |
               already configured
@@ -62,5 +69,5 @@ tests:
       value: dummy-cm
     asserts:
       - matchRegex:
-          path: data.files[0].content
+          path: data.files[2].content
           pattern: first configuration
