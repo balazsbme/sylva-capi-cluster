@@ -103,9 +103,6 @@ spec:
   gzipUserData: {{ $envAll.Values.rke2.gzipUserData | default false }}
   files:
   {{ $rke2cpfiles := list }}
-  {{- if (eq $envAll.Values.capi_providers.infra_provider "capone") }}
-    {{- $rke2cpfiles = include "capone-cloud-provider-manifest-files" $envAll | append $rke2cpfiles -}}
-  {{- end }}
   {{- $rke2cpfiles = include "rke2-kubelet-config-file" (tuple $envAll "kubelet_config_file_options" $envAll.Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | append $rke2cpfiles -}}
   {{- $rke2cpfiles = include "sylva-manifests-install" $envAll | append $rke2cpfiles -}}
   {{ if ne ($reserved_system_cores | int) 0 -}}

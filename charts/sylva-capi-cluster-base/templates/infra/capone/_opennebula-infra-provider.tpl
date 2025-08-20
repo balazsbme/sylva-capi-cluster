@@ -41,10 +41,7 @@ spec:
   {{- $controlplane_def := index . 1 -}}
 
   {{- if (tuple $envAll "base" | include "in-resource-groups") -}}
-{{ include "capone-secret" $envAll }}
-    {{- if eq $envAll.Values.capi_providers.bootstrap_provider "cabpk" }}
-{{ include "capone-cloud-provider-manifest-crs" $envAll }}
-    {{ end }}
+{{- include "capone-secret" $envAll -}}
   {{ end }}
 
 {{- end -}}
