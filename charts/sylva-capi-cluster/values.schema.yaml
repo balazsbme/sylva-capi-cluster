@@ -166,19 +166,12 @@ $defs:
                     name:
                       type: string
                       maxLength: 32
-      kube_apiserver_requests:
+      control_plane_resource_requests:
         type: object
-        description: Resource requests for kube-apiserver
-        properties:
-          cpu:
-            type: string
-            description: CPU request (e.g., 500m)
-          memory:
-            type: string
-            description: Memory request (e.g., 512Mi)
-        required:
-          - cpu
-          - memory
+        description: Resource requests for RKE2 control-plane components
+        additionalProperties:
+          type: string
+          description: Resource request value (e.g., 500m, 512Mi)
 
       nodeLabels:  # -------------------------------
         $ref: "#/$defs/dict-with-strings"
