@@ -168,7 +168,7 @@ $defs:
                       maxLength: 32
       control_plane_resource_requests:
         type: object
-        description: Resource requests for RKE2 control-plane components
+        description: Resource requests for RKE2 control-plane components (see https://docs.rke2.io/advanced#control-plane-component-resource-requestslimits)
         additionalProperties:
           type: string
           description: Resource request value (e.g., 500m, 512Mi)
