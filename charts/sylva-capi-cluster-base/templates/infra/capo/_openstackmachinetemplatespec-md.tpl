@@ -111,6 +111,8 @@ spec:
                 name: {{ . }}
           {{ end }}
           {{- end }}
+          allowedAddressPairs:
+            {{ tuple $envAll "MD" | include "compute-allowed-address-pair" | nindent 12 }}
       {{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
       {{- $_ := set $machine_network_interface_def "description" $machine_network_interface_name }}
         - {{ $machine_network_interface_def | toYaml | nindent 10 }}
