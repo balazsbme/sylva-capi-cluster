@@ -84,7 +84,7 @@ Create the machine files defined from external files through chart values .addit
 {{- $values := . -}}
 {{- $cpu := $values.control_plane.rke2.kube_apiserver_requests.cpu -}}
 {{- $memory := $values.control_plane.rke2.kube_apiserver_requests.memory -}}
-- path: "/etc/rancher/rke2/config.yaml.d/config.yaml"
+- path: /etc/rancher/rke2/config.yaml.d/config.yaml
   owner: root:root
   permissions: "0640"
   content: |
