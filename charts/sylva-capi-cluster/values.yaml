@@ -379,9 +379,9 @@ control_plane:
     #rollingUpdate:
     #  maxSurge: # defaults to 1, except for capm3, where it defaults to 0
   rke2:
-    control_plane_resource_requests:
-      kube-apiserver-cpu: "500m"
-      kube-apiserver-memory: "2.5Gi"
+    control_plane_resource_requests: {}
+      #kube-apiserver-cpu: "500m"
+      #kube-apiserver-memory: "2.5Gi"
       # The following keys are also supported:
       # kube-scheduler-cpu: "250m"
       # kube-scheduler-memory: "512Mi"
