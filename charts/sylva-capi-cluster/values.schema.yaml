@@ -169,9 +169,15 @@ $defs:
       control_plane_resource_requests:
         type: object
         description: Resource requests for RKE2 control-plane components (see https://docs.rke2.io/advanced#control-plane-component-resource-requestslimits)
-        additionalProperties:
-          type: string
-          description: Resource request value (e.g., 500m, 512Mi)
+        patternProperties:
+          kube-apiserver-memory|kube-scheduler-memory:
+            type: string
+            pattern: "[0-9]+[GM]i"
+            description: Memory (e.g., 512Mi)
+          kube-apiserver-cpu|kube-scheduler-cpu|etcd-cpu:
+            type: string
+            pattern: "[0-9]+m?"
+            description: CPU usage (e.g., 500m, 1)
 
       nodeLabels:  # -------------------------------
         $ref: "#/$defs/dict-with-strings"
