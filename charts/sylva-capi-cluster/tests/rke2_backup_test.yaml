@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+---
+suite: RKE2 Backup
+templates:
+  - resources.yaml
+tests:
+  - it: ETCD Backup minimal configuration
+    values:
+      - ../test-values/rke2-capo/values.yaml
+    set:
+      etcd:
+        foo: bar
+      control_plane.rke2.backupConfig:
+        s3:
+          endpoint: foo
+          access_key: foo
+          secret_key: bar
+          bucket: backup
+    asserts:
+      - equal:
+          path: spec.serverConfig.etcd.backupConfig
+          value:
+            s3:
+              bucket: backup
+              endpoint: foo
+              s3CredentialSecret:
+                name: my-capo-cluster-rke2-backup-s3-config
+                namespace: NAMESPACE
+        documentSelector:
+          path: kind
+          value: RKE2ControlPlane
+      - contains:
+          path: spec.serverConfig.etcd.customConfig.extraArgs
+          content:
+            foo=bar
+        documentSelector:
+          path: kind
+          value: RKE2ControlPlane
+      - isSubset:
+          path: data
+          content:
+            aws_access_key_id: Zm9v
+            aws_secret_access_key: YmFy
+        documentSelector:
+          path: metadata.name
+          value: my-capo-cluster-rke2-backup-s3-config
+  - it: ETCD Backup configuration with optional parameters
+    values:
+      - ../test-values/rke2-capo/values.yaml
+    set:
+      control_plane.rke2.backupConfig:
+        retention: 4
+        schedule: "* */5 * * *"
+        s3:
+          endpoint: foo
+          access_key: foo
+          secret_key: bar
+          bucket: backup
+          folder: baz
+          region: qux
+          cert: baz
+    asserts:
+      - equal:
+          path: spec.serverConfig.etcd.backupConfig
+          value:
+            retention: "4"
+            scheduleCron: "* */5 * * *"
+            s3:
+              endpoint: foo
+              bucket: backup
+              folder: baz
+              region: qux
+              s3CredentialSecret:
+                name: my-capo-cluster-rke2-backup-s3-config
+                namespace: NAMESPACE
+              endpointCAsecret:
+                name: my-capo-cluster-rke2-backup-s3-config
+                namespace: NAMESPACE
+        documentSelector:
+          path: kind
+          value: RKE2ControlPlane
+      - isSubset:
+          path: data
+          content:
+            ca.pem: YmF6
+            aws_access_key_id: Zm9v
+            aws_secret_access_key: YmFy
+        documentSelector:
+          path: metadata.name
+          value: my-capo-cluster-rke2-backup-s3-config
+  - it: No configuration
+    values:
+      - ../test-values/rke2-capo/values.yaml
+    asserts:
+      - notExists:
+          path: spec.serverConfig.etcd.backupConfig
+        documentSelector:
+          path: kind
+          value: RKE2ControlPlane
