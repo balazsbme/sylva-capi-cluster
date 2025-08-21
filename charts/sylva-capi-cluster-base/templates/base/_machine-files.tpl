@@ -86,6 +86,5 @@ Create the machine files defined from external files through chart values .addit
   permissions: "0640"
   content: |
     control-plane-resource-requests:
-{{- $arr := include "transform_dict_to_list" .control_plane.rke2.control_plane_resource_requests | indent 6 }}
-{{- $arr }}
+{{- include "transform_dict_to_list" .control_plane.rke2.control_plane_resource_requests | indent 6 }}
 {{- end }}
