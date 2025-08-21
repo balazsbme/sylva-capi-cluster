@@ -89,3 +89,4 @@ Create the machine files defined from external files through chart values .addit
     control-plane-resource-requests:
 {{- include "transform_dict_to_list" .control_plane.rke2.control_plane_resource_requests | trim | indent 6 }}
 {{- end }}
+{{- end }}
