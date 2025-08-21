@@ -57,7 +57,7 @@ if [ ! -f "/var/lib/grub-init" ]; then
   transactional-update shell << "EOF"
   {{- end }}
   {{- if (ne $grub_system_cores 0) }}
-  /opt/sylva/bin/define_isolated_cpus.py --reserved-system-cores {{ $grub_system_cores }}  --output-file /var/lib/misc-sylva/cpus_config
+  /opt/sylva/bin/define-isolated-cpus.py --reserved-system-cores {{ $grub_system_cores }}  --output-file /var/lib/misc-sylva/cpus_config
   {{- end }}
   total_ram=$(awk '/MemTotal/ { printf "%.0f", $2/1024 }' /proc/meminfo)
   hugepages_mem=$(( 2 * {{ $hugepagesz_2M }} + 1024 * {{ $hugepagesz_1G }} ))
