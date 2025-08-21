@@ -397,6 +397,15 @@ control_plane:
     # nodeLabels: {} # dict specifying labels for CP nodes
     # nodeAnnotations: {} # dict specifying annotations for CP nodes
     # nodeTaints: {} # dict specifying taints for CP nodes
+    # backupConfig:
+    #   scheduleCron: "0 */12 * * *"
+    #   retention: "5"
+    #   s3:
+    #     endpoint: ""
+    #     cert: ""
+    #     access_key: ""
+    #     secret_key: ""
+    #     bucket: ""
   kubeadm:
     nodeRegistration:
       taints: []

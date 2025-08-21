@@ -2,9 +2,21 @@
 controlplane-kind: RKE2ControlPlane
 configtemplate-kind: RKE2ConfigTemplate
 controlplane:
+  additional-resources: cabpr-controlplane-additional-resources
   controlplane-resource-overlay: RKE2ControlPlane-resource-overlay
   post-controlplane-resource: cabpr-post-controlplane-resource
 machinedeployment:
   configtemplate-resource-overlay: RKE2ConfigTemplate-resource-overlay
   post-configtemplate-resource: cabpr-post-configtemplate-resource
+{{- end -}}
+
+{{- define "cabpr-controlplane-additional-resources" -}}
+  {{- $envAll := index . 0 -}}
+  {{- $controlplane_def := index . 1 -}}
+
+  {{- if and (tuple $envAll "cluster-resource" | include "in-resource-groups")
+             ($envAll.Values.control_plane.rke2 | dig "backupConfig" "s3" false) -}}
+    {{- include "rke2-backup-s3-credential-secret" (tuple (printf "%s-rke2-backup-s3-config" $envAll.Values.name) $envAll.Values.control_plane.rke2.backupConfig.s3) }}
+  {{- end -}}
+
 {{- end -}}
