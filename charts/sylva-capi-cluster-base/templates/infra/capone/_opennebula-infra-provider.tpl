@@ -28,7 +28,7 @@ spec:
   controlPlaneEndpoint:
     host: {{ $envAll.Values.cluster_virtual_ip }}
     port: 6443
-  secretName: {{ $envAll.Values.name }}
+  secretName: capone-cloud-config-{{ $envAll.Values.name }}
   publicNetwork:
     name: {{ $envAll.Values.capone.public_network }}
   images: {{ $envAll.Values.capone.images | toYaml | nindent 4 }}
