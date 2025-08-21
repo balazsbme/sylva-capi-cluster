@@ -54,13 +54,16 @@ spec:
     tlsSan: {{ $envAll.Values.cluster_api_cert_extra_SANs | default list | toYaml | nindent 6 }}
     etcd:
       exposeMetrics: true
-    {{- if $envAll.Values.etcd }}
+      {{- if $envAll.Values.etcd }}
       customConfig:
         extraArgs:
         {{- range $key, $value := $envAll.Values.etcd }}
           - {{ $key }}={{ $value }}
         {{ end -}}
-    {{- end }}
+      {{- end }}
+      {{- if $envAll.Values.control_plane.rke2.backupConfig }}
+      backupConfig: {{ include "rke2-backup-config" $envAll | nindent 8 }}
+      {{- end }}
     {{- if $envAll.Values.kubeapiserver_extra_args }}
     kubeAPIServer:
       extraArgs:
