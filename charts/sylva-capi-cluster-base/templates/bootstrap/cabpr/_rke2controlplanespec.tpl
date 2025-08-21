@@ -110,8 +110,8 @@ spec:
   {{- $rke2cpfiles = include "rke2-kubelet-config-file" (tuple $envAll "kubelet_config_file_options" $envAll.Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | append $rke2cpfiles -}}
   {{- $rke2cpfiles = include "sylva-manifests-install" $envAll | append $rke2cpfiles -}}
   {{ if ne ($reserved_system_cores | int) 0 -}}
-    {{- $rke2ctfiles = include "kubelet-cpu-isol-update" . | append $rke2ctfiles -}}
-    {{- $rke2cpfiles = include "define_isolated_cpus" . | append $rke2cpfiles -}}
+    {{- $rke2cpfiles = include "kubelet-cpu-isol-update" $envAll | append $rke2cpfiles -}}
+    {{- $rke2cpfiles = include "define_isolated_cpus" $envAll | append $rke2cpfiles -}}
   {{- end }}
   {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") }}
       {{- $rke2cpfiles = include "registry_mirrors" (tuple $envAll "") | append $rke2cpfiles  -}}
