@@ -81,10 +81,11 @@ Create the machine files defined from external files through chart values .addit
 {{- end }}
 
 {{- define "control_plane_resource_requests" -}}
+{{- if .control_plane.rke2.control_plane_resource_requests }}
 - path: /etc/rancher/rke2/config.yaml.d/config.yaml
   owner: root:root
   permissions: "0640"
   content: |
     control-plane-resource-requests:
-{{- include "transform_dict_to_list" .control_plane.rke2.control_plane_resource_requests | indent 6 }}
+{{- include "transform_dict_to_list" .control_plane.rke2.control_plane_resource_requests | trim | indent 6 }}
 {{- end }}
