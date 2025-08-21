@@ -80,15 +80,14 @@ Create the machine files defined from external files through chart values .addit
   {{ end }}
 {{- end }}
 
-{{- define "kube_apiserver_requests" -}}
-{{- $values := . -}}
-{{- $cpu := $values.control_plane.rke2.kube_apiserver_requests.cpu -}}
-{{- $memory := $values.control_plane.rke2.kube_apiserver_requests.memory -}}
+{{- define "control_plane_resource_requests" -}}
 - path: /etc/rancher/rke2/config.yaml.d/config.yaml
   owner: root:root
   permissions: "0640"
   content: |
     control-plane-resource-requests:
-      - kube-apiserver-cpu={{ $cpu }}
-      - kube-apiserver-memory={{ $memory }}
+{{- $arr := include "transform_dict_to_list" .control_plane.rke2.control_plane_resource_requests | fromYamlArray -}}
+{{- range $i, $item := $arr }}
+      - {{ $item }}
+{{- end }}
 {{- end }}
