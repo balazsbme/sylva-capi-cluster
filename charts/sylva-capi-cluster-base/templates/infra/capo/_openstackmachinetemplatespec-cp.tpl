@@ -31,39 +31,7 @@ spec:
           {{ end }}
           {{- end }}
           allowedAddressPairs:
-          {{- if $envAll.Values.capo.extra }}
-            {{- if $envAll.Values.capo.extra.allowed_address_pairs }}
-              {{- range $envAll.Values.capo.extra.allowed_address_pairs }}
-            - ipAddress: {{ .ip | quote }}
-              {{- if .mac }}
-              macAddress: {{ .mac | lower | quote }}
-              {{- end -}}
-              {{- end -}}
-            {{- end }}
-          {{- end }}
-            - ipAddress: {{ $envAll.Values.cluster_virtual_ip }}
-          {{- if (or $envAll.Values.metallb.bgp_lbs $envAll.Values.metallb.l2_lbs) }}
-            {{- range $address_pool_name, $address_pool := (mergeOverwrite (deepCopy ($envAll.Values.metallb.bgp_lbs.address_pools | default dict)) ($envAll.Values.metallb.l2_lbs.address_pools | default dict) ) }}
-              {{- range $address_pool.addresses -}}
-                {{- if regexMatch "^[0-9.]*-[0-9.]*$" . -}}
-                  {{- $range := split "-" . }}
-                  {{- $firstIPBits := split "." $range._0 -}}
-                  {{- $lastIPBits := split "." $range._1 }}
-                  {{- range untilStep ($firstIPBits._3 | int) ($lastIPBits._3 | add1 | int) 1 }}
-            - ipAddress: {{ $firstIPBits._0 }}.{{ $firstIPBits._1 }}.{{ $firstIPBits._2 }}.{{ . }}
-                  {{- end -}}
-                {{- else }}
-                  {{- if regexMatch "^[0-9.]*/[0-9.]*$" . }}
-                    {{- $ip_add_cidr := . }}
-                    {{- $ip_add := (split "/" .)._0 }}
-                    {{- if ne $ip_add $envAll.Values.cluster_virtual_ip }}
-            - ipAddress: {{ $ip_add_cidr }}
-                    {{- end }}
-                  {{- end }}
-                {{- end }}
-              {{- end }}
-            {{- end }}
-          {{- end }}
+            {{ tuple $envAll "CP" | include "compute-allowed-address-pair" | nindent 12 }}
       {{- range $cp_network_interface_name, $cp_network_interface_def := $control_plane_def.network_interfaces }}
         {{- $_ := set $cp_network_interface_def "description" $cp_network_interface_name }}
         - {{ $cp_network_interface_def | toYaml | nindent 10 }}
