@@ -167,15 +167,15 @@ Template:
 
 */}}
 
-{{- define "transform_dict_to_list" }}
+{{- define "transform_dict_to_list" -}}
 {{- $current_list := list -}}
-{{ range $dict_key, $dict_value := . }}
-{{ $current_list = append $current_list (printf "%s=%v" $dict_key $dict_value) }}
-{{ end }}
+{{- range $dict_key, $dict_value := . -}}
+{{- $current_list = append $current_list (printf "%s=%v" $dict_key $dict_value) -}}
+{{- end -}}
 
 {{- $current_list | toYaml -}}
 
-{{- end }}
+{{- end -}}
 
 {{/*
 Check the Linux distributor is openSUSE and configure DNS in /etc/sysconfig/network/config_path.
