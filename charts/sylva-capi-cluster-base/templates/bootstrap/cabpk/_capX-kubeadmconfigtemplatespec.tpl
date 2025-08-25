@@ -40,6 +40,16 @@ spec:
         - update-ca-certificates
 {{- end }}
 
+{{- define "capone-cabpk-configtemplate-resource-overlay" }}
+spec:
+  template:
+    spec:
+      joinConfiguration:
+        nodeRegistration:
+          kubeletExtraArgs:
+            cloud-provider: external
+{{- end }}
+
 {{- define "capm3-cabpk-configtemplate-resource-overlay" }}
   {{- $envAll := index . 0 -}}
   {{- $machine_deployment_def := index . 1 -}}
