@@ -135,6 +135,7 @@ node_classes:
         hugepagesz_1G: 32
         default_size: 1G
       extra_options: ""
+      reserved_system_cores: 4 #New way to simplify the configuration of nohz_full, systemd.cpu_affinity, irqaffinity and kubelet.reservedSystemCPUs
     kubelet_extra_args:
       topology-manager-policy: none
       topology-manager-scope: container
