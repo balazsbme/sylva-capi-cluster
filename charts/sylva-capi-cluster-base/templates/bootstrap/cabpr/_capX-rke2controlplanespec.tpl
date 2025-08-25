@@ -74,6 +74,24 @@ spec:
     - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
 {{- end }}
 
+{{- define "capone-cabpr-controlplane-resource-overlay" }}
+  {{- $envAll := index . 0 -}}
+  {{- $control_plane_def := index . 1 -}}
+
+spec:
+  agentConfig:
+    kubelet:
+      extraArgs:
+        cloud-provider: external
+  serverConfig:
+    disableComponents:
+      kubernetesComponents:
+        - cloudController
+  (append)preRKE2Commands:
+    - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
+    - (RETRY=60; while ! nslookup get.rke2.io; do ((--RETRY)) || break; sleep 5; done)
+{{- end }}
+
 {{- define "capm3-cabpr-controlplane-resource-overlay" }}
   {{- $envAll := index . 0 -}}
   {{- $control_plane_def := index . 1 -}}
