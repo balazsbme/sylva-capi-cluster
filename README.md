@@ -75,6 +75,15 @@ The following table lists the configurable parameters of the Sylva-capi-cluster 
 | `capv.resourcePool` | vSphere resourcepool | `"replace_me"` |
 | `capv.storagePolicyName` | vSphere storage policy name | `"replace_me"` |
 | `capv.template_clone_mode` | possible values: "fullClone", "linkedClone" | `"fullClone"` |
+| `capone.ONE_XMLRPC` | OpenNebula API endpoint | `"replace_me"` |
+| `capone.ONE_AUTH` | OpenNebula API credentials (user:password) | `"replace_me"` |
+| `capone.public_network` | Virtual Network in OpenNebula | `"replace_me"` |
+| `capone.master_template` | OpenNebula Template used for creating k8s masters | `"replace_me"` |
+| `capone.worker_template` | OpenNebula Template used for creating k8s workers | `"replace_me"` |
+| `capone.images[].imageName` | Name used for creating a new Image in OpenNebula | `"replace_me"` |
+| `capone.images[].imageContent` | OpenNebula Image template contents | `"replace_me"` |
+| `capone.templates[].templateName` | Name used for creating a new Template in OpenNebula | `"replace_me"` |
+| `capone.templates[].templateContent` | OpenNebula Template contents | `"replace_me"` |
 | `capm3.use_os_image_server_service_urls` | boolean conditioning the machine_image_url to http://os-image-server-<image_key>.os-images.svc.cluster.local:8080/<filename>, to be used in [libvirt-metal](https://gitlab.com/sylva-projects/sylva-elements/container-images/libvirt-metal/-/tree/main) management cluster | `false` |
 | `capm3.image_provisioning_host` | hostname/IP on which os-image-server is serving images, defaults to mgmt_cluster_ip value | `"11.11.11.11"` |
 | `capm3.image_provisioning_scheme` | http or https for image download, defaults to "http" for backward compatibility | `"http"` |
