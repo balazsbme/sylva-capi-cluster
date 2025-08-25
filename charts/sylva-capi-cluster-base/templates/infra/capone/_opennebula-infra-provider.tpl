@@ -7,18 +7,9 @@ controlplane:
   machinetemplate-resource-overlay: ONEMachineTemplate-resource-CP-overlay
   controlplane-resource-overlay: {{ printf "capone-%s-controlplane-resource-overlay" .bootstrap_provider }}
 machinedeployment:
-  machinedeployment-resource-overlay: capone-machinedeployment-resource-overlay
   machinetemplate-resource-overlay: ONEMachineTemplate-resource-MD-overlay
   configtemplate-resource-overlay: {{ printf "capone-%s-configtemplate-resource-overlay" .bootstrap_provider }}
 {{- end -}}
-
-
-{{- define "capone-machinedeployment-resource-overlay" -}}
-  {{- $envAll := index . 0 -}}
-  {{- $machine_deployment_def := index . 1 -}}
-
-{{- end -}}
-
 
 {{- define "ONECluster-resource-overlay" -}}
   {{- $envAll := index . 0 -}}
