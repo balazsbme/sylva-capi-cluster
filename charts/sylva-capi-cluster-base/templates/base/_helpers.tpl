@@ -68,7 +68,7 @@ corresponding management cluster's virtual ip is made in /etc/hosts */}}
 {{- $mgmt_ip := ternary $values.mgmt_cluster_ip $values.cluster_virtual_ip (hasKey $values "mgmt_cluster_ip") -}}
 {{- if $values.mgmt_service_names -}}
 {{- $service_names :=  compact $values.mgmt_service_names | join " " -}}
-echo "{{ $mgmt_ip }} {{ $service_names }}" >> /etc/hosts
+echo "{{ $mgmt_ip }} {{ $service_names }}" | tee -a /etc/hosts
 {{- else }}
 echo "No mgmt_service_names items defined so skipping /etc/hosts entries of nodes"
 {{- end }}
