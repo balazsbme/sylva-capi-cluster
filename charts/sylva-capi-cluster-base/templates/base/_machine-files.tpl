@@ -51,12 +51,24 @@ Create the machine files defined from external files through chart values .addit
 {{- define "additional_ca" -}}
   {{- $values := . -}}
   {{- $additional_ca := $values.additional_ca -}}
+  {{- $additional_ca_delayed_update := $values.additional_ca_delayed_update -}}
   {{- if $additional_ca }}
 - path: "/var/lib/misc-sylva/sylva-ca.crt"
   owner: root:root
   permissions: "0640"
   content: |
     {{-  $additional_ca | trim | nindent 4 }}
+  {{ end }}
+  {{- if $additional_ca_delayed_update }}
+- path: "/var/lib/misc-sylva/sylva-mgmtca.crt"
+  owner: root:root
+  permissions: "0755"
+  contentFrom:
+    secret:
+      name: secret-node-files
+      key: sylva-mgmtca.crt
+  {{ end }}
+  {{- if or $additional_ca $additional_ca_delayed_update }}
 - path: "/opt/sylva/bin/sylva-update-ca.sh"
   owner: root:root
   permissions: "0755"
@@ -64,14 +76,17 @@ Create the machine files defined from external files through chart values .addit
     #!/bin/bash
     set -e
     distro=$(lsb_release -i -s)
-    if [[ $distro == "Ubuntu" ]];
+    ca_path=$([ $distro = "Ubuntu" ] && echo "/usr/local/share/ca-certificates" || echo "/etc/pki/trust/anchors")
+    if openssl x509 -in /var/lib/misc-sylva/sylva-mgmtca.crt -text -noout >/dev/null 2>&1;
     then
-           cp /var/lib/misc-sylva/sylva-ca.crt  /usr/local/share/ca-certificates/sylva-ca.crt
-    else
-           cp /var/lib/misc-sylva/sylva-ca.crt  /etc/pki/trust/anchors/sylva-ca.crt
+           cp /var/lib/misc-sylva/sylva-mgmtca.crt $ca_path/sylva-mgmtca.crt
+    fi
+    if openssl x509 -in /var/lib/misc-sylva/sylva-ca.crt -text -noout >/dev/null 2>&1;
+    then
+           cp /var/lib/misc-sylva/sylva-ca.crt $ca_path/sylva-ca.crt
     fi
     update-ca-certificates
-  {{- else }}{{/* generate a dummy "noop" script for the case where .Values.additional_ca was not defined */}}
+  {{- else }}{{/* generate a dummy "noop" script for the case where .Values.additional_ca and .Values.additional_ca_delayed_update was not defined */}}
 - path: "/opt/sylva/bin/sylva-update-ca.sh"
   owner: root:root
   permissions: "0755"

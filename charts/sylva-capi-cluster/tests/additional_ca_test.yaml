@@ -1,0 +1,42 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+suite: Test additional_ca_delayed_update
+tests:
+  - it: Test additional ca
+    template: resources.yaml
+    values:
+      - ../test-values/rke2-capo/values.yaml
+    set:
+      additional_ca_delayed_update: |
+        -----BEGIN CERTIFICATE-----
+        MIIBvTCCAWOgAwIBAgIRAOCNwgOnEn/MBUYRBUnhdmEwCgYIKoZIzj0EAwIwPjEL
+        MAkGA1UEBhMCZXUxDjAMBgNVBAoTBVN5bHZhMQwwCgYDVQQLEwNERVYxETAPBgNV
+        BAMTCFN5bHZhIENBMB4XDTI1MDkxMDA3MzA1N1oXDTI4MDgyNTA3MzA1N1owPjEL
+        MAkGA1UEBhMCZXUxDjAMBgNVBAoTBVN5bHZhMQwwCgYDVQQLEwNERVYxETAPBgNV
+        BAMTCFN5bHZhIENBMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmSucUJLkW1bJ
+        5eB/xsLLKuzuQa6vzSFfqTisowAzMQAddzz7etcmaNZoO80f2Zk53jPVAS7l9UXv
+        mZPm8ochj6NCMEAwDgYDVR0PAQH/BAQDAgKkMA8GA1UdEwEB/wQFMAMBAf8wHQYD
+        VR0OBBYEFIa0oF+C/wF7GVQUsdzNoBppkPGLMAoGCCqGSM49BAMCA0gAMEUCIQDS
+        C7AfQoxKAqd3YX7KX8TwVbyMeEgUCkFyhPdEHjtu9wIgbBRQC56NKc0rIXX3r/xg
+        pmNW8sml7CzoIVPR6PT1AVo=
+        -----END CERTIFICATE-----
+    asserts:
+      - containsDocument:
+          apiVersion: v1
+          kind: Secret
+          name: secret-node-files
+          any: true
+      - isSubset:
+          path: $.spec.files[?(@.path == "/var/lib/misc-sylva/sylva-mgmtca.crt")]
+          content:
+            contentFrom:
+              secret:
+                key: sylva-mgmtca.crt
+                name: secret-node-files
+            owner: root:root
+            path: /var/lib/misc-sylva/sylva-mgmtca.crt
+            permissions: "0755"
+        documentSelector:
+          path: kind
+          value: RKE2ControlPlane
+

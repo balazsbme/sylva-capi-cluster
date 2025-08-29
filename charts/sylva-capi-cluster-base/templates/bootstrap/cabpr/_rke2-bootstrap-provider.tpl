@@ -18,6 +18,7 @@ machinepool:
   {{- $controlplane_def := index . 1 -}}
 
   {{- if (tuple $envAll "cluster-resource" | include "in-resource-groups") }}
+    {{- include "create-ca-secret-for-node" (tuple $envAll) }}
     {{- if $envAll.Values.control_plane.rke2 | dig "backupConfig" "s3" false }}
       {{- include "rke2-backup-s3-credential-secret" (tuple (printf "%s-rke2-backup-s3-config" $envAll.Values.name) $envAll.Values.control_plane.rke2.backupConfig.s3) }}
     {{- end }}
