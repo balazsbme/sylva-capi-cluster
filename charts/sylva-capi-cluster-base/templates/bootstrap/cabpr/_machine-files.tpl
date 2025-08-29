@@ -302,6 +302,57 @@ enable wireguard, set mtu for capm3 clusters and configure the nodeAddressAutode
 {{- end }}
 
 {{/*
+Create Cilium helm chart
+*/}}
+{{- define "rke2_cilium_helm_chart" }}
+- path: /opt/sylva/rke2/manifests/rke2-cilium.yaml
+  owner: root:root
+  permissions: "0644"
+  content: |
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/sylva/rke2/manifests/rke2-cilium.yaml")) -}}
+    {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
+{{ $existingFile | nindent 6 -}}
+    {{- else }}
+    apiVersion: helm.cattle.io/v1
+    kind: HelmChart
+    metadata:
+      name: rke2-cilium
+      namespace: kube-system
+    spec:
+      bootstrap: true
+      chart: {{ .Values.helm_oci_url.cilium | default "rke2-cilium" }}
+      repo: {{ empty .Values.helm_oci_url.cilium | ternary "https://rke2-charts.rancher.io" "" }}
+      version: {{ .Values.helm_versions.cilium }}
+      targetNamespace: kube-system
+      {{- include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "cilium") | nindent 6 }}
+    {{- end }}
+{{- end }}
+
+{{/*
+Configure rke2-cilium HelmChart
+*/}}
+{{- define "rke2_cilium_helm_chart_config" }}
+- path: /opt/sylva/rke2/manifests/rke2-cilium-config.yaml
+  owner: root:root
+  permissions: "0644"
+  content: |
+    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/sylva/rke2/manifests/rke2-cilium-config.yaml")) -}}
+    {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
+{{ $existingFile | nindent 6 -}}
+    {{- else }}
+    apiVersion: helm.cattle.io/v1
+    kind: HelmChartConfig
+    metadata:
+      name: rke2-cilium
+      namespace: kube-system
+    spec:
+      valuesContent: |-
+        {{ .Values.cni.cilium.helm_values | toYaml | nindent 8 }}
+    {{- end }}
+{{- end }}
+
+
+{{/*
 Create coredns helm chart
 */}}
 {{- define "rke2_coredns_helm_chart" }}
@@ -392,16 +443,27 @@ Create a script to install the CNI manifests and Metallb
         fi
         {{- end }}
         echo "Installing CNI"
-        {{- if (eq .Values.cni.default_provider "calico") }}
-        $kubectl apply -f /opt/sylva/rke2/manifests/rke2-calico-crd.yaml
-        while ! $kubectl get -n kube-system job helm-install-rke2-calico-crd ; do sleep 5; done
-        $kubectl -n kube-system wait job helm-install-rke2-calico-crd --for=condition=Complete --timeout=300s
-        {{- end }}
-        $kubectl apply -f /opt/sylva/rke2/manifests/rke2-{{ .Values.cni.default_provider}}-config.yaml
-        $kubectl apply -f /opt/sylva/rke2/manifests/rke2-{{ .Values.cni.default_provider }}.yaml
-        echo "Waiting for Calico to be ready..."
-        while ! $kubectl get -n kube-system job helm-install-rke2-{{ .Values.cni.default_provider }} ; do sleep 5; done
-        $kubectl -n kube-system wait job helm-install-rke2-{{ .Values.cni.default_provider }} --for=condition=Complete --timeout=600s
+        default_cni={{ .Values.cni.default_provider }}
+        if [ $default_cni == "calico" ] ; then
+          $kubectl apply -f /opt/sylva/rke2/manifests/rke2-calico-crd.yaml
+          while ! $kubectl get -n kube-system job helm-install-rke2-calico-crd ; do sleep 5; done
+          $kubectl -n kube-system wait job helm-install-rke2-calico-crd --for=condition=Complete --timeout=300s
+          $kubectl apply -f /opt/sylva/rke2/manifests/rke2-calico-config.yaml
+          $kubectl apply -f /opt/sylva/rke2/manifests/rke2-calico.yaml
+          echo "Waiting for Calico installation to start..."
+          while ! $kubectl get -n kube-system job helm-install-rke2-calico ; do sleep 5; done
+          echo "Waiting for Calico helmchart install to be ready..."
+          $kubectl -n kube-system wait job helm-install-rke2-calico --for=condition=Complete --timeout=15m
+        else
+          $kubectl apply -f /opt/sylva/rke2/manifests/rke2-cilium-config.yaml
+          $kubectl apply -f /opt/sylva/rke2/manifests/rke2-cilium.yaml
+          echo "Waiting for Cilium installation to start..."
+          while ! $kubectl get -n kube-system job helm-install-rke2-cilium ; do sleep 5; done
+          echo "Waiting for Cilium helmchart install to be ready..."
+          $kubectl -n kube-system wait job helm-install-rke2-cilium --for=condition=Complete --timeout=15m
+          echo "Waiting for Cilium daemonset..."
+          $kubectl -n kube-system wait daemonset cilium --for=jsonpath='{.status.numberReady}'=1 --timeout=10m
+        fi
         $kubectl apply -f /opt/sylva/rke2/manifests/rke2-coredns.yaml
         echo "Waiting for Coredns to be ready..."
         while ! $kubectl get -n kube-system job helm-install-rke2-coredns; do sleep 5; done
@@ -423,13 +485,14 @@ Create a script to install the CNI manifests and Metallb
         $kubectl apply -f /opt/sylva/rke2/manifests/cluster-vip.yaml
         echo "Waiting for the vip to be advertised"
         $kubectl -n kube-system wait svc cluster-vip --for=jsonpath='{.status.loadBalancer.ingress[0].ip}'='{{ .Values.cluster_virtual_ip }}'
-        echo "Cleanup helm.cattle.io resources for metallb and calico"
+        echo "Cleanup helm.cattle.io resources for metallb and {{ .Values.cni.default_provider }}"
         $kubectl -n metallb-system delete cm chart-content-metallb chart-content-metallb-resources
         $kubectl -n metallb-system delete secret chart-values-metallb chart-values-metallb-resources
         $kubectl -n metallb-system delete secret -l name=metallb,owner=helm
         $kubectl -n metallb-system delete secret -l name=metallb-resources,owner=helm
         $kubectl -n metallb-system patch helmchart --type merge -p '{"metadata":{"finalizers": [], "annotations":{"helmcharts.helm.cattle.io/unmanaged":""}}}' metallb metallb-resources
         $kubectl -n metallb-system delete helmchart metallb metallb-resources
+        {{- if (eq .Values.cni.default_provider "calico") }}
         $kubectl -n kube-system delete cm chart-content-rke2-calico chart-content-rke2-calico-crd
         $kubectl -n kube-system delete secret chart-values-rke2-calico chart-values-rke2-calico-crd
         $kubectl -n kube-system delete secret -l 'name in (rke2-calico, rke2-calico-crd)',owner=helm
@@ -438,6 +501,13 @@ Create a script to install the CNI manifests and Metallb
         $kubectl annotate felixconfiguration default meta.helm.sh/release-name=rke2-calico
         $kubectl annotate felixconfiguration default  meta.helm.sh/release-namespace=kube-system
         $kubectl label  felixconfiguration default  app.kubernetes.io/managed-by=Helm
+        {{- else if (eq .Values.cni.default_provider "cilium") }}
+        $kubectl -n kube-system delete cm chart-content-rke2-cilium
+        $kubectl -n kube-system delete secret chart-values-rke2-cilium
+        $kubectl -n kube-system delete secret -l name=rke2-cilium,owner=helm
+        $kubectl -n kube-system patch helmchart --type merge -p '{"metadata":{"finalizers": [], "annotations":{"helmcharts.helm.cattle.io/unmanaged":""}}}' rke2-cilium
+        $kubectl -n kube-system delete helmchart.helm.cattle.io rke2-cilium
+        {{- end }}
         $kubectl -n kube-system delete cm chart-content-rke2-coredns
         $kubectl -n kube-system delete secret chart-values-rke2-coredns
         $kubectl -n kube-system delete secret -l name=rke2-coredns,owner=helm

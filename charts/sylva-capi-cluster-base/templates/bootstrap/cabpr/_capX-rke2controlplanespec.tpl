@@ -17,7 +17,7 @@ spec:
       - localhost
       - 127.0.0.1
     disableComponents:
-      kubernetesComponents:
+      (append)kubernetesComponents:
         - cloudController
     kubeAPIServer:
       (append)extraArgs:

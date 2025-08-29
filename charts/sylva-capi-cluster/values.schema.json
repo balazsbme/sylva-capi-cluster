@@ -1690,6 +1690,15 @@
               "type": "object"
             }
           }
+        },
+        "cilium": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "helm_values": {
+              "type": "object"
+            }
+          }
         }
       }
     },
@@ -2139,6 +2148,17 @@
               "const": ""
             }
           ]
+        },
+        "cilium": {
+          "type": "string",
+          "anyOf": [
+            {
+              "pattern": "^oci://.*"
+            },
+            {
+              "const": ""
+            }
+          ]
         }
       }
     },
@@ -2160,6 +2180,9 @@
         },
         "coredns": {
           "type": "string"
+        },
+        "cilium": {
+          "type": "string"
         }
       }
     },
@@ -2180,6 +2203,9 @@
           "type": "string"
         },
         "coredns": {
+          "type": "string"
+        },
+        "cilium": {
           "type": "string"
         }
       }
@@ -2820,6 +2846,9 @@
     },
     "additional_files": {
       "$ref": "#/$defs/bootstrap-additional-files"
+    },
+    "ordered_updates": {
+      "type": "boolean"
     },
     "prevent_deletion": {
       "type": "boolean"
