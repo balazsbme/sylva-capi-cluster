@@ -141,6 +141,7 @@ spec:
       {{- $rke2cpfiles = include "audit_policy_config_file" $envAll | append $rke2cpfiles -}}
   {{- end }}
   {{- $rke2cpfiles = include "additional_ca" $envAll.Values | append $rke2cpfiles -}}
+  {{- $rke2cpfiles = include "set-sssd-config" $envAll.Values.security.sssd | append $rke2cpfiles -}}
   {{- if $rke2cpfiles -}}
   {{- range $rke2cpfiles }}
   {{ . | nindent 4 }}{{/* this line needs to have no leading spaces to ensure correct rendering */}}

@@ -884,3 +884,18 @@ freeze_first_node_files: false
 # it generates additionnal data from templates
 # and should not be used otherwise as it generates invalid objects
 generateUnitTestData: false
+
+# Security stanza to customize nodes
+security:
+  sssd:
+    enabled: false
+    realm: sylva
+    debug_level: 9
+    provider: idp
+    type: keycloak
+    base_url: "https://replace.me" # By default set with 'https://{{ .Values.external_hostnames.keycloak }}'
+    client_id: replace_me
+    client_secret: replace_me
+
+# To spread the mgmt CA cert
+mgmt_ca: ""

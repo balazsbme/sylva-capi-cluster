@@ -71,6 +71,7 @@ spec:
         {{- $kubeadmcpfiles = tuple . $additional_files | include "additional_files" | append $kubeadmcpfiles -}}
     {{- end }}
     {{- $kubeadmcpfiles = include "additional_ca" $envAll.Values | append $kubeadmcpfiles -}}
+    {{- $kubeadmcpfiles = include "set-sssd-config" $envAll.Values.security.sssd | append $kubeadmcpfiles -}}
     {{- if $kubeadmcpfiles -}}
       {{- range $kubeadmcpfiles -}}
         {{ . | nindent 6 }}

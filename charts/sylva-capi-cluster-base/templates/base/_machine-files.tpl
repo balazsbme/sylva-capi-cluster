@@ -50,8 +50,15 @@ Create the machine files defined from external files through chart values .addit
 
 {{- define "additional_ca" -}}
   {{- $values := . -}}
-  {{- $additional_ca := $values.additional_ca -}}
-  {{- if $additional_ca }}
+  {{- $additional_ca := "" }}
+  {{- if $values.mgmt_ca -}}
+  {{- $additional_ca := $values.mgmt_ca -}}
+  {{- end }}
+  {{- if $values.additional_ca -}}
+  # Trick to correctly format the chain
+  {{- $additional_ca := print $additional_ca $values.additional_ca  -}}
+  {{- end }}
+  {{- if $additional_ca }}  
 - path: "/var/lib/misc-sylva/sylva-ca.crt"
   owner: root:root
   permissions: "0640"
@@ -77,5 +84,44 @@ Create the machine files defined from external files through chart values .addit
   permissions: "0755"
   content: |
     #!/bin/true
+  {{ end }}
+{{- end }}
+
+{{- define "set-sssd-config" -}}
+  {{- $sssd_config := . -}}
+- path: "/etc/sssd/sssd.conf"
+  owner: root:root
+  permissions: "0640"
+  content: |
+  {{- if $sssd_config.enabled }}
+    [sssd]
+    services = nss, pam, sudo
+    config_file_version = 2
+    domains = {{ $sssd_config.realm }}
+    debug_level = {{ $sssd_config.debug_level }}
+
+    [nss]
+    fallback_homedir = /home/%u
+    default_shell = /bin/bash
+    debug_level = {{ $sssd_config.debug_level }}
+
+    [domain/{{ $sssd_config.realm }}]
+    id_provider = {{ $sssd_config.provider }}
+    debug_level = {{ $sssd_config.debug_level }}
+    idp_type = {{ $sssd_config.type }}:{{ $sssd_config.base_url }}/admin/realms/{{ $sssd_config.realm }}/
+    idp_client_id = {{ $sssd_config.client_id }}
+    idp_client_secret = {{ $sssd_config.client_secret }}
+    idp_token_endpoint = {{ $sssd_config.base_url }}/realms/{{ $sssd_config.realm }}/protocol/openid-connect/token
+    idp_userinfo_endpoint = {{ $sssd_config.base_url }}/realms/{{ $sssd_config.realm }}/protocol/openid-connect/userinfo
+    idp_device_auth_endpoint = {{ $sssd_config.base_url }}/realms/{{ $sssd_config.realm }}/protocol/openid-connect/auth/device
+    idp_id_scope = profile
+    idp_auth_scope = openid profile email
+    auto_private_groups = true
+    use_fully_qualified_names = false
+
+  {{- else }}{{/* generate a dummy "noop" script for the case where .Values.additional_ca was not defined */}}
+    [sssd]
+    services = nss
+    config_file_version = 2
   {{ end }}
 {{- end }}
