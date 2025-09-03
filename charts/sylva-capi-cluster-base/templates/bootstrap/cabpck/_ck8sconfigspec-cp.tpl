@@ -67,6 +67,9 @@ spec:
     {{- end }}
 
     preRunCommands:
+    {{- if eq $envAll.Values.cni.default_provider "cilium" }}
+    - sysctl -w net.ipv4.conf.all.route_localnet=1
+    {{- end }}
     {{- if $envAll.Values.enable_longhorn }}
     - | {{ include "shell-longhorn-mounts" $envAll | nindent 6 }}
     {{- end }}
