@@ -679,25 +679,3 @@ Usage:
 
     {{- $result | toYaml -}}
 {{- end }}
-
-{{- define "get-cp-file-content" -}}
-  {{- $envAll := index . 0 }}
-  {{- $fileproperties := index . 1 }}
-  {{- $filename := index . 2 }}
-  {{- $namespace := $envAll.Release.Namespace }}
-  {{- $clustername := $envAll.Values.name -}}
-  {{- $controlPlaneName := printf "%s-control-plane" $clustername -}}
-  {{- with (lookup (include "getApiVersion" "RKE2ControlPlane") "RKE2ControlPlane" $namespace $controlPlaneName) }}
-    {{- range .spec.files }}
-      {{- if eq .path $fileproperties.path }}
-        {{- $_ := set $fileproperties "content" .content }}
-        {{- break -}}
-      {{- end }}
-    {{- end }}
-  {{- end }}
-  {{- if (or (not $envAll.Values.freeze_first_node_files) (not $fileproperties.content)) }}
-    {{- $files := hasKey $envAll.Subcharts "sylva-capi-cluster-base" | ternary ($envAll.Subcharts | dig "sylva-capi-cluster-base" "Files" dict) $envAll.Files }}
-    {{ $_ := set $fileproperties "content" (tpl ($files.Get (printf "files/%s" $filename)) $envAll) }}
-  {{- end }}
-{{ $fileproperties | toYaml }}
-{{- end }}
