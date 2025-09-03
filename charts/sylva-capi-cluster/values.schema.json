@@ -80,19 +80,19 @@
                     "auth_url": {
                       "type": "string",
                       "format": "uri",
-                      "pattern": "^(https?://)[^\\\\s]+/v3/?$"
+                      "pattern": "^(https?://)[^\\s]+/v(2\\.0|3)/?$"
                     },
                     "user_domain_name": {
                       "type": "string",
-                      "maxLength": 64
+                      "maxLength": 255
                     },
                     "project_domain_name": {
                       "type": "string",
-                      "maxLength": 64
+                      "maxLength": 255
                     },
                     "project_name": {
                       "type": "string",
-                      "maxLength": 64
+                      "maxLength": 255
                     },
                     "username": {
                       "type": "string",
