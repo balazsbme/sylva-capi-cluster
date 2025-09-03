@@ -80,32 +80,26 @@
                     "auth_url": {
                       "type": "string",
                       "format": "uri",
-                      "pattern": "^(https?://)[^\\\\s]+/v3/?$",
-                      "minLength": 10
+                      "pattern": "^(https?://)[^\\\\s]+/v3/?$"
                     },
                     "user_domain_name": {
                       "type": "string",
-                      "minLength": 1,
                       "maxLength": 64
                     },
                     "project_domain_name": {
                       "type": "string",
-                      "minLength": 1,
                       "maxLength": 64
                     },
                     "project_name": {
                       "type": "string",
-                      "minLength": 1,
                       "maxLength": 64
                     },
                     "username": {
                       "type": "string",
-                      "minLength": 1,
                       "maxLength": 64
                     },
                     "password": {
                       "type": "string",
-                      "minLength": 1,
                       "maxLength": 64
                     }
                   }
