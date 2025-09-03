@@ -68,7 +68,7 @@ class CpuTool:
         self.cpu_model = output.strip().decode('utf-8')
 
     def get_allcpus_as_string(self):
-        return ','.join([k['cpu'] for k in self.topology])
+        return ','.join([str(k['cpu']) for k in self.topology])
 
     def compute_related_siblings(self, core_num):
         """
