@@ -382,6 +382,30 @@ usage:
 {{- $quotedArgs | toYaml }}
 {{- end }}
 
+{{/* Function get-os-details prepares a structured representation of the OS details for nodeLabels of particular type of node like controlplane or machinedeployment.
+This function returns a dictionary which contains os details in key/value pair*/}}
+{{- define "get-os-details" -}}
+  {{- $envAll := index . 0 -}}
+  {{- $context := index . 1 -}} {{/* this is just used to display useful error messages */}}
+  {{- $machine := index . 2 -}}
+  {{- $def := (mergeOverwrite (deepCopy (index $envAll.Values $envAll.Values.capi_providers.infra_provider)) (deepCopy (index $machine $envAll.Values.capi_providers.infra_provider))) -}}
+  {{- $image_key := tuple $def $envAll.Values $envAll.Values.os_images $context | include "compute-image-key" -}}
+  {{- $details := dict "image" dict "extraArgs" (dict "node-labels" (printf "cluster=%s" $envAll.Values.name )) -}}
+  {{- if and $image_key $def.image_name -}}
+    {{- fail (printf "%s: both .image_key/.os_image_selector and .image_name are set or inherited, you need to use only one" $context) -}}
+  {{- end -}}
+  {{- if $image_key -}}
+    {{- $os_image := $envAll.Values.os_images
+                    | dig $image_key ""
+                    | required (printf "%s: nothing in os_images for image key %s" $context $image_key) -}}
+  {{- range $index,$item := list "os" "commit-tag" "os-release" "flavor" "filename" -}}
+  {{- $val := $os_image | dig $item "" -}}
+  {{- $_ := set $details.image $item $val -}}
+  {{- $_ := set $details.extraArgs "node-labels" (printf "%s=%s,%s" $item $val (index $details.extraArgs "node-labels")) -}}
+  {{- end -}}
+  {{- $details | toYaml -}}
+  {{- end -}}
+{{- end -}}
 
 {{/*
 merge-append template: like mergeOverwrite, but append lists instead of overwriting them.

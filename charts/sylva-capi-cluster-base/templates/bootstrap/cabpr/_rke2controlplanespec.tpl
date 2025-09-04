@@ -2,6 +2,7 @@
   {{- $envAll := index . 0 -}}
   {{- $control_plane_def := index . 1 -}}
 
+  {{- $osdetail := include "get-os-details" (tuple $envAll ".<infra>/.control_plane.<infra>" $control_plane_def) | fromYaml -}}
   {{- $controlPlane_additional_commands := deepCopy (tuple $envAll "additional_commands" $control_plane_def.node_class | include "get_node_class_argument" | fromYaml) -}}
   {{- $cp_additional_commands := dict -}}
   {{- if $control_plane_def.additional_commands }}
@@ -35,7 +36,7 @@ spec:
     additionalUserData:
       config: |{{ mergeOverwrite (deepCopy $envAll.Values.rke2.additionalUserData.config) (deepCopy $envAll.Values.control_plane.rke2.additionalUserData.config) | toYaml | nindent 8 }}
       strict: {{ pluck "strict" $envAll.Values.rke2.additionalUserData $envAll.Values.control_plane.rke2.additionalUserData | last | default false | toYaml }}
-    nodeLabels: {{ mergeOverwrite (deepCopy ($envAll.Values.rke2.nodeLabels | default dict )) (deepCopy ($envAll.Values.control_plane.rke2.nodeLabels | default dict)) (deepCopy (tuple $envAll "nodeLabels" $envAll.Values.control_plane.node_class | include "get_node_class_argument" | fromYaml)) | toYaml | nindent 6 }}
+    nodeLabels: {{ mergeOverwrite (deepCopy ($envAll.Values.rke2.nodeLabels | default dict )) (deepCopy ($envAll.Values.control_plane.rke2.nodeLabels | default dict)) (deepCopy (tuple $envAll "nodeLabels" $envAll.Values.control_plane.node_class | include "get_node_class_argument" | fromYaml)) (deepCopy $osdetail.image) | toYaml | nindent 6 }}
     nodeAnnotations: {{ mergeOverwrite (deepCopy ($envAll.Values.rke2.nodeAnnotations | default dict )) (deepCopy ($envAll.Values.control_plane.rke2.nodeAnnotations | default dict)) (deepCopy (tuple $envAll "nodeAnnotations" $envAll.Values.control_plane.node_class | include "get_node_class_argument" | fromYaml)) | toYaml | nindent 6 }}
     airGapped: {{ $envAll.Values.air_gapped }}
     nodeTaints: {{ mergeOverwrite (deepCopy ($envAll.Values.rke2.nodeTaints | default dict )) (deepCopy ($envAll.Values.control_plane.rke2.nodeTaints | default dict)) (deepCopy (tuple $envAll "nodeTaints" $envAll.Values.control_plane.node_class | include "get_node_class_argument" | fromYaml)) | toYaml | nindent 6 }}
