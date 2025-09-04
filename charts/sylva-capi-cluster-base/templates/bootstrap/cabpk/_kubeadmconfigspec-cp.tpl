@@ -1,6 +1,7 @@
 {{- define "KubeadmControlPlane-resource-overlay" }}
   {{- $envAll := first . -}}
   {{- $controlplane_def := index . 1 -}}
+  {{- $osdetail := include "get-os-details" (tuple $envAll ".<infra>/.control_plane.<infra>" $controlplane_def) | fromYaml -}}
 
 spec:
   replicas: {{ $controlplane_def.control_plane_replicas }}
@@ -15,11 +16,11 @@ spec:
     initConfiguration:
       nodeRegistration:
         taints: {{ $envAll.Values.control_plane.kubeadm.nodeRegistration.taints | toYaml | nindent 10 }}
-        kubeletExtraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) (deepCopy $envAll.Values.control_plane.kubelet_extra_args) | include "quote-dict-values" |  nindent 10 }}
+        kubeletExtraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) (deepCopy $envAll.Values.control_plane.kubelet_extra_args) (deepCopy $osdetail.extraArgs) | include "quote-dict-values" |  nindent 10 }}
     joinConfiguration:
       nodeRegistration:
         taints: {{ $envAll.Values.control_plane.kubeadm.nodeRegistration.taints | toYaml | nindent 10 }}
-        kubeletExtraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) (deepCopy $envAll.Values.control_plane.kubelet_extra_args) | include "quote-dict-values" | nindent 10 }}
+        kubeletExtraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) (deepCopy $envAll.Values.control_plane.kubelet_extra_args) (deepCopy $osdetail.extraArgs) | include "quote-dict-values" | nindent 10 }}
     clusterConfiguration:
       apiServer:
         extraArgs: {{ ($envAll.Values.kubeapiserver_extra_args | default dict) | include "quote-dict-values" | nindent 10 }}

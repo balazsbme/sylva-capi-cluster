@@ -2,6 +2,7 @@
   {{- $envAll := index . 0 -}}
   {{- $machine_deployment_def := index . 1 -}}
 
+  {{- $osdetail := include "get-os-details" (tuple $envAll (printf ".<infra>/.machine_deployment_default.<infra>/.machine_deployments.%s.<infra>" $machine_deployment_def.machinedeployment_name) $machine_deployment_def) | fromYaml -}}
   {{- $machine_kubelet_extra_args := $machine_deployment_def.kubelet_extra_args -}}
   {{- $machine_kubeadm := $machine_deployment_def.kubeadm -}}
   {{- $machine_additional_files := $machine_deployment_def.additional_files -}}
@@ -15,7 +16,7 @@ spec:
     spec:
       joinConfiguration:
         nodeRegistration:
-          kubeletExtraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) $machine_kubelet_extra_args | include "quote-dict-values" | nindent 12 }}
+          kubeletExtraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) $machine_kubelet_extra_args (deepCopy $osdetail.extraArgs) | include "quote-dict-values" | nindent 12 }}
       {{- if $envAll.Values.ntp }}
       ntp: {{ $envAll.Values.ntp | toYaml | nindent 8 }}
       {{- end }}

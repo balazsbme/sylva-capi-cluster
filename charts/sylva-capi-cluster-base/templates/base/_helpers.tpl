@@ -382,6 +382,54 @@ usage:
 {{- $quotedArgs | toYaml }}
 {{- end }}
 
+{{/* Function get-os-details prepares a structured representation of the OS details for label-node-with-os-info to consume for particular type of node like controlplane or machinedeployment.
+This function returns a dictionary which contains os details in key/value pair*/}}
+{{- define "get-os-details" -}}
+  {{- $envAll := index . 0 -}}
+  {{- $context := index . 1 -}} {{/* this is just used to display useful error messages */}}
+  {{- $machine := index . 2 -}}
+  {{- $def := (mergeOverwrite (deepCopy (index $envAll.Values $envAll.Values.capi_providers.infra_provider)) (deepCopy (index $machine $envAll.Values.capi_providers.infra_provider))) -}}
+  {{- $image_key := tuple $def $envAll.Values $envAll.Values.os_images $context | include "compute-image-key" -}}
+  {{- $details := dict "image" dict "extraArgs" (dict "node-labels" (printf "cluster=%s" $envAll.Values.name )) -}}
+  {{- if and $image_key $def.image_name -}}
+    {{- fail (printf "%s: both .image_key/.os_image_selector and .image_name are set or inherited, you need to use only one" $context) -}}
+  {{- end -}}
+  {{- if $image_key -}}
+    {{- $os_image := $envAll.Values.os_images
+                    | dig $image_key ""
+                    | required (printf "%s: nothing in os_images for image key %s" $context $image_key) -}}
+  {{- range $index,$item := list "os" "commit-tag" "os-release" "flavor" "filename" -}}
+  {{- $val := $os_image | dig $item "" -}}
+  {{- $_ := set $details.image $item $val -}}
+  {{- $_ := set $details.extraArgs "node-labels" (printf "%s=%s,%s" $item $val (index $details.extraArgs "node-labels")) -}}
+  {{- end -}}
+  {{- $details | toYaml -}}
+  {{- end -}}
+{{- end -}}
+
+{{/* Function label-node-with-os-info prepares kubectl label node command for each controlplane and different machine deployments taking care of the possiblity of
+different OS might present on them. For example md0,md1 might have different OS installed so each correspdonding md's will have different tag, os_name, flavor  for installed OS so 
+need to label the corresponding MD nodes accordingly*/}}
+{{- define "label-node-with-os-info" -}}
+{{- $envAll := index . 0 -}}
+{{- $controlplane_def := index . 1 -}}
+{{- $osdetail := include "get-os-details" (tuple $envAll ".<infra>/.control_plane.<infra>" $controlplane_def) | fromYaml -}}
+{{/* Label the control plane node with os details installed in it and for which OS specific info is picked from the section controlplane defined with */}}
+  {{- range $label,$val := $osdetail.image -}}
+kubectl label node $(kubectl get nodes -o json | jq -r '.items[] | select((.metadata.labels."kubernetes.io/hostname"| split("-")[2] == "cp"))| .metadata.name') {{ $label }}={{ $val }}
+  {{- printf "\n" -}}
+  {{- end }}
+{{/* Each machine deployment can have different OS installed so for that label each machine deployment 
+with their corresponding OS details installed in it so for this details about OS is picked from the corresponding MD*/}}
+{{- range $name,$spec := $envAll.Values.machine_deployments -}}
+{{- $osdetail := include "get-os-details" (tuple $envAll (printf ".<infra>/.machine_deployment_default.<infra>/.machine_deployments.%s.<infra>" $spec.machinedeployment_name) $spec) | fromYaml -}}
+  {{- range $label,$val := $osdetail.image -}}
+kubectl label node $(kubectl get nodes -o json | jq -r '.items[] | select((.metadata.labels."kubernetes.io/hostname"| split("-")[2] == {{ $name }}))| .metadata.name') {{ $label }}={{ $val }}
+  {{- printf "\n" -}}
+  {{- end }}
+{{- end }}
+{{- end }}
+
 
 {{/*
 merge-append template: like mergeOverwrite, but append lists instead of overwriting them.
