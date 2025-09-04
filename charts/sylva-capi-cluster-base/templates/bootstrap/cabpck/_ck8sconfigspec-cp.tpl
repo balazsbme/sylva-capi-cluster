@@ -93,14 +93,14 @@ spec:
     - ln -s /etc/kubernetes/admin.conf /etc/kubernetes/kube-vip.admin.conf
     - while ! k8s kubectl apply -f /etc/kubernetes/manifests/kube-vip-rbac.yaml ; do sleep 10; done
     - while ! k8s kubectl apply -f /etc/kubernetes/manifests/kube-vip.yaml ; do sleep 10; done
+    {{- $kubectl_command := "/snap/k8s/current/bin/kubectl --kubeconfig /etc/kubernetes/kubelet.conf" -}}
     {{- if $envAll.Values.enable_longhorn }}
-      {{- $kubectl_command := "/snap/k8s/current/bin/kubectl --kubeconfig /etc/kubernetes/kubelet.conf" }}
     - | {{ tuple $controlplane_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 6 }}
     {{- end }}
     {{- if $cp_additional_commands.post_bootstrap_commands }}
       {{ $cp_additional_commands.post_bootstrap_commands | toYaml | nindent 4 }}
     {{- end }}
-    - kubectl --kubeconfig /etc/kubernetes/kubelet.conf annotate node $(hostname) post-commands-executed=true
+    - {{ $kubectl_command }} annotate node $(hostname) post-commands-executed=true
 
 {{ include "control-plane-rollout-strategy" $envAll | indent 2 }}
 {{- end }}
