@@ -129,7 +129,6 @@ spec:
       {{- $rke2cpfiles = include "rke2_config_toml" $envAll | append $rke2cpfiles  -}}
   {{- if (eq $envAll.Values.cni.default_provider "calico") }}
       {{- $rke2cpfiles = include "rke2_calico_helm_charts" $envAll | append $rke2cpfiles -}}
-      {{- $rke2cpfiles = include "rke2_calico_helm_chart_config" $envAll | append $rke2cpfiles -}}
   {{- end }}
       {{- $rke2cpfiles = include "rke2_coredns_helm_chart" $envAll | append $rke2cpfiles -}}
   {{- end }}
