@@ -127,9 +127,10 @@ spec:
   {{- $_ := set .spec.template.spec.agentConfig "nodeLabels" (. | dig "spec" "template" "spec" "agentConfig" "nodeLabels" dict | include "transform_dict_to_list" | fromYamlArray) -}}
   {{- $_ := set .spec.template.spec.agentConfig "nodeTaints" (. | dig "spec" "template" "spec" "agentConfig" "nodeTaints" dict | include "transform_dict_to_list" | fromYamlArray) -}}
 
-  {{- $_ := concat .spec.template.spec.preRKE2Commands (.spec.template.spec.additional_preRKE2Commands | default list) | set .spec.template.spec "preRKE2Commands"  -}}
+  {{- $_ := concat .spec.template.spec.preRKE2Commands (.spec.template.spec.additional_preRKE2Commands | default list) | set .spec.template.spec "preRKE2Commands" -}}
   {{- $_ := unset .spec.template.spec "additional_preRKE2Commands" -}}
 
-  {{- $_ := concat .spec.template.spec.postRKE2Commands (.spec.template.spec.additional_postRKE2Commands | default list) | set .spec.template.spec "postRKE2Commands"  -}}
+  {{- $_ := concat .spec.template.spec.postRKE2Commands (.spec.template.spec.additional_postRKE2Commands | default list) | set .spec.template.spec "postRKE2Commands" -}}
+  {{- $_ := concat .spec.template.spec.postRKE2Commands (list "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig annotate node $(hostname) post-commands-executed=true") | set .spec.template.spec "postRKE2Commands" -}}
   {{- $_ := unset .spec.template.spec "additional_postRKE2Commands" -}}
 {{- end -}}

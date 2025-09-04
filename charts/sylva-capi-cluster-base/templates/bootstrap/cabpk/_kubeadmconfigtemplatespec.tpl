@@ -70,6 +70,8 @@ spec:
 
 {{/* Move additional commands to the end of command lists */}}
 {{- define "cabpk-post-configtemplate-resource" -}}
-  {{- $_ := concat .spec.template.spec.preKubeadmCommands (.spec.template.spec.additional_preKubeadmCommands | default list) | set .spec.template.spec "preKubeadmCommands"  -}}
+  {{- $_ := concat .spec.template.spec.preKubeadmCommands (.spec.template.spec.additional_preKubeadmCommands | default list) | set .spec.template.spec "preKubeadmCommands" -}}
   {{- $_ := unset .spec.template.spec "additional_preKubeadmCommands" -}}
+
+  {{- $_ := concat .spec.template.spec.postKubeadmCommands (list "kubectl --kubeconfig /etc/kubernetes/kubelet.conf annotate node $(hostname) post-commands-executed=true") | set .spec.template.spec "postKubeadmCommands" -}}
 {{- end -}}

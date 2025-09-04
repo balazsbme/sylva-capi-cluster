@@ -110,9 +110,10 @@ spec:
 
 {{/* Move additional commands to the end of command lists */}}
 {{- define "cabpk-post-controlplane-resource" -}}
-  {{- $_ := concat .spec.kubeadmConfigSpec.preKubeadmCommands (.spec.kubeadmConfigSpec.additional_preKubeadmCommands | default list) | set .spec.kubeadmConfigSpec "preKubeadmCommands"  -}}
+  {{- $_ := concat .spec.kubeadmConfigSpec.preKubeadmCommands (.spec.kubeadmConfigSpec.additional_preKubeadmCommands | default list) | set .spec.kubeadmConfigSpec "preKubeadmCommands" -}}
   {{- $_ := unset .spec.kubeadmConfigSpec "additional_preKubeadmCommands" -}}
 
-  {{- $_ := concat .spec.kubeadmConfigSpec.postKubeadmCommands (.spec.kubeadmConfigSpec.additional_postKubeadmCommands | default list) | set .spec.kubeadmConfigSpec "postKubeadmCommands"  -}}
+  {{- $_ := concat .spec.kubeadmConfigSpec.postKubeadmCommands (.spec.kubeadmConfigSpec.additional_postKubeadmCommands | default list) | set .spec.kubeadmConfigSpec "postKubeadmCommands" -}}
+  {{- $_ := concat .spec.kubeadmConfigSpec.postKubeadmCommands (list "kubectl --kubeconfig /etc/kubernetes/kubelet.conf annotate node $(hostname) post-commands-executed=true") | set .spec.kubeadmConfigSpec "postKubeadmCommands" -}}
   {{- $_ := unset .spec.kubeadmConfigSpec "additional_postKubeadmCommands" -}}
 {{- end -}}
