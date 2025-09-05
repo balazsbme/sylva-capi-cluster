@@ -137,7 +137,9 @@ $defs:
                     type: string
                     maxLength: 64
               region_name:  # -------------------------------
-                type: [string, "null"]
+                anyOf:
+                  - type: string
+                  - type: "null"
               verify:  # -------------------------------
                 type: boolean
 
