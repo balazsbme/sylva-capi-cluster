@@ -17,10 +17,12 @@ spec:
   selector:
     matchLabels:
       cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
+      cluster.x-k8s.io/deployment-name: {{ $envAll.Values.name }}-{{ $machinedeployment_def.machinedeployment_name }}
   template:
     metadata:
       labels:
         cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
+        cluster.x-k8s.io/deployment-name: {{ $envAll.Values.name }}-{{ $machinedeployment_def.machinedeployment_name }}
     spec:
       nodeDeletionTimeout: {{ $envAll.Values.nodeDeletionTimeout }}
       version: >-
