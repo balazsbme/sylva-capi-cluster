@@ -139,7 +139,7 @@ Its used metallb address pools and extra ip ranges provided by user. In case of 
       {{- end }}
     {{- end }}
   {{- end }}
-  {{- if $hasContent -}}
+  {{- if $empty -}}
     []
   {{- end -}}
 {{- end }}
