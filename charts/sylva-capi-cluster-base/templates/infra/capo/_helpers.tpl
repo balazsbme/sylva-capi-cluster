@@ -139,5 +139,5 @@ Its used metallb address pools and extra ip ranges provided by user. In case of 
       {{- end }}
     {{- end }}
   {{- end }}
-{{- if not $hasContent }}[]{{- end }}
+{{- if not $hasContent -}}[]{{- end -}}
 {{- end }}
