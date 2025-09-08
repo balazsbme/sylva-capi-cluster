@@ -31,7 +31,7 @@ spec:
           {{ end }}
           {{- end }}
           allowedAddressPairs:
-            {{ tuple $envAll "CP" | include "compute-allowed-address-pair"  | nindent 12 }}
+            {{ tuple $envAll "CP" | include "compute-allowed-address-pair" | nindent 12 }}
       {{- range $cp_network_interface_name, $cp_network_interface_def := $control_plane_def.network_interfaces }}
         {{- $_ := set $cp_network_interface_def "description" $cp_network_interface_name }}
         - {{ $cp_network_interface_def | toYaml | nindent 10 }}
