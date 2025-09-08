@@ -42,18 +42,24 @@ fi
 
 {{- define "get-cp-file-content" -}}
   {{- $envAll := index . 0 }}
-  {{- $filepath := index . 1 }}
-  {{- $controlPlaneName := printf "%s-control-plane" $envAll.Values.name -}}
-  {{- $result := "" }}
-  {{- with (lookup (include "getApiVersion" "RKE2ControlPlane") "RKE2ControlPlane" $envAll.Release.Namespace $controlPlaneName) }}
+  {{- $fileproperties := index . 1 }}
+  {{- $filename := index . 2 }}
+  {{- $namespace := $envAll.Release.Namespace }}
+  {{- $clustername := $envAll.Values.name -}}
+  {{- $controlPlaneName := printf "%s-control-plane" $clustername -}}
+  {{- with (lookup (include "getApiVersion" "RKE2ControlPlane") "RKE2ControlPlane" $namespace $controlPlaneName) }}
     {{- range .spec.files }}
-      {{- if eq .path $filepath }}
-        {{- $result = .content }}
+      {{- if eq .path $fileproperties.path }}
+        {{- $_ := set $fileproperties "content" .content }}
         {{- break -}}
       {{- end }}
     {{- end }}
   {{- end }}
-  {{- $result }}
+  {{- if (or (not $envAll.Values.freeze_first_node_files) (not $fileproperties.content)) }}
+    {{- $files := hasKey $envAll.Subcharts "sylva-capi-cluster-base" | ternary ($envAll.Subcharts | dig "sylva-capi-cluster-base" "Files" dict) $envAll.Files }}
+    {{ $_ := set $fileproperties "content" (tpl ($files.Get (printf "files/%s" $filename)) $envAll) }}
+  {{- end }}
+{{ $fileproperties | toYaml }}
 {{- end }}
 
 {{- define "rke2-configdrive-ignition" -}}
