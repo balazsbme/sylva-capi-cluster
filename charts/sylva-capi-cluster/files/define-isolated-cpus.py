@@ -50,7 +50,7 @@ class CpuTool:
                         ....
                     }
         """
-        cmd = ['sh', '-c', 'lscpu -e -J']
+        cmd = ['sh', '-c', 'lscpu -e=CPU,CORE,SOCKET,NODE -J']
         output = subprocess.check_output(cmd)
         self.topology = json.loads(output.strip().decode('utf-8')).get('cpus')
         self.nb_numas = len(set([k['node'] for k in self.topology]))
@@ -79,11 +79,11 @@ class CpuTool:
         for numa_id in range(0, self.nb_numas):
             current_numa_cores = []
             for core in self.cores:
-                if self.cores[core]['numa'] == str(numa_id):
+                if str(self.cores[core]['numa']) == str(numa_id):
                     current_numa_cores.append(self.cores[core])
             for i in range(0, int(core_num / self.nb_numas)):
                 cpus += current_numa_cores[i]['cpus']
-        return ",".join(cpus)
+        return ",".join([str(cpu) for cpu in cpus])
 
     def group_helper(self, unsorted_cores):
         ranges = []
