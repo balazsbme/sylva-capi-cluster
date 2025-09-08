@@ -2979,6 +2979,25 @@
     },
     "generateUnitTestData": {
       "type": "boolean"
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "apparmor": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "complain",
+                "enforce"
+              ]
+            }
+          }
+        }
+      }
     }
   },
   "allOf": [

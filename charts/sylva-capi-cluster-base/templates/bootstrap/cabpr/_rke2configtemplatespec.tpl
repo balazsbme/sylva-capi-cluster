@@ -55,6 +55,7 @@ spec:
     - | {{- include "check-rke2-version" $envAll | nindent 6 }}
     - /opt/sylva/bin/sylva-update-ca.sh
     - | {{ include "host-entries" $envAll.Values | nindent 6 }}
+    - | {{ include "shell-apparmor-set" $envAll | nindent 6 }}
   {{- if $md_additional_commands.pre_bootstrap_commands }}
   additional_preRKE2Commands:
     {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 4 }}

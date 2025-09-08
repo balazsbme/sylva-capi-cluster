@@ -679,3 +679,37 @@ Usage:
 
     {{- $result | toYaml -}}
 {{- end }}
+
+
+{{/*
+Manage AppArmor configuration at the boot.
+
+Usage:
+
+    tuple .Values | include "shell-apparmor-set"
+
+*/}}
+{{- define "shell-apparmor-set" -}}
+{{- $envAll := . }}
+{{- $apparmor_values := $envAll.Values.security.apparmor }}
+{{- $infra_provider := $envAll.Values.capi_providers.infra_provider -}}
+
+{{- if hasKey (get $envAll.Values $infra_provider) "os_image_selector" }}
+echo "Has os_image_selector"
+{{- $os_image_selector := get (get $envAll.Values $infra_provider) "os_image_selector" }}
+{{- if and (hasKey $os_image_selector "hardened") ($os_image_selector.hardened) }}
+echo "Has hardened flag to true"
+
+# Enable AppAmor mode
+_cmd="/usr/sbin/aa-{{ $apparmor_values.mode }}"
+_apparmor_d="/etc/apparmor.d"
+if [ -x $_cmd ]; then
+  sudo $_cmd ${_apparmor_d}/*
+else
+  echo "Command $_cmd not found. AppArmor cannot be configured."
+fi
+
+{{- end}}
+{{- end}}
+
+{{- end }}

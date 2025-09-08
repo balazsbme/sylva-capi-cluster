@@ -893,3 +893,8 @@ freeze_first_node_files: false
 # it generates additionnal data from templates
 # and should not be used otherwise as it generates invalid objects
 generateUnitTestData: false
+
+# This stanza is dedicated for global cluster security
+security:
+  apparmor:
+    mode: complain
