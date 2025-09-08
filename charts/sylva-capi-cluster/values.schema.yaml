@@ -172,7 +172,7 @@ $defs:
         patternProperties:
           kube-apiserver-memory|kube-scheduler-memory:
             type: string
-            pattern: "[0-9]+[GM]i"
+            pattern: "^[0-9]+(\\.[0-9]+)?[GM]i$"
             description: Memory (e.g., 512Mi)
           kube-apiserver-cpu|kube-scheduler-cpu|etcd-cpu:
             type: string
@@ -1750,7 +1750,7 @@ properties:
             patternProperties:
               kube-apiserver-memory|kube-scheduler-memory:
                 type: string
-                pattern: "[0-9]+[GM]i"
+                pattern: "^[0-9]+(\\.[0-9]+)?[GM]i$"
                 description: Memory (e.g., 512Mi)
               kube-apiserver-cpu|kube-scheduler-cpu|etcd-cpu:
                 type: string
