@@ -112,17 +112,17 @@ Its used metallb address pools and extra ip ranges provided by user. In case of 
 {{- define "compute-allowed-address-pair" -}}
   {{- $envAll := index . 0 -}}
   {{- $nodeType := index . 1 -}}
-  {{- $hasContent := false -}}
+  {{- $hasContent := true -}}
 
   {{- if eq $nodeType "CP" -}}
-    {{- $hasContent := true -}}
+    {{- $hasContent := false }}
 - ipAddress: {{ $envAll.Values.cluster_virtual_ip }}
   {{- end -}}
 
   {{- if and $envAll.Values.capo.extra $envAll.Values.capo.extra.allowed_address_pairs }}
     {{- range $envAll.Values.capo.extra.allowed_address_pairs }}
       {{- if .ip }}
-        {{- $hasContent := true -}}
+        {{- $hasContent := false }}
 - ipAddress: {{ .ip | quote }}
         {{- if .mac }}
   macAddress: {{ .mac | lower | quote }}
@@ -134,12 +134,12 @@ Its used metallb address pools and extra ip ranges provided by user. In case of 
   {{- if (or $envAll.Values.metallb.bgp_lbs $envAll.Values.metallb.l2_lbs) }}
     {{- range $address_pool_name, $address_pool := (mergeOverwrite (deepCopy ($envAll.Values.metallb.bgp_lbs.address_pools | default dict)) ($envAll.Values.metallb.l2_lbs.address_pools | default dict) ) }}
       {{- range $address_pool.addresses -}}
-        {{- $hasContent := true -}}
+        {{- $hasContent := false }}
         {{ include "format-allowed-address-pair-entry" . }}
       {{- end }}
     {{- end }}
   {{- end }}
-{{- if not $hasContent -}}
-  []
-{{- end -}}
+  {{- if $hasContent -}}
+    []
+  {{- end -}}
 {{- end }}
