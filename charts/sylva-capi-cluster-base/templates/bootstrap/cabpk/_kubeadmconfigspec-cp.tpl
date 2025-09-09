@@ -22,16 +22,9 @@ spec:
       nodeRegistration:
         taints: {{ $envAll.Values.control_plane.kubeadm.nodeRegistration.taints | toYaml | nindent 10 }}
         kubeletExtraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) (deepCopy $envAll.Values.control_plane.kubelet_extra_args) | include "quote-dict-values" |  nindent 10 }}
-      {{- if eq $envAll.Values.cni.default_provider "cilium" }}
-        {{- if eq $envAll.Values.capi_providers.infra_provider "capd" }}
-      localAPIEndpoint:
-        advertiseAddress: "127.0.0.1"
-        bindPort: 6443
-        {{- end }}
-        {{- if $envAll.Values.cni.cilium.helm_values.kubeProxyReplacement }}
+      {{- if and (eq $envAll.Values.cni.default_provider "cilium") $envAll.Values.cni.cilium.helm_values.kubeProxyReplacement }}
       skipPhases:
         - addon/kube-proxy
-        {{- end }}
       {{- end }}
     joinConfiguration:
       nodeRegistration:
@@ -39,12 +32,6 @@ spec:
         kubeletExtraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) (deepCopy $envAll.Values.control_plane.kubelet_extra_args) | include "quote-dict-values" | nindent 10 }}
     clusterConfiguration:
       apiServer:
-        {{- if and (eq $envAll.Values.cni.default_provider "cilium") (eq $envAll.Values.capi_providers.infra_provider "capd") }}
-        advertiseAddress: "127.0.0.1"
-        bindPort: 6443
-        extraArgs:
-          bind-address: "127.0.0.1"
-        {{- end }}
         extraArgs: {{ ($envAll.Values.kubeapiserver_extra_args | default dict) | include "quote-dict-values" | nindent 10 }}
         certSANs: {{ ($envAll.Values.cluster_api_cert_extra_SANs | default list) }}
       {{- if $envAll.Values.etcd }}
@@ -61,9 +48,6 @@ spec:
     preKubeadmCommands:
       {{- if eq $envAll.Values.cni.default_provider "cilium" }}
       - sysctl -w net.ipv4.conf.all.route_localnet=1
-        {{- if eq $envAll.Values.capi_providers.infra_provider "capd" }}
-      - /opt/sylva/bin/kube-api-vip-dnat.sh
-        {{- end }}
       {{- end }}
       {{- if (include "k8s-version-match" (tuple ">=1.29.0" $envAll.Values.k8s_version)) }}
       - |
@@ -100,9 +84,6 @@ spec:
         {{- $kubeadmcpfiles = tuple . $additional_files | include "additional_files" | append $kubeadmcpfiles -}}
     {{- end }}
     {{- $kubeadmcpfiles = include "additional_ca" $envAll.Values | append $kubeadmcpfiles -}}
-    {{- if  and (eq $envAll.Values.cni.default_provider "cilium") (eq $envAll.Values.capi_providers.infra_provider "capd") }}
-        {{- $kubeadmcpfiles = include "kubernetes_api_rule" $envAll | append $kubeadmcpfiles -}}
-    {{- end }}
     {{- if $kubeadmcpfiles -}}
       {{- range $kubeadmcpfiles -}}
         {{ . | nindent 6 }}

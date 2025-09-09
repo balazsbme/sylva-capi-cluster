@@ -101,16 +101,3 @@ Create the containerd proxy.conf file
     Environment="NO_PROXY={{ .Values.proxies.no_proxy }}"
 {{- end }}
 
-{{/*
-Forward trafic to be able to access the API service on localhost for capd
-*/}}
-{{- define "kubernetes_api_rule" -}}
-- path: /opt/sylva/bin/kube-api-vip-dnat.sh
-  owner: "root:root"
-  permissions: "0755"
-  content: |
-    #!/bin/bash
-
-    iptables -t nat -I PREROUTING 1 -p tcp --dport 6443 -m tcp -j DNAT --to-destination 127.0.0.1:6443
-{{- end }}
-
