@@ -1742,7 +1742,7 @@ properties:
                 description: Memory (e.g., 512Mi)
               kube-apiserver-cpu|kube-scheduler-cpu|etcd-cpu:
                 type: string
-                pattern: "[0-9]+m?"
+                pattern: "^[0-9]+m?$"
                 description: CPU usage (e.g., 500m, 1)
 
       kubeadm:  # -------------------------------
