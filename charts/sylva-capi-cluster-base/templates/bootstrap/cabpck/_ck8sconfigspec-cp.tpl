@@ -75,6 +75,7 @@ spec:
     {{- end }}
 
     preRunCommands:
+    - set -e
     {{- if and (eq $envAll.Values.cni.default_provider "cilium") (ne $envAll.Values.capi_providers.infra_provider "capd") }}
     - echo 'net.ipv4.conf.all.route_localnet = 1' | sudo tee /etc/sysctl.d/99-route-localnet.conf
     - sysctl -p /etc/sysctl.d/99-route-localnet.conf
@@ -89,7 +90,6 @@ spec:
     {{- end }}
 
     postRunCommands:
-    - set -e
     - ln -s /etc/kubernetes/admin.conf /etc/kubernetes/kube-vip.admin.conf
     - while ! k8s kubectl apply -f /etc/kubernetes/manifests/kube-vip-rbac.yaml ; do sleep 10; done
     - while ! k8s kubectl apply -f /etc/kubernetes/manifests/kube-vip.yaml ; do sleep 10; done

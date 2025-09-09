@@ -43,6 +43,7 @@ spec:
   noProxy: {{ $envAll.Values.proxies.no_proxy }}
   {{- end }}
   preRunCommands:
+  - set -e
   {{- if and (eq $envAll.Values.cni.default_provider "cilium") (ne $envAll.Values.capi_providers.infra_provider "capd") }}
   - echo 'net.ipv4.conf.all.route_localnet = 1' | sudo tee /etc/sysctl.d/99-route-localnet.conf
   - sysctl -p /etc/sysctl.d/99-route-localnet.conf
@@ -57,7 +58,6 @@ spec:
   {{- end }}
 
       postRunCommands:
-      - set -e
       {{- $kubectl_command := "/snap/k8s/current/bin/kubectl --kubeconfig /etc/kubernetes/kubelet.conf" }}
       {{- if $envAll.Values.enable_longhorn }}
       - | {{ tuple $machine_deployment_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 8 }}
