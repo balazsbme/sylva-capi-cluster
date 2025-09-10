@@ -170,7 +170,7 @@ Create Calico helm charts
 {{/*
 Create Cilium helm chart
 */}}
-{{- define "rke2_cilium_helm_chart" }}
+{{- define "rke2_cilium_helm_charts" }}
 - {{ include "get-cp-file-content" (tuple .
                                        ( dict "path" "/opt/sylva/rke2/manifests/rke2-cilium.yaml"
                                               "owner" "root:root"
@@ -185,28 +185,6 @@ Create Cilium helm chart
                                 ) | nindent 2 }}
 {{- end }}
 
-{{/*
-Configure rke2-cilium HelmChart
-*/}}
-{{- define "rke2_cilium_helm_chart_config" }}
-- path: /opt/sylva/rke2/manifests/rke2-cilium-config.yaml
-  owner: root:root
-  permissions: "0644"
-  content: |
-    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/sylva/rke2/manifests/rke2-cilium-config.yaml")) -}}
-    {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
-{{ $existingFile | nindent 6 -}}
-    {{- else }}
-    apiVersion: helm.cattle.io/v1
-    kind: HelmChartConfig
-    metadata:
-      name: rke2-cilium
-      namespace: kube-system
-    spec:
-      valuesContent: |-
-        {{ .Values.cni.cilium.helm_values | toYaml | nindent 8 }}
-    {{- end }}
-{{- end }}
 
 {{/*
 Create coredns helm chart
