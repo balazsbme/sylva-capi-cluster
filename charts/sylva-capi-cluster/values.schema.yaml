@@ -164,7 +164,7 @@ $defs:
                   type: object
                   properties:
                     name:
-                      type: string
+                      type: string  
                       maxLength: 32
 
       nodeLabels:  # -------------------------------
@@ -1985,47 +1985,24 @@ properties:
     type: object
     additionalProperties: false
     patternProperties:
-      "^[a-z0-9][a-z0-9.-]*[a-z0-9]$":
+      "^[a-z0-9][a-z0-9.-]*[a-z0-9]$":  # -------------------------------
         type: object
-        additionalProperties: true  # to allow adding annotations in diskimage-builder without having to update here
-        properties:
-          openstack_glance_uuid:  # -------------------------------
+        propertyNames:
+          pattern: '[-_A-Za-z0-9]+'
+        patternProperties:
+          '.*':    # -------------------------------
+            type: string
+          '^openstack_glance_uuid$':  # -------------------------------
             $ref: "#/$defs/openstack-uuid"
-          archive-size:  # -------------------------------
-            type: string
-            pattern: "^[1-9][0-9]+$"
-          compression:  # -------------------------------
-            type: string
-            pattern: "gz"
-          filename:  # -------------------------------
+          '^filename$':  # -------------------------------
             type: string
             pattern: "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
-          flavor:  # -------------------------------
+          '^sha256$':  # -------------------------------
             type: string
-            pattern: "[plain|hardened]"
-          image-format:  # -------------------------------
+            pattern: "[a-f0-9]+"
+          '^image-format$':  # -------------------------------
             type: string
-            pattern: "[raw|qcow2]"
-          k8s-flavor:  # -------------------------------
-            type: string
-            pattern: "[rke2|kubeadm|ck8s]"
-          k8s-version:  # -------------------------------
-            type: string
-          md5:  # -------------------------------
-            type: string
-            pattern: "[a-f0-9]*"
-          os:  # -------------------------------
-            type: string
-          os-release:  # -------------------------------
-            type: string
-          sha256:  # -------------------------------
-            type: string
-            pattern: "[a-f0-9]*"
-          size:  # -------------------------------
-            type: string
-            pattern: "^[1-9][0-9]+$"
-          uri:  # -------------------------------
-            type: string
+            pattern: "(raw|qcow2)"
 
   capm3_os_image_server_images:  # -------------------------------
     type: object
