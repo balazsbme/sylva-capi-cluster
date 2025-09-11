@@ -47,7 +47,8 @@ spec:
     {{- end }}
     preKubeadmCommands:
       {{- if eq $envAll.Values.cni.default_provider "cilium" }}
-      - sysctl -w net.ipv4.conf.all.route_localnet=1
+      - echo 'net.ipv4.conf.all.route_localnet = 1' | sudo tee /etc/sysctl.d/99-route-localnet.conf
+      - sysctl -p /etc/sysctl.d/99-route-localnet.conf
       {{- end }}
       {{- if (include "k8s-version-match" (tuple ">=1.29.0" $envAll.Values.k8s_version)) }}
       - |
