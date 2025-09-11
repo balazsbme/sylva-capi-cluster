@@ -187,10 +187,12 @@ spec:
   {{- $_ := set .spec.agentConfig "nodeLabels" (. | dig "spec" "agentConfig" "nodeLabels" dict | include "transform_dict_to_list" | fromYamlArray) -}}
   {{- $_ := set .spec.agentConfig "nodeTaints" (. | dig "spec" "agentConfig" "nodeTaints" dict | include "transform_dict_to_list" | fromYamlArray) -}}
 
-  {{- $_ := concat .spec.preRKE2Commands (.spec.additional_preRKE2Commands | default list) | set .spec "preRKE2Commands" -}}
+  {{- $_ := concat .spec.preRKE2Commands (.spec.additional_preRKE2Commands | default list) | set .spec "preRKE2Commands"  -}}
   {{- $_ := unset .spec "additional_preRKE2Commands" -}}
 
-  {{- $_ := concat .spec.postRKE2Commands (.spec.additional_postRKE2Commands | default list) | set .spec "postRKE2Commands" -}}
-  {{- $_ := concat .spec.postRKE2Commands (list "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig annotate node $(hostname) post-commands-executed=true") | set .spec "postRKE2Commands" -}}
+  {{- $_ := concat .spec.postRKE2Commands
+                   (.spec.additional_postRKE2Commands | default list)
+                   (list "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig annotate node $(hostname) post-commands-executed=true")
+            | set .spec "postRKE2Commands" -}}
   {{- $_ := unset .spec "additional_postRKE2Commands" -}}
 {{- end -}}
