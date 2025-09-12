@@ -21,13 +21,13 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
                                               "permissions" "0644")
                                        "metallb.yaml.tpl"
                                 ) | nindent 2 }}
-- {{ include "get-cp-file-content" (tuple .
-                                       ( dict "path" "/opt/sylva/rke2/manifests/metallb-resources.yaml"
-                                              "owner" "root:root"
-                                              "permissions" "0644")
-                                       "metallb-resources"
-                                       "secret"
-                                ) | nindent 2 }}
+- path: /opt/sylva/rke2/manifests/metallb-resources.yaml
+  owner: "root:root"
+  permissions: "0644"
+  contentFrom:
+    secret:
+      name: rke2-cp-files
+      key: metallb-resources
 {{- end -}}
 
 {{/*
