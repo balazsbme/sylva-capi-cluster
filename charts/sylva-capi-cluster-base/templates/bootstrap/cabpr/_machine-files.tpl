@@ -25,7 +25,8 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
                                        ( dict "path" "/opt/sylva/rke2/manifests/metallb-resources.yaml"
                                               "owner" "root:root"
                                               "permissions" "0644")
-                                       "metallb-resources.yaml.tpl"
+                                       "metallb-resources"
+                                       "secret"
                                 ) | nindent 2 }}
 {{- end -}}
 
