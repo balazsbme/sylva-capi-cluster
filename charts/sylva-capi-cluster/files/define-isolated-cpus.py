@@ -50,7 +50,7 @@ class CpuTool:
                         ....
                     }
         """
-        cmd = ['sh', '-c', 'lscpu -e=CPU,CORE,SOCKET,NODE -J']
+        cmd = ['sh', '-c', 'LC_ALL=C lscpu -e=CPU,CORE,SOCKET,NODE -J']
         output = subprocess.check_output(cmd)
         self.topology = json.loads(output.strip().decode('utf-8')).get('cpus')
         self.nb_numas = len(set([k['node'] for k in self.topology]))
