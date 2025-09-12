@@ -37,11 +37,6 @@ spec:
         {{- end }}
       preRKE2Commands:
         - | {{ tuple $envAll $machine_deployment_def.node_class | include "get_node_class_grub_command" | nindent 10 }}
-        {{- if $envAll.Values.proxies.http_proxy }}
-        - export HTTP_PROXY={{ $envAll.Values.proxies.http_proxy }}
-        - export HTTPS_PROXY={{ $envAll.Values.proxies.https_proxy }}
-        - export NO_PROXY={{ $envAll.Values.proxies.no_proxy }}
-        {{- end }}
         {{- if eq $envAll.Values.agent_config_format "cloud-config" }}
         - | {{ include "kernel-inotify-limits" $envAll | nindent 10 }}
           {{- if ne ($reserved_system_cores | int) 0 }}
@@ -61,6 +56,12 @@ spec:
       {{- if $md_additional_commands.pre_bootstrap_commands }}
       additional_preRKE2Commands:
         {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 8 }}
+      {{- end }}
+      proxies:
+      {{- if $envAll.Values.proxies.http_proxy }}
+      - export HTTP_PROXY={{ $envAll.Values.proxies.http_proxy }}
+      - export HTTPS_PROXY={{ $envAll.Values.proxies.https_proxy }}
+      - export NO_PROXY={{ $envAll.Values.proxies.no_proxy }}
       {{- end }}
       gzipUserData: {{ $envAll.Values.rke2.gzipUserData | default false }}
       files:
@@ -92,7 +93,6 @@ spec:
       {{- end }}
       {{- $md_rke2_nodeAnnotations := mergeOverwrite (deepCopy $envAll.Values.rke2.nodeAnnotations) (deepCopy ($machine_deployment_def.rke2.nodeAnnotations | default dict)) $node_class_nodeAnnotations }}
       postRKE2Commands:
-        - set -e
         {{- if $envAll.Values.enable_longhorn }}
           {{- $kubectl_command := "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig" }}
         - | {{ tuple $machine_deployment_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 10 }}
@@ -116,9 +116,7 @@ spec:
   {{- $_ := set .spec.template.spec.agentConfig "nodeLabels" (. | dig "spec" "template" "spec" "agentConfig" "nodeLabels" dict | include "transform_dict_to_list" | fromYamlArray) -}}
   {{- $_ := set .spec.template.spec.agentConfig "nodeTaints" (. | dig "spec" "template" "spec" "agentConfig" "nodeTaints" dict | include "transform_dict_to_list" | fromYamlArray) -}}
 
-  {{- $_ := concat .spec.template.spec.preRKE2Commands (.spec.template.spec.additional_preRKE2Commands | default list) | set .spec.template.spec "preRKE2Commands"  -}}
-  {{- $_ := unset .spec.template.spec "additional_preRKE2Commands" -}}
+  {{- include "script-wrapper" (list .spec.template.spec "preRKE2Commands" "additional_preRKE2Commands" "proxies") -}}
+  {{- include "script-wrapper" (list .spec.template.spec "postRKE2Commands" "additional_postRKE2Commands" "proxies") -}}
 
-  {{- $_ := concat .spec.template.spec.postRKE2Commands (.spec.template.spec.additional_postRKE2Commands | default list) | set .spec.template.spec "postRKE2Commands"  -}}
-  {{- $_ := unset .spec.template.spec "additional_postRKE2Commands" -}}
 {{- end -}}
