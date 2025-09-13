@@ -421,11 +421,10 @@ kubectl label node $(kubectl get nodes -o json | jq -r '.items[] | select((.meta
   {{- end }}
 {{/* Each machine deployment can have different OS installed so for that label each machine deployment 
 with their corresponding OS details installed in it so for this details about OS is picked from the corresponding MD*/}}
-kubectl wait --for=condition=Ready nodes --all --timeout=10m
 {{- range $name,$spec := $envAll.Values.machine_deployments -}}
 {{- $osdetail := include "get-os-details" (tuple $envAll (printf ".<infra>/.machine_deployment_default.<infra>/.machine_deployments.%s.<infra>" $spec.machinedeployment_name) $spec) | fromYaml -}}
   {{- range $label,$val := $osdetail.image -}}
-kubectl label node $(kubectl get nodes -o json | jq -r '.items[] | select((.metadata.labels."kubernetes.io/hostname"| split("-")[2] == {{ $name }}))| .metadata.name') {{ $label }}={{ $val }}
+kubectl label node $(kubectl get nodes -o json | jq -r '.items[] | select((.metadata.labels."kubernetes.io/hostname"| split("-")[2] == "{{ $name }}" ))| .metadata.name') {{ $label }}={{ $val }}
   {{- printf "\n" -}}
   {{- end }}
 {{- end }}
