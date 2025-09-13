@@ -16,7 +16,7 @@ spec:
     spec:
       joinConfiguration:
         nodeRegistration:
-          kubeletExtraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) $machine_kubelet_extra_args (deepCopy $osdetail.extraArgs) | include "quote-dict-values" | nindent 12 }}
+          kubeletExtraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) $machine_kubelet_extra_args | include "quote-dict-values" | nindent 12 }}
       {{- if $envAll.Values.ntp }}
       ntp: {{ $envAll.Values.ntp | toYaml | nindent 8 }}
       {{- end }}

@@ -16,11 +16,11 @@ spec:
     initConfiguration:
       nodeRegistration:
         taints: {{ $envAll.Values.control_plane.kubeadm.nodeRegistration.taints | toYaml | nindent 10 }}
-        kubeletExtraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) (deepCopy $envAll.Values.control_plane.kubelet_extra_args) (deepCopy $osdetail.extraArgs) | include "quote-dict-values" |  nindent 10 }}
+        kubeletExtraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) (deepCopy $envAll.Values.control_plane.kubelet_extra_args) | include "quote-dict-values" |  nindent 10 }}
     joinConfiguration:
       nodeRegistration:
         taints: {{ $envAll.Values.control_plane.kubeadm.nodeRegistration.taints | toYaml | nindent 10 }}
-        kubeletExtraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) (deepCopy $envAll.Values.control_plane.kubelet_extra_args) (deepCopy $osdetail.extraArgs) | include "quote-dict-values" | nindent 10 }}
+        kubeletExtraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) (deepCopy $envAll.Values.control_plane.kubelet_extra_args) | include "quote-dict-values" | nindent 10 }}
     clusterConfiguration:
       apiServer:
         extraArgs: {{ ($envAll.Values.kubeapiserver_extra_args | default dict) | include "quote-dict-values" | nindent 10 }}
@@ -85,6 +85,7 @@ spec:
         {{- $kubectl_command := "kubectl --kubeconfig /etc/kubernetes/admin.conf" }}
       - | {{ tuple $controlplane_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 8 }}
       {{- end }}
+      - | {{ include "host-entries" (tuple $envAll $controlplane_def) | nindent 8 }}
     {{- if $controlplane_def.additional_commands.post_bootstrap_commands }}
     additional_postKubeadmCommands:
       {{- $controlplane_def.additional_commands.post_bootstrap_commands | toYaml | nindent 6 }}

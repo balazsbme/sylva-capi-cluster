@@ -24,7 +24,7 @@ spec:
           config: |{{ mergeOverwrite (deepCopy $envAll.Values.rke2.additionalUserData.config) (deepCopy $machine_deployment_def.rke2.additionalUserData.config) | toYaml | nindent 12 }}
           strict: {{ pluck "strict" $envAll.Values.rke2.additionalUserData $machine_deployment_def.rke2.additionalUserData | last | default false | toYaml }}
         nodeLabels:
-          {{  mergeOverwrite (deepCopy $envAll.Values.rke2.nodeLabels) (deepCopy ($machine_deployment_def.rke2.nodeLabels | default dict)) (deepCopy (tuple $envAll "nodeLabels" $machine_deployment_def.node_class | include "get_node_class_argument" | fromYaml)) (deepCopy $osdetail.image) | toYaml | nindent 10 }}
+          {{  mergeOverwrite (deepCopy $envAll.Values.rke2.nodeLabels) (deepCopy ($machine_deployment_def.rke2.nodeLabels | default dict)) (deepCopy (tuple $envAll "nodeLabels" $machine_deployment_def.node_class | include "get_node_class_argument" | fromYaml)) | toYaml | nindent 10 }}
         {{/*
         CABPR v0.2.0 RKE2ConfigTemplate.spec.template.spec.agentConfig.nodeAnnotations does not result in node annotations; see https://gitlab.com/sylva-projects/sylva-core/-/issues/417#note_1668330146
         nodeAnnotations: {{ mergeOverwrite (deepCopy $envAll.Values.rke2.nodeAnnotations) ($machine_deployment_def.rke2.nodeAnnotations | default dict) | toYaml | nindent 4 }}
