@@ -400,7 +400,7 @@ This function returns a dictionary which contains os details in key/value pair*/
                     | required (printf "%s: nothing in os_images for image key %s" $context $image_key) -}}
   {{- range $index,$item := list "os" "commit-tag" "os-release" "flavor" "filename" -}}
   {{- $val := $os_image | dig $item "" -}}
-  {{- $_ := set $details "node-labels" (printf "%s=%s %s" $item $val (index $details "node-labels")) -}}
+  {{- $_ := set $details "node-labels" (printf "node-os/%s=%s %s" $item $val (index $details "node-labels")) -}}
   {{- end -}}
   {{- $details | toYaml -}}
   {{- end -}}
