@@ -158,7 +158,7 @@ spec:
       {{- $kubectl_command := "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml" }}
     - | {{ tuple $control_plane_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 6 }}
     {{- end }}
-    - kubectl label node $(hostname) {{ $osdetail.node-labels }}
+    - kubectl label node $(hostname) {{ index $osdetail "node-labels" }}
   {{- if $cp_additional_commands.post_bootstrap_commands }}
   additional_postRKE2Commands:
     {{ $cp_additional_commands.post_bootstrap_commands | toYaml | nindent 4 }}

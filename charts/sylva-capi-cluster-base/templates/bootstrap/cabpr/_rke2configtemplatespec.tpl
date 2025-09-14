@@ -98,7 +98,7 @@ spec:
           {{- $kubectl_command := "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig" }}
         - | {{ tuple $machine_deployment_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 10 }}
         {{- end }}
-        - kubectl label node $(hostname) {{ $osdetail.node-labels }}
+        - kubectl label node $(hostname) {{ index $osdetail "node-labels" }}
       {{- if $md_additional_commands.post_bootstrap_commands }}
       additional_postRKE2Commands:
         {{ $md_additional_commands.post_bootstrap_commands | toYaml | nindent 8 }}
