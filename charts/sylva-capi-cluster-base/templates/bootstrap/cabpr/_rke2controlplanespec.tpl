@@ -1,6 +1,7 @@
 {{- define "RKE2ControlPlane-resource-overlay" }}
   {{- $envAll := index . 0 -}}
   {{- $control_plane_def := index . 1 -}}
+  {{- $osdetail := include "get-os-details" (tuple $envAll ".<infra>/.control_plane.<infra>" $control_plane_def) | fromYaml -}}
 
   {{- $controlPlane_additional_commands := deepCopy (tuple $envAll "additional_commands" $control_plane_def.node_class | include "get_node_class_argument" | fromYaml) -}}
   {{- $cp_additional_commands := dict -}}
@@ -157,6 +158,7 @@ spec:
       {{- $kubectl_command := "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml" }}
     - | {{ tuple $control_plane_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 6 }}
     {{- end }}
+    - kubectl label node $(hostname) {{ index $osdetail "node-labels" }}
   {{- if $cp_additional_commands.post_bootstrap_commands }}
   additional_postRKE2Commands:
     {{ $cp_additional_commands.post_bootstrap_commands | toYaml | nindent 4 }}

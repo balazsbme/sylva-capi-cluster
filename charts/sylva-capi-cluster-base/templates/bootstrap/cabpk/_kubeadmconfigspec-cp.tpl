@@ -1,6 +1,7 @@
 {{- define "KubeadmControlPlane-resource-overlay" }}
   {{- $envAll := first . -}}
   {{- $controlplane_def := index . 1 -}}
+  {{- $osdetail := include "get-os-details" (tuple $envAll ".<infra>/.control_plane.<infra>" $controlplane_def) | fromYaml -}}
 
 spec:
   replicas: {{ $controlplane_def.control_plane_replicas }}
@@ -84,6 +85,7 @@ spec:
         {{- $kubectl_command := "kubectl --kubeconfig /etc/kubernetes/admin.conf" }}
       - | {{ tuple $controlplane_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 8 }}
       {{- end }}
+      - kubectl --kubeconfig /etc/kubernetes/admin.conf label node $(hostname) {{ index $osdetail "node-labels" }}
     {{- if $controlplane_def.additional_commands.post_bootstrap_commands }}
     additional_postKubeadmCommands:
       {{- $controlplane_def.additional_commands.post_bootstrap_commands | toYaml | nindent 6 }}
