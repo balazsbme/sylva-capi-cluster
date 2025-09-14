@@ -58,7 +58,7 @@ spec:
           {{- $kubectl_command := "kubectl --kubeconfig /etc/kubernetes/kubelet.conf" }}
         - | {{ tuple $machine_deployment_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 10 }}
         {{- end }}
-        - kubectl --kubeconfig /etc/kubernetes/admin.conf label node $(hostname) {{ index $osdetail "node-labels" }}
+        - kubectl --kubeconfig /etc/kubernetes/kubelet.conf label node $(hostname) {{ index $osdetail "node-labels" }}
 {{- end }}
 
 {{/* Move additional commands to the end of command lists */}}
