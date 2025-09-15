@@ -145,7 +145,7 @@ $defs:
   rke2:
     type: object
     additionalProperties: false
-    properties:
+    properties: &rke2-properties
 
       additionalUserData:  # -------------------------------
         type: object
@@ -287,7 +287,6 @@ $defs:
           maxSurge:  # -------------------------------
             type: integer
             enum: [0, 1]
-
 
   bootstrap-additional-commands:
     type: object
@@ -719,6 +718,57 @@ $defs:
               - phy
               - bond
 
+  capone-common:
+    type: object
+    additionalProperties: false  # -> cannot be used because other properties need
+    #                                 to be allowed in places where capm3-common is used
+    properties: &capone-common-properties
+
+      public_network:  # -------------------------------
+        type: string
+
+      master_template:  # -------------------------------
+        type: string
+
+      worker_template:  # -------------------------------
+        type: string
+
+      images:  # -------------------------------
+        type: array
+        minItems: 0
+        items:
+          $ref: "#/$defs/capone-image"
+
+      templates:  # -------------------------------
+        type: array
+        minItems: 0
+        items:
+          $ref: "#/$defs/capone-template"
+
+  capone-image:
+    type: object
+    additionalProperties: false
+    required: [imageName, imageContent]
+    properties:
+      imageName:
+        type: string
+        minLength: 1
+      imageContent:
+        type: string
+        minLength: 1
+
+  capone-template:
+    type: object
+    additionalProperties: false
+    required: [templateName, templateContent]
+    properties:
+      templateName:
+        type: string
+        minLength: 1
+      templateContent:
+        type: string
+        minLength: 1
+
   baremetal-host:
     type: object
     additionalProperties: false
@@ -987,6 +1037,9 @@ $defs:
                 properties:
                   <<: *capm3-networks-common-properties
 
+      capone:  # -------------------------------
+        $ref: "#/$defs/capone-common"
+
       network_interfaces:  # -------------------------------
         type: object
         anyOf:
@@ -1154,6 +1207,7 @@ properties:
           - capo
           - capv
           - capm3
+          - capone
       bootstrap_provider:  # -------------------------------
         enum:
           - cabpk
@@ -1425,6 +1479,19 @@ properties:
             type: integer
             min: 1280  # set to ipv6 minimum
             max: 9000
+  capone: # -------------------------------
+    type: object
+    # required:  # we don't require properties here, this is done further down this
+                 # schema under an 'if', only if capi_provider.infra_provider == capone
+    additionalProperties: false
+    properties:
+      <<: *capone-common-properties
+
+      ONE_XMLRPC:  # -------------------------------
+        type: string
+
+      ONE_AUTH:  # -------------------------------
+        type: string
 
   cluster_virtual_ip:  # -------------------------------
     type: string
@@ -1511,6 +1578,12 @@ properties:
   enable_longhorn:
     type: boolean
 
+  mgmt_service_names:  # -------------------------------
+    type: array
+    items:
+      type: string
+      format: hostname
+    
   mgmt_cluster_ip:  # -------------------------------
     type: string
     format: ipv4
@@ -1662,7 +1735,53 @@ properties:
         type: string
 
       rke2:  # -------------------------------
-        $ref: "#/$defs/rke2"
+        type: object
+        additionalProperties: false
+        properties:
+          <<: *rke2-properties
+          backupConfig:
+            type: object
+            additionalProperties: false
+            properties:
+              schedule:
+                type: string
+              retention:
+                type: integer
+              s3:
+                type: object
+                additionalProperties: false
+                properties:
+                  endpoint:
+                    type: string
+                  cert:
+                    type: string
+                  access_key:
+                    type: string
+                  secret_key:
+                    type: string
+                  bucket:
+                    type: string
+                  region:
+                    type: string
+                  folder:
+                    type: string
+                required:
+                  - endpoint
+                  - access_key
+                  - secret_key
+                  - bucket
+          control_plane_resource_requests:
+            type: object
+            description: Resource requests for RKE2 control-plane components (see https://docs.rke2.io/advanced#control-plane-component-resource-requestslimits)
+            patternProperties:
+              kube-apiserver-memory|kube-scheduler-memory:
+                type: string
+                pattern: "^[0-9]+(\\.[0-9]+)?[GM]i$"
+                description: Memory (e.g., 512Mi)
+              kube-apiserver-cpu|kube-scheduler-cpu|etcd-cpu:
+                type: string
+                pattern: "^[0-9]+m?$"
+                description: CPU usage (e.g., 500m, 1)
 
       kubeadm:  # -------------------------------
         allOf:
@@ -1732,6 +1851,9 @@ properties:
 
       capm3:  # -------------------------------
         $ref: "#/$defs/capm3-machine"
+
+      capone:  # -------------------------------
+        $ref: "#/$defs/capone-common"
 
       network_interfaces:  # -------------------------------
         type: object
@@ -1893,6 +2015,9 @@ properties:
 
   additional_files: # -------------------------------
     $ref: "#/$defs/bootstrap-additional-files"
+
+  update_MDs_after_CP:  # -------------------------------
+    type: boolean
 
   prevent_deletion:
     type: boolean

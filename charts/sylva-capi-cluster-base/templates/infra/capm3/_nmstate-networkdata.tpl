@@ -19,11 +19,11 @@ It takes as parameter:
 interfaces:
 {{- range $machine_network_interface_name, $machine_network_interface_values := $machine_group.network_interfaces }}
   {{- /* If interface name was provided in interface_mappings, use it as identifier wherever we refer to physical interfaces */}}
-  {{- $host_network_interface_name := dig "interface_mappings" $machine_network_interface_name "inspection_name" $machine_network_interface_name $bmh_values }}
+  {{- $host_network_interface_name := $bmh_values | dig "interface_mappings" $machine_network_interface_name "inspection_name" $machine_network_interface_name }}
   {{- /* Try matching the interface to a network and update corresponding values */}}
   {{- range $network_name, $network_def := $machine_group.capm3.networks }}
     {{- if eq $machine_network_interface_name $network_def.interface }}
-      {{- if dig "ip_preallocations" $network_name "" $bmh_values }}
+      {{- if $bmh_values | dig "ip_preallocations" $network_name "" }}
         {{- $_ := set $machine_network_interface_values "preallocated_ip" (index $bmh_values.ip_preallocations $network_name) }}
         {{- $_ := set $machine_network_interface_values "preallocated_prefix" (regexSplit "/" $network_def.subnet -1 | last) }}
       {{- end }}
@@ -41,7 +41,7 @@ interfaces:
     type: {{ $machine_network_interface_values.type }}
     state: up
     mtu: {{ $mtu }}
-  {{- $mac_address := dig "interface_mappings" $machine_network_interface_name "mac_address" false $bmh_values -}}
+  {{- $mac_address := $bmh_values | dig "interface_mappings" $machine_network_interface_name "mac_address" false -}}
   {{- if and $mac_address (eq $machine_network_interface_values.type "ethernet") }}
     {{- /* If mac address was provided in interface_mappings, use it as identifier (see https://nmstate.io/features/mac_identifier.html) */}}
     identifier: mac-address
@@ -52,7 +52,7 @@ interfaces:
       mode: {{ $machine_network_interface_values.bond_mode | default $capm3_config.default_network_settings.bond_mode }}
       port:
       {{- range $bond_interface := $machine_network_interface_values.interfaces }}
-      - {{ dig "interface_mappings" $bond_interface "name" $bond_interface $bmh_values }}
+      - {{ $bmh_values | dig "interface_mappings" $bond_interface "name" $bond_interface }}
       {{- end }}
   {{- end }}
   {{- if $machine_network_interface_values.preallocated_ip }}
@@ -82,7 +82,7 @@ interfaces:
       protocol: 802.1q
       {{- range $network_name, $network_def := $machine_group.capm3.networks }}
         {{- if  and (eq $machine_network_interface_vlan_name $network_def.interface)
-            (dig "ip_preallocations" $network_name "" $bmh_values) }}
+            ($bmh_values | dig "ip_preallocations" $network_name "") }}
     ipv4:
       address:
         - ip: {{ index $bmh_values.ip_preallocations $network_name }}
@@ -103,7 +103,7 @@ routes:
   {{- range $network_name, $network_def := $machine_group.capm3.networks }}
     {{- if $network_def.interface }}
       {{- /* If interface name was provided in interface_mappings, use it as identifier wherever we refer to physical interfaces */}}
-      {{- $host_network_interface_name := dig "interface_mappings" $network_def.interface "inspection_name" $network_def.interface $bmh_values }}
+      {{- $host_network_interface_name := $bmh_values | dig "interface_mappings" $network_def.interface "inspection_name" $network_def.interface }}
       {{- range $route := $network_def.routes }}
     - destination: {{ printf "%s/%d" $route.network (int $route.prefix) }}
       next-hop-address: {{ $route.gateway }}
@@ -126,7 +126,7 @@ routes:
 {{- $num_of_interfaces := 0 -}}
 {{- range $interface_name, $interface_values := $machine_group.network_interfaces }}
   {{- if eq $interface_values.type "ethernet" -}}
-    {{- $mac_address := dig "interface_mappings" $interface_name "mac_address" "" $bmh_values }}
+    {{- $mac_address := $bmh_values | dig "interface_mappings" $interface_name "mac_address" "" }}
     {{- if $mac_address }}
 - name: {{ $interface_name }}
   macAddress: {{ $mac_address }}

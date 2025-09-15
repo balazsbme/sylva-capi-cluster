@@ -9,6 +9,8 @@ cluster_pods_cidrs:
 cluster_services_cidrs:
 - 100.73.0.0/16
 
+update_MDs_after_CP: true
+
 cni:
   calico:
     helm_values:

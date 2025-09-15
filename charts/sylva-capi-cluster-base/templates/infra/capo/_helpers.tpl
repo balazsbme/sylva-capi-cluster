@@ -103,3 +103,88 @@ additionalBlockDevices:
     {{- end }}
   {{- end }}
 {{- end -}}
+
+{{/*
+format-allowed-address-pair-entry
+
+Helper to produce allowedAddressPairs entries for OpenStackMachineTemplateSpec from metallb adress pools
+
+- if input is:
+
+  1.2.3.4-1.2.3.7
+
+  produces:
+
+  - ipAddress: 1.2.3.4
+  - ipAddress: 1.2.3.5
+  - ipAddress: 1.2.3.6
+  - ipAddress: 1.2.3.7
+
+- else:
+
+  1.2.3.4/24
+
+  produces:
+
+  - ipAddress: 1.2.3.4/24
+
+*/}}
+{{- define "format-allowed-address-pair-entry" -}}
+  {{- if regexMatch "^[0-9.]*-[0-9.]*$" . -}}
+    {{- $range := split "-" . }}
+    {{- $firstIPBits := split "." $range._0 -}}
+    {{- $lastIPBits := split "." $range._1 }}
+    {{- range untilStep ($firstIPBits._3 | int) ($lastIPBits._3 | add1 | int) 1 }}
+- ipAddress: {{ $firstIPBits._0 }}.{{ $firstIPBits._1 }}.{{ $firstIPBits._2 }}.{{ . }}
+    {{- end }}
+  {{- else }}
+    {{- if regexMatch "^[0-9.]*/[0-9.]*$" . }}
+    {{- $ip_range := . }}
+- ipAddress: {{ $ip_range }}
+    {{- end }}
+  {{- end }}
+{{- end -}}
+
+
+{{/*
+compute-allowed-address-pair
+
+Generates allowedAddressPairs for OpenStackMachineTemplateSpec.Ports
+
+Its used metallb address pools and extra ip ranges provided by user. In case of CP it also adds cluster VIP.
+
+*/}}
+{{- define "compute-allowed-address-pair" -}}
+  {{- $envAll := index . 0 -}}
+  {{- $nodeType := index . 1 -}}
+  {{- $empty := true -}}
+
+  {{- if eq $nodeType "CP" -}}
+    {{- $empty = false }}
+- ipAddress: {{ $envAll.Values.cluster_virtual_ip }}
+  {{- end -}}
+
+  {{- if and $envAll.Values.capo.extra $envAll.Values.capo.extra.allowed_address_pairs }}
+    {{- range $envAll.Values.capo.extra.allowed_address_pairs }}
+      {{- if .ip }}
+        {{- $empty = false }}
+- ipAddress: {{ .ip | quote }}
+        {{- if .mac }}
+  macAddress: {{ .mac | lower | quote }}
+        {{- end -}}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+
+  {{- if (or $envAll.Values.metallb.bgp_lbs $envAll.Values.metallb.l2_lbs) }}
+    {{- range $address_pool_name, $address_pool := (mergeOverwrite (deepCopy ($envAll.Values.metallb.bgp_lbs.address_pools | default dict)) ($envAll.Values.metallb.l2_lbs.address_pools | default dict) ) }}
+      {{- range $address_pool.addresses -}}
+        {{- $empty = false }}
+        {{ include "format-allowed-address-pair-entry" . }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+  {{- if $empty -}}
+    []
+  {{- end -}}
+{{- end }}

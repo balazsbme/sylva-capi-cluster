@@ -52,14 +52,18 @@ spec:
         - rke2-coredns
         - rke2-metrics-server
     tlsSan: {{ $envAll.Values.cluster_api_cert_extra_SANs | default list | toYaml | nindent 6 }}
-    {{- if $envAll.Values.etcd }}
     etcd:
+      exposeMetrics: true
+      {{- if $envAll.Values.etcd }}
       customConfig:
         extraArgs:
         {{- range $key, $value := $envAll.Values.etcd }}
           - {{ $key }}={{ $value }}
         {{ end -}}
-    {{- end }}
+      {{- end }}
+      {{- if $envAll.Values.control_plane.rke2.backupConfig }}
+      backupConfig: {{ include "rke2-backup-config" $envAll | nindent 8 }}
+      {{- end }}
     {{- if $envAll.Values.kubeapiserver_extra_args }}
     kubeAPIServer:
       extraArgs:
@@ -95,6 +99,7 @@ spec:
     - systemctl enable --now kube-api-vip-dnat.service
     {{- end }}
     - /opt/sylva/bin/sylva-update-ca.sh
+    - | {{ include "host-entries" $envAll.Values | nindent 8 }}
   {{- if $cp_additional_commands.pre_bootstrap_commands }}
   additional_preRKE2Commands:
     {{- $cp_additional_commands.pre_bootstrap_commands | toYaml | nindent 4 }}
@@ -105,8 +110,8 @@ spec:
   {{- $rke2cpfiles = include "rke2-kubelet-config-file" (tuple $envAll "kubelet_config_file_options" $envAll.Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | append $rke2cpfiles -}}
   {{- $rke2cpfiles = include "sylva-manifests-install" $envAll | append $rke2cpfiles -}}
   {{ if ne ($reserved_system_cores | int) 0 -}}
-    {{- $rke2ctfiles = include "kubelet-cpu-isol-update" . | append $rke2ctfiles -}}
-    {{- $rke2cpfiles = include "define_isolated_cpus" . | append $rke2cpfiles -}}
+    {{- $rke2cpfiles = include "kubelet-cpu-isol-update" $envAll | append $rke2cpfiles -}}
+    {{- $rke2cpfiles = include "define_isolated_cpus" $envAll | append $rke2cpfiles -}}
   {{- end }}
   {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") }}
       {{- $rke2cpfiles = include "registry_mirrors" (tuple $envAll "") | append $rke2cpfiles  -}}
@@ -116,7 +121,7 @@ spec:
       {{- $rke2cpfiles = include "rke2_agent_containerd_proxy" $envAll | append $rke2cpfiles -}}
   {{- end }}
   {{- $rke2cpfiles = include "rke2_helm_repo_ca_pem_file" $envAll | append $rke2cpfiles  -}}
-  {{- if or (eq $envAll.Values.capi_providers.infra_provider "capo") (eq $envAll.Values.capi_providers.infra_provider "capv") (eq $envAll.Values.capi_providers.infra_provider "capm3") }}
+  {{- if or (eq $envAll.Values.capi_providers.infra_provider "capo") (eq $envAll.Values.capi_providers.infra_provider "capv") (eq $envAll.Values.capi_providers.infra_provider "capone") (eq $envAll.Values.capi_providers.infra_provider "capm3") }}
       {{- $rke2cpfiles = include "kubernetes_rke2_metallb" $envAll | append $rke2cpfiles  -}}
       {{- $rke2cpfiles = include "kubernetes_rke2_vip" $envAll | append $rke2cpfiles  -}}
       {{- $rke2cpfiles = include "kubernetes_rke2_api_vip_svc" $envAll | append $rke2cpfiles  -}}
@@ -124,7 +129,6 @@ spec:
       {{- $rke2cpfiles = include "rke2_config_toml" $envAll | append $rke2cpfiles  -}}
   {{- if (eq $envAll.Values.cni.default_provider "calico") }}
       {{- $rke2cpfiles = include "rke2_calico_helm_charts" $envAll | append $rke2cpfiles -}}
-      {{- $rke2cpfiles = include "rke2_calico_helm_chart_config" $envAll | append $rke2cpfiles -}}
   {{- end }}
       {{- $rke2cpfiles = include "rke2_coredns_helm_chart" $envAll | append $rke2cpfiles -}}
   {{- end }}
@@ -136,6 +140,7 @@ spec:
       {{- $rke2cpfiles = include "audit_policy_config_file" $envAll | append $rke2cpfiles -}}
   {{- end }}
   {{- $rke2cpfiles = include "additional_ca" $envAll.Values | append $rke2cpfiles -}}
+  {{- $rke2cpfiles = include "control_plane_resource_requests" $envAll.Values | append $rke2cpfiles -}}
   {{- if $rke2cpfiles -}}
   {{- range $rke2cpfiles }}
   {{ . | nindent 4 }}{{/* this line needs to have no leading spaces to ensure correct rendering */}}

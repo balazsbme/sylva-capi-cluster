@@ -59,6 +59,21 @@ echo "fs.inotify.max_user_instances = 1024" >> /etc/sysctl.conf
 sysctl --system
 {{- end }}
 
+{{/*********** Adds management services names in /etc/hosts so that OS can resolve names of those services
+For example if workload cluster uses harbor of management cluster whose ingress name is harbor.sylva, so such entries with
+corresponding management cluster's virtual ip is made in /etc/hosts */}}
+
+{{- define "host-entries" -}}
+{{- $values := . -}}
+{{- $mgmt_ip := ternary $values.mgmt_cluster_ip $values.cluster_virtual_ip (hasKey $values "mgmt_cluster_ip") -}}
+{{- if $values.mgmt_service_names -}}
+{{- $service_names :=  compact $values.mgmt_service_names | join " " -}}
+echo "{{ $mgmt_ip }} {{ $service_names }}" | tee -a /etc/hosts
+{{- else }}
+echo "No mgmt_service_names items defined so skipping /etc/hosts entries of nodes"
+{{- end }}
+{{- end }}
+
 {{- define "shell-longhorn-mounts" -}}
 # handle longhorn disk mounts defined via Metal3DataTemplate based on BareMetalHost annotations
 {{- if eq .Values.agent_config_format "ignition" }}

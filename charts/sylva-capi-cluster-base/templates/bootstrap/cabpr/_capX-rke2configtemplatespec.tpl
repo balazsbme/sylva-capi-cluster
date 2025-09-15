@@ -52,6 +52,22 @@ spec:
         - sleep 30 # fix to give OS time to become ready, per https://github.com/rancher-sandbox/cluster-api-provider-rke2/blob/main/samples/vmware/rke2configtemplate.yaml
 {{- end }}
 
+{{- define "capone-cabpr-configtemplate-resource-overlay" }}
+  {{- $envAll := index . 0 -}}
+  {{- $machinedeployment_def := index . 1 -}}
+
+spec:
+  template:
+    spec:
+      agentConfig:
+        kubelet:
+          extraArgs:
+            cloud-provider: "external"
+      (append)preRKE2Commands:
+        - echo "Preparing RKE2 bootstrap" > /var/log/my-custom-file.log
+        - (RETRY=60; while ! nslookup get.rke2.io; do ((--RETRY)) || break; sleep 5; done)
+{{- end }}
+
 {{- define "capm3-cabpr-configtemplate-resource-overlay" }}
   {{- $envAll := index . 0 -}}
   {{- $machinedeployment_def := index . 1 -}}

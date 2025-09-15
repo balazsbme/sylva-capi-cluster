@@ -1,0 +1,131 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+---
+suite: OpenStackMachineTemplate allowed address pair tests
+templates:
+  - resources.yaml
+values:
+  - ../test-values/rke2-capo/values.yaml
+set:
+  generateUnitTestData: true
+tests:
+  - it: generates 2 OpenStackMachineTemplates
+    documentSelector:
+      path: kind
+      value: OpenStackMachineTemplate
+      matchMany: true
+    asserts:
+      - hasDocuments:
+          count: 2
+          filterAware: true
+
+  - it: computes port extra allowed address pairs for CP and MD
+    documentSelector:
+      path: kind
+      value: OpenStackMachineTemplate
+      matchMany: true
+    set:
+      capo:
+        extra:
+          allowed_address_pairs:
+            - ip: 1.2.3.4/29
+            - ip: 1.2.5.6/30
+              mac: aa:bb:cc:00:11:22
+    asserts:
+      - contains:
+          path: spec.template.spec.ports[0].allowedAddressPairs
+          content:
+            ipAddress: 1.2.3.4/29
+      - contains:
+          path: spec.template.spec.ports[0].allowedAddressPairs
+          content:
+            ipAddress: 1.2.5.6/30
+            macAddress: aa:bb:cc:00:11:22
+
+  - it: adds cluster vip to allowedAddressPairs for CP and not for MD
+    set:
+      cluster_virtual_ip: 1.2.3.4
+    asserts:
+      - contains:
+          path: spec.template.spec.ports[0].allowedAddressPairs
+          content:
+            ipAddress: 1.2.3.4
+        documentSelector:
+          path: $[?(@.kind == "OpenStackMachineTemplate" && @.metadata.name =~ /my-capo-cluster-cp-.*/)]
+      - notContains:
+          path: spec.template.spec.ports[0].allowedAddressPairs
+          content:
+            ipAddress: 1.2.3.4
+        documentSelector:
+          path: $[?(@.kind == "OpenStackMachineTemplate" && @.metadata.name =~ /my-capo-cluster-md-md0-.*/)]
+
+  - it: adds metallb L2 lb pools to allowedAddressPairs for CP and MD
+    documentSelector:
+      path: kind
+      value: OpenStackMachineTemplate
+      matchMany: true
+    set:
+      metallb:
+        l2_lbs:
+          address_pools:
+            test-pool:
+              addresses:
+                - 1.2.3.4/28
+                - 1.2.4.10-1.2.4.12
+    asserts:
+      - contains:
+          path: spec.template.spec.ports[0].allowedAddressPairs
+          content:
+            ipAddress: 1.2.3.4/28
+      - contains:
+          path: spec.template.spec.ports[0].allowedAddressPairs
+          content:
+            ipAddress: 1.2.4.10
+      - contains:
+          path: spec.template.spec.ports[0].allowedAddressPairs
+          content:
+            ipAddress: 1.2.4.11
+      - contains:
+          path: spec.template.spec.ports[0].allowedAddressPairs
+          content:
+            ipAddress: 1.2.4.12
+      - notContains:
+          path: spec.template.spec.ports[0].allowedAddressPairs
+          content:
+            ipAddress: 1.2.4.13
+
+  - it: adds metallb BGP pools to allowedAddressPairs for CP and MD
+    documentSelector:
+      path: kind
+      value: OpenStackMachineTemplate
+      matchMany: true
+    set:
+      metallb:
+        bgp_lbs:
+          address_pools:
+            test-pool-1:
+              addresses:
+                - 1.2.3.0/28
+            test-pool-2:
+              addresses:
+                - 1.2.4.10-1.2.3.12
+    asserts:
+      - contains:
+          path: spec.template.spec.ports[0].allowedAddressPairs
+          content:
+            ipAddress: 1.2.3.0/28
+      - contains:
+          path: spec.template.spec.ports[0].allowedAddressPairs
+          content:
+            ipAddress: 1.2.4.10
+      - contains:
+          path: spec.template.spec.ports[0].allowedAddressPairs
+          content:
+            ipAddress: 1.2.4.11
+      - contains:
+          path: spec.template.spec.ports[0].allowedAddressPairs
+          content:
+            ipAddress: 1.2.4.12
+      - notContains:
+          path: spec.template.spec.ports[0].allowedAddressPairs
+          content:
+            ipAddress: 1.2.4.13

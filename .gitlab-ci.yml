@@ -5,7 +5,7 @@ stages:
   - publish
 
 default:
-  image: registry.gitlab.com/sylva-projects/sylva-elements/container-images/ci-image:v1.2.3
+  image: registry.gitlab.com/sylva-projects/sylva-elements/container-images/ci-image:v1.3.5
 
 workflow:
   rules:
@@ -20,10 +20,10 @@ variables:
 
 include:
   - project: "to-be-continuous/gitleaks"
-    ref: 2.7.3
+    ref: 2.8.0
     file: "templates/gitlab-ci-gitleaks.yml"
   - project: 'renovate-bot/renovate-runner'
-    ref: v23.0.0
+    ref: v24.0.0
     file: '/templates/renovate-config-validator.gitlab-ci.yml'
     rules:
       - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
@@ -40,7 +40,7 @@ include:
           paths:
             - renovate.json
   - project: 'sylva-projects/sylva-elements/ci-tooling/ci-templates'
-    ref: 1.0.41
+    ref: 1.0.42
     file:
       - 'templates/release-notes.yml'
       - 'templates/helm-tooling.yml'
@@ -83,7 +83,7 @@ avoid-typo-on-bootstrap:
 
 pylama:
   extends: .lint-base
-  image: python:3.13.5-slim
+  image: python:3.13.7-slim
   script:
     - pip install setuptools
     - pip install pylama==8.4.1

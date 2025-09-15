@@ -55,6 +55,8 @@ coredns:
 
 enable_longhorn: false
 
+update_MDs_after_CP: false # ensure that machine-deployments are rolled out after the control plane
+
 prevent_deletion: false
 #cluster_virtual_ip: 10.122.22.151 # address for kube-api (and other services) exposure
 cluster_public_ip: ""  # (optional) when set, the cluster apiServerFixedIP will be set to this address and CAPI will connect to the cluster via this address (typically used with CAPO when a Floating IP is bound to `cluster_virtual_ip`)
@@ -153,6 +155,15 @@ capv:
   resourcePool: replace_me # vSphere resourcepool
   template_clone_mode: "fullClone" # possible values: "fullClone", "linkedClone"
   storagePolicyName: "" # vSphere storage policy name
+
+capone:
+  ONE_XMLRPC: replace_me
+  ONE_AUTH: replace_me
+  public_network: replace_me
+  master_template: replace_me
+  worker_template: replace_me
+  images: []
+  templates: []
 
 capm3:
 #  networks:
@@ -379,6 +390,13 @@ control_plane:
     #rollingUpdate:
     #  maxSurge: # defaults to 1, except for capm3, where it defaults to 0
   rke2:
+    control_plane_resource_requests:
+      kube-apiserver-cpu: "500m"
+      kube-apiserver-memory: "2.5Gi"
+      # The following keys are also supported:
+      # kube-scheduler-cpu: "250m"
+      # kube-scheduler-memory: "512Mi"
+      # etcd-cpu: "1000m"
     additionalUserData:
       # strict: true # if true, warnings are treated as error when parsing config section
       config: {} # dict specifying additional cloud-init configuration
@@ -397,6 +415,15 @@ control_plane:
     # nodeLabels: {} # dict specifying labels for CP nodes
     # nodeAnnotations: {} # dict specifying annotations for CP nodes
     # nodeTaints: {} # dict specifying taints for CP nodes
+    # backupConfig:
+    #   scheduleCron: "0 */12 * * *"
+    #   retention: "5"
+    #   s3:
+    #     endpoint: ""
+    #     cert: ""
+    #     access_key: ""
+    #     secret_key: ""
+    #     bucket: ""
   kubeadm:
     nodeRegistration:
       taints: []
