@@ -288,7 +288,6 @@ $defs:
             type: integer
             enum: [0, 1]
 
-
   bootstrap-additional-commands:
     type: object
     additionalProperties: false
@@ -1977,6 +1976,9 @@ properties:
 
   additional_files: # -------------------------------
     $ref: "#/$defs/bootstrap-additional-files"
+
+  update_MDs_after_CP:  # -------------------------------
+    type: boolean
 
   prevent_deletion:
     type: boolean
