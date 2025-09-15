@@ -6,41 +6,7 @@ spec:
   template:
     spec:
       {{- $additional_volumes := (mergeOverwrite (deepCopy ($envAll.Values.capo.additional_volumes | default dict)) ($control_plane_def.capo.additional_volumes | default dict)) }}
-      {{- if not (empty $additional_volumes) }}
-      additionalBlockDevices:
-      {{- range $vol_name, $vol_def := $additional_volumes }}
-        {{- if eq $vol_name "root" }}
-          {{- fail (printf "additional_volumes.%s: 'root' is a reserved volume name and cannot be used" $vol_name) }}
-        {{- end }}
-        - name: {{ $vol_name }}
-          sizeGiB: {{ $vol_def.sizeGiB }}
-          storage:
-            type: {{ (default dict $vol_def.storage).type | default "Volume" }}
-            {{- if (default dict $vol_def.storage).volume }}
-            volume:
-              {{- if (default dict $vol_def.storage.volume).type }}
-              type: {{ (default dict $vol_def.storage.volume).type }}
-              {{- end }}
-              {{- $az := (default dict $vol_def.storage.volume).availabilityZone }}
-              {{- if $az }}
-                {{- if eq ($az.from | default "Name") "Name" }}
-                  {{- if not $az.name }}
-                    {{- fail (printf "additional_volumes.%s: availabilityZone 'name' must be set when 'from' is 'Name'" $vol_name) }}
-                  {{- end }}
-                {{- else if eq $az.from "Machine" }}
-                  {{- if $az.name }}
-                    {{- fail (printf "additional_volumes.%s: availabilityZone 'name' must NOT be set when 'from' is 'Machine'" $vol_name) }}
-                  {{- end }}
-                {{- end }}
-              availabilityZone:
-                from: {{ $az.from | default "Name" }}
-                {{- if $az.name }}
-                name: {{ $az.name }}
-                {{- end }}
-              {{- end }}
-            {{- end }}
-      {{- end }}
-      {{- end }}
+      {{ include "capo-additional-block-devices" $additional_volumes | nindent 6 }}
       flavor: {{ pluck "flavor_name" $envAll.Values.capo ($control_plane_def.capo | default dict) | last }}
       configDrive: {{ pluck "configDrive" $envAll.Values.capo ($control_plane_def.capo | default dict) | last | default true }}
       identityRef:
