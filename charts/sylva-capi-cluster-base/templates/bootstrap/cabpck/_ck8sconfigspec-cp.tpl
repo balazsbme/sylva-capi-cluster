@@ -100,7 +100,7 @@ spec:
     {{- if $cp_additional_commands.post_bootstrap_commands }}
       {{ $cp_additional_commands.post_bootstrap_commands | toYaml | nindent 4 }}
     {{- end }}
-    - {{ $kubectl_command }} annotate node $(hostname) post-commands-executed=true
+    - | {{ tuple $kubectl_command | include "post-commands-node-annotation" | nindent 6 }}
 
 {{ include "control-plane-rollout-strategy" $envAll | indent 2 }}
 {{- end }}

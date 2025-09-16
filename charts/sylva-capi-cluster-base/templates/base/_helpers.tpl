@@ -324,6 +324,31 @@ echo "successfully ensured Longhorn disks label and annotation"
 
 {{- end -}}
 
+{{- define "post-commands-node-annotation" -}}
+{{- $kubectl_command := index . 0 -}}
+
+max_wait_secs=600
+start_time=$(date +%s)
+
+while true; do
+  current_time=$(date +%s)
+  if [ $(expr $current_time - $start_time) -gt $max_wait_secs ]; then
+    echo "$(date -Iseconds) Waited for node \"$(hostname)\" for $max_wait_secs seconds without luck. Exiting loop with error."
+    exit 1
+  fi
+
+  if timeout 5s {{ $kubectl_command }} get node $(hostname) --request-timeout "5s" > /dev/null; then
+    break
+  else
+    echo "$(date -Iseconds) Node resource does not exist yet, retrying in 3 seconds..."
+    sleep 3
+  fi
+done
+echo "Kubernetes Node resource for local node exists"
+
+{{ $kubectl_command }} annotate node $(hostname) post-commands-executed=true
+{{- end -}}
+
 {{/*
 
 "in-resource-groups"

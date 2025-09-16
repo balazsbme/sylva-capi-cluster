@@ -190,9 +190,10 @@ spec:
   {{- $_ := concat .spec.preRKE2Commands (.spec.additional_preRKE2Commands | default list) | set .spec "preRKE2Commands"  -}}
   {{- $_ := unset .spec "additional_preRKE2Commands" -}}
 
+  {{- $kubectl_command := "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml" }}
   {{- $_ := concat .spec.postRKE2Commands
                    (.spec.additional_postRKE2Commands | default list)
-                   (list "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig annotate node $(hostname) post-commands-executed=true")
+                   (list (tuple $kubectl_command | include "post-commands-node-annotation"))
             | set .spec "postRKE2Commands" -}}
   {{- $_ := unset .spec "additional_postRKE2Commands" -}}
 {{- end -}}

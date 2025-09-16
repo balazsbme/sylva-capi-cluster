@@ -57,15 +57,15 @@ spec:
     {{ $md_additional_commands.pre_bootstrap_commands | toYaml | nindent 2 }}
   {{- end }}
 
-      postRunCommands:
-      {{- $kubectl_command := "/snap/k8s/current/bin/kubectl --kubeconfig /etc/kubernetes/kubelet.conf" }}
-      {{- if $envAll.Values.enable_longhorn }}
-      - | {{ tuple $machine_deployment_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 8 }}
-      {{- end }}
-      {{- if $md_additional_commands.post_bootstrap_commands }}
-        {{ $md_additional_commands.post_bootstrap_commands | toYaml | nindent 6 }}
-      {{- end }}
-      - {{ $kubectl_command }} annotate node $(hostname) post-commands-executed=true
+  postRunCommands:
+  {{- $kubectl_command := "/snap/k8s/current/bin/kubectl --kubeconfig /etc/kubernetes/kubelet.conf" }}
+  {{- if $envAll.Values.enable_longhorn }}
+  - | {{ tuple $machine_deployment_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 4 }}
+  {{- end }}
+  {{- if $md_additional_commands.post_bootstrap_commands }}
+    {{ $md_additional_commands.post_bootstrap_commands | toYaml | nindent 2 }}
+  {{- end }}
+  - | {{ tuple $kubectl_command | include "post-commands-node-annotation" | nindent 8 }}
 
   nodeName: {{`"{{ ds.meta_data.local_hostname }}"`}}
 

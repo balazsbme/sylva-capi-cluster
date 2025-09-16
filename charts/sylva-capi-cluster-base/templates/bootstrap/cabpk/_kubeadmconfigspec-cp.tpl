@@ -114,9 +114,10 @@ spec:
   {{- $_ := concat .spec.kubeadmConfigSpec.preKubeadmCommands (.spec.kubeadmConfigSpec.additional_preKubeadmCommands | default list) | set .spec.kubeadmConfigSpec "preKubeadmCommands"  -}}
   {{- $_ := unset .spec.kubeadmConfigSpec "additional_preKubeadmCommands" -}}
 
+  {{- $kubectl_command := "kubectl --kubeconfig /etc/kubernetes/admin.conf" }}
   {{- $_ := concat .spec.kubeadmConfigSpec.postKubeadmCommands
                    (.spec.kubeadmConfigSpec.additional_postKubeadmCommands | default list)
-                   (list "kubectl --kubeconfig /etc/kubernetes/kubelet.conf annotate node $(hostname) post-commands-executed=true")
+                   (list (tuple $kubectl_command | include "post-commands-node-annotation"))
             | set .spec.kubeadmConfigSpec "postKubeadmCommands" -}}
   {{- $_ := unset .spec.kubeadmConfigSpec "additional_postKubeadmCommands" -}}
 {{- end -}}

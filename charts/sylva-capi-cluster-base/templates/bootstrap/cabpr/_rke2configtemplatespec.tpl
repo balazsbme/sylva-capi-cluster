@@ -131,9 +131,10 @@ spec:
   {{- $_ := concat .spec.template.spec.preRKE2Commands (.spec.template.spec.additional_preRKE2Commands | default list) | set .spec.template.spec "preRKE2Commands"  -}}
   {{- $_ := unset .spec.template.spec "additional_preRKE2Commands" -}}
 
+  {{- $kubectl_command := "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig" }}
   {{- $_ := concat .spec.template.spec.postRKE2Commands
                    (.spec.template.spec.additional_postRKE2Commands | default list)
-                   (list "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig annotate node $(hostname) post-commands-executed=true")
+                   (list (tuple $kubectl_command | include "post-commands-node-annotation"))
             | set .spec.template.spec "postRKE2Commands" -}}
   {{- $_ := unset .spec.template.spec "additional_postRKE2Commands" -}}
 {{- end -}}

@@ -74,5 +74,9 @@ spec:
   {{- $_ := concat .spec.template.spec.preKubeadmCommands (.spec.template.spec.additional_preKubeadmCommands | default list) | set .spec.template.spec "preKubeadmCommands"  -}}
   {{- $_ := unset .spec.template.spec "additional_preKubeadmCommands" -}}
 
-  {{- $_ := concat .spec.template.spec.postKubeadmCommands (list "kubectl --kubeconfig /etc/kubernetes/kubelet.conf annotate node $(hostname) post-commands-executed=true") | set .spec.template.spec "postKubeadmCommands" -}}
+  {{- $kubectl_command := "kubectl --kubeconfig /etc/kubernetes/kubelet.conf" }}
+  {{- $_ := concat .spec.template.spec.postKubeadmCommands
+                   (list (tuple $kubectl_command | include "post-commands-node-annotation"))
+            | set .spec.template.spec "postKubeadmCommands" -}}
+
 {{- end -}}
