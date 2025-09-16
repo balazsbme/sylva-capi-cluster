@@ -1,0 +1,103 @@
+---
+repos:
+  - repo: local
+    hooks:
+      - id: update-json-schema
+        name: Update JSON schema
+        entry: utils/generate_schema.sh
+        language: python
+        additional_dependencies: [PyYAML]
+        pass_filenames: false
+        files: ^(charts/sylva-capi-cluster/values\.schema\.(yaml|json)|utils/_yaml2json\.py|utils/generate.schema.sh)$
+        verbose: true
+
+
+
+
+      # HELM-YAMLLINT part
+      - id: helm-yamllint-scc
+        name: "[helm-yamllint] sylva-capi-cluster"
+        language: system
+        entry: docker run --rm -v .:/opt registry.gitlab.com/sylva-projects/sylva-elements/container-images/helm-toolbox:1.1.0
+        args:
+          - yamllint
+          - -c
+          - /tools/common/configuration/yamllint-helm.yaml
+          - /opt/charts/sylva-capi-cluster
+        pass_filenames: false
+        verbose: true
+
+      - id: helm-yamllint-scc-base
+        name: "[helm-yamllint] sylva-capi-cluster-base"
+        language: system
+        entry: docker run --rm -v .:/opt registry.gitlab.com/sylva-projects/sylva-elements/container-images/helm-toolbox:1.1.0
+        args:
+          - yamllint
+          - -c
+          - /tools/common/configuration/yamllint-helm.yaml
+          - /opt/charts/sylva-capi-cluster-base
+        pass_filenames: false
+        verbose: true
+
+      # HELM-TEMPLATE-YAMLLINT part
+      - id: helm-template-yamllint-scc
+        name: "[helm-template-yamllint] sylva-capi-cluster"
+        language: system
+        entry: docker run --rm -v .:/opt registry.gitlab.com/sylva-projects/sylva-elements/container-images/helm-toolbox:1.1.0
+        args:
+          - helm-template-yamllint.sh
+          - /opt/charts/sylva-capi-cluster
+        pass_filenames: false
+        verbose: true
+
+      - id: helm-template-yamllint-base
+        name: "[Helm-template-yamllint] sylva-capi-cluster-base"
+        language: system
+        entry: docker run --rm -v .:/opt registry.gitlab.com/sylva-projects/sylva-elements/container-images/helm-toolbox:1.1.0
+        args:
+          - helm-template-yamllint.sh
+          - /opt/charts/sylva-capi-cluster-base
+        pass_filenames: false
+        verbose: true
+
+      # HELM-LINT part
+      - id: helm-lint-scc
+        name: "[helm-lint] sylva-capi-cluster"
+        language: system
+        entry: docker run --rm -v .:/opt registry.gitlab.com/sylva-projects/sylva-elements/container-images/helm-toolbox:1.1.0
+        args:
+          - helm
+          - lint
+          - /opt/charts/sylva-capi-cluster
+          - --values
+          - /opt/charts/sylva-capi-cluster/test-values/base/values.yaml
+        pass_filenames: false
+        verbose: true
+
+      - id: helm-lint-scc-base
+        name: "[helm-lint] sylva-capi-cluster-base"
+        language: system
+        entry: docker run --rm -v .:/opt registry.gitlab.com/sylva-projects/sylva-elements/container-images/helm-toolbox:1.1.0
+        args:
+          - helm
+          - lint
+          - /opt/charts/sylva-capi-cluster-base
+        pass_filenames: false
+        verbose: true
+
+
+      # HELM-SCHEMA-VALIDATION part
+      - id: helm-schema-validation-scc
+        name: "[helm-schema-validation] sylva-capi-cluster"
+        language: system
+        entry: docker run --rm -v .:/opt registry.gitlab.com/sylva-projects/sylva-elements/container-images/helm-toolbox:1.1.0
+        args:
+          - helm-schema-validation.sh
+          - /opt/charts/sylva-capi-cluster
+        pass_filenames: false
+        verbose: true
+
+  - repo: https://github.com/renovatebot/pre-commit-hooks
+    rev: 41.82.10
+    hooks:
+      - id: renovate-config-validator
