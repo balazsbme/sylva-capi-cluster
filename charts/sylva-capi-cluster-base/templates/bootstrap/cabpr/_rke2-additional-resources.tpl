@@ -47,3 +47,15 @@ s3:
 {{- end -}}
 
 {{- end -}}
+
+{{- define "rke2-cp-files-secret" -}}
+{{ $files := hasKey .Subcharts "sylva-capi-cluster-base" | ternary (.Subcharts | dig "sylva-capi-cluster-base" "Files" dict) .Files }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: rke2-cp-files
+data:
+  metallb-resources: |-
+    {{ tpl ($files.Get (printf "files/%s" "metallb-resources.yaml.tpl")) . | b64enc }}
+{{- end }}

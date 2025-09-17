@@ -19,4 +19,8 @@ machinedeployment:
     {{- include "rke2-backup-s3-credential-secret" (tuple (printf "%s-rke2-backup-s3-config" $envAll.Values.name) $envAll.Values.control_plane.rke2.backupConfig.s3) }}
   {{- end -}}
 
+  {{- if ne $envAll.Values.capi_providers.infra_provider "capd" -}}
+    {{- include "rke2-cp-files-secret" $envAll }}
+  {{- end -}}
+
 {{- end -}}
