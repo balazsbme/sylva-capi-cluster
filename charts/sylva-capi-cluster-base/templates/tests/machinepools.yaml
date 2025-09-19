@@ -1,0 +1,9 @@
+{{- define "capx-infra-provider" -}}
+machinepool-kind: XMachinePool
+{{- end -}}
+
+{{- define "extendedApiVersions" -}}
+XMachinePool: infrastructure.cluster.x-k8s.io/v1beta1
+{{- end -}}
+
+{{- include "machinepools" . -}}

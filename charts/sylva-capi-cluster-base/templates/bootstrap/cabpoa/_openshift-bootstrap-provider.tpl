@@ -1,6 +1,7 @@
 {{- define "cabpoa-bootstrap-cp-provider" -}}
 controlplane-kind: OpenshiftAssistedControlPlane
 configtemplate-kind: OpenshiftAssistedConfigTemplate
+config-kind: OpenshiftAssistedConfig
 controlplane:
   controlplane-resource-overlay: OpenshiftAssistedControlPlane-resource-overlay
   cluster-resource-overlay: cabpoa-cluster-resource-overlay
@@ -8,6 +9,8 @@ controlplane:
 machinedeployment:
   machinedeployment-resource-overlay: cabpoa-machinedeployment-resource-overlay
   configtemplate-resource-overlay: OpenshiftAssistedConfigTemplate-resource-overlay
+machinepool:
+  config-resource-overlay: OpenshiftAssistedConfig-resource-overlay
 {{- end -}}
 
 
