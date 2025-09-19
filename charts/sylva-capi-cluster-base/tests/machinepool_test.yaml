@@ -1,0 +1,96 @@
+---
+suite: MachinePool test
+templates:
+  - tests/machinepools.yaml
+values:
+  - ../../sylva-capi-cluster/values.yaml
+tests:
+  - it: generates resources in case of kubeadm
+    set:
+      capi_providers:
+        infra_provider: capx
+        bootstrap_provider: cabpk
+      machine_pools:
+        mp1:
+          replicas: 2
+    asserts:
+      - containsDocument:
+          kind: KubeadmConfig
+          apiVersion: bootstrap.cluster.x-k8s.io/v1beta1
+          any: true
+      - containsDocument:
+          kind: MachinePool
+          apiVersion: cluster.x-k8s.io/v1beta1
+          any: true
+      - containsDocument:
+          kind: XMachinePool
+          apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+          any: true
+  - it: generates resources in case of rke2
+    set:
+      capi_providers:
+        infra_provider: capx
+        bootstrap_provider: cabpr
+      machine_pools:
+        mp1:
+          replicas: 2
+      machine_pool_default:
+        rke2:
+          additionalUserData:
+            config: {}
+        additional_files: {}
+    asserts:
+      - containsDocument:
+          kind: RKE2Config
+          apiVersion: bootstrap.cluster.x-k8s.io/v1beta1
+          any: true
+      - containsDocument:
+          kind: MachinePool
+          apiVersion: cluster.x-k8s.io/v1beta1
+          any: true
+      - containsDocument:
+          kind: XMachinePool
+          apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+          any: true
+  - it: generates resources in case of ck8s
+    set:
+      capi_providers:
+        infra_provider: capx
+        bootstrap_provider: cabpck
+      machine_pools:
+        mp1:
+          replicas: 2
+    asserts:
+      - containsDocument:
+          kind: CK8sConfig
+          apiVersion: bootstrap.cluster.x-k8s.io/v1beta2
+          any: true
+      - containsDocument:
+          kind: MachinePool
+          apiVersion: cluster.x-k8s.io/v1beta1
+          any: true
+      - containsDocument:
+          kind: XMachinePool
+          apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+          any: true
+  - it: generates resources in case of openshift
+    set:
+      capi_providers:
+        infra_provider: capx
+        bootstrap_provider: cabpoa
+      machine_pools:
+        mp1:
+          replicas: 2
+    asserts:
+      - containsDocument:
+          kind: OpenshiftAssistedConfig
+          apiVersion: bootstrap.cluster.x-k8s.io/v1alpha1
+          any: true
+      - containsDocument:
+          kind: MachinePool
+          apiVersion: cluster.x-k8s.io/v1beta1
+          any: true
+      - containsDocument:
+          kind: XMachinePool
+          apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+          any: true

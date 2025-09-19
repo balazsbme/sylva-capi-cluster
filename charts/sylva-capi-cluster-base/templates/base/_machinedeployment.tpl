@@ -37,9 +37,11 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
 {{- define "machinedeployments" -}}
   {{- $envAll := . }}
 
-  {{- $provider_config := include "machinedeployment-providers" $envAll.Values.capi_providers | fromYaml -}}
+  {{- if and $envAll.Values.machine_deployments
+             (tuple $envAll "base" | include "in-resource-groups") -}}
 
-  {{- if tuple $envAll "base" | include "in-resource-groups" }}
+    {{- $provider_config := include "machinedeployment-providers" $envAll.Values.capi_providers | fromYaml -}}
+
     {{- range $machine_deployment_name, $machine_deployment_specs := $envAll.Values.machine_deployments }}
 
       {{/*********** Finalize the definition of the machine_deployments.X

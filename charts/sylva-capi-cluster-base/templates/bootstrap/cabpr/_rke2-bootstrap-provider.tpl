@@ -1,5 +1,6 @@
 {{- define "cabpr-bootstrap-cp-provider" -}}
 controlplane-kind: RKE2ControlPlane
+config-kind: RKE2Config
 configtemplate-kind: RKE2ConfigTemplate
 controlplane:
   additional-resources: cabpr-controlplane-additional-resources
@@ -8,6 +9,8 @@ controlplane:
 machinedeployment:
   configtemplate-resource-overlay: RKE2ConfigTemplate-resource-overlay
   post-configtemplate-resource: cabpr-post-configtemplate-resource
+machinepool:
+  config-resource-overlay: RKE2Config-resource-overlay
 {{- end -}}
 
 {{- define "cabpr-controlplane-additional-resources" -}}

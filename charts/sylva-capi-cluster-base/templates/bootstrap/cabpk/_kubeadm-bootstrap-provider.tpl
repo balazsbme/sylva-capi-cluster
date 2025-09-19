@@ -1,5 +1,6 @@
 {{- define "cabpk-bootstrap-cp-provider" -}}
 controlplane-kind: KubeadmControlPlane
+config-kind: KubeadmConfig
 configtemplate-kind: KubeadmConfigTemplate
 controlplane:
   controlplane-resource-overlay: KubeadmControlPlane-resource-overlay
@@ -8,6 +9,8 @@ machinedeployment:
   machinedeployment-def-overlay: cabpk-machinedeployment-def-overlay
   configtemplate-resource-overlay: KubeadmConfigTemplate-resource-overlay
   post-configtemplate-resource: cabpk-post-configtemplate-resource
+machinepool:
+  config-resource-overlay: KubeadmConfig-resource-overlay
 {{- end -}}
 
 
