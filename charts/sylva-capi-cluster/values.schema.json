@@ -1391,6 +1391,15 @@
         }
       }
     },
+    "machine-pool": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "replicas": {
+          "type": "integer"
+        }
+      }
+    },
     "node_class": {
       "type": "object",
       "additionalProperties": false,
@@ -2632,6 +2641,26 @@
           "allOf": [
             {
               "$ref": "#/$defs/machine-deployment"
+            },
+            {
+              "required": [
+                "replicas"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "machine_pool_default": {
+      "$ref": "#/$defs/machine-pool"
+    },
+    "machine_pools": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-z0-9][a-z0-9-]*[a-z0-9]$": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/machine-pool"
             },
             {
               "required": [
