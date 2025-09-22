@@ -664,12 +664,8 @@ Result:
   {{- $envAll := index . 0 -}}
   {{- $context := index . 1 -}} {{/* this is just used to display useful error messages */}}
   {{- $machine := index . 2 -}}
-  {{- $def := dict -}}
-  {{- if hasKey $machine $envAll.Values.capi_providers.infra_provider -}}
-  {{- $def = (mergeOverwrite (deepCopy (index $envAll.Values $envAll.Values.capi_providers.infra_provider)) (deepCopy (index $machine $envAll.Values.capi_providers.infra_provider))) -}}
-  {{- else }}
-  {{- $def = deepCopy (index $envAll.Values $envAll.Values.capi_providers.infra_provider | default dict)  -}}
-  {{- end -}}
+  {{- $infra_provider := $envAll.Values.capi_providers.infra_provider -}}
+  {{- $def := mergeOverwrite (deepCopy ($envAll.Values | toYaml | fromYaml | dig $infra_provider dict)) (deepCopy ($machine | dig $infra_provider dict)) -}}
   {{- $image_key := tuple $def $envAll.Values $envAll.Values.os_images $context | include "compute-image-key" -}}
   {{- $details := dict "node-labels" (printf "cluster=%s" $envAll.Values.name ) -}}
   {{- if and $image_key $def.image_name -}}
