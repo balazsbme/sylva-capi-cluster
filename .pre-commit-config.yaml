@@ -9,7 +9,6 @@ repos:
         additional_dependencies: [PyYAML]
         pass_filenames: false
         files: ^(charts/sylva-capi-cluster/values\.schema\.(yaml|json)|utils/_yaml2json\.py|utils/generate.schema.sh)$
-        verbose: true
 
 
 
@@ -25,7 +24,6 @@ repos:
           - /tools/common/configuration/yamllint-helm.yaml
           - /opt/charts/sylva-capi-cluster
         pass_filenames: false
-        verbose: true
 
       - id: helm-yamllint-scc-base
         name: "[helm-yamllint] sylva-capi-cluster-base"
@@ -37,7 +35,6 @@ repos:
           - /tools/common/configuration/yamllint-helm.yaml
           - /opt/charts/sylva-capi-cluster-base
         pass_filenames: false
-        verbose: true
 
       # HELM-TEMPLATE-YAMLLINT part
       - id: helm-template-yamllint-scc
@@ -48,7 +45,6 @@ repos:
           - helm-template-yamllint.sh
           - /opt/charts/sylva-capi-cluster
         pass_filenames: false
-        verbose: true
 
       - id: helm-template-yamllint-base
         name: "[Helm-template-yamllint] sylva-capi-cluster-base"
@@ -58,7 +54,6 @@ repos:
           - helm-template-yamllint.sh
           - /opt/charts/sylva-capi-cluster-base
         pass_filenames: false
-        verbose: true
 
       # HELM-LINT part
       - id: helm-lint-scc
@@ -72,8 +67,6 @@ repos:
           - --values
           - /opt/charts/sylva-capi-cluster/test-values/base/values.yaml
         pass_filenames: false
-        verbose: true
-
       - id: helm-lint-scc-base
         name: "[helm-lint] sylva-capi-cluster-base"
         language: system
@@ -83,7 +76,6 @@ repos:
           - lint
           - /opt/charts/sylva-capi-cluster-base
         pass_filenames: false
-        verbose: true
 
 
       # HELM-SCHEMA-VALIDATION part
@@ -95,7 +87,6 @@ repos:
           - helm-schema-validation.sh
           - /opt/charts/sylva-capi-cluster
         pass_filenames: false
-        verbose: true
 
   - repo: https://github.com/renovatebot/pre-commit-hooks
     rev: 41.82.10
