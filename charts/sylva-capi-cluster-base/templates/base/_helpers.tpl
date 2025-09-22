@@ -206,7 +206,7 @@ Usage:
 {{- $assign_dns_from_dhcp := index . 0 -}}
 {{- $dns_servers:= index . 1 -}}
 
-source /etc/os-release
+. /etc/os-release
 OS_DISTRIBUTOR="${NAME%% *}"
 if [ "${OS_DISTRIBUTOR}" = "openSUSE" ] || [ "${OS_DISTRIBUTOR}" = "SLES" ]; then
   ASSIGN_DNS_FROM_DHCP={{ $assign_dns_from_dhcp }}
