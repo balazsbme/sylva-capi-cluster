@@ -16,14 +16,14 @@ repos:
       # HELM-YAMLLINT part
       - id: helm-yamllint-scc
         name: "[helm-yamllint] sylva-capi-cluster"
-        language: system
-        entry: docker run --rm -v .:/opt registry.gitlab.com/sylva-projects/sylva-elements/container-images/helm-toolbox:1.1.0
+        language: docker_image
+        entry: registry.gitlab.com/sylva-projects/sylva-elements/container-images/helm-toolbox:1.1.0 yamllint
         args:
-          - yamllint
+          - --list-files
           - -c
           - /tools/common/configuration/yamllint-helm.yaml
-          - /opt/charts/sylva-capi-cluster
-        pass_filenames: false
+        pass_filenames: true
+        files: ^charts/sylva-capi-cluster/.*[.]ya?ml$
 
       - id: helm-yamllint-scc-base
         name: "[helm-yamllint] sylva-capi-cluster-base"
