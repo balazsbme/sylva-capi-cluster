@@ -38,8 +38,9 @@ spec:
       {{- end }}
     {{- end }}
   preRunCommands:
-  {{- if eq $envAll.Values.cni.default_provider "cilium" }}
-  - sysctl -w net.ipv4.conf.all.route_localnet=1
+  {{- if and (eq $envAll.Values.cni.default_provider "cilium") (ne $envAll.Values.capi_providers.infra_provider "capd") }}
+  - echo 'net.ipv4.conf.all.route_localnet = 1' | sudo tee /etc/sysctl.d/99-route-localnet.conf
+  - sysctl -p /etc/sysctl.d/99-route-localnet.conf
   {{- end }}
   - | {{ tuple $envAll $machine_deployment_def.node_class | include "get_node_class_grub_command" | nindent 4 }}
   - | {{ include "kernel-inotify-limits" $envAll | nindent 4 }}
