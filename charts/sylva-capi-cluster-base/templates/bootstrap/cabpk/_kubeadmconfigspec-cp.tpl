@@ -81,11 +81,11 @@ spec:
     {{- end }}
     postKubeadmCommands:
       - set -e
-      {{- if $envAll.Values.enable_longhorn }}
-        {{- $kubectl_command := "kubectl --kubeconfig /etc/kubernetes/admin.conf" }}
+      {{- $kubectl_command := "kubectl --kubeconfig /etc/kubernetes/admin.conf" }}
+      {{- if $envAll.Values.enable_longhorn }}        
       - | {{ tuple $controlplane_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 8 }}
       {{- end }}
-      - kubectl --kubeconfig /etc/kubernetes/admin.conf label node $(hostname) {{ index $osdetail "node-labels" }}
+      - {{ $kubectl_command }} label node $(hostname) {{ index $osdetail "node-labels" }}
     {{- if $controlplane_def.additional_commands.post_bootstrap_commands }}
     additional_postKubeadmCommands:
       {{- $controlplane_def.additional_commands.post_bootstrap_commands | toYaml | nindent 6 }}
