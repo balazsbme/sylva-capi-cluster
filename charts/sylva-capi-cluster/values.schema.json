@@ -676,6 +676,9 @@
         },
         "networks": {
           "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+          },
           "patternProperties": {
             ".*": {
               "type": "object",
@@ -1291,86 +1294,7 @@
           "$ref": "#/$defs/capv-common"
         },
         "capm3": {
-          "type": "object",
-          "properties": {
-            "use_os_image_server_service_urls": {
-              "type": "boolean"
-            },
-            "image_provisioning_host": {
-              "type": "string",
-              "format": "ipv4"
-            },
-            "image_provisioning_scheme": {
-              "type": "string",
-              "enum": [
-                "http",
-                "https"
-              ]
-            },
-            "os_image_selector": {
-              "type": "object"
-            },
-            "image_key": {
-              "type": "string",
-              "pattern": "^[a-z0-9][a-z0-9.-]*[a-z0-9]$"
-            },
-            "machine_image_url": {
-              "type": "string",
-              "anyOf": [
-                {
-                  "pattern": "^https?://.*$"
-                },
-                {
-                  "pattern": ""
-                }
-              ]
-            },
-            "machine_image_format": {
-              "type": "string"
-            },
-            "machine_image_checksum": {
-              "type": "string",
-              "anyOf": [
-                {
-                  "pattern": "^[0-9a-z]+$"
-                },
-                {
-                  "pattern": "^https?://.*$"
-                }
-              ]
-            },
-            "machine_image_checksum_type": {
-              "enum": [
-                "md5",
-                "sha256",
-                "sha512"
-              ]
-            },
-            "nodeReuse": {
-              "type": "boolean"
-            },
-            "networks": {
-              "type": "object",
-              "propertyNames": {
-                "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
-              },
-              "patternProperties": {
-                ".*": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "properties": {
-                    "interface": {
-                      "type": "string",
-                      "$ref": "#/$defs/linux-ifname"
-                    },
-                    "routes": {
-                      "$ref": "#/$defs/capm3-NetworkDataRoutev4"
-                    }
-                  }
-                }
-              }
-            }
-          }
+          "$ref": "#/$defs/capm3-machine"
         },
         "capone": {
           "$ref": "#/$defs/capone-common"
