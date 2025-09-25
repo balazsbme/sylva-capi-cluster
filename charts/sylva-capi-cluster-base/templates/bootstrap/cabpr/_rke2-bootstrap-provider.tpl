@@ -13,8 +13,10 @@ machinedeployment:
 {{- define "cabpr-controlplane-additional-resources" -}}
   {{- $envAll := index . 0 -}}
 
-  {{- if ne $envAll.Values.capi_providers.infra_provider "capd" -}}
-    {{- include "rke2-cp-files-secret" $envAll }}
+  {{- if (tuple $envAll "cluster-resource" | include "in-resource-groups") }}
+    {{- if ne $envAll.Values.capi_providers.infra_provider "capd" -}}
+      {{- include "rke2-cp-files-secret" $envAll }}
+    {{- end -}}
   {{- end -}}
 
 {{- end -}}
