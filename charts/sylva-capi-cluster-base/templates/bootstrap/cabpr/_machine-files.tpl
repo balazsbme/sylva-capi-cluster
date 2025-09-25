@@ -54,30 +54,10 @@ Create the Kubernetes manifest for RKE2 MetalLB .yaml file
 - path: /opt/sylva/rke2/manifests/metallb-resources.yaml
   owner: "root:root"
   permissions: "0644"
-  content: |
-    {{- $existingFile := trim (include "get-cp-file-content" (tuple . "/opt/sylva/rke2/manifests/metallb-resources.yaml")) -}}
-    {{- if (and .Values.freeze_first_node_files (not (empty $existingFile))) -}}
-{{ $existingFile | nindent 6 -}}
-    {{- else }}
-      ---
-      apiVersion: helm.cattle.io/v1
-      kind: HelmChart
-      metadata:
-        name: metallb-resources
-        namespace: metallb-system
-      spec:
-        bootstrap: true
-        chart: {{ index .Values.helm_oci_url "metallb-resources" | default "metallb-resources" }}
-        repo: {{ empty (index .Values.helm_oci_url "metallb-resources") | ternary "https://gitlab.com/api/v4/projects/62761003/packages/helm/base" "" }}
-        version: {{ index .Values.helm_versions "metallb-resources" }}
-        targetNamespace: metallb-system
-{{- $repoCA := include "rke2_helm_repo_ca" (tuple .Values.helm_extra_ca_certs "metallb-resources") | trim -}}
-{{- if $repoCA }}
-      {{ $repoCA | nindent 8 }}
-{{- end }}
-        valuesContent: |-
-          {{ mergeOverwrite (dict "cluster_virtual_ip" .Values.cluster_virtual_ip) (deepCopy .Values.metallb) | toYaml | nindent 10 }}
-    {{- end }}
+  contentFrom:
+    secret:
+      name: rke2-cp-files
+      key: metallb-resources
 {{- end -}}
 
 {{/*
