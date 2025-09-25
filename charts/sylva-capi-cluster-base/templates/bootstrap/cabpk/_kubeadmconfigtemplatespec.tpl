@@ -52,9 +52,9 @@ spec:
   users: {{ mergeOverwrite (deepCopy ($envAll.Values.kubeadm | default dict)) $machine_kubeadm | dig "users" list | toYaml | nindent 10 }}
   postKubeadmCommands:
     - set -e
-    - kubectl --kubeconfig /etc/kubernetes/kubelet.conf label node $(hostname) {{ index $osdetail "node-labels" }}
+    {{- $kubectl_command := "kubectl --kubeconfig /etc/kubernetes/kubelet.conf" }}
+    - {{ $kubectl_command }} label node $(hostname) {{ index $osdetail "node-labels" }}
     {{- if $envAll.Values.enable_longhorn }}
-      {{- $kubectl_command := "kubectl --kubeconfig /etc/kubernetes/kubelet.conf" }}
     - | {{ tuple $machine_deployment_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 6 }}
     {{- end }}
 {{- end }}
