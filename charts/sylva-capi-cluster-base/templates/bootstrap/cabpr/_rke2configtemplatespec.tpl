@@ -91,11 +91,11 @@ spec:
   {{- $md_rke2_nodeAnnotations := mergeOverwrite (deepCopy $envAll.Values.rke2.nodeAnnotations) (deepCopy ($machine_deployment_def.rke2.nodeAnnotations | default dict)) $node_class_nodeAnnotations }}
   postRKE2Commands:
     - set -e
+    {{- $kubectl_command := "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig" }}
     {{- if $envAll.Values.enable_longhorn }}
-      {{- $kubectl_command := "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig" }}
     - | {{ tuple $machine_deployment_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 6 }}
     {{- end }}
-    - /var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig label node $(hostname) {{ index $osdetail "node-labels" }}
+    - {{ $kubectl_command }} label node $(hostname) {{ index $osdetail "node-labels" }}
   {{- if $md_additional_commands.post_bootstrap_commands }}
   additional_postRKE2Commands:
     {{ $md_additional_commands.post_bootstrap_commands | toYaml | nindent 4 }}
