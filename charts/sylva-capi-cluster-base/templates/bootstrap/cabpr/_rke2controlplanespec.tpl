@@ -118,43 +118,14 @@ spec:
   {{- end }}
   gzipUserData: {{ $envAll.Values.rke2.gzipUserData | default false }}
   files:
-  {{ $rke2cpfiles := list }}
+  {{- $rke2cpfiles := list -}}
+  {{- $rke2cpfiles = (tuple $envAll "cp" $reserved_system_cores | include "rke2-files") | fromYamlArray | concat $rke2cpfiles -}}
   {{- $rke2cpfiles = include "rke2-kubelet-config-file" (tuple $envAll "kubelet_config_file_options" $envAll.Values.control_plane.node_class | include "get_node_class_argument" | fromYaml) | fromYamlArray | concat $rke2cpfiles -}}
-  {{- $rke2cpfiles = include "sylva-manifests-install" $envAll | fromYamlArray | concat $rke2cpfiles -}}
-  {{ if ne ($reserved_system_cores | int) 0 -}}
-    {{- $rke2cpfiles = include "kubelet-cpu-isol-update" $envAll | fromYamlArray | concat $rke2cpfiles -}}
-    {{- $rke2cpfiles = include "define_isolated_cpus" $envAll | fromYamlArray | concat $rke2cpfiles -}}
-  {{- end }}
-  {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") }}
-      {{- $rke2cpfiles = include "registry_mirrors" (tuple $envAll "") | fromYamlArray | concat $rke2cpfiles  -}}
-  {{- end }}
-  {{- if $envAll.Values.proxies.http_proxy }}
-      {{- $rke2cpfiles = include "rke2_server_containerd_proxy" $envAll | fromYamlArray | concat $rke2cpfiles -}}
-      {{- $rke2cpfiles = include "rke2_agent_containerd_proxy" $envAll | fromYamlArray | concat $rke2cpfiles -}}
-  {{- end }}
-  {{- $rke2cpfiles = include "rke2_helm_repo_ca_pem_file" $envAll | fromYamlArray | concat $rke2cpfiles  -}}
-  {{- if or (eq $envAll.Values.capi_providers.infra_provider "capo") (eq $envAll.Values.capi_providers.infra_provider "capv") (eq $envAll.Values.capi_providers.infra_provider "capone") (eq $envAll.Values.capi_providers.infra_provider "capm3") }}
-      {{- $rke2cpfiles = include "kubernetes_rke2_metallb" $envAll | fromYamlArray | concat $rke2cpfiles  -}}
-      {{- $rke2cpfiles = include "kubernetes_rke2_vip" $envAll | fromYamlArray | concat $rke2cpfiles  -}}
-      {{- $rke2cpfiles = include "kubernetes_rke2_api_vip_svc" $envAll | fromYamlArray | concat $rke2cpfiles  -}}
-      {{- $rke2cpfiles = include "kubernetes_rke2_api_vip_rule" $envAll | fromYamlArray | concat $rke2cpfiles  -}}
-      {{- $rke2cpfiles = include "rke2_config_toml" $envAll | fromYamlArray | concat $rke2cpfiles  -}}
-  {{- if (eq $envAll.Values.cni.default_provider "calico") }}
-      {{- $rke2cpfiles = include "rke2_calico_helm_charts" $envAll | fromYamlArray | concat $rke2cpfiles -}}
-  {{- else }}
-      {{- $rke2cpfiles = include "rke2_cilium_helm_charts" $envAll | fromYamlArray | concat $rke2cpfiles -}}
-  {{- end }}
-      {{- $rke2cpfiles = include "rke2_coredns_helm_chart" $envAll | fromYamlArray | concat $rke2cpfiles -}}
-  {{- end }}
+  {{- $rke2cpfiles = include "control_plane_resource_requests" $envAll.Values | fromYamlArray | concat $rke2cpfiles -}}
   {{- $additional_files := mergeOverwrite (deepCopy $envAll.Values.additional_files) (deepCopy $envAll.Values.control_plane.additional_files) }}
   {{- if $additional_files }}
       {{- $rke2cpfiles = tuple $envAll $additional_files | include "additional_files" | fromYamlArray | concat $rke2cpfiles -}}
   {{- end }}
-  {{- if $envAll.Values.audit_policies }}
-      {{- $rke2cpfiles = include "audit_policy_config_file" $envAll | fromYamlArray | concat $rke2cpfiles -}}
-  {{- end }}
-  {{- $rke2cpfiles = include "additional_ca" $envAll.Values | fromYamlArray | concat $rke2cpfiles -}}
-  {{- $rke2cpfiles = include "control_plane_resource_requests" $envAll.Values | fromYamlArray | concat $rke2cpfiles -}}
   {{- if $rke2cpfiles -}}
     {{ $rke2cpfiles | toYaml | nindent 4 }}
   {{- else }}
