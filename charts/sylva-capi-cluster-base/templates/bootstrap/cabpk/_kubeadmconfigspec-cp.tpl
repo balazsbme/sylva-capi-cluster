@@ -73,25 +73,23 @@ spec:
     files:
     {{ $kubeadmcpfiles := list }}
     {{- if or (eq $envAll.Values.capi_providers.infra_provider "capo") (eq $envAll.Values.capi_providers.infra_provider "capv") (eq $envAll.Values.capi_providers.infra_provider "capone") (eq $envAll.Values.capi_providers.infra_provider "capm3") }}
-        {{- $kubeadmcpfiles = include "kubernetes_kubeadm_vip" $envAll | append $kubeadmcpfiles }}
+        {{- $kubeadmcpfiles = include "kubernetes_kubeadm_vip" $envAll | fromYamlArray | concat $kubeadmcpfiles }}
     {{- end }}
     {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") }}
-        {{- $kubeadmcpfiles = include "registry_mirrors" (tuple $envAll "") | append $kubeadmcpfiles  -}}
+        {{- $kubeadmcpfiles = include "registry_mirrors" (tuple $envAll "") | fromYamlArray | concat $kubeadmcpfiles  -}}
     {{- end }}
     {{- if $envAll.Values.proxies.http_proxy }}
-        {{-  $kubeadmcpfiles = include "containerd_proxy_conf" $envAll | append $kubeadmcpfiles -}}
+        {{-  $kubeadmcpfiles = include "containerd_proxy_conf" $envAll | fromYamlArray | concat $kubeadmcpfiles -}}
     {{- end }}
     {{- $additional_files := mergeOverwrite (deepCopy $envAll.Values.additional_files) (deepCopy $envAll.Values.control_plane.additional_files) }}
     {{- if $additional_files }}
-        {{- $kubeadmcpfiles = tuple . $additional_files | include "additional_files" | append $kubeadmcpfiles -}}
+        {{- $kubeadmcpfiles = tuple . $additional_files | include "additional_files" | fromYamlArray | concat $kubeadmcpfiles -}}
     {{- end }}
-    {{- $kubeadmcpfiles = include "additional_ca" $envAll.Values | append $kubeadmcpfiles -}}
+    {{- $kubeadmcpfiles = include "additional_ca" $envAll.Values | fromYamlArray | concat $kubeadmcpfiles -}}
     {{- if $kubeadmcpfiles -}}
-      {{- range $kubeadmcpfiles -}}
-        {{ . | nindent 6 }}
-      {{- end }}
+      {{ $kubeadmcpfiles | toYaml | nindent 6 }}
     {{- else }}
-        []
+      []
     {{- end }}
     postKubeadmCommands:
       - set -e

@@ -70,28 +70,26 @@ spec:
   gzipUserData: {{ $envAll.Values.rke2.gzipUserData | default false }}
   files:
   {{ $rke2ctfiles := list }}
-  {{ $rke2ctfiles = include "rke2_config_toml" $envAll | append $rke2ctfiles -}}
+  {{ $rke2ctfiles = include "rke2_config_toml" $envAll | fromYamlArray | concat $rke2ctfiles -}}
   {{ if ne ($reserved_system_cores | int) 0 -}}
-    {{- $rke2ctfiles = include "kubelet-cpu-isol-update" $envAll | append $rke2ctfiles -}}
-    {{- $rke2ctfiles = include "define_isolated_cpus" $envAll | append $rke2ctfiles -}}
+    {{- $rke2ctfiles = include "kubelet-cpu-isol-update" $envAll | fromYamlArray | concat $rke2ctfiles -}}
+    {{- $rke2ctfiles = include "define_isolated_cpus" $envAll | fromYamlArray | concat $rke2ctfiles -}}
   {{- end }}
   {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") }}
-      {{- $rke2ctfiles = include "registry_mirrors" (tuple $envAll "") | append $rke2ctfiles -}}
+      {{- $rke2ctfiles = include "registry_mirrors" (tuple $envAll "") | fromYamlArray | concat $rke2ctfiles -}}
   {{- end }}
   {{- if $envAll.Values.proxies.http_proxy }}
-      {{- $rke2ctfiles = include "rke2_agent_containerd_proxy" $envAll | append $rke2ctfiles -}}
+      {{- $rke2ctfiles = include "rke2_agent_containerd_proxy" $envAll | fromYamlArray | concat $rke2ctfiles -}}
   {{- end }}
-  {{- $rke2ctfiles = include "rke2-kubelet-config-file" (tuple $envAll "kubelet_config_file_options" $machine_deployment_def.node_class | include "get_node_class_argument" | fromYaml) | append $rke2ctfiles -}}
+  {{- $rke2ctfiles = include "rke2-kubelet-config-file" (tuple $envAll "kubelet_config_file_options" $machine_deployment_def.node_class | include "get_node_class_argument" | fromYaml) | fromYamlArray | concat $rke2ctfiles -}}
 
   {{- $additional_files := mergeOverwrite (deepCopy $envAll.Values.additional_files) $machine_deployment_def.additional_files }}
   {{- if $additional_files }}
-      {{- $rke2ctfiles = tuple $envAll $additional_files | include "additional_files" | append $rke2ctfiles -}}
+      {{- $rke2ctfiles = tuple $envAll $additional_files | include "additional_files" | fromYamlArray | concat $rke2ctfiles -}}
   {{- end }}
-  {{- $rke2ctfiles = include "additional_ca" $envAll.Values | append $rke2ctfiles -}}
+  {{- $rke2ctfiles = include "additional_ca" $envAll.Values | fromYamlArray | concat $rke2ctfiles -}}
   {{- if $rke2ctfiles -}}
-    {{- range $rke2ctfiles -}}
-      {{ . | nindent 4 }}
-    {{- end }}
+    {{ $rke2ctfiles | toYaml | nindent 4 -}}
   {{- else }}
     []
   {{- end }}
