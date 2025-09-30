@@ -14,13 +14,13 @@ machinedeployment:
   {{- $envAll := index . 0 -}}
   {{- $controlplane_def := index . 1 -}}
 
-  {{- if and (tuple $envAll "cluster-resource" | include "in-resource-groups")
-             ($envAll.Values.control_plane.rke2 | dig "backupConfig" "s3" false) -}}
-    {{- include "rke2-backup-s3-credential-secret" (tuple (printf "%s-rke2-backup-s3-config" $envAll.Values.name) $envAll.Values.control_plane.rke2.backupConfig.s3) }}
-  {{- end -}}
-
-  {{- if ne $envAll.Values.capi_providers.infra_provider "capd" -}}
-    {{- include "rke2-cp-files-secret" $envAll }}
+  {{- if (tuple $envAll "cluster-resource" | include "in-resource-groups") }}
+    {{- if $envAll.Values.control_plane.rke2 | dig "backupConfig" "s3" false }}
+      {{- include "rke2-backup-s3-credential-secret" (tuple (printf "%s-rke2-backup-s3-config" $envAll.Values.name) $envAll.Values.control_plane.rke2.backupConfig.s3) }}
+    {{- end }}
+    {{- if ne $envAll.Values.capi_providers.infra_provider "capd" -}}
+      {{- include "rke2-cp-files-secret" $envAll }}
+    {{- end -}}
   {{- end -}}
 
 {{- end -}}
