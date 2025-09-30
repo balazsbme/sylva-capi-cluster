@@ -2,6 +2,7 @@
   {{- $envAll := index . 0 -}}
   {{- $machine_deployment_def := index . 1 -}}
 
+  {{- $osdetail := include "get-os-details" (tuple $envAll (printf ".<infra>/.machine_deployment_default.<infra>/.machine_deployments.%s.<infra>" $machine_deployment_def.machinedeployment_name) $machine_deployment_def) | fromYaml -}}
   {{- $machine_kubelet_extra_args := $machine_deployment_def.kubelet_extra_args -}}
   {{- $machine_kubeadm := $machine_deployment_def.kubeadm -}}
   {{- $machine_additional_files := $machine_deployment_def.additional_files -}}
@@ -51,8 +52,9 @@ spec:
   users: {{ mergeOverwrite (deepCopy ($envAll.Values.kubeadm | default dict)) $machine_kubeadm | dig "users" list | toYaml | nindent 10 }}
   postKubeadmCommands:
     - set -e
+    {{- $kubectl_command := "kubectl --kubeconfig /etc/kubernetes/kubelet.conf" }}
+    - {{ $kubectl_command }} label node $(hostname) {{ index $osdetail "node-labels" }}
     {{- if $envAll.Values.enable_longhorn }}
-      {{- $kubectl_command := "kubectl --kubeconfig /etc/kubernetes/kubelet.conf" }}
     - | {{ tuple $machine_deployment_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 6 }}
     {{- end }}
 {{- end }}
