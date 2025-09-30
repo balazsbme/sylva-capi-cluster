@@ -1,6 +1,7 @@
 {{- define "RKE2Config-resource-overlay" }}
   {{- $envAll := index . 0 -}}
   {{- $machine_deployment_def := index . 1 -}}
+  {{- $osdetail := include "get-os-details" (tuple $envAll (printf ".<infra>/.machine_deployment_default.<infra>/.machine_deployments.%s.<infra>" $machine_deployment_def.machinedeployment_name) $machine_deployment_def) | fromYaml -}}
 
   {{- $node_class_additional_commands := deepCopy (tuple $envAll "additional_commands" $machine_deployment_def.node_class | include "get_node_class_argument" | fromYaml) }}
   {{- $node_class_nodeAnnotations := deepCopy (tuple $envAll "nodeAnnotations" $machine_deployment_def.node_class | include "get_node_class_argument" | fromYaml) }}
@@ -90,10 +91,11 @@ spec:
   {{- $md_rke2_nodeAnnotations := mergeOverwrite (deepCopy $envAll.Values.rke2.nodeAnnotations) (deepCopy ($machine_deployment_def.rke2.nodeAnnotations | default dict)) $node_class_nodeAnnotations }}
   postRKE2Commands:
     - set -e
+    {{- $kubectl_command := "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig" }}
     {{- if $envAll.Values.enable_longhorn }}
-      {{- $kubectl_command := "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig" }}
     - | {{ tuple $machine_deployment_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 6 }}
     {{- end }}
+    - {{ $kubectl_command }} label node $(hostname) {{ index $osdetail "node-labels" }}
   {{- if $md_additional_commands.post_bootstrap_commands }}
   additional_postRKE2Commands:
     {{ $md_additional_commands.post_bootstrap_commands | toYaml | nindent 4 }}
