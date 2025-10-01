@@ -45,6 +45,11 @@ include:
       - 'templates/release-notes.yml'
       - 'templates/helm-tooling.yml'
 
+  - project: 'sylva-projects/sylva-elements/ci-tooling/ci-templates'
+    ref: jg/pre-commit
+    file:
+      - 'templates/pre-commit.yml'
+
 .lint-base:
   stage: test
   needs: []
