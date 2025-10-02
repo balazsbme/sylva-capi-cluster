@@ -38,6 +38,7 @@ spec:
       {{- end }}
     {{- end }}
   preRunCommands:
+  - | {{ tuple "ck8s" $envAll | include "set_airgapped_env" | nindent 4 }}
   - | {{ tuple $envAll $machine_deployment_def.node_class | include "get_node_class_grub_command" | nindent 4 }}
   - | {{ include "kernel-inotify-limits" $envAll | nindent 4 }}
   {{- if $envAll.Values.enable_longhorn }}

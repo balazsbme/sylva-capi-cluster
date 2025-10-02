@@ -703,3 +703,19 @@ Usage:
 
     {{- $result | toYaml -}}
 {{- end }}
+
+
+{{/* Function set_airgapped_env
+
+*/}}
+{{- define "set_airgapped_env" -}}
+{{- $k8sengine := index . 0 -}}
+{{- $envAll := index . 1 -}}
+
+{{- $version := semver $envAll.Values.k8s_version }}
+export K8S_VERSION="{{ $version }}"
+sh -x /usr/local/bin/install-{{ $k8sengine }}.sh || true
+echo "Cleanup airgapped Sylva cache"
+rm -rf /var/cache/sylva
+
+{{- end }}

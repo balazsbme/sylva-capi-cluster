@@ -19,6 +19,7 @@ spec:
   ntp: {{ $envAll.Values.ntp | toYaml | nindent 4 }}
   {{- end }}
   preKubeadmCommands:
+    - | {{ tuple "kubeadm" $envAll | include "set_airgapped_env" | nindent 6 }}
     {{- include "kubeadm-alias-commands" (tuple "md") | nindent 4 }}
     - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
     - | {{ include "kernel-inotify-limits" $envAll | nindent 6 }}

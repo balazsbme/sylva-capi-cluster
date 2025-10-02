@@ -37,6 +37,7 @@ spec:
     ntp: {{ $envAll.Values.ntp | toYaml | nindent 6 }}
     {{- end }}
     preKubeadmCommands:
+      - | {{ tuple "kubeadm" $envAll | include "set_airgapped_env" | nindent 8 }}
       {{- if (include "k8s-version-match" (tuple ">=1.29.0" $envAll.Values.k8s_version)) }}
       - |
         if [ -f "/run/kubeadm/kubeadm.yaml" ]; then

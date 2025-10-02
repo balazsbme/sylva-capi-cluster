@@ -67,6 +67,7 @@ spec:
     {{- end }}
 
     preRunCommands:
+    - | {{ tuple "ck8s" $envAll | include "set_airgapped_env" | nindent 6 }}
     {{- if $envAll.Values.enable_longhorn }}
     - | {{ include "shell-longhorn-mounts" $envAll | nindent 6 }}
     {{- end }}
