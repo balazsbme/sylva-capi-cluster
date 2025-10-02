@@ -33,6 +33,9 @@ spec:
     {{- if $envAll.Values.ntp }}
     ntp: {{ $envAll.Values.ntp | toYaml | nindent 6 }}
     {{- end }}
+    {{- if $envAll.Values.rke2.systemDefaultRegistry }}
+    systemDefaultRegistry: {{ $envAll.Values.rke2.systemDefaultRegistry }}
+    {{- end }}
   preRKE2Commands:
     {{- if and (eq $envAll.Values.cni.default_provider "cilium") (ne $envAll.Values.capi_providers.infra_provider "capd") }}
     - echo 'net.ipv4.conf.all.route_localnet = 1' | sudo tee /etc/sysctl.d/99-route-localnet.conf
