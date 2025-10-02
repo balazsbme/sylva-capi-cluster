@@ -1,0 +1,1114 @@
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: release-name-pre-delete-hook-sa
+  namespace: default
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: server1-preprovisioning-netdata
+  namespace: default
+  annotations:
+    helm.sh/resource-policy: keep  # this secret should not be deleted before bmh
+    sylva-capi-cluster/matching-machine-group: control-plane
+    interface-mac.sylva.org/nic1: "52:54:00:01:00:01"
+    interface-mac.sylva.org/nic2: "52:54:00:01:00:02"
+    interface-name.sylva.org/nic3: nic3
+type: Opaque
+stringData:
+  networkData: | 
+    interfaces:
+      - name: bond0
+        type: bond
+        state: up
+        mtu: 1500
+        link-aggregation:
+          mode: 802.3ad
+          port:
+          - nic1
+          - nic2
+      - name: bond0.13
+        type: vlan
+        state: up
+        mtu: 1500
+        vlan:
+          base-iface: bond0
+          id: 13
+          protocol: 802.1q
+      - name: nic1
+        type: ethernet
+        state: up
+        mtu: 1500
+        identifier: mac-address
+        mac-address: 52:54:00:01:00:01
+      - name: nic1.13
+        type: vlan
+        state: up
+        mtu: 1500
+        vlan:
+          base-iface: nic1
+          id: 13
+          protocol: 802.1q
+      - name: nic2
+        type: ethernet
+        state: up
+        mtu: 1500
+        identifier: mac-address
+        mac-address: 52:54:00:01:00:02
+    dns-resolver:
+      config:
+        server: 
+          - 192.168.130.1
+    routes:
+      config:
+        - destination: 0.0.0.0/0
+          next-hop-address: 192.168.130.1
+          next-hop-interface: ens3
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: management-cluster-server1-secret
+  namespace: default
+  annotations:
+    helm.toolkit.fluxcd.io/driftDetection: disabled
+type: Opaque
+stringData:
+  username: "root"
+  password: "SylvaPass"
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: server2-preprovisioning-netdata
+  namespace: default
+  annotations:
+    helm.sh/resource-policy: keep  # this secret should not be deleted before bmh
+    sylva-capi-cluster/matching-machine-group: md0
+    interface-name.sylva.org/nic1: ens3
+    interface-name.sylva.org/nic2: ens4
+    interface-name.sylva.org/nic3: nic3
+type: Opaque
+stringData:
+  networkData: | 
+    interfaces:
+      - name: bond0
+        type: bond
+        state: up
+        mtu: 1500
+        link-aggregation:
+          mode: 802.3ad
+          port:
+          - nic1
+          - nic2
+      - name: bond0.13
+        type: vlan
+        state: up
+        mtu: 1500
+        vlan:
+          base-iface: bond0
+          id: 13
+          protocol: 802.1q
+      - name: ens3
+        type: ethernet
+        state: up
+        mtu: 1500
+      - name: ens3.13
+        type: vlan
+        state: up
+        mtu: 1500
+        vlan:
+          base-iface: ens3
+          id: 13
+          protocol: 802.1q
+      - name: ens4
+        type: ethernet
+        state: up
+        mtu: 1500
+      - name: nic3
+        type: ethernet
+        state: up
+        mtu: 1500
+    dns-resolver:
+      config:
+        server: 
+          - 192.168.130.1
+    routes:
+      config:
+        - destination: 0.0.0.0/0
+          next-hop-address: 192.168.130.1
+          next-hop-interface: ens3
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: management-cluster-server2-secret
+  namespace: default
+  annotations:
+    helm.toolkit.fluxcd.io/driftDetection: disabled
+type: Opaque
+stringData:
+  username: "root"
+  password: "SylvaPass"
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: release-name-pre-delete-hook-cr
+  namespace: default
+rules:
+- apiGroups: ["cluster.x-k8s.io"]
+  resources: ["clusters"]
+  verbs: ["get", "delete", "list", "watch"]
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: release-name-pre-delete-hook-crb
+  namespace: default
+subjects:
+- kind: ServiceAccount
+  name: release-name-pre-delete-hook-sa
+  namespace: default
+roleRef:
+  kind: Role
+  name: release-name-pre-delete-hook-cr
+  apiGroup: rbac.authorization.k8s.io
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# controlplane_def = capi_providers + ... < capm3-controlplane-def-overlay(infra controlplane-def-overlay) : {"additional_commands":{"post_bootstrap_commands":[],"pre_bootstrap_commands":[]},"additional_files":{},"bootstrap_provider":"cabpck","capd":{},"capm3":{"default_network_settings":{"bondXmitHashPolicy":"layer3+4","bond_mode":"802.3ad","mtu":1500},"dns_servers":["192.168.130.1"],"hostSelector":{"matchLabels":{"cluster-role":"control-plane","host-type":"generic"}},"image_provisioning_host":"2.2.2.2","image_provisioning_scheme":"http","label_sync_prefixes":"node-label,sylva.org","networks":{"primary":{"end":"192.168.130.120","gateway":"192.168.130.1","interface":"ens3","start":"192.168.130.100","subnet":"192.168.130.0/24"},"secondary":{"end":"192.168.133.120","interface":"ens4","start":"192.168.133.100","subnet":"192.168.133.0/24"}},"nodeReuse":false,"os_image_selector":{"hardened":false,"os":"ubuntu"},"use_os_image_server_service_urls":false},"capo":{},"capv":{},"cluster_resource_kind":"Metal3Cluster","cluster_resource_name":"management-cluster","control_plane_replicas":1,"controlplane_resource_kind":"CK8sControlPlane","controlplane_resource_name":"management-cluster-control-plane","infra_provider":"capm3","kubeadm":{"nodeRegistration":{"taints":[]}},"kubelet_extra_args":{"anonymous-auth":"false"},"labels":{"app.kubernetes.io/instance":"release-name","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"sylva-capi-cluster","app.kubernetes.io/version":"0.0.0","helm.sh/chart":"sylva-capi-cluster-0.0.0"},"machinetemplate_resource_kind":"Metal3MachineTemplate","network_interfaces":{"bond0":{"interfaces":["nic1","nic2"],"type":"bond","vlans":[{"id":13}]},"nic1":{"type":"phy","vlans":[{"id":13}]},"nic2":{"type":"phy"}},"rke2":{"additionalUserData":{"config":{}}},"sylva_longhorn_disks":"sylva_longhorn_disks_base64e=\"{{ds.meta_data.sylva_longhorn_disks}}\"\nsylva_longhorn_disks=$(echo \"$sylva_longhorn_disks_base64e\" | base64 -d)"}
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: metal3.io/v1alpha1
+kind: BareMetalHost
+metadata:
+  name: management-cluster-server1
+  namespace: default
+  labels:
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sylva-capi-cluster
+    app.kubernetes.io/version: 0.0.0
+    cluster-role: control-plane
+    helm.sh/chart: sylva-capi-cluster-0.0.0
+    host-type: generic
+  annotations:
+    interface-mac.sylva.org/nic1: "52:54:00:01:00:01"
+    interface-mac.sylva.org/nic2: "52:54:00:01:00:02"
+    interface-name.sylva.org/nic3: nic3
+    sylvaproject.org/baremetal-host-name: server1
+    sylvaproject.org/cluster-name: management-cluster
+    sylvaproject.org/default-longhorn-disks-config: ""
+spec: 
+  bmc:
+    address: redfish-virtualmedia://192.168.133.1:5000/redfish/v1/Systems/1
+    credentialsName: management-cluster-server1-secret
+    disableCertificateVerification: true
+  bootMACAddress: "52:54:00:01:00:01"
+  bootMode: legacy
+  description: Mgmt Ctrl Plane
+  externallyProvisioned: false
+  online: true
+  preprovisioningNetworkDataName: server1-preprovisioning-netdata
+  rootDeviceHints:
+    deviceName: /dev/vda
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: metal3.io/v1alpha1
+kind: BareMetalHost
+metadata:
+  name: management-cluster-server2
+  namespace: default
+  labels:
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sylva-capi-cluster
+    app.kubernetes.io/version: 0.0.0
+    cluster-role: worker
+    helm.sh/chart: sylva-capi-cluster-0.0.0
+    host-type: generic
+  annotations:
+    interface-name.sylva.org/nic1: ens3
+    interface-name.sylva.org/nic2: ens4
+    interface-name.sylva.org/nic3: nic3
+    sylvaproject.org/baremetal-host-name: server2
+    sylvaproject.org/cluster-name: management-cluster
+    sylvaproject.org/default-longhorn-disks-config: W3siYWxsb3dTY2hlZHVsaW5nIjp0cnVlLCJwYXRoIjoiL3Zhci9sb25naG9ybi9kaXNrcy9zZGUiLCJzdG9yYWdlUmVzZXJ2ZWQiOjAsInRhZ3MiOlsiaGRkIiwic2xvdyJdfSx7ImFsbG93U2NoZWR1bGluZyI6dHJ1ZSwicGF0aCI6Ii92YXIvbG9uZ2hvcm4vZGlza3MvZGlza19ieS1wYXRoX3BjaS0wMDAwOjE4OjAwLjAtc2NzaS0wOjM6MTExOjAiLCJzdG9yYWdlUmVzZXJ2ZWQiOjAsInRhZ3MiOlsic3NkIiwiZmFzdCJdfV0=
+spec: 
+  bmc:
+    address: redfish-virtualmedia://192.168.133.2:5000/redfish/v1/Systems/1
+    credentialsName: management-cluster-server2-secret
+    disableCertificateVerification: true
+  bootMACAddress: "52:54:00:01:00:02"
+  bootMode: legacy
+  description: Mgmt worker
+  externallyProvisioned: false
+  online: true
+  preprovisioningNetworkDataName: server2-preprovisioning-netdata
+  rootDeviceHints:
+    deviceName: /dev/vda
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# configtemplate_resource = ConfigTemplateResourceBase < CK8sConfigTemplate-resource-overlay(bootstrap configtemplate-resource-overlay) < capm3-cabpck-configtemplate-resource-overlay(infra configtemplate-resource-overlay)
+apiVersion: bootstrap.cluster.x-k8s.io/v1beta2
+kind: CK8sConfigTemplate
+metadata:
+  annotations:
+    helm.sh/resource-policy: keep
+  labels:
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sylva-capi-cluster
+    app.kubernetes.io/version: 0.0.0
+    helm.sh/chart: sylva-capi-cluster-0.0.0
+    node-role.kubernetes.io/worker: ""
+    sylva/md-name: md0
+  name: management-cluster-md0-908f3a6136
+  namespace: default
+spec:
+  template:
+    spec:
+      additionalUserData:
+        users: |
+          - groups: users
+            lock_passwd: false
+            name: node-admin
+            passwd: $1$pdWEicWs$9ZWQf5.CWyXccmP8Chuu01
+            shell: /bin/bash
+            ssh-authorized-keys:
+            - ssh-rsa AA....
+            sudo: ALL=(ALL) NOPASSWD:ALL
+      airGapped: false
+      extraKubeletArgs:
+        --anonymous-auth: "false"
+        --provider-id: metal3://{{ ds.meta_data.providerid }}
+      initConfig:
+        enableDefaultDNS: true
+        enableDefaultGateway: false
+        enableDefaultIngress: false
+        enableDefaultLoadBalancer: false
+        enableDefaultLocalStorage: false
+        enableDefaultMetricsServer: false
+        enableDefaultNetwork: false
+      localPath: /capi/snap-binaries
+      nodeName: '{{ ds.meta_data.local_hostname }}'
+      postRunCommands:
+      - |
+        sylva_longhorn_disks_base64e="{{ds.meta_data.sylva_longhorn_disks}}"
+        sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
+        max_wait_secs=300
+        start_time=$(date +%s)
+
+        while true; do
+          current_time=$(date +%s)
+          if [ `expr $current_time - $start_time` -gt $max_wait_secs ]; then
+            echo "$(date -Iseconds) Waited for node \"$(hostname)\" to exist for $max_wait_secs seconds without luck. Exiting loop to set Longhorn disks label/annotation. Returning with error."
+            exit 1
+          fi
+          echo "$(date -Iseconds) trying to get current Node"
+          if timeout 5s /snap/k8s/current/bin/kubectl --kubeconfig /etc/kubernetes/kubelet.conf get node $(hostname) --request-timeout "5s" > /dev/null ; then
+            echo "$(date -Iseconds) trying to label local node"
+            if timeout 5s /snap/k8s/current/bin/kubectl --kubeconfig /etc/kubernetes/kubelet.conf label --overwrite node $(hostname) node.longhorn.io/create-default-disk=config ; then
+              echo "$(date -Iseconds) kubectl label ok"
+            else
+              echo "$(date -Iseconds) kubectl label nok, retrying..."
+              sleep 2
+              continue
+            fi
+
+            echo "$(date -Iseconds) trying to annotate local node"
+            if timeout 5s /snap/k8s/current/bin/kubectl --kubeconfig /etc/kubernetes/kubelet.conf annotate --overwrite node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks" ; then
+              echo "$(date -Iseconds) kubectl annotate ok"
+            else
+              echo "$(date -Iseconds) kubectl annotate nok, retrying..."
+              sleep 2
+              continue
+            fi
+            break
+          else
+            echo "$(date -Iseconds) failed to list nodes, retrying..."
+            sleep 2
+          fi
+        done
+        echo "successfully ensured Longhorn disks label and annotation"
+      preRunCommands:
+      - |
+        echo "No update" > /var/lib/grub-init
+      - |
+        echo "fs.inotify.max_user_watches = 1048576" >> /etc/sysctl.conf
+        echo "fs.inotify.max_user_instances = 1024" >> /etc/sysctl.conf
+        sysctl --system
+      - |-
+        # handle longhorn disk mounts defined via Metal3DataTemplate based on BareMetalHost annotations
+        sylva_longhorn_disks_base64e="{{ds.meta_data.sylva_longhorn_disks}}"
+        sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
+
+        if [ -n "$sylva_longhorn_disks" ] ; then
+          echo "processing Longhorn disk mounts defined by sylvaproject.org/default-longhorn-disks-config BMH annotation"
+          disk_mount_paths=$(echo "$sylva_longhorn_disks" | jq -r '.[].path')
+          for mnt in $disk_mount_paths; do
+            disk=$(echo "$mnt" | awk -F"/var/longhorn/disks/" '{print $2}' | tr _ /)
+            dev=/dev/$disk
+            echo "longhorn disk $dev -> $mnt"
+
+            # partition disk if not already partitioned
+            if [ -z "$(lsblk "$dev" -o FSTYPE -n)" ]; then
+              mkfs.ext4 $dev
+            else
+              echo "$dev is not empty:"
+              lsblk "$dev"
+            fi
+
+            mkdir -p $mnt
+            echo "$dev $mnt ext4 defaults 0 0" | tee -a /etc/fstab
+            if ! mount --target $mnt; then
+                echo "Failed to mount $dev"
+                exit 1
+            fi
+          done
+        fi
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# controlplane_resource = ControlPlaneResourceBase < CK8sControlPlane-resource-overlay(bootstrap controlplane-resource-overlay) < capm3-cabpck-controlplane-resource-overlay(infra controlplane-resource-overlay)
+apiVersion: controlplane.cluster.x-k8s.io/v1beta2
+kind: CK8sControlPlane
+metadata:
+  name: management-cluster-control-plane
+  namespace: default
+spec:
+  machineTemplate:
+    infrastructureTemplate:
+      apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+      kind: Metal3MachineTemplate
+      name: management-cluster-cp-17c227c595
+    nodeDeletionTimeout: 0s
+  replicas: 1
+  spec:
+    additionalUserData:
+      users: |
+        - groups: users
+          lock_passwd: false
+          name: node-admin
+          passwd: $1$pdWEicWs$9ZWQf5.CWyXccmP8Chuu01
+          shell: /bin/bash
+          ssh-authorized-keys:
+          - ssh-rsa AA....
+          sudo: ALL=(ALL) NOPASSWD:ALL
+    airGapped: false
+    controlPlane:
+      extraSANs:
+      - k8s.local
+    extraKubeletArgs:
+      --anonymous-auth: "false"
+      --provider-id: metal3://{{ ds.meta_data.providerid }}
+    files:
+    - content: |
+        apiVersion: v1
+        kind: ServiceAccount
+        metadata:
+          name: kube-vip
+          namespace: kube-system
+        ---
+        apiVersion: rbac.authorization.k8s.io/v1
+        kind: ClusterRole
+        metadata:
+          annotations:
+            rbac.authorization.kubernetes.io/autoupdate: "true"
+          name: system:kube-vip-role
+        rules:
+          - apiGroups: [""]
+            resources: ["services/status"]
+            verbs: ["update"]
+          - apiGroups: [""]
+            resources: ["services", "endpoints"]
+            verbs: ["list","get","watch", "update"]
+          - apiGroups: [""]
+            resources: ["nodes"]
+            verbs: ["list","get","watch", "update", "patch"]
+          - apiGroups: ["coordination.k8s.io"]
+            resources: ["leases"]
+            verbs: ["list", "get", "watch", "update", "create"]
+          - apiGroups: ["discovery.k8s.io"]
+            resources: ["endpointslices"]
+            verbs: ["list","get","watch", "update"]
+          - apiGroups: [""]
+            resources: ["pods"]
+            verbs: ["list"]
+
+        ---
+        kind: ClusterRoleBinding
+        apiVersion: rbac.authorization.k8s.io/v1
+        metadata:
+          name: system:kube-vip-binding
+        roleRef:
+          apiGroup: rbac.authorization.k8s.io
+          kind: ClusterRole
+          name: system:kube-vip-role
+        subjects:
+        - kind: ServiceAccount
+          name: kube-vip
+          namespace: kube-system
+      owner: root:root
+      path: /etc/kubernetes/manifests/kube-vip-rbac.yaml
+      permissions: "0644"
+    - content: |
+        apiVersion: apps/v1
+        kind: DaemonSet
+        metadata:
+          creationTimestamp: null
+          labels:
+            app.kubernetes.io/name: kube-vip-ds
+          name: kube-vip-ds
+          namespace: kube-system
+        spec:
+          selector:
+            matchLabels:
+              app.kubernetes.io/name: kube-vip-ds
+          template:
+            metadata:
+              creationTimestamp: null
+              labels:
+                app.kubernetes.io/name: kube-vip-ds
+            spec:
+              affinity:
+                nodeAffinity:
+                  requiredDuringSchedulingIgnoredDuringExecution:
+                    nodeSelectorTerms:
+                    - matchExpressions:
+                      - key: node-role.kubernetes.io/master
+                        operator: Exists
+                    - matchExpressions:
+                      - key: node-role.kubernetes.io/control-plane
+                        operator: Exists
+              containers:
+              - args:
+                - manager
+                env:
+                - name: vip_arp
+                  value: "true"
+                - name: port
+                  value: "6443"
+                - name: vip_nodename
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: spec.nodeName
+                - name: vip_cidr
+                  value: "32"
+                - name: dns_mode
+                  value: first
+                - name: cp_enable
+                  value: "true"
+                - name: cp_namespace
+                  value: kube-system
+                - name: svc_enable
+                  value: "true"
+                - name: svc_leasename
+                  value: plndr-svcs-lock
+                - name: vip_leaderelection
+                  value: "true"
+                - name: vip_leasename
+                  value: plndr-cp-lock
+                - name: vip_leaseduration
+                  value: "5"
+                - name: vip_renewdeadline
+                  value: "3"
+                - name: vip_retryperiod
+                  value: "1"
+                - name: address
+                  value: 192.168.130.30
+                - name: prometheus_server
+                  value: :2112
+                # Renovate Bot needs additional information to detect the kube-vip version:
+                # renovate: registryUrl=https://ghcr.io image=kube-vip/kube-vip
+                image: ghcr.io/kube-vip/kube-vip:v0.6.3
+                imagePullPolicy: IfNotPresent
+                name: kube-vip
+                resources: {}
+                securityContext:
+                  capabilities:
+                    add:
+                    - NET_ADMIN
+                    - NET_RAW
+                volumeMounts:
+                - mountPath: /etc/kubernetes/admin.conf
+                  name: kubeconfig
+                - mountPath: /etc/hosts
+                  name: etchosts
+              hostNetwork: true
+              volumes:
+              - hostPath:
+                  path: /etc/kubernetes/kube-vip.admin.conf
+                name: kubeconfig
+              - hostPath:
+                  path: /etc/kube-vip.hosts
+                name: etchosts
+              serviceAccountName: kube-vip
+              tolerations:
+              - effect: NoSchedule
+                operator: Exists
+              - effect: NoExecute
+                operator: Exists
+          updateStrategy: {}
+      owner: root:root
+      path: /etc/kubernetes/manifests/kube-vip.yaml
+      permissions: "0644"
+    - content: 127.0.0.1 localhost kubernetes
+      owner: root:root
+      path: /etc/kube-vip.hosts
+      permissions: "0644"
+    initConfig:
+      enableDefaultDNS: true
+      enableDefaultGateway: false
+      enableDefaultIngress: false
+      enableDefaultLoadBalancer: false
+      enableDefaultLocalStorage: false
+      enableDefaultMetricsServer: false
+      enableDefaultNetwork: false
+    localPath: /capi/snap-binaries
+    nodeName: '{{ ds.meta_data.local_hostname }}'
+    postRunCommands:
+    - ln -s /etc/kubernetes/admin.conf /etc/kubernetes/kube-vip.admin.conf
+    - while ! k8s kubectl apply -f /etc/kubernetes/manifests/kube-vip-rbac.yaml ;
+      do sleep 10; done
+    - while ! k8s kubectl apply -f /etc/kubernetes/manifests/kube-vip.yaml ; do sleep
+      10; done
+    - |
+      sylva_longhorn_disks_base64e="{{ds.meta_data.sylva_longhorn_disks}}"
+      sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
+      max_wait_secs=300
+      start_time=$(date +%s)
+
+      while true; do
+        current_time=$(date +%s)
+        if [ `expr $current_time - $start_time` -gt $max_wait_secs ]; then
+          echo "$(date -Iseconds) Waited for node \"$(hostname)\" to exist for $max_wait_secs seconds without luck. Exiting loop to set Longhorn disks label/annotation. Returning with error."
+          exit 1
+        fi
+        echo "$(date -Iseconds) trying to get current Node"
+        if timeout 5s /snap/k8s/current/bin/kubectl --kubeconfig /etc/kubernetes/kubelet.conf get node $(hostname) --request-timeout "5s" > /dev/null ; then
+          echo "$(date -Iseconds) trying to label local node"
+          if timeout 5s /snap/k8s/current/bin/kubectl --kubeconfig /etc/kubernetes/kubelet.conf label --overwrite node $(hostname) node.longhorn.io/create-default-disk=config ; then
+            echo "$(date -Iseconds) kubectl label ok"
+          else
+            echo "$(date -Iseconds) kubectl label nok, retrying..."
+            sleep 2
+            continue
+          fi
+
+          echo "$(date -Iseconds) trying to annotate local node"
+          if timeout 5s /snap/k8s/current/bin/kubectl --kubeconfig /etc/kubernetes/kubelet.conf annotate --overwrite node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks" ; then
+            echo "$(date -Iseconds) kubectl annotate ok"
+          else
+            echo "$(date -Iseconds) kubectl annotate nok, retrying..."
+            sleep 2
+            continue
+          fi
+          break
+        else
+          echo "$(date -Iseconds) failed to list nodes, retrying..."
+          sleep 2
+        fi
+      done
+      echo "successfully ensured Longhorn disks label and annotation"
+    preRunCommands:
+    - |
+      # handle longhorn disk mounts defined via Metal3DataTemplate based on BareMetalHost annotations
+      sylva_longhorn_disks_base64e="{{ds.meta_data.sylva_longhorn_disks}}"
+      sylva_longhorn_disks=$(echo "$sylva_longhorn_disks_base64e" | base64 -d)
+
+      if [ -n "$sylva_longhorn_disks" ] ; then
+        echo "processing Longhorn disk mounts defined by sylvaproject.org/default-longhorn-disks-config BMH annotation"
+        disk_mount_paths=$(echo "$sylva_longhorn_disks" | jq -r '.[].path')
+        for mnt in $disk_mount_paths; do
+          disk=$(echo "$mnt" | awk -F"/var/longhorn/disks/" '{print $2}' | tr _ /)
+          dev=/dev/$disk
+          echo "longhorn disk $dev -> $mnt"
+
+          # partition disk if not already partitioned
+          if [ -z "$(lsblk "$dev" -o FSTYPE -n)" ]; then
+            mkfs.ext4 $dev
+          else
+            echo "$dev is not empty:"
+            lsblk "$dev"
+          fi
+
+          mkdir -p $mnt
+          echo "$dev $mnt ext4 defaults 0 0" | tee -a /etc/fstab
+          if ! mount --target $mnt; then
+              echo "Failed to mount $dev"
+              exit 1
+          fi
+        done
+      fi
+    - |
+      echo "No update" > /var/lib/grub-init
+    - |
+      echo "fs.inotify.max_user_watches = 1048576" >> /etc/sysctl.conf
+      echo "fs.inotify.max_user_instances = 1024" >> /etc/sysctl.conf
+      sysctl --system
+  version: v1.32.1
+
+      
+      
+
+      
+      
+
+      # machinedeployment_def (md0) = machine_deployment_default + ... < capm3-machinedeployment-def-overlay(infra machinedeployment-def-overlay) : {"additional_commands":{"post_bootstrap_commands":[],"pre_bootstrap_commands":[]},"additional_files":{},"capm3":{"default_network_settings":{"bondXmitHashPolicy":"layer3+4","bond_mode":"802.3ad","mtu":1500},"dns_servers":["192.168.130.1"],"failure_domain":"region0","hostSelector":{"matchLabels":{"cluster-role":"worker","host-type":"generic"}},"image_key":"ubuntu-noble-plain-ck8s-1-32-1","image_provisioning_host":"2.2.2.2","image_provisioning_scheme":"http","label_sync_prefixes":"node-label,sylva.org","networks":{"primary":{"end":"192.168.130.120","gateway":"192.168.130.1","interface":"ens3","start":"192.168.130.100","subnet":"192.168.130.0/24"},"secondary":{"end":"192.168.133.120","interface":"ens4","start":"192.168.133.100","subnet":"192.168.133.0/24"}},"nodeReuse":false,"os_image_selector":{"hardened":false,"os":"ubuntu"},"use_os_image_server_service_urls":false},"capo":{},"capv":{},"configtemplate_resource_kind":"CK8sConfigTemplate","infra_provider":"capm3","kubelet_extra_args":{"anonymous-auth":"false"},"labels":{"app.kubernetes.io/instance":"release-name","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"sylva-capi-cluster","app.kubernetes.io/version":"0.0.0","helm.sh/chart":"sylva-capi-cluster-0.0.0","node-role.kubernetes.io/worker":"","sylva/md-name":"md0"},"machine_deployment_spec":{},"machinedeployment_name":"md0","machinetemplate_resource_kind":"Metal3MachineTemplate","metadata":{"annotations":{},"labels":{"node-role.kubernetes.io/worker":""}},"network_interfaces":{"bond0":{"interfaces":["nic1","nic2"],"type":"bond","vlans":[{"id":13}]},"nic1":{"type":"phy","vlans":[{"id":13}]},"nic2":{"type":"phy"},"nic3":{"type":"phy"}},"replicas":1,"rke2":{"additionalUserData":{"config":{}}},"sylva_longhorn_disks":"sylva_longhorn_disks_base64e=\"{{ds.meta_data.sylva_longhorn_disks}}\"\nsylva_longhorn_disks=$(echo \"$sylva_longhorn_disks_base64e\" | base64 -d)"}
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# cluster_resource = ClusterResourceBase
+apiVersion: cluster.x-k8s.io/v1beta1
+kind: Cluster
+metadata:
+  labels:
+    cluster.x-k8s.io/cluster-name: management-cluster
+  name: management-cluster
+  namespace: default
+spec:
+  clusterNetwork:
+    pods:
+      cidrBlocks:
+      - 100.72.0.0/16
+    serviceDomain: cluster.local
+    services:
+      cidrBlocks:
+      - 100.73.0.0/16
+  controlPlaneRef:
+    apiVersion: controlplane.cluster.x-k8s.io/v1beta2
+    kind: CK8sControlPlane
+    name: management-cluster-control-plane
+    namespace: default
+  infrastructureRef:
+    apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+    kind: Metal3Cluster
+    name: management-cluster
+    namespace: default
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# NOTE: API explained at https://github.com/metal3-io/ip-address-manager/blob/main/docs/api.md#ippool
+apiVersion: ipam.metal3.io/v1alpha1
+kind: IPPool
+metadata:
+  name: management-cluster-primary-pool
+  namespace: default
+spec:
+  clusterName: management-cluster
+
+  namePrefix: management-cluster-bmv4
+  gateway: 192.168.130.1
+  pools:
+  - start: 192.168.130.100
+    end: 192.168.130.120
+  prefix: 24
+  preAllocations:
+    management-cluster-server1-management-cluster-primary-pool: 192.168.130.105
+        
+    management-cluster-server2-management-cluster-primary-pool: 192.168.130.106
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# NOTE: API explained at https://github.com/metal3-io/ip-address-manager/blob/main/docs/api.md#ippool
+apiVersion: ipam.metal3.io/v1alpha1
+kind: IPPool
+metadata:
+  name: management-cluster-secondary-pool
+  namespace: default
+spec:
+  clusterName: management-cluster
+
+  namePrefix: management-cluster-secondary
+  pools:
+  - start: 192.168.133.100
+    end: 192.168.133.120
+  prefix: 24
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# machinedeployment_resource = MachineDeploymentResourceBase + machinedeployment_def.machine_deployment_spec < capm3-machinedeployment-resource-overlay(infra machinedeployment-resource-overlay)
+apiVersion: cluster.x-k8s.io/v1beta1
+kind: MachineDeployment
+metadata:
+  annotations: {}
+  labels:
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sylva-capi-cluster
+    app.kubernetes.io/version: 0.0.0
+    cluster.x-k8s.io/cluster-name: management-cluster
+    helm.sh/chart: sylva-capi-cluster-0.0.0
+    node-role.kubernetes.io/worker: ""
+    sylva/md-name: md0
+  name: management-cluster-md0
+  namespace: default
+spec:
+  clusterName: management-cluster
+  replicas: 1
+  selector:
+    matchLabels:
+      cluster.x-k8s.io/cluster-name: management-cluster
+  template:
+    metadata:
+      labels:
+        cluster.x-k8s.io/cluster-name: management-cluster
+    spec:
+      bootstrap:
+        configRef:
+          apiVersion: bootstrap.cluster.x-k8s.io/v1beta2
+          kind: CK8sConfigTemplate
+          name: management-cluster-md0-908f3a6136
+      clusterName: management-cluster
+      infrastructureRef:
+        apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+        kind: Metal3MachineTemplate
+        name: management-cluster-md-md0-76119c4fe3
+      nodeDeletionTimeout: 0s
+      version: v1.32.1
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# x_cluster_resource = XClusterResourceBase < metal3-cluster-resource-overlay(infra x-cluster-resource-overlay)
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: Metal3Cluster
+metadata:
+  annotations:
+    metal3.io/metal3-label-sync-prefixes: node-label,sylva.org
+  name: management-cluster
+  namespace: default
+spec:
+  controlPlaneEndpoint:
+    host: 192.168.130.30
+    port: 6443
+  noCloudProvider: true
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: Metal3DataTemplate
+metadata:
+  name: management-cluster-cp-metadata-058eeee2df
+  namespace: default
+  labels:
+    helm.sh/chart: sylva-capi-cluster-0.0.0
+    app.kubernetes.io/name: sylva-capi-cluster
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/version: "0.0.0"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+# NOTE: the Metal3DataTemplate.spec fields .metaData & .networkData are immutable
+# per https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/docs/api.md#updating-metadata-and-networkdata
+  
+  
+  # https://gitlab.com/sylva-projects/sylva-core/-/merge_requests/368
+  # TODO: try to templatize, get diff with https://github.com/metal3-io/cluster-api-provider-metal3/blob/6a9fe1d9e9fbea791094a709d5e79ad99c63b34b/examples/machinedeployment/machinedeployment.yaml#LL56C1-L136C18
+  clusterName: management-cluster
+  metaData:
+    objectNames:
+    - key: name
+      object: baremetalhost
+    - key: local-hostname
+      object: baremetalhost
+    - key: local_hostname
+      object: baremetalhost
+    fromLabels:
+    - key: longhorn
+      object: baremetalhost
+      label: longhorn
+    fromAnnotations:
+    - key: sylva_longhorn_disks
+      object: baremetalhost
+      annotation: sylvaproject.org/default-longhorn-disks-config
+    
+  networkData:
+    links:
+      ethernets:
+      - id: nic1
+        mtu: 1500
+        macAddress:
+          fromAnnotation:
+            object: baremetalhost
+            annotation: interface-mac.sylva.org/nic1
+        type: phy
+      - id: nic2
+        mtu: 1500
+        macAddress:
+          fromAnnotation:
+            object: baremetalhost
+            annotation: interface-mac.sylva.org/nic2
+        type: phy
+      bonds:
+      - id: bond0
+        mtu: 1500
+        bondLinks:
+          - nic1
+          - nic2
+        bondMode: 802.3ad
+        bondXmitHashPolicy: layer3+4
+        macAddress:
+          fromAnnotation:
+            object: baremetalhost
+            annotation: interface-mac.sylva.org/nic1
+      vlans:
+      - id: bond0.13
+        macAddress:
+          fromAnnotation:
+            annotation: interface-mac.sylva.org/nic1
+            object: baremetalhost
+        mtu: 1500
+        vlanID: 13
+        vlanLink: bond0
+      - id: nic1.13
+        macAddress:
+          fromAnnotation:
+            annotation: interface-mac.sylva.org/nic1
+            object: baremetalhost
+        mtu: 1500
+        vlanID: 13
+        vlanLink: nic1
+      
+    networks:
+      ipv4: 
+        
+        - id: ens3
+          ipAddressFromIPPool: management-cluster-primary-pool
+          link: ens3
+          routes: 
+            - gateway:
+                fromIPPool: management-cluster-primary-pool
+              network: 0.0.0.0
+        - id: ens4
+          ipAddressFromIPPool: management-cluster-secondary-pool
+          link: ens4
+    services:
+      dns: 
+      - 192.168.130.1
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: Metal3DataTemplate
+metadata:
+  name: management-cluster-md-metadata-md0-7b2d627e31
+  namespace: default
+  labels:
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sylva-capi-cluster
+    app.kubernetes.io/version: 0.0.0
+    helm.sh/chart: sylva-capi-cluster-0.0.0
+    node-role.kubernetes.io/worker: ""
+    sylva/md-name: md0
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+# NOTE: the Metal3DataTemplate.spec fields .metaData & .networkData are immutable
+# per https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/docs/api.md#updating-metadata-and-networkdata
+  # https://gitlab.com/sylva-projects/sylva-core/-/merge_requests/368
+  # TODO: try to templatize, get diff with https://github.com/metal3-io/cluster-api-provider-metal3/blob/6a9fe1d9e9fbea791094a709d5e79ad99c63b34b/examples/machinedeployment/machinedeployment.yaml#LL56C1-L136C18
+  clusterName: management-cluster
+  metaData:
+    objectNames:
+    - key: name
+      object: baremetalhost
+    - key: local-hostname
+      object: baremetalhost
+    - key: local_hostname
+      object: baremetalhost
+    fromLabels:
+    - key: longhorn
+      object: baremetalhost
+      label: longhorn
+    fromAnnotations:
+    - key: sylva_longhorn_disks
+      object: baremetalhost
+      annotation: sylvaproject.org/default-longhorn-disks-config
+  networkData:
+    links:
+      ethernets:
+      - id: nic1
+        mtu: 1500
+        macAddress:
+          fromAnnotation:
+            object: baremetalhost
+            annotation: interface-mac.sylva.org/nic1
+        type: phy
+      - id: nic2
+        mtu: 1500
+        macAddress:
+          fromAnnotation:
+            object: baremetalhost
+            annotation: interface-mac.sylva.org/nic2
+        type: phy
+      - id: nic3
+        mtu: 1500
+        macAddress:
+          fromAnnotation:
+            object: baremetalhost
+            annotation: interface-mac.sylva.org/nic3
+        type: phy
+      bonds:
+      - id: bond0
+        mtu: 1500
+        bondLinks:
+          - nic1
+          - nic2
+        bondMode: 802.3ad
+        bondXmitHashPolicy: layer3+4
+        macAddress:
+          fromAnnotation:
+            object: baremetalhost
+            annotation: interface-mac.sylva.org/nic1
+      vlans:
+      - id: bond0.13
+        macAddress:
+          fromAnnotation:
+            annotation: interface-mac.sylva.org/nic1
+            object: baremetalhost
+        mtu: 1500
+        vlanID: 13
+        vlanLink: bond0
+      - id: nic1.13
+        macAddress:
+          fromAnnotation:
+            annotation: interface-mac.sylva.org/nic1
+            object: baremetalhost
+        mtu: 1500
+        vlanID: 13
+        vlanLink: nic1
+      
+      
+    networks:
+      ipv4: 
+        
+        - id: ens3
+          ipAddressFromIPPool: management-cluster-primary-pool
+          link: ens3
+          routes: 
+            - gateway:
+                fromIPPool: management-cluster-primary-pool
+              network: 0.0.0.0
+        - id: ens4
+          ipAddressFromIPPool: management-cluster-secondary-pool
+          link: ens4
+    services:
+      dns: 
+      - 192.168.130.1
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# machinetemplate_resource = MachineTemplateResourceBase-CP < Metal3MachineTemplate-resource-CP-overlay(infra machinetemplate-resource-overlay)
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: Metal3MachineTemplate
+metadata:
+  annotations:
+    helm.sh/resource-policy: keep
+  labels:
+    role: control-plane
+  name: management-cluster-cp-17c227c595
+  namespace: default
+spec:
+  nodeReuse: false
+  template:
+    spec:
+      dataTemplate:
+        name: management-cluster-cp-metadata-058eeee2df
+      hostSelector:
+        matchLabels:
+          cluster-role: control-plane
+          host-type: generic
+      image:
+        checksum: 747d497a07c7e52b5f12212f392da753e75a45bea2e7814507dacb9f5db3ff4f
+        checksumType: sha256
+        format: raw
+        url: http://2.2.2.2/ubuntu-noble-plain-ck8s-1-32-1.raw
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# machinetemplate_resource = MachineTemplateResourceBase-MD < Metal3MachineTemplate-resource-MD-overlay(infra machinetemplate-resource-overlay)
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: Metal3MachineTemplate
+metadata:
+  annotations:
+    helm.sh/resource-policy: keep
+  labels:
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sylva-capi-cluster
+    app.kubernetes.io/version: 0.0.0
+    helm.sh/chart: sylva-capi-cluster-0.0.0
+    node-role.kubernetes.io/worker: ""
+    role: worker
+    sylva/md-name: md0
+  name: management-cluster-md-md0-76119c4fe3
+  namespace: default
+spec:
+  nodeReuse: false
+  template:
+    spec:
+      dataTemplate:
+        name: management-cluster-md-metadata-md0-7b2d627e31
+      hostSelector:
+        matchLabels:
+          cluster-role: worker
+          host-type: generic
+      image:
+        checksum: 747d497a07c7e52b5f12212f392da753e75a45bea2e7814507dacb9f5db3ff4f
+        checksumType: sha256
+        format: raw
+        url: http://2.2.2.2/ubuntu-noble-plain-ck8s-1-32-1.raw
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: release-name-pre-delete-hook
+  namespace: default
+  annotations:
+    "helm.sh/hook": pre-delete
+    "helm.sh/hook-weight": "-5"
+spec:
+  template:
+    metadata:
+      name: release-name-pre-delete-hook
+    spec:
+      serviceAccountName: release-name-pre-delete-hook-sa
+      restartPolicy: OnFailure
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
+        runAsNonRoot: true
+        runAsUser: 1000
+        privileged: false
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: pre-delete-hook
+        image: registry.gitlab.com/sylva-projects/sylva-elements/container-images/kube-job:v1.0.5
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+          runAsNonRoot: true
+          runAsUser: 1000
+          privileged: false
+          seccompProfile:
+            type: RuntimeDefault
+        command:
+        - "/bin/sh"
+        - "-c"
+        - |
+          set -e
+          if kubectl get clusters.cluster.x-k8s.io management-cluster -n default; then
+          echo "Going to delete cluster object"
+          kubectl delete --timeout=300s clusters.cluster.x-k8s.io management-cluster -n default --wait
+          echo "Cluster object deleted"
+          fi
+      imagePullSecrets:
+      - name: registry-secret

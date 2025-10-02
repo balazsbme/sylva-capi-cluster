@@ -1,0 +1,227 @@
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: release-name-pre-delete-hook-sa
+  namespace: default
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: release-name-pre-delete-hook-cr
+  namespace: default
+rules:
+- apiGroups: ["cluster.x-k8s.io"]
+  resources: ["clusters"]
+  verbs: ["get", "delete", "list", "watch"]
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: release-name-pre-delete-hook-crb
+  namespace: default
+subjects:
+- kind: ServiceAccount
+  name: release-name-pre-delete-hook-sa
+  namespace: default
+roleRef:
+  kind: Role
+  name: release-name-pre-delete-hook-cr
+  apiGroup: rbac.authorization.k8s.io
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# controlplane_def = capi_providers + ... < capd-controlplane-def-overlay(infra controlplane-def-overlay) : {"additional_commands":{"post_bootstrap_commands":[],"pre_bootstrap_commands":[]},"additional_files":{},"bootstrap_provider":"cabpk","capd":{},"capm3":{"hostSelector":{"matchLabels":{"host-type":"generic"}},"networks":{"primary":{}}},"capo":{},"capv":{},"cluster_resource_kind":"DockerCluster","cluster_resource_name":"workload-cluster","control_plane_replicas":1,"controlplane_resource_kind":"KubeadmControlPlane","controlplane_resource_name":"workload-cluster-control-plane","infra_provider":"capd","kubeadm":{"nodeRegistration":{"taints":[]}},"kubelet_extra_args":{"anonymous-auth":"false"},"labels":{"app.kubernetes.io/instance":"release-name","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"sylva-capi-cluster","app.kubernetes.io/version":"0.0.0","helm.sh/chart":"sylva-capi-cluster-0.0.0"},"machinetemplate_resource_kind":"DockerMachineTemplate","network_interfaces":{},"rke2":{"additionalUserData":{"config":{}}},"rolloutStrategy":{"rollingUpdate":{"maxSurge":0}},"sylva_longhorn_disks":"sylva_longhorn_disks=\"No disks can be added to CAPD node\""}
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# cluster_resource = ClusterResourceBase
+apiVersion: cluster.x-k8s.io/v1beta1
+kind: Cluster
+metadata:
+  labels:
+    cluster.x-k8s.io/cluster-name: workload-cluster
+  name: workload-cluster
+  namespace: default
+spec:
+  clusterNetwork:
+    pods:
+      cidrBlocks:
+      - 100.72.0.0/16
+    serviceDomain: cluster.local
+    services:
+      cidrBlocks:
+      - 100.73.0.0/16
+  controlPlaneRef:
+    apiVersion: controlplane.cluster.x-k8s.io/v1beta1
+    kind: KubeadmControlPlane
+    name: workload-cluster-control-plane
+    namespace: default
+  infrastructureRef:
+    apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+    kind: DockerCluster
+    name: workload-cluster
+    namespace: default
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# x_cluster_resource = XClusterResourceBase < DockerCluster-resource-overlay(infra x-cluster-resource-overlay)
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: DockerCluster
+metadata:
+  name: workload-cluster
+  namespace: default
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# machinetemplate_resource = MachineTemplateResourceBase-CP < DockerMachineTemplate-resource-CP-overlay(infra machinetemplate-resource-overlay)
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: DockerMachineTemplate
+metadata:
+  annotations:
+    helm.sh/resource-policy: keep
+  name: workload-cluster-cp-e65eb70326
+  namespace: default
+spec:
+  template:
+    spec:
+      extraMounts:
+      - containerPath: /var/run/docker.sock
+        hostPath: /var/run/docker.sock
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# controlplane_resource = ControlPlaneResourceBase < KubeadmControlPlane-resource-overlay(bootstrap controlplane-resource-overlay) < capd-cabpk-controlplane-resource-overlay(infra controlplane-resource-overlay) | cabpk-post-controlplane-resource(bootstrap post-controlplane-resource)
+apiVersion: controlplane.cluster.x-k8s.io/v1beta1
+kind: KubeadmControlPlane
+metadata:
+  name: workload-cluster-control-plane
+  namespace: default
+spec:
+  kubeadmConfigSpec:
+    clusterConfiguration:
+      apiServer:
+        certSANs:
+        - localhost
+        - 127.0.0.1
+      controllerManager:
+        extraArgs:
+          enable-hostpath-provisioner: "true"
+      etcd:
+        local:
+          extraArgs:
+            auto-compaction-mode: periodic
+            auto-compaction-retention: 12h
+            quota-backend-bytes: "4294967296"
+    files:
+    - content: |
+        #!/bin/true
+      owner: root:root
+      path: /opt/rke2/sylva-manifests/sylva-update-ca.sh
+      permissions: "0755"
+    initConfiguration:
+      nodeRegistration:
+        kubeletExtraArgs:
+          anonymous-auth: "false"
+          eviction-hard: nodefs.available<0%,nodefs.inodesFree<0%,imagefs.available<0%
+          register-with-taints: ""
+        taints: []
+    joinConfiguration:
+      nodeRegistration:
+        kubeletExtraArgs:
+          anonymous-auth: "false"
+          eviction-hard: nodefs.available<0%,nodefs.inodesFree<0%,imagefs.available<0%
+          register-with-taints: ""
+        taints: []
+    postKubeadmCommands:
+    - set -e
+    preKubeadmCommands:
+    - ""
+    - echo 'alias kubectl="KUBECONFIG=/etc/kubernetes/admin.conf kubectl"' >> /root/.bashrc
+    - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
+    - |
+      echo "fs.inotify.max_user_watches = 1048576" >> /etc/sysctl.conf
+      echo "fs.inotify.max_user_instances = 1024" >> /etc/sysctl.conf
+      sysctl --system
+    - |2
+
+      c=/etc/containerd/config.toml
+
+      # Remove default mirroring configuration for k8s.gcr.io as it can't coexist with registry config dir
+      sed -i '/k8s.gcr.io/d' $c
+      if ! grep -q "config_path *=.*/etc/containerd/registry.d" $c; then
+        cp $c $c.orig
+        if ! grep -q  '"io.containerd.grpc.v1.cri".registry\]' $c ; then
+          # we add the missing section
+          echo '[plugins."io.containerd.grpc.v1.cri".registry]' >> $c
+          echo '  config_path = "/etc/containerd/registry.d"' >> $c
+        else
+          # we assume that it's a recent containerd config file, already having config_path set for this section
+          sed -i -e '/io.containerd.grpc.v1.cri".registry\]/ { n; s|config_path.*|config_path = "/etc/containerd/registry.d"| }' $c
+        fi
+      fi
+      systemctl daemon-reload
+      systemctl restart containerd.service
+    - /opt/rke2/sylva-manifests/sylva-update-ca.sh
+    users: []
+  machineTemplate:
+    infrastructureRef:
+      apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+      kind: DockerMachineTemplate
+      name: workload-cluster-cp-e65eb70326
+    nodeDeletionTimeout: 0s
+  replicas: 1
+  rolloutStrategy:
+    rollingUpdate:
+      maxSurge: 0
+  version: v1.24.12
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: release-name-pre-delete-hook
+  namespace: default
+  annotations:
+    "helm.sh/hook": pre-delete
+    "helm.sh/hook-weight": "-5"
+spec:
+  template:
+    metadata:
+      name: release-name-pre-delete-hook
+    spec:
+      serviceAccountName: release-name-pre-delete-hook-sa
+      restartPolicy: OnFailure
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
+        runAsNonRoot: true
+        runAsUser: 1000
+        privileged: false
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: pre-delete-hook
+        image: registry.gitlab.com/sylva-projects/sylva-elements/container-images/kube-job:v1.0.5
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+          runAsNonRoot: true
+          runAsUser: 1000
+          privileged: false
+          seccompProfile:
+            type: RuntimeDefault
+        command:
+        - "/bin/sh"
+        - "-c"
+        - |
+          set -e
+          if kubectl get clusters.cluster.x-k8s.io workload-cluster -n default; then
+          echo "Going to delete cluster object"
+          kubectl delete --timeout=300s clusters.cluster.x-k8s.io workload-cluster -n default --wait
+          echo "Cluster object deleted"
+          fi
+      imagePullSecrets:
+      - name: registry-secret

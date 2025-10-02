@@ -1,0 +1,879 @@
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: release-name-pre-delete-hook-sa
+  namespace: default
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: node1-preprovisioning-netdata
+  namespace: default
+  annotations:
+    helm.sh/resource-policy: keep  # this secret should not be deleted before bmh
+    sylva-capi-cluster/matching-machine-group: control-plane
+    interface-mac.sylva.org/ens3: 00:60:2f:31:81:01
+    interface-name.sylva.org/eth0: eth0
+type: Opaque
+stringData:
+  networkData: | 
+    interfaces:
+      - name: ens3
+        type: ethernet
+        state: up
+        mtu: 1500
+        ipv4:
+          address:
+            - ip: 10.138.36.161
+              prefix-length: 25
+          enabled: true
+          dhcp: false
+          auto-dns: false
+    dns-resolver:
+      config:
+        server: 
+          - 1.1.1.1
+          - 8.8.8.8
+    routes:
+      config:
+        - destination: 0.0.0.0/0
+          next-hop-address: 10.138.36.129
+          next-hop-interface: ens3
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: okd-workload-node1-secret
+  namespace: default
+  annotations:
+    helm.toolkit.fluxcd.io/driftDetection: disabled
+type: Opaque
+stringData:
+  username: "admin"
+  password: "admin"
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: node2-preprovisioning-netdata
+  namespace: default
+  annotations:
+    helm.sh/resource-policy: keep  # this secret should not be deleted before bmh
+    sylva-capi-cluster/matching-machine-group: control-plane
+    interface-mac.sylva.org/ens3: 00:60:2f:31:81:02
+    interface-name.sylva.org/eth0: eth0
+type: Opaque
+stringData:
+  networkData: | 
+    interfaces:
+      - name: ens3
+        type: ethernet
+        state: up
+        mtu: 1500
+        ipv4:
+          address:
+            - ip: 10.138.36.162
+              prefix-length: 25
+          enabled: true
+          dhcp: false
+          auto-dns: false
+    dns-resolver:
+      config:
+        server: 
+          - 1.1.1.1
+          - 8.8.8.8
+    routes:
+      config:
+        - destination: 0.0.0.0/0
+          next-hop-address: 10.138.36.129
+          next-hop-interface: ens3
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: okd-workload-node2-secret
+  namespace: default
+  annotations:
+    helm.toolkit.fluxcd.io/driftDetection: disabled
+type: Opaque
+stringData:
+  username: "admin"
+  password: "admin"
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: node3-preprovisioning-netdata
+  namespace: default
+  annotations:
+    helm.sh/resource-policy: keep  # this secret should not be deleted before bmh
+    sylva-capi-cluster/matching-machine-group: control-plane
+    interface-mac.sylva.org/ens3: 00:60:2f:31:81:03
+    interface-name.sylva.org/eth0: eth0
+type: Opaque
+stringData:
+  networkData: | 
+    interfaces:
+      - name: ens3
+        type: ethernet
+        state: up
+        mtu: 1500
+        ipv4:
+          address:
+            - ip: 10.138.36.163
+              prefix-length: 25
+          enabled: true
+          dhcp: false
+          auto-dns: false
+    dns-resolver:
+      config:
+        server: 
+          - 1.1.1.1
+          - 8.8.8.8
+    routes:
+      config:
+        - destination: 0.0.0.0/0
+          next-hop-address: 10.138.36.129
+          next-hop-interface: ens3
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: okd-workload-node3-secret
+  namespace: default
+  annotations:
+    helm.toolkit.fluxcd.io/driftDetection: disabled
+type: Opaque
+stringData:
+  username: "admin"
+  password: "admin"
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: worker1-preprovisioning-netdata
+  namespace: default
+  annotations:
+    helm.sh/resource-policy: keep  # this secret should not be deleted before bmh
+    sylva-capi-cluster/matching-machine-group: md0
+    interface-mac.sylva.org/eth0: 00:60:2f:31:81:71
+    interface-name.sylva.org/ens3: ens3
+type: Opaque
+stringData:
+  networkData: | 
+    interfaces:
+      - name: eth0
+        type: ethernet
+        state: up
+        mtu: 1500
+        ipv4:
+          address:
+            - ip: 10.138.36.171
+              prefix-length: 25
+          enabled: true
+          dhcp: false
+          auto-dns: false
+    dns-resolver:
+      config:
+        server: 
+          - 1.1.1.1
+          - 8.8.8.8
+    routes:
+      config:
+        - destination: 0.0.0.0/0
+          next-hop-address: 10.138.36.129
+          next-hop-interface: eth0
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: okd-workload-worker1-secret
+  namespace: default
+  annotations:
+    helm.toolkit.fluxcd.io/driftDetection: disabled
+type: Opaque
+stringData:
+  username: "admin"
+  password: "admin"
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: v1
+kind: Secret
+type: kubernetes.io/dockerconfigjson
+metadata:
+  name: okd-workload-pull-secret
+  namespace: default
+data:
+  .dockerconfigjson: eyJhdXRocyI6eyJmYWtlIjp7ImF1dGgiOiJhV1E2Y0dGemN3bz0ifX19
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: okd-workload-mirror-registry-config
+  namespace: default
+data:
+  registries.conf: |
+    unqualified-search-registries = ["registry.access.redhat.com", "docker.io"]
+    [[registry]]
+    prefix = "docker.io"
+    location = "docker.io"
+      [[registry.mirror]]
+      location = "192.168.39.55:5000"
+      insecure = true
+      pull-from-mirror = "tag-only"
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: release-name-pre-delete-hook-cr
+  namespace: default
+rules:
+- apiGroups: ["cluster.x-k8s.io"]
+  resources: ["clusters"]
+  verbs: ["get", "delete", "list", "watch"]
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: release-name-pre-delete-hook-crb
+  namespace: default
+subjects:
+- kind: ServiceAccount
+  name: release-name-pre-delete-hook-sa
+  namespace: default
+roleRef:
+  kind: Role
+  name: release-name-pre-delete-hook-cr
+  apiGroup: rbac.authorization.k8s.io
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# controlplane_def = capi_providers + ... < capm3-controlplane-def-overlay(infra controlplane-def-overlay) : {"additional_commands":{"post_bootstrap_commands":[],"pre_bootstrap_commands":[]},"additional_files":{},"bootstrap_provider":"cabpoa","capd":{},"capm3":{"default_network_settings":{"bondXmitHashPolicy":"layer3+4","bond_mode":"802.3ad","mtu":1500},"dns_servers":["1.1.1.1","8.8.8.8"],"hostSelector":{"matchLabels":{"cluster-role":"control-plane","host-type":"generic"}},"image_provisioning_scheme":"http","machine_image_checksum":"https://foo/bar.sha256sum","machine_image_checksum_type":"sha256","machine_image_format":"live-iso","machine_image_url":"https://foo/bar","networks":{"primary":{"end":"10.138.36.199","gateway":"10.138.36.129","interface":"ens3","start":"10.138.36.148","subnet":"10.138.36.128/25"}},"nodeReuse":true,"use_os_image_server_service_urls":false},"capo":{},"capv":{},"cluster_resource_kind":"Metal3Cluster","cluster_resource_name":"okd-workload","control_plane_replicas":3,"controlplane_resource_kind":"OpenshiftAssistedControlPlane","controlplane_resource_name":"okd-workload-control-plane","infra_provider":"capm3","kubeadm":{"nodeRegistration":{"taints":[]}},"kubelet_extra_args":{"anonymous-auth":"false"},"labels":{"app.kubernetes.io/instance":"release-name","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"sylva-capi-cluster","app.kubernetes.io/version":"0.0.0","helm.sh/chart":"sylva-capi-cluster-0.0.0"},"machinetemplate_resource_kind":"Metal3MachineTemplate","network_interfaces":{"ens3":{"type":"phy"}},"rke2":{"additionalUserData":{"config":{}}},"sylva_longhorn_disks":"sylva_longhorn_disks_base64e=$(grep -oP \"(?\u003c=\\\"sylva_longhorn_disks\\\": \\\")[a-zA-Z0-9=]*(?=\\\")\" /mnt/openstack/latest/meta_data.json)\nsylva_longhorn_disks=$(echo \"$sylva_longhorn_disks_base64e\" | base64 -d)"}
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: metal3.io/v1alpha1
+kind: BareMetalHost
+metadata:
+  name: okd-workload-node1
+  namespace: default
+  labels:
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sylva-capi-cluster
+    app.kubernetes.io/version: 0.0.0
+    cluster-role: control-plane
+    helm.sh/chart: sylva-capi-cluster-0.0.0
+    host-type: generic
+  annotations:
+    interface-mac.sylva.org/ens3: 00:60:2f:31:81:01
+    interface-name.sylva.org/eth0: eth0
+    sylvaproject.org/baremetal-host-name: node1
+    sylvaproject.org/cluster-name: okd-workload
+spec: 
+  bmc:
+    address: redfish-virtualmedia+http://192.168.222.1:8000/redfish/v1/Systems/28487fc8-bf86-4da2-adb6-1d002e7e5601
+    credentialsName: okd-workload-node1-secret
+    disableCertificateVerification: true
+  bootMACAddress: 00:60:2f:31:81:01
+  bootMode: legacy
+  description: mgmt control plane node
+  externallyProvisioned: false
+  online: true
+  preprovisioningNetworkDataName: node1-preprovisioning-netdata
+  rootDeviceHints:
+    deviceName: /dev/sda
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: metal3.io/v1alpha1
+kind: BareMetalHost
+metadata:
+  name: okd-workload-node2
+  namespace: default
+  labels:
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sylva-capi-cluster
+    app.kubernetes.io/version: 0.0.0
+    cluster-role: control-plane
+    helm.sh/chart: sylva-capi-cluster-0.0.0
+    host-type: generic
+  annotations:
+    interface-mac.sylva.org/ens3: 00:60:2f:31:81:02
+    interface-name.sylva.org/eth0: eth0
+    sylvaproject.org/baremetal-host-name: node2
+    sylvaproject.org/cluster-name: okd-workload
+spec: 
+  bmc:
+    address: redfish-virtualmedia+http://192.168.222.1:8000/redfish/v1/Systems/28487fc8-bf86-4da2-adb6-1d002e7e5602
+    credentialsName: okd-workload-node2-secret
+    disableCertificateVerification: true
+  bootMACAddress: 00:60:2f:31:81:02
+  bootMode: legacy
+  description: mgmt control plane node
+  externallyProvisioned: false
+  online: true
+  preprovisioningNetworkDataName: node2-preprovisioning-netdata
+  rootDeviceHints:
+    deviceName: /dev/sda
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: metal3.io/v1alpha1
+kind: BareMetalHost
+metadata:
+  name: okd-workload-node3
+  namespace: default
+  labels:
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sylva-capi-cluster
+    app.kubernetes.io/version: 0.0.0
+    cluster-role: control-plane
+    helm.sh/chart: sylva-capi-cluster-0.0.0
+    host-type: generic
+  annotations:
+    interface-mac.sylva.org/ens3: 00:60:2f:31:81:03
+    interface-name.sylva.org/eth0: eth0
+    sylvaproject.org/baremetal-host-name: node3
+    sylvaproject.org/cluster-name: okd-workload
+spec: 
+  bmc:
+    address: redfish-virtualmedia+http://192.168.222.1:8000/redfish/v1/Systems/28487fc8-bf86-4da2-adb6-1d002e7e5603
+    credentialsName: okd-workload-node3-secret
+    disableCertificateVerification: true
+  bootMACAddress: 00:60:2f:31:81:03
+  bootMode: legacy
+  description: mgmt control plane node
+  externallyProvisioned: false
+  online: true
+  preprovisioningNetworkDataName: node3-preprovisioning-netdata
+  rootDeviceHints:
+    deviceName: /dev/sda
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: metal3.io/v1alpha1
+kind: BareMetalHost
+metadata:
+  name: okd-workload-worker1
+  namespace: default
+  labels:
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sylva-capi-cluster
+    app.kubernetes.io/version: 0.0.0
+    cluster-role: workers
+    helm.sh/chart: sylva-capi-cluster-0.0.0
+    host-type: generic
+  annotations:
+    interface-mac.sylva.org/eth0: 00:60:2f:31:81:71
+    interface-name.sylva.org/ens3: ens3
+    sylvaproject.org/baremetal-host-name: worker1
+    sylvaproject.org/cluster-name: okd-workload
+spec: 
+  bmc:
+    address: redfish-virtualmedia+http://192.168.222.1:8000/redfish/v1/Systems/28487fc8-bf86-4da2-adb6-1d002e7e5601
+    credentialsName: okd-workload-worker1-secret
+    disableCertificateVerification: true
+  bootMACAddress: 00:60:2f:31:81:71
+  bootMode: legacy
+  description: worker node 1
+  externallyProvisioned: false
+  online: true
+  preprovisioningNetworkDataName: worker1-preprovisioning-netdata
+  rootDeviceHints:
+    deviceName: /dev/sda
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# cluster_resource = ClusterResourceBase < cabpoa-cluster-resource-overlay(bootstrap cluster-resource-overlay)
+apiVersion: cluster.x-k8s.io/v1beta1
+kind: Cluster
+metadata:
+  labels:
+    cluster.x-k8s.io/cluster-name: okd-workload
+  name: okd-workload
+  namespace: default
+spec:
+  clusterNetwork:
+    pods:
+      cidrBlocks:
+      - 100.72.0.0/16
+    services:
+      cidrBlocks:
+      - 100.73.0.0/16
+  controlPlaneRef:
+    apiVersion: controlplane.cluster.x-k8s.io/v1alpha1
+    kind: OpenshiftAssistedControlPlane
+    name: okd-workload-control-plane
+    namespace: default
+  infrastructureRef:
+    apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+    kind: Metal3Cluster
+    name: okd-workload
+    namespace: default
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# machinedeployment_resource = MachineDeploymentResourceBase + machinedeployment_def.machine_deployment_spec < capm3-machinedeployment-resource-overlay(infra machinedeployment-resource-overlay) < cabpoa-machinedeployment-resource-overlay(bootstrap machinedeployment-resource-overlay)
+apiVersion: cluster.x-k8s.io/v1beta1
+kind: MachineDeployment
+metadata:
+  annotations: {}
+  labels:
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sylva-capi-cluster
+    app.kubernetes.io/version: 0.0.0
+    cluster.x-k8s.io/cluster-name: okd-workload
+    helm.sh/chart: sylva-capi-cluster-0.0.0
+    sylva/md-name: md0
+  name: okd-workload-md0
+  namespace: default
+spec:
+  clusterName: okd-workload
+  replicas: 1
+  selector:
+    matchLabels:
+      cluster.x-k8s.io/cluster-name: okd-workload
+  template:
+    metadata:
+      labels:
+        cluster.x-k8s.io/cluster-name: okd-workload
+    spec:
+      bootstrap:
+        configRef:
+          apiVersion: bootstrap.cluster.x-k8s.io/v1alpha1
+          kind: OpenshiftAssistedConfigTemplate
+          name: okd-workload-md0-c3463c4b7e
+      clusterName: okd-workload
+      infrastructureRef:
+        apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+        kind: Metal3MachineTemplate
+        name: okd-workload-md-md0-c96cccfce8
+      nodeDeletionTimeout: 0s
+      version: 4.17.0
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# x_cluster_resource = XClusterResourceBase < metal3-cluster-resource-overlay(infra x-cluster-resource-overlay)
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: Metal3Cluster
+metadata:
+  name: okd-workload
+  namespace: default
+spec:
+  controlPlaneEndpoint:
+    host: 10.138.36.200
+    port: 6443
+  noCloudProvider: true
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: Metal3DataTemplate
+metadata:
+  name: okd-workload-cp-metadata-85b5699fce
+  namespace: default
+  labels:
+    helm.sh/chart: sylva-capi-cluster-0.0.0
+    app.kubernetes.io/name: sylva-capi-cluster
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/version: "0.0.0"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+# NOTE: the Metal3DataTemplate.spec fields .metaData & .networkData are immutable
+# per https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/docs/api.md#updating-metadata-and-networkdata
+  
+  
+  # https://gitlab.com/sylva-projects/sylva-core/-/merge_requests/368
+  # TODO: try to templatize, get diff with https://github.com/metal3-io/cluster-api-provider-metal3/blob/6a9fe1d9e9fbea791094a709d5e79ad99c63b34b/examples/machinedeployment/machinedeployment.yaml#LL56C1-L136C18
+  clusterName: okd-workload
+  metaData:
+    objectNames:
+    - key: name
+      object: baremetalhost
+    - key: local-hostname
+      object: baremetalhost
+    - key: local_hostname
+      object: baremetalhost
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: Metal3DataTemplate
+metadata:
+  name: okd-workload-md-metadata-md0-d1539236d0
+  namespace: default
+  labels:
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sylva-capi-cluster
+    app.kubernetes.io/version: 0.0.0
+    helm.sh/chart: sylva-capi-cluster-0.0.0
+    sylva/md-name: md0
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+# NOTE: the Metal3DataTemplate.spec fields .metaData & .networkData are immutable
+# per https://github.com/metal3-io/cluster-api-provider-metal3/blob/main/docs/api.md#updating-metadata-and-networkdata
+  # https://gitlab.com/sylva-projects/sylva-core/-/merge_requests/368
+  # TODO: try to templatize, get diff with https://github.com/metal3-io/cluster-api-provider-metal3/blob/6a9fe1d9e9fbea791094a709d5e79ad99c63b34b/examples/machinedeployment/machinedeployment.yaml#LL56C1-L136C18
+  clusterName: okd-workload
+  metaData:
+    objectNames:
+    - key: name
+      object: baremetalhost
+    - key: local-hostname
+      object: baremetalhost
+    - key: local_hostname
+      object: baremetalhost
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# machinetemplate_resource = MachineTemplateResourceBase-CP < Metal3MachineTemplate-resource-CP-overlay(infra machinetemplate-resource-overlay)
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: Metal3MachineTemplate
+metadata:
+  annotations:
+    helm.sh/resource-policy: keep
+  labels:
+    role: control-plane
+  name: okd-workload-cp-00f45c512d
+  namespace: default
+spec:
+  nodeReuse: true
+  template:
+    spec:
+      dataTemplate:
+        name: okd-workload-cp-metadata-85b5699fce
+      hostSelector:
+        matchLabels:
+          cluster-role: control-plane
+          host-type: generic
+      image:
+        checksum: https://foo/bar.sha256sum
+        checksumType: sha256
+        format: live-iso
+        url: https://foo/bar
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# machinetemplate_resource = MachineTemplateResourceBase-MD < Metal3MachineTemplate-resource-MD-overlay(infra machinetemplate-resource-overlay)
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: Metal3MachineTemplate
+metadata:
+  annotations:
+    helm.sh/resource-policy: keep
+  labels:
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sylva-capi-cluster
+    app.kubernetes.io/version: 0.0.0
+    helm.sh/chart: sylva-capi-cluster-0.0.0
+    role: worker
+    sylva/md-name: md0
+  name: okd-workload-md-md0-c96cccfce8
+  namespace: default
+spec:
+  nodeReuse: true
+  template:
+    spec:
+      dataTemplate:
+        name: okd-workload-md-metadata-md0-d1539236d0
+      hostSelector:
+        matchLabels:
+          cluster-role: workers
+          host-type: generic
+      image:
+        checksum: https://foo/bar.sha256sum
+        checksumType: sha256
+        format: live-iso
+        url: https://foo/bar
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: agent-install.openshift.io/v1beta1
+kind: NMStateConfig
+metadata:
+  name: okd-workload-node1-nmstate
+  labels:
+    sylva.org/nmstate: okd-workload-control-plane
+spec:
+  config: 
+    interfaces:
+      - name: ens3
+        type: ethernet
+        state: up
+        mtu: 1500
+        ipv4:
+          address:
+            - ip: 10.138.36.161
+              prefix-length: 25
+          enabled: true
+          dhcp: false
+          auto-dns: false
+    dns-resolver:
+      config:
+        server: 
+          - 1.1.1.1
+          - 8.8.8.8
+    routes:
+      config:
+        - destination: 0.0.0.0/0
+          next-hop-address: 10.138.36.129
+          next-hop-interface: ens3
+  interfaces: 
+    
+    - name: ens3
+      macAddress: 00:60:2f:31:81:01
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: agent-install.openshift.io/v1beta1
+kind: NMStateConfig
+metadata:
+  name: okd-workload-node2-nmstate
+  labels:
+    sylva.org/nmstate: okd-workload-control-plane
+spec:
+  config: 
+    interfaces:
+      - name: ens3
+        type: ethernet
+        state: up
+        mtu: 1500
+        ipv4:
+          address:
+            - ip: 10.138.36.162
+              prefix-length: 25
+          enabled: true
+          dhcp: false
+          auto-dns: false
+    dns-resolver:
+      config:
+        server: 
+          - 1.1.1.1
+          - 8.8.8.8
+    routes:
+      config:
+        - destination: 0.0.0.0/0
+          next-hop-address: 10.138.36.129
+          next-hop-interface: ens3
+  interfaces: 
+    
+    - name: ens3
+      macAddress: 00:60:2f:31:81:02
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: agent-install.openshift.io/v1beta1
+kind: NMStateConfig
+metadata:
+  name: okd-workload-node3-nmstate
+  labels:
+    sylva.org/nmstate: okd-workload-control-plane
+spec:
+  config: 
+    interfaces:
+      - name: ens3
+        type: ethernet
+        state: up
+        mtu: 1500
+        ipv4:
+          address:
+            - ip: 10.138.36.163
+              prefix-length: 25
+          enabled: true
+          dhcp: false
+          auto-dns: false
+    dns-resolver:
+      config:
+        server: 
+          - 1.1.1.1
+          - 8.8.8.8
+    routes:
+      config:
+        - destination: 0.0.0.0/0
+          next-hop-address: 10.138.36.129
+          next-hop-interface: ens3
+  interfaces: 
+    
+    - name: ens3
+      macAddress: 00:60:2f:31:81:03
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: agent-install.openshift.io/v1beta1
+kind: NMStateConfig
+metadata:
+  name: okd-workload-worker1-nmstate
+  labels:
+    sylva.org/nmstate: okd-workload-md0
+spec:
+  config: 
+    interfaces:
+      - name: eth0
+        type: ethernet
+        state: up
+        mtu: 1500
+        ipv4:
+          address:
+            - ip: 10.138.36.171
+              prefix-length: 25
+          enabled: true
+          dhcp: false
+          auto-dns: false
+    dns-resolver:
+      config:
+        server: 
+          - 1.1.1.1
+          - 8.8.8.8
+    routes:
+      config:
+        - destination: 0.0.0.0/0
+          next-hop-address: 10.138.36.129
+          next-hop-interface: eth0
+  interfaces: 
+    
+    - name: eth0
+      macAddress: 00:60:2f:31:81:71
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# configtemplate_resource = ConfigTemplateResourceBase < OpenshiftAssistedConfigTemplate-resource-overlay(bootstrap configtemplate-resource-overlay) < capm3-cabpoa-configtemplate-resource-overlay(infra configtemplate-resource-overlay)
+apiVersion: bootstrap.cluster.x-k8s.io/v1alpha1
+kind: OpenshiftAssistedConfigTemplate
+metadata:
+  annotations:
+    helm.sh/resource-policy: keep
+  labels:
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sylva-capi-cluster
+    app.kubernetes.io/version: 0.0.0
+    helm.sh/chart: sylva-capi-cluster-0.0.0
+    sylva/md-name: md0
+  name: okd-workload-md0-c3463c4b7e
+  namespace: default
+spec:
+  template:
+    spec:
+      additionalNTPSources:
+      - 1.1.1.1
+      nmStateConfigLabelSelector:
+        matchLabels:
+          sylva.org/nmstate: okd-workload-md0
+      proxy:
+        httpProxy: http://abc.com:3128
+        httpsProxy: http://abc.com:3128
+        noProxy: localhost,127.0.0.1
+      pullSecretRef:
+        name: okd-workload-pull-secret
+      sshAuthorizedKey: replace_me
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# controlplane_resource = ControlPlaneResourceBase < OpenshiftAssistedControlPlane-resource-overlay(bootstrap controlplane-resource-overlay) < capm3-cabpoa-controlplane-resource-overlay(infra controlplane-resource-overlay)
+apiVersion: controlplane.cluster.x-k8s.io/v1alpha1
+kind: OpenshiftAssistedControlPlane
+metadata:
+  name: okd-workload-control-plane
+  namespace: default
+spec:
+  config:
+    apiVIPs:
+    - 10.138.36.200
+    baseDomain: lab.home
+    imageRegistryRef:
+      name: okd-workload-mirror-registry-config
+    ingressVIPs:
+    - 10.138.36.201
+    proxy:
+      httpProxy: http://abc.com:3128
+      httpsProxy: http://abc.com:3128
+      noProxy: localhost,127.0.0.1
+    pullSecretRef:
+      name: okd-workload-pull-secret
+    releaseImage: quay.io/okd/scos-release:4.17.0-0.okd-scos-2024-09-24-104828
+    sshAuthorizedKey: replace_me
+  machineTemplate:
+    infrastructureRef:
+      apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+      kind: Metal3MachineTemplate
+      name: okd-workload-cp-00f45c512d
+      namespace: default
+  openshiftAssistedConfigSpec:
+    additionalNTPSources:
+    - 1.1.1.1
+    nmStateConfigLabelSelector:
+      matchLabels:
+        sylva.org/nmstate: okd-workload-control-plane
+    proxy:
+      httpProxy: http://abc.com:3128
+      httpsProxy: http://abc.com:3128
+      noProxy: localhost,127.0.0.1
+    pullSecretRef:
+      name: okd-workload-pull-secret
+    sshAuthorizedKey: replace_me
+  replicas: 3
+  version: 4.17.0
+
+      
+      
+
+      
+      
+
+      # machinedeployment_def (md0) = machine_deployment_default + ... < capm3-machinedeployment-def-overlay(infra machinedeployment-def-overlay) : {"additional_commands":{"post_bootstrap_commands":[],"pre_bootstrap_commands":[]},"additional_files":{},"capm3":{"default_network_settings":{"bondXmitHashPolicy":"layer3+4","bond_mode":"802.3ad","mtu":1500},"dns_servers":["1.1.1.1","8.8.8.8"],"hostSelector":{"matchLabels":{"cluster-role":"workers","host-type":"generic"}},"image_provisioning_scheme":"http","machine_image_checksum":"https://foo/bar.sha256sum","machine_image_checksum_type":"sha256","machine_image_format":"live-iso","machine_image_url":"https://foo/bar","networks":{"primary":{"end":"10.138.36.199","gateway":"10.138.36.129","interface":"eth0","start":"10.138.36.148","subnet":"10.138.36.128/25"}},"nodeReuse":true,"use_os_image_server_service_urls":false},"capo":{},"capv":{},"configtemplate_resource_kind":"OpenshiftAssistedConfigTemplate","infra_provider":"capm3","kubelet_extra_args":{"anonymous-auth":"false"},"labels":{"app.kubernetes.io/instance":"release-name","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"sylva-capi-cluster","app.kubernetes.io/version":"0.0.0","helm.sh/chart":"sylva-capi-cluster-0.0.0","sylva/md-name":"md0"},"machine_deployment_spec":{},"machinedeployment_name":"md0","machinetemplate_resource_kind":"Metal3MachineTemplate","metadata":{"annotations":{},"labels":{}},"network_interfaces":{"eth0":{"type":"phy"}},"replicas":1,"rke2":{"additionalUserData":{"config":{}}},"sylva_longhorn_disks":"sylva_longhorn_disks_base64e=$(grep -oP \"(?\u003c=\\\"sylva_longhorn_disks\\\": \\\")[a-zA-Z0-9=]*(?=\\\")\" /mnt/openstack/latest/meta_data.json)\nsylva_longhorn_disks=$(echo \"$sylva_longhorn_disks_base64e\" | base64 -d)"}
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: release-name-pre-delete-hook
+  namespace: default
+  annotations:
+    "helm.sh/hook": pre-delete
+    "helm.sh/hook-weight": "-5"
+spec:
+  template:
+    metadata:
+      name: release-name-pre-delete-hook
+    spec:
+      serviceAccountName: release-name-pre-delete-hook-sa
+      restartPolicy: OnFailure
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
+        runAsNonRoot: true
+        runAsUser: 1000
+        privileged: false
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: pre-delete-hook
+        image: registry.gitlab.com/sylva-projects/sylva-elements/container-images/kube-job:v1.0.5
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+          runAsNonRoot: true
+          runAsUser: 1000
+          privileged: false
+          seccompProfile:
+            type: RuntimeDefault
+        command:
+        - "/bin/sh"
+        - "-c"
+        - |
+          set -e
+          if kubectl get clusters.cluster.x-k8s.io okd-workload -n default; then
+          echo "Going to delete cluster object"
+          kubectl delete --timeout=300s clusters.cluster.x-k8s.io okd-workload -n default --wait
+          echo "Cluster object deleted"
+          fi
+      imagePullSecrets:
+      - name: registry-secret

@@ -1,0 +1,694 @@
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: release-name-pre-delete-hook-sa
+  namespace: default
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: my-capo-cluster-capo-cloud-config
+  labels:
+data:
+
+  clouds.yaml: Y2xvdWRzOgogIGNhcG9fY2xvdWQ6CiAgICBhdXRoOgogICAgICBhdXRoX3VybDogaHR0cHM6Ly8xLjIuMy40OjEzMDAyL3YzCiAgICAgIHBhc3N3b3JkOiBfcGFzc3dvcmRfCiAgICAgIHByb2plY3RfZG9tYWluX25hbWU6IGRlZmF1bHQKICAgICAgcHJvamVjdF9uYW1lOiBGb28KICAgICAgdXNlcl9kb21haW5fbmFtZTogRGVmYXVsdAogICAgICB1c2VybmFtZTogTXlVc2VyTmFtZQogICAgcmVnaW9uX25hbWU6IFJlZ2lvbk9uZQogICAgdmVyaWZ5OiBmYWxzZQ==
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: release-name-pre-delete-hook-cr
+  namespace: default
+rules:
+- apiGroups: ["cluster.x-k8s.io"]
+  resources: ["clusters"]
+  verbs: ["get", "delete", "list", "watch"]
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: release-name-pre-delete-hook-crb
+  namespace: default
+subjects:
+- kind: ServiceAccount
+  name: release-name-pre-delete-hook-sa
+  namespace: default
+roleRef:
+  kind: Role
+  name: release-name-pre-delete-hook-cr
+  apiGroup: rbac.authorization.k8s.io
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# controlplane_def = capi_providers + ... : {"additional_commands":{"post_bootstrap_commands":[],"pre_bootstrap_commands":[]},"additional_files":{},"bootstrap_provider":"cabpk","capd":{},"capm3":{"hostSelector":{"matchLabels":{"host-type":"generic"}},"networks":{"primary":{}}},"capo":{"os_image_selector":{"hardened":true,"os":"ubuntu"},"security_group_names":["capo-cluster-security-group-ctrl-plane","common_security_group_name"],"server_group_id":"2af435f0-e4a4-4584-af7f-1034ae87b008"},"capv":{},"cluster_resource_kind":"OpenStackCluster","cluster_resource_name":"my-capo-cluster","control_plane_replicas":1,"controlplane_resource_kind":"KubeadmControlPlane","controlplane_resource_name":"my-capo-cluster-control-plane","infra_provider":"capo","kubeadm":{"nodeRegistration":{"taints":[]}},"kubelet_extra_args":{"anonymous-auth":"false"},"labels":{"app.kubernetes.io/instance":"release-name","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"sylva-capi-cluster","app.kubernetes.io/version":"0.0.0","helm.sh/chart":"sylva-capi-cluster-0.0.0"},"machinetemplate_resource_kind":"OpenStackMachineTemplate","network_interfaces":{},"rke2":{"additionalUserData":{"config":{}}}}
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# cluster_resource = ClusterResourceBase
+apiVersion: cluster.x-k8s.io/v1beta1
+kind: Cluster
+metadata:
+  labels:
+    cluster.x-k8s.io/cluster-name: my-capo-cluster
+  name: my-capo-cluster
+  namespace: default
+spec:
+  clusterNetwork:
+    pods:
+      cidrBlocks:
+      - 100.72.0.0/16
+    serviceDomain: cluster.local
+    services:
+      cidrBlocks:
+      - 100.73.0.0/16
+  controlPlaneRef:
+    apiVersion: controlplane.cluster.x-k8s.io/v1beta1
+    kind: KubeadmControlPlane
+    name: my-capo-cluster-control-plane
+    namespace: default
+  infrastructureRef:
+    apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+    kind: OpenStackCluster
+    name: my-capo-cluster
+    namespace: default
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# configtemplate_resource = ConfigTemplateResourceBase < KubeadmConfigTemplate-resource-overlay(bootstrap configtemplate-resource-overlay) < capo-cabpk-configtemplate-resource-overlay(infra configtemplate-resource-overlay) | cabpk-post-configtemplate-resource(bootstrap post-configtemplate-resource)
+apiVersion: bootstrap.cluster.x-k8s.io/v1beta1
+kind: KubeadmConfigTemplate
+metadata:
+  annotations:
+    helm.sh/resource-policy: keep
+  labels:
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sylva-capi-cluster
+    app.kubernetes.io/version: 0.0.0
+    foo: bar
+    helm.sh/chart: sylva-capi-cluster-0.0.0
+    sylva/md-name: md0
+  name: my-capo-cluster-md0-2832cc8e19
+  namespace: default
+spec:
+  template:
+    spec:
+      files:
+      - content: |
+          #!/bin/true
+        owner: root:root
+        path: /opt/rke2/sylva-manifests/sylva-update-ca.sh
+        permissions: "0755"
+      joinConfiguration:
+        nodeRegistration:
+          kubeletExtraArgs:
+            anonymous-auth: "false"
+            eviction-hard: imagefs.available<5%,nodefs.available<5%,memory.available<1Gi
+            provider-id: openstack:///{{ ds.meta_data.uuid }}
+          name: '{{ ds.meta_data.name }}'
+      postKubeadmCommands:
+      - set -e
+      preKubeadmCommands:
+      - ""
+      - echo 'alias kubectl="KUBECONFIG=/etc/kubernetes/kubelet.conf kubectl"' >>
+        /root/.bashrc
+      - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
+      - |
+        echo "fs.inotify.max_user_watches = 1048576" >> /etc/sysctl.conf
+        echo "fs.inotify.max_user_instances = 1024" >> /etc/sysctl.conf
+        sysctl --system
+      - |2
+
+        c=/etc/containerd/config.toml
+
+        # Remove default mirroring configuration for k8s.gcr.io as it can't coexist with registry config dir
+        sed -i '/k8s.gcr.io/d' $c
+        if ! grep -q "config_path *=.*/etc/containerd/registry.d" $c; then
+          cp $c $c.orig
+          if ! grep -q  '"io.containerd.grpc.v1.cri".registry\]' $c ; then
+            # we add the missing section
+            echo '[plugins."io.containerd.grpc.v1.cri".registry]' >> $c
+            echo '  config_path = "/etc/containerd/registry.d"' >> $c
+          else
+            # we assume that it's a recent containerd config file, already having config_path set for this section
+            sed -i -e '/io.containerd.grpc.v1.cri".registry\]/ { n; s|config_path.*|config_path = "/etc/containerd/registry.d"| }' $c
+          fi
+        fi
+        systemctl daemon-reload
+        systemctl restart containerd.service
+      - /opt/rke2/sylva-manifests/sylva-update-ca.sh
+      users:
+      - groups: users
+        lockPassword: false
+        name: node-admin
+        passwd: $1$pdWEicWs$9ZWQf5.CWyXccmP8Chuu01
+        shell: /bin/bash
+        sshAuthorizedKeys:
+        - ssh-rsa AA....
+        sudo: ALL=(ALL) NOPASSWD:ALL
+
+      
+      
+
+      
+      
+
+      # machinedeployment_def (md1) = machine_deployment_default + ... < capo-machinedeployment-def-overlay(infra machinedeployment-def-overlay) < cabpk-machinedeployment-def-overlay(bootstrap machinedeployment-def-overlay) : {"additional_commands":{"post_bootstrap_commands":[],"pre_bootstrap_commands":[]},"additional_files":{},"capm3":{"hostSelector":{"matchLabels":{"host-type":"generic"}}},"capo":{"identity_ref_secret":{"name":"my-capo-cluster-capo-cloud-config"},"image_name":"my-glance-image-name-ubuntu-jammy-plain-kubeadm-1-27-10","security_group_names":["capo-cluster-security-group-workers","common_security_group_name"],"server_group_id":"7fb8d72f-f25c-4ada-ab49-9a4fba4b6d91"},"capv":{},"configtemplate_resource_kind":"KubeadmConfigTemplate","infra_provider":"capo","kubeadm":{},"kubelet_extra_args":{"anonymous-auth":"false"},"labels":{"app.kubernetes.io/instance":"release-name","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"sylva-capi-cluster","app.kubernetes.io/version":"0.0.0","helm.sh/chart":"sylva-capi-cluster-0.0.0","sylva/md-name":"md1"},"machine_deployment_spec":{},"machinedeployment_name":"md1","machinetemplate_resource_kind":"OpenStackMachineTemplate","metadata":{"annotations":{},"labels":{}},"network_interfaces":{},"replicas":1,"rke2":{"additionalUserData":{"config":{}}}}
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# configtemplate_resource = ConfigTemplateResourceBase < KubeadmConfigTemplate-resource-overlay(bootstrap configtemplate-resource-overlay) < capo-cabpk-configtemplate-resource-overlay(infra configtemplate-resource-overlay) | cabpk-post-configtemplate-resource(bootstrap post-configtemplate-resource)
+apiVersion: bootstrap.cluster.x-k8s.io/v1beta1
+kind: KubeadmConfigTemplate
+metadata:
+  annotations:
+    helm.sh/resource-policy: keep
+  labels:
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sylva-capi-cluster
+    app.kubernetes.io/version: 0.0.0
+    helm.sh/chart: sylva-capi-cluster-0.0.0
+    sylva/md-name: md1
+  name: my-capo-cluster-md1-2832cc8e19
+  namespace: default
+spec:
+  template:
+    spec:
+      files:
+      - content: |
+          #!/bin/true
+        owner: root:root
+        path: /opt/rke2/sylva-manifests/sylva-update-ca.sh
+        permissions: "0755"
+      joinConfiguration:
+        nodeRegistration:
+          kubeletExtraArgs:
+            anonymous-auth: "false"
+            eviction-hard: imagefs.available<5%,nodefs.available<5%,memory.available<1Gi
+            provider-id: openstack:///{{ ds.meta_data.uuid }}
+          name: '{{ ds.meta_data.name }}'
+      postKubeadmCommands:
+      - set -e
+      preKubeadmCommands:
+      - ""
+      - echo 'alias kubectl="KUBECONFIG=/etc/kubernetes/kubelet.conf kubectl"' >>
+        /root/.bashrc
+      - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
+      - |
+        echo "fs.inotify.max_user_watches = 1048576" >> /etc/sysctl.conf
+        echo "fs.inotify.max_user_instances = 1024" >> /etc/sysctl.conf
+        sysctl --system
+      - |2
+
+        c=/etc/containerd/config.toml
+
+        # Remove default mirroring configuration for k8s.gcr.io as it can't coexist with registry config dir
+        sed -i '/k8s.gcr.io/d' $c
+        if ! grep -q "config_path *=.*/etc/containerd/registry.d" $c; then
+          cp $c $c.orig
+          if ! grep -q  '"io.containerd.grpc.v1.cri".registry\]' $c ; then
+            # we add the missing section
+            echo '[plugins."io.containerd.grpc.v1.cri".registry]' >> $c
+            echo '  config_path = "/etc/containerd/registry.d"' >> $c
+          else
+            # we assume that it's a recent containerd config file, already having config_path set for this section
+            sed -i -e '/io.containerd.grpc.v1.cri".registry\]/ { n; s|config_path.*|config_path = "/etc/containerd/registry.d"| }' $c
+          fi
+        fi
+        systemctl daemon-reload
+        systemctl restart containerd.service
+      - /opt/rke2/sylva-manifests/sylva-update-ca.sh
+      users:
+      - groups: users
+        lockPassword: false
+        name: node-admin
+        passwd: $1$pdWEicWs$9ZWQf5.CWyXccmP8Chuu01
+        shell: /bin/bash
+        sshAuthorizedKeys:
+        - ssh-rsa AA....
+        sudo: ALL=(ALL) NOPASSWD:ALL
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# controlplane_resource = ControlPlaneResourceBase < KubeadmControlPlane-resource-overlay(bootstrap controlplane-resource-overlay) < capo-cabpk-controlplane-resource-overlay(infra controlplane-resource-overlay) | cabpk-post-controlplane-resource(bootstrap post-controlplane-resource)
+apiVersion: controlplane.cluster.x-k8s.io/v1beta1
+kind: KubeadmControlPlane
+metadata:
+  name: my-capo-cluster-control-plane
+  namespace: default
+spec:
+  kubeadmConfigSpec:
+    clusterConfiguration:
+      apiServer:
+        certSANs: null
+      etcd:
+        local:
+          extraArgs:
+            auto-compaction-mode: periodic
+            auto-compaction-retention: 12h
+            quota-backend-bytes: "4294967296"
+    files:
+    - content: |
+        apiVersion: v1
+        kind: Pod
+        metadata:
+          creationTimestamp: null
+          name: kube-vip
+          namespace: kube-system
+        spec:
+          containers:
+          - args:
+            - manager
+            env:
+            - name: svc_enable
+              value: "true"
+            - name: svc_election
+              value: "false"
+            - name: svc_leasename
+              value: "plndr-cp-lock"
+            - name: vip_leasename
+              value: "plndr-cp-lock"
+            - name: vip_arp
+              value: "true"
+            - name: port
+              value: "6443"
+            - name: vip_cidr
+              value: "32"
+            - name: cp_enable
+              value: "true"
+            - name: cp_namespace
+              value: kube-system
+            - name: vip_ddns
+              value: "false"
+            - name: vip_leaderelection
+              value: "true"
+            - name: vip_leaseduration
+              value: "5"
+            - name: vip_renewdeadline
+              value: "3"
+            - name: vip_retryperiod
+              value: "1"
+            - name: address
+              value: 172.27.0.100
+            - name: bgp_enable
+              value: "true"
+            - name: bgp_as
+              value: 65000
+            - name: bgp_peers
+              value: 192.168.0.10:65000::false,192.168.0.11:65000::false
+            - name: bgp_routerid
+              value: 192.168.0.2
+            - name: prometheus_server
+              value: :2112
+            # Renovate Bot needs additional information to detect the kube-vip version:
+            # renovate: registryUrl=https://ghcr.io image=kube-vip/kube-vip
+            image: ghcr.io/kube-vip/kube-vip:v0.6.3
+            imagePullPolicy: Always
+            name: kube-vip
+            resources: {}
+            securityContext:
+              capabilities:
+                add:
+                - NET_ADMIN
+                - NET_RAW
+            volumeMounts:
+            - mountPath: /etc/kubernetes/admin.conf
+              name: kubeconfig
+            - mountPath: /etc/hosts
+              name: etchosts
+          hostNetwork: true
+          volumes:
+          - hostPath:
+              path: /etc/kubernetes/admin.conf
+            name: kubeconfig
+          - hostPath:
+              path: /etc/kube-vip.hosts
+            name: etchosts
+      owner: root:root
+      path: /etc/kubernetes/manifests/kube-vip.yaml
+      permissions: "0644"
+    - content: 127.0.0.1 localhost kubernetes
+      owner: root:root
+      path: /etc/kube-vip.hosts
+      permissions: "0644"
+    - content: |
+        #!/bin/true
+      owner: root:root
+      path: /opt/rke2/sylva-manifests/sylva-update-ca.sh
+      permissions: "0755"
+    initConfiguration:
+      nodeRegistration:
+        kubeletExtraArgs:
+          anonymous-auth: "false"
+          eviction-hard: imagefs.available<5%,nodefs.available<5%,memory.available<1Gi
+          provider-id: openstack:///{{ ds.meta_data.uuid }}
+        name: '{{ ds.meta_data.name }}'
+        taints: []
+    joinConfiguration:
+      nodeRegistration:
+        kubeletExtraArgs:
+          anonymous-auth: "false"
+          eviction-hard: imagefs.available<5%,nodefs.available<5%,memory.available<1Gi
+          provider-id: openstack:///{{ ds.meta_data.uuid }}
+        name: '{{ ds.meta_data.name }}'
+        taints: []
+    postKubeadmCommands:
+    - set -e
+    preKubeadmCommands:
+    - ""
+    - echo 'alias kubectl="KUBECONFIG=/etc/kubernetes/admin.conf kubectl"' >> /root/.bashrc
+    - echo "Preparing Kubeadm bootstrap" > /var/log/my-custom-file.log
+    - |
+      echo "fs.inotify.max_user_watches = 1048576" >> /etc/sysctl.conf
+      echo "fs.inotify.max_user_instances = 1024" >> /etc/sysctl.conf
+      sysctl --system
+    - |2
+
+      c=/etc/containerd/config.toml
+
+      # Remove default mirroring configuration for k8s.gcr.io as it can't coexist with registry config dir
+      sed -i '/k8s.gcr.io/d' $c
+      if ! grep -q "config_path *=.*/etc/containerd/registry.d" $c; then
+        cp $c $c.orig
+        if ! grep -q  '"io.containerd.grpc.v1.cri".registry\]' $c ; then
+          # we add the missing section
+          echo '[plugins."io.containerd.grpc.v1.cri".registry]' >> $c
+          echo '  config_path = "/etc/containerd/registry.d"' >> $c
+        else
+          # we assume that it's a recent containerd config file, already having config_path set for this section
+          sed -i -e '/io.containerd.grpc.v1.cri".registry\]/ { n; s|config_path.*|config_path = "/etc/containerd/registry.d"| }' $c
+        fi
+      fi
+      systemctl daemon-reload
+      systemctl restart containerd.service
+    - /opt/rke2/sylva-manifests/sylva-update-ca.sh
+    users:
+    - groups: users
+      lockPassword: false
+      name: node-admin
+      passwd: $1$pdWEicWs$9ZWQf5.CWyXccmP8Chuu01
+      shell: /bin/bash
+      sshAuthorizedKeys:
+      - ssh-rsa AA....
+      sudo: ALL=(ALL) NOPASSWD:ALL
+  machineTemplate:
+    infrastructureRef:
+      apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+      kind: OpenStackMachineTemplate
+      name: my-capo-cluster-cp-b53f89bfd4
+    metadata:
+      labels:
+        health-check: control-plane
+    nodeDeletionTimeout: 0s
+  replicas: 1
+  version: v1.27.10
+
+      
+      
+
+      
+      
+
+      # machinedeployment_def (md0) = machine_deployment_default + ... < capo-machinedeployment-def-overlay(infra machinedeployment-def-overlay) < cabpk-machinedeployment-def-overlay(bootstrap machinedeployment-def-overlay) : {"additional_commands":{"post_bootstrap_commands":[],"pre_bootstrap_commands":[]},"additional_files":{},"capm3":{"hostSelector":{"matchLabels":{"host-type":"generic"}}},"capo":{"identity_ref_secret":{"name":"my-capo-cluster-capo-cloud-config"},"os_image_selector":{"hardened":false,"os":"ubuntu"},"security_group_names":["capo-cluster-security-group-workers","common_security_group_name"],"server_group_id":"7fb8d72f-f25c-4ada-ab49-9a4fba4b6d91"},"capv":{},"configtemplate_resource_kind":"KubeadmConfigTemplate","infra_provider":"capo","kubeadm":{},"kubelet_extra_args":{"anonymous-auth":"false"},"labels":{"app.kubernetes.io/instance":"release-name","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"sylva-capi-cluster","app.kubernetes.io/version":"0.0.0","foo":"bar","helm.sh/chart":"sylva-capi-cluster-0.0.0","sylva/md-name":"md0"},"machine_deployment_spec":{"strategy":{"rollingUpdate":{"maxSurge":1,"maxUnavailable":2}}},"machinedeployment_name":"md0","machinetemplate_resource_kind":"OpenStackMachineTemplate","metadata":{"annotations":{},"labels":{"foo":"bar"}},"network_interfaces":{},"replicas":1,"rke2":{"additionalUserData":{"config":{}}}}
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# machinedeployment_resource = MachineDeploymentResourceBase + machinedeployment_def.machine_deployment_spec < capo-machinedeployment-resource-overlay(infra machinedeployment-resource-overlay)
+apiVersion: cluster.x-k8s.io/v1beta1
+kind: MachineDeployment
+metadata:
+  annotations: {}
+  labels:
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sylva-capi-cluster
+    app.kubernetes.io/version: 0.0.0
+    cluster.x-k8s.io/cluster-name: my-capo-cluster
+    foo: bar
+    helm.sh/chart: sylva-capi-cluster-0.0.0
+    sylva/md-name: md0
+  name: my-capo-cluster-md0
+  namespace: default
+spec:
+  clusterName: my-capo-cluster
+  replicas: 1
+  selector:
+    matchLabels:
+      cluster.x-k8s.io/cluster-name: my-capo-cluster
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 2
+  template:
+    metadata:
+      labels:
+        cluster.x-k8s.io/cluster-name: my-capo-cluster
+    spec:
+      bootstrap:
+        configRef:
+          apiVersion: bootstrap.cluster.x-k8s.io/v1beta1
+          kind: KubeadmConfigTemplate
+          name: my-capo-cluster-md0-2832cc8e19
+      clusterName: my-capo-cluster
+      infrastructureRef:
+        apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+        kind: OpenStackMachineTemplate
+        name: my-capo-cluster-md-md0-a4e18fa64d
+      nodeDeletionTimeout: 0s
+      version: v1.27.10
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# machinedeployment_resource = MachineDeploymentResourceBase + machinedeployment_def.machine_deployment_spec < capo-machinedeployment-resource-overlay(infra machinedeployment-resource-overlay)
+apiVersion: cluster.x-k8s.io/v1beta1
+kind: MachineDeployment
+metadata:
+  annotations: {}
+  labels:
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sylva-capi-cluster
+    app.kubernetes.io/version: 0.0.0
+    cluster.x-k8s.io/cluster-name: my-capo-cluster
+    helm.sh/chart: sylva-capi-cluster-0.0.0
+    sylva/md-name: md1
+  name: my-capo-cluster-md1
+  namespace: default
+spec:
+  clusterName: my-capo-cluster
+  replicas: 1
+  selector:
+    matchLabels:
+      cluster.x-k8s.io/cluster-name: my-capo-cluster
+  template:
+    metadata:
+      labels:
+        cluster.x-k8s.io/cluster-name: my-capo-cluster
+    spec:
+      bootstrap:
+        configRef:
+          apiVersion: bootstrap.cluster.x-k8s.io/v1beta1
+          kind: KubeadmConfigTemplate
+          name: my-capo-cluster-md1-2832cc8e19
+      clusterName: my-capo-cluster
+      infrastructureRef:
+        apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+        kind: OpenStackMachineTemplate
+        name: my-capo-cluster-md-md1-338c7c80d2
+      nodeDeletionTimeout: 0s
+      version: v1.27.10
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# x_cluster_resource = XClusterResourceBase < OpenStackCluster-resource-overlay(infra x-cluster-resource-overlay)
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: OpenStackCluster
+metadata:
+  name: my-capo-cluster
+  namespace: default
+spec:
+  apiServerFixedIP: 172.27.0.100
+  disableAPIServerFloatingIP: true
+  externalNetwork:
+    id: 8c174480-57ec-4162-81fe-5487db9002f7
+  identityRef:
+    cloudName: capo_cloud
+    name: my-capo-cluster-capo-cloud-config
+  managedSecurityGroups:
+    allowAllInClusterTraffic: true
+  network:
+    id: 8c174480-57ec-4162-81fe-5487db9002f7
+  tags:
+  - my-tag
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# machinetemplate_resource = MachineTemplateResourceBase-CP < OpenStackMachineTemplate-resource-CP-overlay(infra machinetemplate-resource-overlay)
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: OpenStackMachineTemplate
+metadata:
+  annotations:
+    helm.sh/resource-policy: keep
+  labels:
+    role: control-plane
+  name: my-capo-cluster-cp-b53f89bfd4
+  namespace: default
+spec:
+  template:
+    spec:
+      configDrive: false
+      flavor: m1.large
+      identityRef:
+        cloudName: capo_cloud
+        name: my-capo-cluster-capo-cloud-config
+      image:
+        id: abcdefab-123a-0002-abcd-abcdef123456
+      ports:
+      - allowedAddressPairs:
+        - ipAddress: 172.27.0.100
+        network:
+          id: 8c174480-57ec-4162-81fe-5487db9002f7
+        securityGroups:
+        - filter:
+            name: k8s-cluster-default-my-capo-cluster-secgroup-controlplane
+        - filter:
+            name: capo-cluster-security-group-ctrl-plane
+        - filter:
+            name: common_security_group_name
+      serverGroup:
+        id: 2af435f0-e4a4-4584-af7f-1034ae87b008
+      sshKeyName: my-ssh-key
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# machinetemplate_resource = MachineTemplateResourceBase-MD < OpenStackMachineTemplate-resource-MD-overlay(infra machinetemplate-resource-overlay)
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: OpenStackMachineTemplate
+metadata:
+  annotations:
+    helm.sh/resource-policy: keep
+  labels:
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sylva-capi-cluster
+    app.kubernetes.io/version: 0.0.0
+    foo: bar
+    helm.sh/chart: sylva-capi-cluster-0.0.0
+    role: worker
+    sylva/md-name: md0
+  name: my-capo-cluster-md-md0-a4e18fa64d
+  namespace: default
+spec:
+  template:
+    spec:
+      configDrive: false
+      flavor: m1.large
+      identityRef:
+        cloudName: capo_cloud
+        name: my-capo-cluster-capo-cloud-config
+      image:
+        id: abcdefab-123a-0002-abcd-abcdef123456
+      ports:
+      - description: primary
+        network:
+          id: 8c174480-57ec-4162-81fe-5487db9002f7
+        securityGroups:
+        - filter:
+            name: k8s-cluster-default-my-capo-cluster-secgroup-worker
+        - filter:
+            name: capo-cluster-security-group-workers
+        - filter:
+            name: common_security_group_name
+      serverGroup:
+        id: 7fb8d72f-f25c-4ada-ab49-9a4fba4b6d91
+      sshKeyName: my-ssh-key
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+# machinetemplate_resource = MachineTemplateResourceBase-MD < OpenStackMachineTemplate-resource-MD-overlay(infra machinetemplate-resource-overlay)
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: OpenStackMachineTemplate
+metadata:
+  annotations:
+    helm.sh/resource-policy: keep
+  labels:
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sylva-capi-cluster
+    app.kubernetes.io/version: 0.0.0
+    helm.sh/chart: sylva-capi-cluster-0.0.0
+    role: worker
+    sylva/md-name: md1
+  name: my-capo-cluster-md-md1-338c7c80d2
+  namespace: default
+spec:
+  template:
+    spec:
+      configDrive: false
+      flavor: m1.large
+      identityRef:
+        cloudName: capo_cloud
+        name: my-capo-cluster-capo-cloud-config
+      image:
+        filter:
+          name: my-glance-image-name-ubuntu-jammy-plain-kubeadm-1-27-10
+      ports:
+      - description: primary
+        network:
+          id: 8c174480-57ec-4162-81fe-5487db9002f7
+        securityGroups:
+        - filter:
+            name: k8s-cluster-default-my-capo-cluster-secgroup-worker
+        - filter:
+            name: capo-cluster-security-group-workers
+        - filter:
+            name: common_security_group_name
+      serverGroup:
+        id: 7fb8d72f-f25c-4ada-ab49-9a4fba4b6d91
+      sshKeyName: my-ssh-key
+---
+# Source: sylva-capi-cluster/templates/resources.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: release-name-pre-delete-hook
+  namespace: default
+  annotations:
+    "helm.sh/hook": pre-delete
+    "helm.sh/hook-weight": "-5"
+spec:
+  template:
+    metadata:
+      name: release-name-pre-delete-hook
+    spec:
+      serviceAccountName: release-name-pre-delete-hook-sa
+      restartPolicy: OnFailure
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
+        runAsNonRoot: true
+        runAsUser: 1000
+        privileged: false
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: pre-delete-hook
+        image: registry.gitlab.com/sylva-projects/sylva-elements/container-images/kube-job:v1.0.5
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+          runAsNonRoot: true
+          runAsUser: 1000
+          privileged: false
+          seccompProfile:
+            type: RuntimeDefault
+        command:
+        - "/bin/sh"
+        - "-c"
+        - |
+          set -e
+          if kubectl get clusters.cluster.x-k8s.io my-capo-cluster -n default; then
+          echo "Going to delete cluster object"
+          kubectl delete --timeout=300s clusters.cluster.x-k8s.io my-capo-cluster -n default --wait
+          echo "Cluster object deleted"
+          fi
+      imagePullSecrets:
+      - name: registry-secret
