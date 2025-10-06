@@ -5,6 +5,8 @@
 spec:
   template:
     spec:
+      {{- $additional_volumes := (mergeOverwrite (deepCopy ($envAll.Values.capo.additional_volumes | default dict)) ($control_plane_def.capo.additional_volumes | default dict)) }}
+      {{ include "capo-additional-block-devices" $additional_volumes | nindent 6 }}
       flavor: {{ pluck "flavor_name" $envAll.Values.capo ($control_plane_def.capo | default dict) | last }}
       configDrive: {{ pluck "configDrive" $envAll.Values.capo ($control_plane_def.capo | default dict) | last | default true }}
       identityRef:
