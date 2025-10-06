@@ -85,6 +85,8 @@ return: |
 spec:
   template:
     spec:
+      {{- $additional_volumes := (mergeOverwrite (deepCopy ($envAll.Values.capo.additional_volumes | default dict)) ($machine_deployment_def.capo.additional_volumes | default dict)) }}
+      {{ include "capo-additional-block-devices" $additional_volumes | nindent 6 }}
       flavor: {{ pluck "flavor_name" $envAll.Values.capo $machine_capo_specs | last }}
       configDrive: {{ pluck "configDrive" $envAll.Values.capo  $machine_capo_specs | last | default true }}
       identityRef:

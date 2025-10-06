@@ -380,6 +380,58 @@
         }
       }
     },
+    "additional_volume_definition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sizeGiB"
+      ],
+      "properties": {
+        "sizeGiB": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "storage": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "Volume",
+                "Local"
+              ]
+            },
+            "volume": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "availabilityZone": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "enum": [
+                        "Name",
+                        "Machine"
+                      ]
+                    },
+                    "name": {
+                      "type": "string",
+                      "pattern": "^[^ ]+$"
+                    }
+                  }
+                },
+                "type": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "container-image": {
       "type": "object",
       "additionalProperties": false,
@@ -428,6 +480,14 @@
             },
             "volumeType": {
               "type": "string"
+            }
+          }
+        },
+        "additional_volumes": {
+          "type": "object",
+          "patternProperties": {
+            "^[a-z0-9][a-z0-9-]*[a-z0-9]$": {
+              "$ref": "#/$defs/additional_volume_definition"
             }
           }
         }
@@ -1252,6 +1312,14 @@
                 }
               }
             },
+            "additional_volumes": {
+              "type": "object",
+              "patternProperties": {
+                "^[a-z0-9][a-z0-9-]*[a-z0-9]$": {
+                  "$ref": "#/$defs/additional_volume_definition"
+                }
+              }
+            },
             "failure_domain": {
               "type": "string"
             },
@@ -1747,6 +1815,14 @@
             },
             "volumeType": {
               "type": "string"
+            }
+          }
+        },
+        "additional_volumes": {
+          "type": "object",
+          "patternProperties": {
+            "^[a-z0-9][a-z0-9-]*[a-z0-9]$": {
+              "$ref": "#/$defs/additional_volume_definition"
             }
           }
         },
@@ -2588,6 +2664,14 @@
                 },
                 "volumeType": {
                   "type": "string"
+                }
+              }
+            },
+            "additional_volumes": {
+              "type": "object",
+              "patternProperties": {
+                "^[a-z0-9][a-z0-9-]*[a-z0-9]$": {
+                  "$ref": "#/$defs/additional_volume_definition"
                 }
               }
             },

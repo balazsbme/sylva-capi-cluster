@@ -29,6 +29,11 @@ capo:
         region_name: RegionOne
         verify: false
   resources_tag: my-tag
+  additional_volumes:
+    default-additional:
+      sizeGiB: 150
+    logs:
+      sizeGiB: 15
 
 control_plane:
   capo:
@@ -36,6 +41,11 @@ control_plane:
     - capo-cluster-security-group-ctrl-plane
     - common_security_group_name
     server_group_id: 2af435f0-e4a4-4584-af7f-1034ae87b008
+    additional_volumes:
+      cp-default-additional:
+        sizeGiB: 160
+      logs:
+        sizeGiB: 10
 
   network_interfaces:
     secondary:
@@ -63,9 +73,18 @@ machine_deployment_default:
     - capo-cluster-security-group-workers
     - common_security_group_name
     server_group_id: 7fb8d72f-f25c-4ada-ab49-9a4fba4b6d91
+    additional_volumes:
+      md-default-additional:
+        sizeGiB: 150
+      logs:
+        sizeGiB: 20
 
 machine_deployments:
   md0:
+    capo:
+      additional_volumes:
+        logs:
+          sizeGiB: 100
     replicas: 1
     machine_deployment_spec:
       strategy:
