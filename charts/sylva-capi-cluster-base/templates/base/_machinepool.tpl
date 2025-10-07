@@ -92,7 +92,7 @@ bootstrap: {{- $bootstrap | toYaml | nindent 2 }}
 
       {{- if hasKey $provider_config.bootstrap "config-kind" -}}
         {{- $_ := index $provider_config.bootstrap "config-kind" | set $machinepool_def "config_resource_kind" -}}
-      {{- end -}}
+      {{- end }}
 
 # {{ $debug_machinepool_def }} : {{ $machinepool_def | toJson }}
 
