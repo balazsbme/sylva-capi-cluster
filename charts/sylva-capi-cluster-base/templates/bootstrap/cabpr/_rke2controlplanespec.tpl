@@ -45,6 +45,9 @@ spec:
     {{- if $envAll.Values.ntp }}
     ntp: {{ $envAll.Values.ntp | toYaml | nindent 8 }}
     {{- end }}
+    {{- if $envAll.Values.rke2.systemDefaultRegistry }}
+    systemDefaultRegistry: {{ $envAll.Values.rke2.systemDefaultRegistry }}
+    {{- end }}
   serverConfig:
     cni: none
     disableComponents:
