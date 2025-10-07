@@ -253,7 +253,6 @@ machine_deployments:
       os_image_selector:
         os: ubuntu
         hardened: false
-      failure_domain: region0
       hostSelector:
         matchLabels:
           cluster-role: worker
