@@ -94,3 +94,26 @@ tests:
           kind: XMachinePool
           apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
           any: true
+  - it: generates resources in case of openshift with multiple MP
+    set:
+      capi_providers:
+        infra_provider: capx
+        bootstrap_provider: cabpoa
+      machine_pools:
+        mp1:
+          replicas: 2
+        mp2:
+          replicas: 2
+    asserts:
+      - containsDocument:
+          kind: OpenshiftAssistedConfig
+          apiVersion: bootstrap.cluster.x-k8s.io/v1alpha1
+          any: true
+      - containsDocument:
+          kind: MachinePool
+          apiVersion: cluster.x-k8s.io/v1beta1
+          any: true
+      - containsDocument:
+          kind: XMachinePool
+          apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+          any: true
