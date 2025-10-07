@@ -168,6 +168,25 @@ Create Calico helm charts
 {{- end }}
 
 {{/*
+Create Cilium helm chart
+*/}}
+{{- define "rke2_cilium_helm_charts" }}
+- {{ include "get-cp-file-content" (tuple .
+                                       ( dict "path" "/opt/sylva/rke2/manifests/rke2-cilium.yaml"
+                                              "owner" "root:root"
+                                              "permissions" "0644")
+                                       "rke2-cilium.yaml.tpl"
+                                ) | nindent 2 }}
+- {{ include "get-cp-file-content" (tuple .
+                                       ( dict "path" "/opt/sylva/rke2/manifests/rke2-cilium-config.yaml"
+                                              "owner" "root:root"
+                                              "permissions" "0644")
+                                       "rke2-cilium-config.yaml.tpl"
+                                ) | nindent 2 }}
+{{- end }}
+
+
+{{/*
 Create coredns helm chart
 */}}
 {{- define "rke2_coredns_helm_chart" }}

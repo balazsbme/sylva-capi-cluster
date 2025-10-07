@@ -67,6 +67,10 @@ spec:
     {{- end }}
 
     preRunCommands:
+    {{- if and (eq $envAll.Values.cni.default_provider "cilium") (ne $envAll.Values.capi_providers.infra_provider "capd") }}
+    - echo 'net.ipv4.conf.all.route_localnet = 1' | sudo tee /etc/sysctl.d/99-route-localnet.conf
+    - sysctl -p /etc/sysctl.d/99-route-localnet.conf
+    {{- end }}
     {{- if $envAll.Values.enable_longhorn }}
     - | {{ include "shell-longhorn-mounts" $envAll | nindent 6 }}
     {{- end }}

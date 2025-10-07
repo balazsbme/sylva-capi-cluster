@@ -2,6 +2,12 @@
   {{- $envAll := first . -}}
   {{- $controlplane_def := index . 1 -}}
 
+{{- if and (eq $envAll.Values.cni.default_provider "cilium") $envAll.Values.cni.cilium.helm_values.kubeProxyReplacement }}
+metadata:
+  annotations:
+    controlplane.cluster.x-k8s.io/skip-kube-proxy: ""
+{{- end }}
+
 spec:
   replicas: {{ $controlplane_def.control_plane_replicas }}
   version: {{ $envAll.Values.k8s_version }}
@@ -16,6 +22,10 @@ spec:
       nodeRegistration:
         taints: {{ $envAll.Values.control_plane.kubeadm.nodeRegistration.taints | toYaml | nindent 10 }}
         kubeletExtraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) (deepCopy $envAll.Values.control_plane.kubelet_extra_args) | include "quote-dict-values" |  nindent 10 }}
+      {{- if and (eq $envAll.Values.cni.default_provider "cilium") $envAll.Values.cni.cilium.helm_values.kubeProxyReplacement }}
+      skipPhases:
+        - addon/kube-proxy
+      {{- end }}
     joinConfiguration:
       nodeRegistration:
         taints: {{ $envAll.Values.control_plane.kubeadm.nodeRegistration.taints | toYaml | nindent 10 }}
@@ -36,6 +46,10 @@ spec:
     ntp: {{ $envAll.Values.ntp | toYaml | nindent 6 }}
     {{- end }}
     preKubeadmCommands:
+      {{- if and (eq $envAll.Values.cni.default_provider "cilium") (ne $envAll.Values.capi_providers.infra_provider "capd") }}
+      - echo 'net.ipv4.conf.all.route_localnet = 1' | sudo tee /etc/sysctl.d/99-route-localnet.conf
+      - sysctl -p /etc/sysctl.d/99-route-localnet.conf
+      {{- end }}
       {{- if (include "k8s-version-match" (tuple ">=1.29.0" $envAll.Values.k8s_version)) }}
       - |
         if [ -f "/run/kubeadm/kubeadm.yaml" ]; then
