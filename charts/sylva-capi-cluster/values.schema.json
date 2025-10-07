@@ -164,6 +164,9 @@
         },
         "gzipUserData": {
           "type": "boolean"
+        },
+        "systemDefaultRegistry": {
+          "type": "string"
         }
       }
     },
@@ -2466,6 +2469,9 @@
             },
             "gzipUserData": {
               "type": "boolean"
+            },
+            "systemDefaultRegistry": {
+              "type": "string"
             },
             "backupConfig": {
               "type": "object",

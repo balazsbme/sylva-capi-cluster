@@ -182,6 +182,9 @@ $defs:
       gzipUserData:  # -------------------------------
         type: boolean
 
+      systemDefaultRegistry: # -------------------------------
+        type: string
+
   kubeadm-users:
     type: object
     properties:
