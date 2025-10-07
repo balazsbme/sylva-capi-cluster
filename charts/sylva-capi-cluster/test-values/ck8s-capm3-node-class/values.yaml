@@ -112,7 +112,6 @@ machine_deployments:
       hostSelector:
         matchLabels:
           cluster-role: worker
-      failure_domain: region0
     network_interfaces:
       ens3:
         type: phy
