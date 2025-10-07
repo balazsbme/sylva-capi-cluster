@@ -1276,6 +1276,12 @@ properties:
         properties:
           helm_values:  # -------------------------------
             type: object
+      cilium:  # -------------------------------
+        type: object
+        additionalProperties: true
+        properties:
+          helm_values:  # -------------------------------
+            type: object
 
   capd:  # -------------------------------
     type: object
@@ -1542,6 +1548,11 @@ properties:
         anyOf:
           - pattern: "^oci://.*"
           - const: ""
+      cilium: # -------------------------------
+        type: string
+        anyOf:
+          - pattern: "^oci://.*"
+          - const: ""
 
   helm_versions:
     type: object
@@ -1557,6 +1568,8 @@ properties:
         type: string
       coredns:
         type: string
+      cilium: # -------------------------------
+        type: string
 
   helm_extra_ca_certs:
     type: object
@@ -1571,6 +1584,8 @@ properties:
       calico: # -------------------------------
         type: string
       coredns: # -------------------------------
+        type: string
+      cilium: # -------------------------------
         type: string
 
   enable_longhorn:
