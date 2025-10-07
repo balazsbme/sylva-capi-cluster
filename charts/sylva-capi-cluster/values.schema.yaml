@@ -536,6 +536,8 @@ $defs:
 
       networks:
         type: object
+        propertyNames:
+          pattern: '^[a-z0-9]([-a-z0-9]*[a-z0-9])?$'
         patternProperties:
           '.*':   # -------------------------------
             type: object
@@ -983,20 +985,8 @@ $defs:
       capv:  # -------------------------------
         $ref: "#/$defs/capv-common"
 
-      capm3:  # -------------------------------
-        type: object
-        properties:
-          <<: *capm3-common-properties
-          networks:
-            type: object
-            propertyNames:
-              pattern: '^[a-z0-9]([-a-z0-9]*[a-z0-9])?$'
-            patternProperties:
-              '.*':   # -------------------------------
-                type: object
-                additionalProperties: false
-                properties:
-                  <<: *capm3-networks-common-properties
+      capm3:
+        $ref: "#/$defs/capm3-machine"
 
       capone:  # -------------------------------
         $ref: "#/$defs/capone-common"
