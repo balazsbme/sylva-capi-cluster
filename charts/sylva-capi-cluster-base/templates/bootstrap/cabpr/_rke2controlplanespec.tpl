@@ -52,6 +52,10 @@ spec:
         - rke2-ingress-nginx
         - rke2-coredns
         - rke2-metrics-server
+      {{- if and (eq $envAll.Values.cni.default_provider "cilium") $envAll.Values.cni.cilium.helm_values.kubeProxyReplacement }}
+      kubernetesComponents:
+        - kubeProxy
+      {{- end }}
     tlsSan: {{ $envAll.Values.cluster_api_cert_extra_SANs | default list | toYaml | nindent 6 }}
     etcd:
       exposeMetrics: true
@@ -73,6 +77,10 @@ spec:
       {{ end -}}
     {{- end }}
   preRKE2Commands:
+    {{- if and (eq $envAll.Values.cni.default_provider "cilium") (ne $envAll.Values.capi_providers.infra_provider "capd") }}
+    - echo 'net.ipv4.conf.all.route_localnet = 1' | sudo tee /etc/sysctl.d/99-route-localnet.conf
+    - sysctl -p /etc/sysctl.d/99-route-localnet.conf
+    {{- end }}
     - | {{ tuple $envAll $envAll.Values.control_plane.node_class | include "get_node_class_grub_command" | nindent 6 }}
     {{- if $envAll.Values.proxies.http_proxy }}
     - export HTTP_PROXY={{ $envAll.Values.proxies.http_proxy }}
@@ -130,6 +138,8 @@ spec:
       {{- $rke2cpfiles = include "rke2_config_toml" $envAll | append $rke2cpfiles  -}}
   {{- if (eq $envAll.Values.cni.default_provider "calico") }}
       {{- $rke2cpfiles = include "rke2_calico_helm_charts" $envAll | append $rke2cpfiles -}}
+  {{- else }}
+      {{- $rke2cpfiles = include "rke2_cilium_helm_charts" $envAll | append $rke2cpfiles -}}
   {{- end }}
       {{- $rke2cpfiles = include "rke2_coredns_helm_chart" $envAll | append $rke2cpfiles -}}
   {{- end }}
