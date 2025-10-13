@@ -5,7 +5,7 @@ stages:
   - publish
 
 default:
-  image: registry.gitlab.com/sylva-projects/sylva-elements/container-images/ci-image:v1.4.2
+  image: registry.gitlab.com/sylva-projects/sylva-elements/container-images/ci-image:v1.4.3
 
 workflow:
   rules:
