@@ -86,6 +86,15 @@
     {{- if and (hasKey $bmh_data "ip_preallocations") (ne (dig "ip_preallocations" "primary" "" $bmh_data) "") }}
       {{- $_ := set $bmh_spec "preprovisioningNetworkDataName" (print $bmh_name "-preprovisioning-netdata") }}
       {{- $preprovisioningNetworkData := include "translateNetworkConfigToNmstate" (tuple $matching_machine_group_values $bmh_name $bmh_def $envAll.Values.capm3 $envAll.Values.capi_providers.bootstrap_provider) }}
+
+    {{/*********** Create related hostfirmwaresettings for the target bmh */}}
+    {{- $hfs_settings := dict -}}
+    {{- if $envAll.Values.default_boot_mode | contains "UEFI" }}
+      {{- $_ := set $hfs_settings "BootMode" "Uefi" }}
+    {{- else }}
+      {{- $_ := set $hfs_settings "BootMode" "Bios" }}
+    {{- end }}
+
 ---
 apiVersion: v1
 kind: Secret
@@ -131,6 +140,36 @@ type: Opaque
 stringData:
   username: {{ $bmh_credentials.username | quote }}
   password: {{ $bmh_credentials.password | quote }}
+
+
+---
+apiVersion: metal3.io/v1alpha1
+kind: HostUpdatePolicy
+metadata:
+  name: {{ printf "%s-%s" $envAll.Values.name $bmh_name }}
+  namespace: {{ $envAll.Release.Namespace }}
+spec:
+  firmwareSettings: onReboot
+---
+apiVersion: metal3.io/v1alpha1
+kind: HostFirmwareSettings
+metadata:
+  name: {{ printf "%s-%s" $envAll.Values.name $bmh_name }}
+  namespace: {{ $envAll.Release.Namespace }}
+  annotations:
+    helm.toolkit.fluxcd.io/driftDetection: disabled
+spec:
+  settings:
+{{- if $envAll.Values.default_boot_mode | contains "UEFI" }}
+    BootMode: Uefi
+{{- else }}
+    BootMode: Bios
+{{- end }}
+{{- if $envAll.Values.default_boot_mode | contains "SecureBoot" }}
+    SecureBoot: Enabled
+{{- else }}
+    SecureBoot: Disabled
+{{- end }}
 ---
 apiVersion: metal3.io/v1alpha1
 kind: BareMetalHost
