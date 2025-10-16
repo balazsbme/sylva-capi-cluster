@@ -93,30 +93,28 @@ Create the Kubernetes manifest for kubeadm VIP .yaml file
           - args:
             - manager
             env:
+            - name: svc_enable
+              value: "true"
+            - name: svc_election
+              value: "false"
+            - name: svc_leasename
+              value: plndr-cp-lock
+            - name: vip_leasename
+              value: plndr-cp-lock
             - name: vip_arp
               value: "true"
             - name: port
               value: "6443"
-            - name: vip_nodename
-              valueFrom:
-                fieldRef:
-                  fieldPath: spec.nodeName
             - name: vip_cidr
               value: "32"
-            - name: dns_mode
-              value: first
             - name: cp_enable
               value: "true"
             - name: cp_namespace
               value: kube-system
-            - name: svc_enable
-              value: "true"
-            - name: svc_leasename
-              value: plndr-svcs-lock
+            - name: vip_ddns
+              value: "false"
             - name: vip_leaderelection
               value: "true"
-            - name: vip_leasename
-              value: plndr-cp-lock
             - name: vip_leaseduration
               value: "5"
             - name: vip_renewdeadline
