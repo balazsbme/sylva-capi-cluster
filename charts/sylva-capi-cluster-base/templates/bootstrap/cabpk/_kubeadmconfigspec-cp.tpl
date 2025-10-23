@@ -13,16 +13,22 @@ spec:
   replicas: {{ $controlplane_def.control_plane_replicas }}
   version: {{ $envAll.Values.k8s_version }}
   machineTemplate:
-    nodeDeletionTimeout: {{ $envAll.Values.nodeDeletionTimeout }}
-    infrastructureRef:
-      apiVersion: {{ include "getApiVersion" $controlplane_def.machinetemplate_resource_kind }}
-      kind: {{ $controlplane_def.machinetemplate_resource_kind }}
-      name: {{ $controlplane_def.machinetemplate_resource_name }}
+    spec:
+      deletion:
+        nodeDeletionTimeoutSeconds: {{ $envAll.Values.nodeDeletionTimeoutSeconds }}
+      infrastructureRef:
+        apiGroup: {{ regexSplit "/" (include "getApiVersion" $controlplane_def.machinetemplate_resource_kind) -1 | first }}
+        kind: {{ $controlplane_def.machinetemplate_resource_kind }}
+        name: {{ $controlplane_def.machinetemplate_resource_name }}
   kubeadmConfigSpec:
     initConfiguration:
       nodeRegistration:
         taints: {{ $envAll.Values.control_plane.kubeadm.nodeRegistration.taints | toYaml | nindent 10 }}
-        kubeletExtraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) (deepCopy $envAll.Values.control_plane.kubelet_extra_args) | include "quote-dict-values" |  nindent 10 }}
+        kubeletExtraArgs:
+        {{- range $key, $value := mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) (deepCopy $envAll.Values.control_plane.kubelet_extra_args) }}
+        - name: {{ $key }}
+          value: {{ $value | quote }}
+        {{- end }}
       {{- if and (eq $envAll.Values.cni.default_provider "cilium") $envAll.Values.cni.cilium.helm_values.kubeProxyReplacement }}
       skipPhases:
         - addon/kube-proxy
@@ -30,17 +36,26 @@ spec:
     joinConfiguration:
       nodeRegistration:
         taints: {{ $envAll.Values.control_plane.kubeadm.nodeRegistration.taints | toYaml | nindent 10 }}
-        kubeletExtraArgs: {{ mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) (deepCopy $envAll.Values.control_plane.kubelet_extra_args) | include "quote-dict-values" | nindent 10 }}
+        kubeletExtraArgs: 
+        {{- range $key, $value :=  mergeOverwrite (deepCopy $envAll.Values.kubelet_extra_args) (deepCopy $envAll.Values.control_plane.kubelet_extra_args) }}
+        - name: {{ $key }}
+          value: {{ $value | quote }}
+        {{- end }}
     clusterConfiguration:
       apiServer:
-        extraArgs: {{ ($envAll.Values.kubeapiserver_extra_args | default dict) | include "quote-dict-values" | nindent 10 }}
+        extraArgs:
+        {{- range $key, $value := ($envAll.Values.kubeapiserver_extra_args | default dict) }}
+        - name: {{ $key }}
+          value: {{ $value | quote }}
+        {{- end }}
         certSANs: {{ ($envAll.Values.cluster_api_cert_extra_SANs | default list) }}
       {{- if $envAll.Values.etcd }}
       etcd:
         local:
           extraArgs:
           {{- range $key, $value := $envAll.Values.etcd }}
-            {{ $key }}: {{ $value | quote }}
+          - name: {{ $key }}
+            value: {{ $value | quote }}
           {{ end -}}
       {{- end }}
     {{- if $envAll.Values.ntp }}

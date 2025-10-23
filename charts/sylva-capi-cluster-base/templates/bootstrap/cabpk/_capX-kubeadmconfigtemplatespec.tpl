@@ -4,9 +4,6 @@ spec:
     spec:
       joinConfiguration:
         nodeRegistration:
-          kubeletExtraArgs:
-            # Source: https://github.com/kubernetes-sigs/cluster-api/blob/main/test/infrastructure/docker/examples/simple-cluster.yaml
-            eviction-hard: nodefs.available<0%,nodefs.inodesFree<0%,imagefs.available<0%
           name: {{`'{{ ds.meta_data.name }}'`}}
 {{- end }}
 
@@ -16,8 +13,9 @@ spec:
     spec:
       joinConfiguration:
         nodeRegistration:
-          kubeletExtraArgs:
-            provider-id: 'openstack:///{{`{{ ds.meta_data.uuid }}`}}'
+          (append)kubeletExtraArgs:
+            - name: provider-id
+              value: 'openstack:///{{`{{ ds.meta_data.uuid }}`}}'
           name: {{`'{{ ds.meta_data.name }}'`}}
 {{- end }}
 
@@ -27,8 +25,9 @@ spec:
     spec:
       joinConfiguration:
         nodeRegistration:
-          kubeletExtraArgs:
-            cloud-provider: external
+          (append)kubeletExtraArgs:
+            - name: cloud-provider
+              value: external
           name: {{`'{{ ds.meta_data.hostname }}'`}}
           criSocket: /var/run/containerd/containerd.sock
       (append)preKubeadmCommands:
@@ -46,8 +45,9 @@ spec:
     spec:
       joinConfiguration:
         nodeRegistration:
-          kubeletExtraArgs:
-            cloud-provider: external
+          (append)kubeletExtraArgs:
+            - name: cloud-provider
+              value: external
 {{- end }}
 
 {{- define "capm3-cabpk-configtemplate-resource-overlay" }}
@@ -59,8 +59,11 @@ spec:
     spec:
       joinConfiguration:
         nodeRegistration:
-          kubeletExtraArgs:
-            provider-id: metal3://{{`{{ ds.meta_data.providerid }}`}}
+          (append)kubeletExtraArgs:
+            - name: provider-id
+              value: metal3://{{`{{ ds.meta_data.providerid }}`}}
+            - name: node-labels
+              value: "metal3.io/uuid={{`{{ ds.meta_data.uuid }}`}}"
           name: {{`'{{ ds.meta_data.name }}'`}}
       (append)preKubeadmCommands:
         - hostname {{`"{{ ds.meta_data.local_hostname }}"`}}

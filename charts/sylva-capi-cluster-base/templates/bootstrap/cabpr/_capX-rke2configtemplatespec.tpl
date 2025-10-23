@@ -80,8 +80,9 @@ spec:
           extraArgs:
             provider-id: "metal3://{{`{{ ds.meta_data.providerid }}`}}"
         nodeName: {{`"{{ ds.meta_data.local_hostname }}"`}}
-        {{- if $envAll.Values.enable_longhorn }}
         nodeLabels:
+          metal3.io/uuid: "{{`{{ ds.meta_data.uuid }}`}}"
+        {{- if $envAll.Values.enable_longhorn }}
           node.longhorn.io/create-default-disk: "config"
         {{- end }}
       (append)preRKE2Commands:

@@ -3,22 +3,23 @@ spec:
   kubeadmConfigSpec:
     initConfiguration:
       nodeRegistration:
-        kubeletExtraArgs:
-          eviction-hard: nodefs.available<0%,nodefs.inodesFree<0%,imagefs.available<0%
-          register-with-taints: ""
+        (append)kubeletExtraArgs:
+          - name: register-with-taints
+            value: ""
     joinConfiguration:
       nodeRegistration:
-        kubeletExtraArgs:
-          eviction-hard: nodefs.available<0%,nodefs.inodesFree<0%,imagefs.available<0%
-          register-with-taints: ""
+        (append)kubeletExtraArgs:
+          - name: register-with-taints
+            value: ""
     clusterConfiguration:
       apiServer:
         (prepend)certSANs:
           - localhost
           - 127.0.0.1
       controllerManager:
-        extraArgs:
-          enable-hostpath-provisioner: "true"
+        (append)extraArgs:
+          - name: enable-hostpath-provisioner
+            value: "true"
     (delete)ntp: null
 {{- end }}
 
@@ -34,13 +35,15 @@ spec:
   kubeadmConfigSpec:
     initConfiguration:
       nodeRegistration:
-        kubeletExtraArgs:
-          provider-id: openstack:///{{`{{ ds.meta_data.uuid }}`}}
+        (append)kubeletExtraArgs:
+          - name: provider-id
+            value: openstack:///{{`{{ ds.meta_data.uuid }}`}}
         name: {{`'{{ ds.meta_data.name }}'`}}
     joinConfiguration:
       nodeRegistration:
-        kubeletExtraArgs:
-          provider-id: openstack:///{{`{{ ds.meta_data.uuid }}`}}
+        (append)kubeletExtraArgs:
+          - name: provider-id
+            value:: openstack:///{{`{{ ds.meta_data.uuid }}`}}
         name: {{`'{{ ds.meta_data.name }}'`}}
     clusterConfiguration:
       apiServer:
@@ -65,24 +68,28 @@ spec:
     initConfiguration:
       nodeRegistration:
         criSocket: /var/run/containerd/containerd.sock
-        kubeletExtraArgs:
-          cloud-provider: external
+        (append)kubeletExtraArgs:
+          - name: cloud-provider
+            value: external
         name: {{`'{{ ds.meta_data.hostname }}'`}}
     joinConfiguration:
       nodeRegistration:
         criSocket: /var/run/containerd/containerd.sock
-        kubeletExtraArgs:
-          cloud-provider: external
+        (append)kubeletExtraArgs:
+          - name: cloud-provider
+            value: external
         name: {{`'{{ ds.meta_data.hostname }}'`}}
     clusterConfiguration:
       apiServer:
         (append)certSANs:
           - {{ $envAll.Values.cluster_virtual_ip }}
-        extraArgs:
-          cloud-provider: external
+        (append)extraArgs:
+          - name: cloud-provider
+            value: external
       controllerManager:
-        extraArgs:
-          cloud-provider: external
+        (append)extraArgs:
+          - name cloud-provider
+            value: external
     (append)preKubeadmCommands:
       - hostname {{`"{{ ds.meta_data.hostname }}"`}}
       - echo "::1         ipv6-localhost ipv6-loopback" >/etc/hosts
@@ -109,22 +116,27 @@ spec:
   kubeadmConfigSpec:
     initConfiguration:
       nodeRegistration:
-        kubeletExtraArgs:
-          cloud-provider: external
+        (append)kubeletExtraArgs:
+          - name: cloud-provider
+            value: external
     joinConfiguration:
       nodeRegistration:
-        kubeletExtraArgs:
-          cloud-provider: external
+        (append)kubeletExtraArgs:
+          - name: cloud-provider
+            value: external
     clusterConfiguration:
       apiServer:
         (append)certSANs:
           - {{ $envAll.Values.cluster_virtual_ip }}
-        extraArgs:
-          cloud-provider: external
-          kubelet-preferred-address-types: InternalIP,ExternalIP
+        (append)extraArgs:
+          - name: cloud-provider
+            value: external
+          - name: kubelet-preferred-address-types
+            value: InternalIP,ExternalIP
       controllerManager:
-        extraArgs:
-          cloud-provider: external
+        (append)extraArgs:
+          - name: cloud-provider
+            value: external
 {{- end }}
 
 {{- define "capm3-cabpk-controlplane-resource-overlay" }}
@@ -135,13 +147,17 @@ spec:
   kubeadmConfigSpec:
     initConfiguration:
       nodeRegistration:
-        kubeletExtraArgs:
-          provider-id: metal3://{{`{{ ds.meta_data.providerid }}`}}
+        (append)kubeletExtraArgs:
+          - name: provider-id
+            value: metal3://{{`{{ ds.meta_data.providerid }}`}}
         name: {{`'{{ ds.meta_data.local_hostname }}'`}}
     joinConfiguration:
       nodeRegistration:
-        kubeletExtraArgs:
-          provider-id: metal3://{{`{{ ds.meta_data.providerid }}`}}
+        (append)kubeletExtraArgs:
+          - name: provider-id
+            value: metal3://{{`{{ ds.meta_data.providerid }}`}}
+          - name: node-labels
+            value: "metal3.io/uuid={{`{{ ds.meta_data.uuid }}`}}"
         name: {{`'{{ ds.meta_data.local_hostname }}'`}}
     (append)preKubeadmCommands:
       - hostname {{`"{{ ds.meta_data.local_hostname }}"`}}

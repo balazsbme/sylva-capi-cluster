@@ -8,9 +8,6 @@ spec:
     # TODO: test a rke2-capd deployment with cis_profile: "cis" to see what breaks
     # excluding from rke2-capd for now
     cisProfile: null
-    kubelet:
-      extraArgs:
-          eviction-hard: "nodefs.available<0%,nodefs.inodesFree<0%,imagefs.available<0%"
     ntp: null {{/* CAPD infra provider does not support NTP configuration for RKE2ControlPlane.spec.agentConfig */}}
   serverConfig:
     (prepend)tlsSan:
@@ -102,8 +99,9 @@ spec:
       extraArgs:
         provider-id: "metal3://{{`{{ ds.meta_data.providerid }}`}}"
     nodeName: {{`'{{ ds.meta_data.local_hostname }}'`}}
-    {{- if $envAll.Values.enable_longhorn }}
     nodeLabels:
+      metal3.io/uuid: "{{`{{ ds.meta_data.uuid }}`}}"
+    {{- if $envAll.Values.enable_longhorn }}
       node.longhorn.io/create-default-disk: "config"
     {{- end }}
   (append)preRKE2Commands:

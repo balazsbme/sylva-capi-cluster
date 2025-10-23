@@ -2711,9 +2711,8 @@
         }
       }
     },
-    "nodeDeletionTimeout": {
-      "type": "string",
-      "pattern": "^[0-9]+(s|m|h)$"
+    "nodeDeletionTimeoutSeconds": {
+      "type": "integer"
     },
     "nodeDrainTimeout": {
       "type": "string",

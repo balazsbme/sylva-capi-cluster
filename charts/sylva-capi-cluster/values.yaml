@@ -882,7 +882,7 @@ node_classes:
       pre_bootstrap_commands: []
       post_bootstrap_commands: []
 
-nodeDeletionTimeout: 0s
+nodeDeletionTimeoutSeconds: 0
 nodeDrainTimeout: 0s
 nodeVolumeDetachTimeout: 0s
 

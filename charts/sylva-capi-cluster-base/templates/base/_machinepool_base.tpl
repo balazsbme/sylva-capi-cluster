@@ -25,16 +25,14 @@ spec:
       {{- if hasKey $machinepool_def "config_resource_kind" }}
       bootstrap:
         configRef:
-          apiVersion: {{ include "getApiVersion" $machinepool_def.config_resource_kind }}
+          apiGroup: {{ regexSplit "/" (include "getApiVersion" $machinepool_def.config_resource_kind) -1 | first }}
           kind: {{ $machinepool_def.config_resource_kind }}
           name: {{ $machinepool_def.config_resource_name }}
-          namespace: {{ $envAll.Release.Namespace }}
       {{- end }}
       infrastructureRef:
-        apiVersion: {{ include "getApiVersion" $machinepool_def.machinepool_resource_kind }}
+        apiGroup: {{ regexSplit "/" (include "getApiVersion" $machinepool_def.machinepool_resource_kind) -1 | first }}
         kind: {{ $machinepool_def.machinepool_resource_kind }}
         name: {{ $machinepool_def.machinepool_resource_name }}
-        namespace: {{ $envAll.Release.Namespace }}
 
 {{- end }}
 

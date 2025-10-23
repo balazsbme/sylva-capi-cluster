@@ -24,17 +24,18 @@ spec:
         cluster.x-k8s.io/cluster-name: {{ $envAll.Values.name }}
         cluster.x-k8s.io/deployment-name: {{ $envAll.Values.name }}-{{ $machinedeployment_def.machinedeployment_name }}
     spec:
-      nodeDeletionTimeout: {{ $envAll.Values.nodeDeletionTimeout }}
+      deletion:
+        nodeDeletionTimeoutSeconds: {{ $envAll.Values.nodeDeletionTimeoutSeconds }}
       version: >-
         {{ $envAll.Values.k8s_version }}
       clusterName: {{ $envAll.Values.name }}
       bootstrap:
         configRef:
-          apiVersion: {{ include "getApiVersion" $machinedeployment_def.configtemplate_resource_kind }}
+          apiGroup: {{ regexSplit "/" (include "getApiVersion" $machinedeployment_def.configtemplate_resource_kind) -1 | first }}
           kind: {{ $machinedeployment_def.configtemplate_resource_kind }}
           name: {{ $machinedeployment_def.configtemplate_resource_name }}
       infrastructureRef:
-        apiVersion: {{ include "getApiVersion" $machinedeployment_def.machinetemplate_resource_kind }}
+        apiGroup: {{ regexSplit "/" (include "getApiVersion" $machinedeployment_def.machinetemplate_resource_kind) -1 | first }}
         kind: {{ $machinedeployment_def.machinetemplate_resource_kind }}
         name: {{ $machinedeployment_def.machinetemplate_resource_name }}
 

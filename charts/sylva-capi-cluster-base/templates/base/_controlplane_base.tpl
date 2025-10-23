@@ -24,15 +24,13 @@ spec:
       cidrBlocks: {{ $envAll.Values.cluster_pods_cidrs | toYaml | nindent 8 }}
     serviceDomain: cluster.local
   controlPlaneRef:
-    apiVersion: {{ include "getApiVersion" $controlplane_def.controlplane_resource_kind }}
+    apiGroup: {{ regexSplit "/" (include "getApiVersion" $controlplane_def.controlplane_resource_kind) -1 | first }}
     kind: {{ $controlplane_def.controlplane_resource_kind }}
     name: {{ $controlplane_def.controlplane_resource_name }}
-    namespace: {{ $envAll.Release.Namespace }}
   infrastructureRef:
-    apiVersion: {{ include "getApiVersion" $controlplane_def.cluster_resource_kind }}
+    apiGroup: {{ regexSplit "/" (include "getApiVersion" $controlplane_def.cluster_resource_kind) -1 | first }}
     kind: {{ $controlplane_def.cluster_resource_kind }}
     name: {{ $controlplane_def.cluster_resource_name }}
-    namespace: {{ $envAll.Release.Namespace }}
 
 {{- end }}
 
