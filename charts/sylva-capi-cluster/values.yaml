@@ -399,10 +399,9 @@ control_plane:
     control_plane_resource_requests:
       kube-apiserver-cpu: "500m"
       kube-apiserver-memory: "2.5Gi"
-      # The following keys are also supported:
-      # kube-scheduler-cpu: "250m"
-      # kube-scheduler-memory: "512Mi"
-      # etcd-cpu: "1000m"
+      etcd-memory: "1Gi"
+      # The following components also support resource requests for CPU and memory:
+      # kube-scheduler, kube-controller-manager, kube-proxy, cloud-controller-manager
     additionalUserData:
       # strict: true # if true, warnings are treated as error when parsing config section
       config: {} # dict specifying additional cloud-init configuration
