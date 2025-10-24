@@ -14,6 +14,11 @@ nodeDeletionTimeout: 2m
 nodeDrainTimeout: 1h
 nodeVolumeDetachTimeout: 600s
 
+proxies:
+  http_proxy: http://proxy
+  https_proxy: https://proxy
+  no_proxy: no://proxy
+
 ck8s:
   users:
     - name: node-admin
