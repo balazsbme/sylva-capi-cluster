@@ -16,6 +16,8 @@ spec:
   replicas: {{ $controlplane_def.control_plane_replicas }}
   machineTemplate:
     nodeDeletionTimeout: {{ $envAll.Values.nodeDeletionTimeout }}
+    nodeDrainTimeout: {{ $envAll.Values.nodeDrainTimeout }}
+    nodeVolumeDetachTimeout: {{ $envAll.Values.nodeVolumeDetachTimeout }}
     infrastructureTemplate:
       apiVersion: {{ include "getApiVersion" $controlplane_def.machinetemplate_resource_kind }}
       kind: {{ $controlplane_def.machinetemplate_resource_kind }}
