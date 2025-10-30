@@ -82,6 +82,9 @@ spec:
   managedSecurityGroups:
     allowAllInClusterTraffic: true
   disableAPIServerFloatingIP: true
+  {{ if $envAll.Values.capo.disablePortSecurity }}
+  disablePortSecurity: true
+  {{ end }}
   tags:
   - {{ $envAll.Values.capo.resources_tag }}
   {{ if $envAll.Values.capo.control_plane_az }}

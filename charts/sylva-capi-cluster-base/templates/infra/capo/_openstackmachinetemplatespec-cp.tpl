@@ -19,6 +19,8 @@ spec:
       ports:
         - network:
             id: {{ $envAll.Values.capo.network_id }}
+          {{- if not $envAll.Values.capo.disablePortSecurity }}
+          {{/*********** When port security is NOT disabled at cluster level, add default security groups */}}
           securityGroups:
             - filter:
                 name: k8s-cluster-{{ $envAll.Release.Namespace }}-{{ $envAll.Values.name }}-secgroup-controlplane
@@ -31,6 +33,20 @@ spec:
             - filter:
                 name: {{ . }}
           {{ end }}
+          {{- end }}
+          {{- else }}
+          {{/*********** When port security IS disabled at cluster level, only add explicitly configured security groups */}}
+          {{- if or $control_plane_def.capo.security_group_names $control_plane_def.capo.additional_security_group_names }}
+          securityGroups:
+          {{- range $control_plane_def.capo.security_group_names }}
+            - filter:
+                name: {{ . }}
+          {{ end }}
+          {{- range $control_plane_def.capo.additional_security_group_names }}
+            - filter:
+                name: {{ . }}
+          {{ end }}
+          {{- end }}
           {{- end }}
           allowedAddressPairs:
             {{ tuple $envAll "CP" | include "compute-allowed-address-pair" | nindent 12 }}
