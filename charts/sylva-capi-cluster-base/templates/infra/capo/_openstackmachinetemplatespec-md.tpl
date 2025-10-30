@@ -100,9 +100,6 @@ spec:
         - network:
             id: {{ $machine_capo_specs.network_id | default $envAll.Values.capo.network_id }}
           description: primary
-          {{- if $machine_capo_specs.disablePortSecurity }}
-          disablePortSecurity: true
-          {{- else }}
           securityGroups:
             - filter:
                 name: k8s-cluster-{{ $envAll.Release.Namespace }}-{{ $envAll.Values.name }}-secgroup-worker
@@ -116,41 +113,11 @@ spec:
                 name: {{ . }}
           {{ end }}
           {{- end }}
-          {{- end }}
           allowedAddressPairs:
             {{ tuple $envAll "MD" | include "compute-allowed-address-pair" | nindent 12 }}
       {{- range $machine_network_interface_name, $machine_network_interface_def := $machine_network_interfaces }}
-        - description: {{ $machine_network_interface_name }}
-          {{- if $machine_network_interface_def.network }}
-          network:
-            {{- $machine_network_interface_def.network | toYaml | nindent 12 }}
-          {{- end }}
-          {{- if $machine_network_interface_def.vnicType }}
-          vnicType: {{ $machine_network_interface_def.vnicType }}
-          {{- end }}
-          {{- if $machine_network_interface_def.fixedIPs }}
-          fixedIPs:
-            {{- $machine_network_interface_def.fixedIPs | toYaml | nindent 12 }}
-          {{- end }}
-          {{- if or $machine_capo_specs.disablePortSecurity $machine_network_interface_def.disablePortSecurity }}
-          disablePortSecurity: true
-          {{- else }}
-          {{- if $machine_network_interface_def.securityGroups }}
-          securityGroups:
-            {{- range $machine_network_interface_def.securityGroups }}
-            - filter:
-                name: {{ . }}
-            {{- end }}
-          {{- end }}
-          {{- end }}
-          {{- if $machine_network_interface_def.subnets }}
-          subnets:
-            {{- $machine_network_interface_def.subnets | toYaml | nindent 12 }}
-          {{- end }}
-          {{- if $machine_network_interface_def.tags }}
-          tags:
-            {{- $machine_network_interface_def.tags | toYaml | nindent 12 }}
-          {{- end }}
+      {{- $_ := set $machine_network_interface_def "description" $machine_network_interface_name }}
+        - {{ $machine_network_interface_def | toYaml | nindent 10 }}
       {{- end }}
       {{- if (or $envAll.Values.capo.rootVolume $machine_capo_specs.rootVolume) }}
       rootVolume:
