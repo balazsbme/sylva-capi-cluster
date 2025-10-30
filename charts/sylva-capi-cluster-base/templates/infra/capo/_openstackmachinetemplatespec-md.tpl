@@ -101,7 +101,7 @@ spec:
             id: {{ $machine_capo_specs.network_id | default $envAll.Values.capo.network_id }}
           description: primary
           {{- if not $envAll.Values.capo.disablePortSecurity }}
-          {{/*********** When port security is NOT disabled at cluster level, add default security groups */}}
+          {{/*********** Port security enabled: add CAPI-managed security groups plus any user-defined groups */}}
           securityGroups:
             - filter:
                 name: k8s-cluster-{{ $envAll.Release.Namespace }}-{{ $envAll.Values.name }}-secgroup-worker
