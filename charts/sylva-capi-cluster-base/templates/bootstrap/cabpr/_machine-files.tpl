@@ -266,3 +266,15 @@ Create a Python script to for grub and reservedSystemCPUs
   permissions: "0755"
   content: |-{{ .Files.Get "files/define-isolated-cpus.py" | nindent 4 }}
 {{- end -}}
+
+{{- define "control_plane_resource_requests" -}}
+{{- if .control_plane.rke2.control_plane_resource_requests }}
+- path: /etc/rancher/rke2/config.yaml.d/config.yaml
+  owner: root:root
+  permissions: "0640"
+  content: |
+    control-plane-resource-requests:
+{{ include "transform_dict_to_list" .control_plane.rke2.control_plane_resource_requests | indent 6 }}
+{{- end }}
+{{- end }}
+
