@@ -112,6 +112,7 @@ spec:
     {{- end }}
     - /opt/sylva/bin/sylva-update-ca.sh
     - | {{ include "host-entries" $envAll.Values | nindent 8 }}
+    - | {{ include "shell-apparmor-set" $envAll | nindent 6 }}
   {{- if $cp_additional_commands.pre_bootstrap_commands }}
   additional_preRKE2Commands:
     {{- $cp_additional_commands.pre_bootstrap_commands | toYaml | nindent 4 }}
