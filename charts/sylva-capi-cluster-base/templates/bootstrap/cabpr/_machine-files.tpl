@@ -1,7 +1,30 @@
-{{/*
-Create the RKE2 containerd config .toml file
-*/}}
-{{- define "rke2_config_toml" -}}
+{{- define "rke2-files" -}}
+  {{- $envAll := index . 0 -}}
+  {{- $type := index . 1 -}}
+  {{- $reserved_system_cores := index . 2 -}}
+{{- if ne ($reserved_system_cores | int) 0 }}
+  {{/*
+  Create a script to configure reservedSystemCpus in the kubelet server configuration
+  */}}
+- path: /opt/sylva/bin/kubelet-cpu-isol-update.sh
+  owner: root:root
+  permissions: "0755"
+  content: |-{{ $envAll.Files.Get "files/kubelet-cpu-isol-update.sh" | nindent 4 }}
+  {{/*
+  Create a Python script to for grub and reservedSystemCPUs
+  */}}
+- path: /opt/sylva/bin/define-isolated-cpus.py
+  owner: root:root
+  permissions: "0755"
+  content: |-{{ $envAll.Files.Get "files/define-isolated-cpus.py" | nindent 4 }}
+{{- end }}
+{{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") }}
+{{ include "registry_mirrors" (tuple $envAll "") }}
+{{- end }}
+{{ include "additional_ca" $envAll.Values }}
+  {{/*
+  Create the RKE2 containerd config .toml file
+  */}}
 - path: /var/lib/rancher/rke2/agent/etc/containerd/config.toml.tmpl
   owner: "root:root"
   permissions: "0640"
@@ -9,108 +32,168 @@ Create the RKE2 containerd config .toml file
   # Template copied from https://github.com/k3s-io/k3s/blob/master/pkg/agent/templates/templates_linux.go
   # adapted to use /etc/containerd/registry.d directory for registry configuration (to be consistent with kubeadm)
   content: {{ include "rke2-config-toml" . | b64enc }}
-{{- end }}
-
-{{/*
-Create the Kubernetes manifest for RKE2 MetalLB .yaml file
-*/}}
-{{- define "kubernetes_rke2_metallb" -}}
-- {{ include "get-cp-file-content" (tuple .
-                                       ( dict "path" "/opt/sylva/rke2/manifests/metallb.yaml"
-                                              "owner" "root:root"
-                                              "permissions" "0644")
-                                       "metallb.yaml.tpl"
-                                ) | nindent 2 }}
+  {{- if $envAll.Values.proxies.http_proxy }}
+  {{/*
+  Create the RKE2-agent containerd proxy settings file
+  */}}
+- path: /etc/default/rke2-agent
+  owner: root:root
+  permissions: "0644"
+  content: |
+    HTTP_PROXY={{ $envAll.Values.proxies.http_proxy }}
+    HTTPS_PROXY={{ $envAll.Values.proxies.https_proxy }}
+    NO_PROXY={{ $envAll.Values.proxies.no_proxy }}
+  {{- end }}
+  {{- if eq $type "cp" -}}
+    {{- if $envAll.Values.proxies.http_proxy }}
+  {{/*
+  Create the RKE2-server containerd proxy settings file
+  */}}
+- path: /etc/default/rke2-server
+  owner: root:root
+  permissions: "0644"
+  content: |
+    HTTP_PROXY={{ $envAll.Values.proxies.http_proxy }}
+    HTTPS_PROXY={{ $envAll.Values.proxies.https_proxy }}
+    NO_PROXY={{ $envAll.Values.proxies.no_proxy }}
+    {{- end }}
+  {{/* Definition for manifest file for rke2-helmchart-repo-ca.pem file */}}
+    {{- if $envAll.Values.helm_extra_ca_certs.default | default "" }}
+- path: /opt/sylva/rke2/manifests/rke2-helmchart-repo-ca.pem
+  owner: "root:root"
+  permissions: "0644"
+  contentFrom:
+    configMap:
+      name: rke2-files
+      key: helm-extra-ca-certs
+    {{- end }}
+    {{- if ne $envAll.Values.capi_providers.infra_provider "capd" }}
+  {{/*
+  Create the Kubernetes manifest for RKE2 MetalLB .yaml file
+  */}}
+- path: /opt/sylva/rke2/manifests/metallb.yaml
+  owner: "root:root"
+  permissions: "0644"
+  contentFrom:
+    configMap:
+      name: rke2-files
+      key: metallb
 - path: /opt/sylva/rke2/manifests/metallb-resources.yaml
   owner: "root:root"
   permissions: "0644"
   contentFrom:
     secret:
-      name: rke2-cp-files
+      name: rke2-files
       key: metallb-resources
-{{- end -}}
-
-{{/*
-Create the Kubernetes manifest for RKE2 VIP .yaml file
-*/}}
-{{- define "kubernetes_rke2_vip" -}}
-- {{ include "get-cp-file-content" (tuple .
-                                       ( dict "path" "/opt/sylva/rke2/manifests/cluster-vip.yaml"
-                                              "owner" "root:root"
-                                              "permissions" "0644")
-                                       "cluster-vip.yaml.tpl"
-                                ) | nindent 2 }}
-{{- end -}}
-
-{{/*
-Create a service file to enable access to API service
-*/}}
-{{- define "kubernetes_rke2_api_vip_svc" -}}
+  {{/*
+  Create the Kubernetes manifest for RKE2 VIP .yaml file
+  */}}
+- path: /opt/sylva/rke2/manifests/cluster-vip.yaml
+  owner: "root:root"
+  permissions: "0644"
+  contentFrom:
+    configMap:
+      name: rke2-files
+      key: cluster-vip
+  {{/*
+  Create a service file to enable access to API service
+  */}}
 - path: /etc/systemd/system/kube-api-vip-dnat.service
   owner: "root:root"
   permissions: "0644"
-  content: |
-    [Unit]
-    Description=Enable access to k8S and rke2 APIs via cluster VIP
-    After=network.target
-
-    [Service]
-    ExecStart=/opt/sylva/bin/kube-api-vip-dnat.sh
-
-    [Install]
-    WantedBy=multi-user.target
-{{- end }}
-
-{{/*
-Create a service file to enable access to API service
-*/}}
-{{- define "kubernetes_rke2_api_vip_rule" -}}
+  contentFrom:
+    configMap:
+      name: rke2-files
+      key: api-vip-service
+  {{/*
+  Create iptables rules to redirect access to API service
+  */}}
 - path: /opt/sylva/bin/kube-api-vip-dnat.sh
   owner: "root:root"
   permissions: "0755"
-  content: |
-    #!/bin/bash
-
-    iptables -t nat -I PREROUTING 1 -d {{ .Values.cluster_virtual_ip }}/32 -p tcp --dport 6443 -m tcp -j DNAT --to-destination 127.0.0.1:6443
-    iptables -t nat -I PREROUTING 1 -d {{ .Values.cluster_virtual_ip }}/32 -p tcp --dport 9345 -m tcp -j DNAT --to-destination 127.0.0.1:9345
-{{- end }}
-
-{{/*
-Create the RKE2-server containerd proxy settings file
-*/}}
-{{- define "rke2_server_containerd_proxy" }}
-- path: /etc/default/rke2-server
-  owner: root:root
+  contentFrom:
+    configMap:
+      name: rke2-files
+      key: api-vip-dnat
+  {{/*
+  Create Calico helm charts
+  */}} 
+    {{- if (eq $envAll.Values.cni.default_provider "calico") }}
+- path: /opt/sylva/rke2/manifests/rke2-calico-crd.yaml
+  owner: "root:root"
   permissions: "0644"
-  content: |
-    HTTP_PROXY={{ .Values.proxies.http_proxy }}
-    HTTPS_PROXY={{ .Values.proxies.https_proxy }}
-    NO_PROXY={{ .Values.proxies.no_proxy }}
-{{- end }}
-
-{{/*
-Create the RKE2-agent containerd proxy settings file
-*/}}
-{{- define "rke2_agent_containerd_proxy" }}
-- path: /etc/default/rke2-agent
-  owner: root:root
+  contentFrom:
+    configMap:
+      name: rke2-files
+      key: rke2-calico-crd
+- path: /opt/sylva/rke2/manifests/rke2-calico.yaml
+  owner: "root:root"
   permissions: "0644"
-  content: |
-    HTTP_PROXY={{ .Values.proxies.http_proxy }}
-    HTTPS_PROXY={{ .Values.proxies.https_proxy }}
-    NO_PROXY={{ .Values.proxies.no_proxy }}
-{{- end }}
-
-{{/* Definition for manifest file for rke2-helmchart-repo-ca.pem file */}}
-{{- define "rke2_helm_repo_ca_pem_file" -}}
-  {{- if .Values.helm_extra_ca_certs.default | default "" }}
-- {{ include "get-cp-file-content" (tuple .
-                                       ( dict "path" "/opt/sylva/rke2/manifests/rke2-helmchart-repo-ca.pem"
-                                              "owner" "root:root"
-                                              "permissions" "0644")
-                                       "helm-extra-ca-certs.yaml.tpl"
-                                ) | nindent 2 }}
-  {{ end -}}
+  contentFrom:
+    configMap:
+      name: rke2-files
+      key: rke2-calico
+- path: /opt/sylva/rke2/manifests/rke2-calico-config.yaml
+  owner: "root:root"
+  permissions: "0644"
+  contentFrom:
+    configMap:
+      name: rke2-files
+      key: rke2-calico-config
+    {{- end -}}
+  {{/*
+  Create Cilium helm charts
+  */}}
+    {{- if (eq $envAll.Values.cni.default_provider "cilium") }}
+- path: /opt/sylva/rke2/manifests/rke2-cilium.yaml
+  owner: "root:root"
+  permissions: "0644"
+  contentFrom:
+    configMap:
+      name: rke2-files
+      key: rke2-cilium
+- path: /opt/sylva/rke2/manifests/rke2-cilium-config.yaml
+  owner: "root:root"
+  permissions: "0644"
+  contentFrom:
+    configMap:
+      name: rke2-files
+      key: rke2-cilium-config
+    {{- end -}}
+  {{/*
+  Create coredns helm chart
+  */}}
+- path: /opt/sylva/rke2/manifests/rke2-coredns.yaml
+  owner: "root:root"
+  permissions: "0644"
+  contentFrom:
+    configMap:
+      name: rke2-files
+      key: rke2-coredns
+    {{- end }}
+  {{/*
+  Create the kubernetes audit policy file defined from  policy rules defines in user values
+  */}}
+    {{- if $envAll.Values.audit_policies -}}
+- path: /etc/rancher/rke2/audit-policy.yaml
+  owner: root:root
+  permissions: "0400"
+  contentFrom:
+    configMap:
+      name: rke2-files
+      key: audit-policies
+    {{- end -}}
+  {{/*
+  Create a script to install the CNI manifests and Metallb
+  */}}
+- path: /opt/sylva/bin/manifests-install.sh
+  owner: "root:root"
+  permissions: "0755"
+  contentFrom:
+    configMap:
+      name: rke2-files
+      key: sylva-manifests-install
+  {{- end }}
 {{- end -}}
 
 {{/* produce either repoCA or repoCAConfigMap for a given chart
@@ -142,61 +225,6 @@ repoCAConfigMap:
   name: rke2-helmchart-repo-ca
   {{- end }}
 {{- end -}}
-
-{{/*
-Create Calico helm charts
-*/}}
-{{- define "rke2_calico_helm_charts" }}
-- {{ include "get-cp-file-content" (tuple .
-                                       ( dict "path" "/opt/sylva/rke2/manifests/rke2-calico-crd.yaml"
-                                              "owner" "root:root"
-                                              "permissions" "0644")
-                                       "rke2-calico-crd.yaml.tpl"
-                                ) | nindent 2 }}
-- {{ include "get-cp-file-content" (tuple .
-                                       ( dict "path" "/opt/sylva/rke2/manifests/rke2-calico.yaml"
-                                              "owner" "root:root"
-                                              "permissions" "0644")
-                                       "rke2-calico.yaml.tpl"
-                                ) | nindent 2 }}
-- {{ include "get-cp-file-content" (tuple .
-                                       ( dict "path" "/opt/sylva/rke2/manifests/rke2-calico-config.yaml"
-                                              "owner" "root:root"
-                                              "permissions" "0644")
-                                       "rke2-calico-config.yaml.tpl"
-                                ) | nindent 2 }}
-{{- end }}
-
-{{/*
-Create Cilium helm chart
-*/}}
-{{- define "rke2_cilium_helm_charts" }}
-- {{ include "get-cp-file-content" (tuple .
-                                       ( dict "path" "/opt/sylva/rke2/manifests/rke2-cilium.yaml"
-                                              "owner" "root:root"
-                                              "permissions" "0644")
-                                       "rke2-cilium.yaml.tpl"
-                                ) | nindent 2 }}
-- {{ include "get-cp-file-content" (tuple .
-                                       ( dict "path" "/opt/sylva/rke2/manifests/rke2-cilium-config.yaml"
-                                              "owner" "root:root"
-                                              "permissions" "0644")
-                                       "rke2-cilium-config.yaml.tpl"
-                                ) | nindent 2 }}
-{{- end }}
-
-
-{{/*
-Create coredns helm chart
-*/}}
-{{- define "rke2_coredns_helm_chart" }}
-- {{ include "get-cp-file-content" (tuple .
-                                       ( dict "path" "/opt/sylva/rke2/manifests/rke2-coredns.yaml"
-                                              "owner" "root:root"
-                                              "permissions" "0644")
-                                       "rke2-coredns.yaml.tpl"
-                                ) | nindent 2 }}
-{{- end }}
 
 {{/*
 Configure rke2-kubelet-config-file
@@ -233,36 +261,3 @@ Create the kubernetes audit policy file defined from  policy rules defines in us
 {{- end }}
 {{- end }}
 
-{{/*
-Create a script to install the CNI manifests and Metallb
-*/}}
-{{- define "sylva-manifests-install" -}}
-- {{ include "get-cp-file-content" (tuple .
-                                       ( dict "path" "/opt/sylva/bin/manifests-install.sh"
-                                              "owner" "root:root"
-                                              "permissions" "0755")
-                                       "sylva-manifests-install.sh.tpl"
-                                ) | nindent 2 }}
-{{- end }}
-
-{{/*
-Create a script to configure reservedSystemCpus in the kubelet server configuration
-*/}}
-
-{{- define "kubelet-cpu-isol-update" }}
-- path: /opt/sylva/bin/kubelet-cpu-isol-update.sh
-  owner: root:root
-  permissions: "0755"
-  content: |-{{ .Files.Get "files/kubelet-cpu-isol-update.sh" | nindent 4 }}
-{{- end }}
-
-{{/*
-Create a Python script to for grub and reservedSystemCPUs
-*/}}
-
-{{- define "define_isolated_cpus" }}
-- path: /opt/sylva/bin/define-isolated-cpus.py
-  owner: root:root
-  permissions: "0755"
-  content: |-{{ .Files.Get "files/define-isolated-cpus.py" | nindent 4 }}
-{{- end -}}

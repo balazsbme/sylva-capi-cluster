@@ -42,14 +42,14 @@ tests:
       # for .Values.helm_extra_ca_certs.calico is same as .Values.helm_extra_ca_certs.default so should have repoCAConfigMap pointing to rke2-helmchart-repo-ca
       - documentSelector:
           path: kind
-          value: RKE2ControlPlane
+          value: ConfigMap
         matchRegex:
-          path: spec.files[?(@.path=="/opt/sylva/rke2/manifests/rke2-calico.yaml")].content
+          path: data.rke2-calico
           pattern: "repoCAConfigMap:\n +name: rke2-helmchart-repo-ca"
       # for .Values.helm_extra_ca_certs.metallb is different from .Values.helm_extra_ca_certs.default so should have its own repoCA
       - documentSelector:
           path: kind
-          value: RKE2ControlPlane
+          value: ConfigMap
         matchRegex:
-          path: spec.files[?(@.path=="/opt/sylva/rke2/manifests/metallb.yaml")].content
+          path: data.metallb
           pattern: "repoCA:"

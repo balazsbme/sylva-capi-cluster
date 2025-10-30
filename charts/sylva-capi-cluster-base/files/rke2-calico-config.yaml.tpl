@@ -5,4 +5,4 @@ metadata:
   namespace: kube-system
 spec:
   valuesContent: |-
-{{ .Values.cni.calico.helm_values | toYaml | nindent 4 }}
+{{ .Values.cni.calico.helm_values | toYaml | indent 4 }}

@@ -36,22 +36,20 @@ spec:
   files:
   {{- $kubeadmctfiles := list -}}
   {{- if ($envAll.Values.registry_mirrors | dig "hosts_config" "") -}}
-      {{-  $kubeadmctfiles = include "registry_mirrors" (tuple $envAll "") | append $kubeadmctfiles -}}
+      {{-  $kubeadmctfiles = include "registry_mirrors" (tuple $envAll "") | fromYamlArray | concat $kubeadmctfiles -}}
   {{- end }}
   {{- if $envAll.Values.proxies.http_proxy }}
-      {{-  $kubeadmctfiles = include "containerd_proxy_conf" $envAll | append $kubeadmctfiles -}}
+      {{-  $kubeadmctfiles = include "containerd_proxy_conf" $envAll | fromYamlArray | concat $kubeadmctfiles -}}
   {{- end }}
   {{- $additional_files := mergeOverwrite (deepCopy $envAll.Values.additional_files) $machine_additional_files }}
   {{- if $additional_files }}
-      {{- $kubeadmctfiles = tuple $envAll $additional_files | include "additional_files" | append $kubeadmctfiles -}}
+      {{- $kubeadmctfiles = tuple $envAll $additional_files | include "additional_files" | fromYamlArray | concat $kubeadmctfiles -}}
   {{- end }}
-  {{- $kubeadmctfiles = include "additional_ca" $envAll.Values | append $kubeadmctfiles -}}
+  {{- $kubeadmctfiles = include "additional_ca" $envAll.Values | fromYamlArray | concat $kubeadmctfiles -}}
   {{- if $kubeadmctfiles }}
-      {{- range $kubeadmctfiles -}}
-          {{ . | nindent 4 }}
-      {{- end }}
+    {{ $kubeadmctfiles | toYaml | nindent 4 }}
   {{- else }}
-          []
+    []
   {{- end }}
   users: {{ mergeOverwrite (deepCopy ($envAll.Values.kubeadm | default dict)) $machine_kubeadm | dig "users" list | toYaml | nindent 10 }}
   postKubeadmCommands:
