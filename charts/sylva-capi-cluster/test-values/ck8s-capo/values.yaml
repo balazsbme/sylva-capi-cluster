@@ -1,0 +1,189 @@
+# Default values for sylva-capi-cluster ck8s-capo Sylva cluster.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+name: my-capo-cluster
+
+capi_providers:
+  infra_provider: capo
+  bootstrap_provider: cabpck
+
+capo:
+  extra:
+    allowed_address_pairs:
+      - ip: 10.95.91.128/29
+      - ip: 11.95.91.128/29
+  image_name: ubuntu-jammy-plain-ck8s-1-26-9
+  ssh_key_name: my-ssh-key
+  network_id: 8c174480-57ec-4162-81fe-5487db9002f7
+  clouds_yaml:
+    clouds:
+      capo_cloud:
+        auth:
+          auth_url: https://1.2.3.4:13002/v3
+          user_domain_name: Default
+          project_domain_name: default
+          project_name: Foo
+          username: MyUserName
+          password: _password_
+        region_name: RegionOne
+        verify: false
+  resources_tag: my-tag
+
+control_plane:
+  capo:
+    security_group_names:
+    - capo-cluster-security-group-ctrl-plane
+    - common_security_group_name
+    server_group_id: 2af435f0-e4a4-4584-af7f-1034ae87b008
+
+  network_interfaces:
+    secondary:
+      network:
+        id: 2272627d-86df-47f7-9224-bc55c67d75fc # .network.id; VN needs to exist in OpenStack tenant
+      vnicType: normal
+
+# kubernetes version to be used
+k8s_version: v1.26.9
+
+# Nodes number for controlplane and workers
+control_plane_replicas: 1
+
+cluster_virtual_ip: 172.27.0.100 # use the .100 (or any other that wouldn't be assigned by Docker) IP from the local kind subnet, returned by: docker network inspect -f '{{json .}}' kind | jq -r .IPAM.Config[0].Subnet
+cluster_public_ip: 137.23.10.10 # emulate the usage of a floating ip
+
+cni:
+  calico:
+    autodetection_method:
+      canReach: 8.8.8.8
+
+machine_deployment_default:
+  capo:
+    security_group_names:
+    - capo-cluster-security-group-workers
+    - common_security_group_name
+    server_group_id: 7fb8d72f-f25c-4ada-ab49-9a4fba4b6d91
+
+machine_deployments:
+  md0:
+    replicas: 1
+    machine_deployment_spec:
+      strategy:
+        rollingUpdate:
+          maxUnavailable: 2
+          maxSurge: 1
+    metadata:
+      labels:
+        foo: bar
+    network_interfaces:
+      secondary:
+        network:
+          id: 8c174480-57ec-4162-81fe-5487db9002f7
+        vnicType: normal
+        disablePortSecurity: true
+
+metallb:
+  l2_lbs:
+    address_pools:
+      my-custom-pool:
+        addresses:
+          - 10.122.22.151/32
+          - 10.10.10.10-10.10.10.12
+    l2_options:
+      advertisements:
+        my-custom-advertisement:
+          node_selectors:
+            - kubernetes.io/hostname: hostB
+          interface: eth1
+          advertised_pools:
+            - my-custom-pool
+  bgp_lbs:
+    l3_options:
+      bgp_peers:
+        test-peer-1:
+          local_asn: 64512
+          peer_asn: 64512
+          peer_address: 192.168.1.1
+          advertised_pools:
+            - my-custom-pool-1
+        test-peer-2:
+          local_asn: 64512
+          peer_asn: 64511
+          peer_address: 192.168.2.1
+          advertised_pools:
+            - my-custom-pool-1
+            - my-custom-pool-2
+    address_pools:
+      my-custom-pool-1:
+        addresses:
+          - 192.168.1.224/27
+          - 172.18.1.248-172.18.1.250
+      my-custom-pool-2:
+        addresses:
+          - 192.168.155.150/32
+          - 192.168.155.151/32
+
+helm_extra_ca_certs:
+  default: |-
+    -----BEGIN CERTIFICATE-----
+    Fooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
+    BQAwPzELMAkGA1UEBhMCRlIxCzAJBgNVBAgMAkZSMQwwCgYDVQQHDANWRFIxFTAT
+    BgNVBAMMDHJvY2tldC5sb2NhbDAeFw0yNDAxMzAxMzEwNTZaFw0yNzAxMjkxMzEw
+    NTZaMD8xCzAJBgNVBAYTAkZSMQswCQYDVQQIDAJGUjEMMAoGA1UEBwwDVkRSMRUw
+    EwYDVQQDDAxyb2NrZXQubG9jYWwwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+    Fooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
+    /aGxKFRaBpsMhQZYH4Vj9k0ThB/2y/HgIn0igLNlxLW7MdzsUOJXv0MWQy4UIy7J
+    L2rzgdWRxXlmiuIoPULO+Po9MujJWgWeF6IsIRWJEUv7qwwBpFiXtJv4P6yjZjwL
+    ccwTuEcUdKtnf64eixpGiZ1pghlCSEb1aADrqc+/0wejTrC4tqaE1R9pvmiyAG/u
+    5bZ4WndQCIUV0NbgQAGyEbOro1hhVXMMtdUPYPYeYRslhPF7/nUxhkVVPzOP372B
+    LGypHqjRYZ19+UyknOFt5JAEG+01AgMBAAGjUzBRMB0GA1UdDgQWBBTrdI1WzQC+
+    nXVf6Rr4P42ptNZ+oTAfBgNVHSMEGDAWgBTrdI1WzQC+nXVf6Rr4P42ptNZ+oTAP
+    BgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBAQCawm9jWR7zxpJDlT3J
+    vN9N2Su4EsLsDbf08oooCxAzlf6ibAVvlEzLxCtHtmSFn4/k8TfD/RHrmFbGh3MI
+    QmahM9lxIrHHXrLE1ptDGMHcpxUeMu8eCknnq1PpSA+RukBMCYbK5V4YHUa7Om+l
+    YShOtrSpcUi8dRYq2fDWM4KMu7Uz1dv1zwBYYl6Ged0BrTeQ8iBN0YjK6HLqQ9RN
+    ZWFLVau30LB6b6/nwvXSOLQbbExyuajS6ZrFYnwfrfR9Pjcpx11P9+6IrbPC1CfZ
+    Fooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
+    -----END CERTIFICATE-----
+  calico: |- # same as default
+    -----BEGIN CERTIFICATE-----
+    Fooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
+    BQAwPzELMAkGA1UEBhMCRlIxCzAJBgNVBAgMAkZSMQwwCgYDVQQHDANWRFIxFTAT
+    BgNVBAMMDHJvY2tldC5sb2NhbDAeFw0yNDAxMzAxMzEwNTZaFw0yNzAxMjkxMzEw
+    NTZaMD8xCzAJBgNVBAYTAkZSMQswCQYDVQQIDAJGUjEMMAoGA1UEBwwDVkRSMRUw
+    EwYDVQQDDAxyb2NrZXQubG9jYWwwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+    Fooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
+    /aGxKFRaBpsMhQZYH4Vj9k0ThB/2y/HgIn0igLNlxLW7MdzsUOJXv0MWQy4UIy7J
+    L2rzgdWRxXlmiuIoPULO+Po9MujJWgWeF6IsIRWJEUv7qwwBpFiXtJv4P6yjZjwL
+    ccwTuEcUdKtnf64eixpGiZ1pghlCSEb1aADrqc+/0wejTrC4tqaE1R9pvmiyAG/u
+    5bZ4WndQCIUV0NbgQAGyEbOro1hhVXMMtdUPYPYeYRslhPF7/nUxhkVVPzOP372B
+    LGypHqjRYZ19+UyknOFt5JAEG+01AgMBAAGjUzBRMB0GA1UdDgQWBBTrdI1WzQC+
+    nXVf6Rr4P42ptNZ+oTAfBgNVHSMEGDAWgBTrdI1WzQC+nXVf6Rr4P42ptNZ+oTAP
+    BgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBAQCawm9jWR7zxpJDlT3J
+    vN9N2Su4EsLsDbf08oooCxAzlf6ibAVvlEzLxCtHtmSFn4/k8TfD/RHrmFbGh3MI
+    QmahM9lxIrHHXrLE1ptDGMHcpxUeMu8eCknnq1PpSA+RukBMCYbK5V4YHUa7Om+l
+    YShOtrSpcUi8dRYq2fDWM4KMu7Uz1dv1zwBYYl6Ged0BrTeQ8iBN0YjK6HLqQ9RN
+    ZWFLVau30LB6b6/nwvXSOLQbbExyuajS6ZrFYnwfrfR9Pjcpx11P9+6IrbPC1CfZ
+    Fooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
+    -----END CERTIFICATE-----
+  metallb: |- # different from default
+    -----BEGIN CERTIFICATE-----
+    Baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaar
+    BQAwPzELMAkGA1UEBhMCRlIxCzAJBgNVBAgMAkZSMQwwCgYDVQQHDANWRFIxFTAT
+    BgNVBAMMDHJvY2tldC5sb2NhbDAeFw0yNDAxMzAxMzEwNTZaFw0yNzAxMjkxMzEw
+    NTZaMD8xCzAJBgNVBAYTAkZSMQswCQYDVQQIDAJGUjEMMAoGA1UEBwwDVkRSMRUw
+    EwYDVQQDDAxyb2NrZXQubG9jYWwwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+    Baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaar
+    /aGxKFRaBpsMhQZYH4Vj9k0ThB/2y/HgIn0igLNlxLW7MdzsUOJXv0MWQy4UIy7J
+    L2rzgdWRxXlmiuIoPULO+Po9MujJWgWeF6IsIRWJEUv7qwwBpFiXtJv4P6yjZjwL
+    ccwTuEcUdKtnf64eixpGiZ1pghlCSEb1aADrqc+/0wejTrC4tqaE1R9pvmiyAG/u
+    5bZ4WndQCIUV0NbgQAGyEbOro1hhVXMMtdUPYPYeYRslhPF7/nUxhkVVPzOP372B
+    LGypHqjRYZ19+UyknOFt5JAEG+01AgMBAAGjUzBRMB0GA1UdDgQWBBTrdI1WzQC+
+    nXVf6Rr4P42ptNZ+oTAfBgNVHSMEGDAWgBTrdI1WzQC+nXVf6Rr4P42ptNZ+oTAP
+    BgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBAQCawm9jWR7zxpJDlT3J
+    vN9N2Su4EsLsDbf08oooCxAzlf6ibAVvlEzLxCtHtmSFn4/k8TfD/RHrmFbGh3MI
+    QmahM9lxIrHHXrLE1ptDGMHcpxUeMu8eCknnq1PpSA+RukBMCYbK5V4YHUa7Om+l
+    YShOtrSpcUi8dRYq2fDWM4KMu7Uz1dv1zwBYYl6Ged0BrTeQ8iBN0YjK6HLqQ9RN
+    ZWFLVau30LB6b6/nwvXSOLQbbExyuajS6ZrFYnwfrfR9Pjcpx11P9+6IrbPC1CfZ
+    Baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaar
+    -----END CERTIFICATE-----
