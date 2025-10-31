@@ -92,7 +92,7 @@ pylama:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
       changes:
         - "**/*.py"
-        - .gitlab/ci/main-pipeline-checks.yml
+        - .gitlab-ci.yml
 
 check-docs-markdown:
   extends: .lint-base
