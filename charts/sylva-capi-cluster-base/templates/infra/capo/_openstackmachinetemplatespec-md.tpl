@@ -100,6 +100,8 @@ spec:
         - network:
             id: {{ $machine_capo_specs.network_id | default $envAll.Values.capo.network_id }}
           description: primary
+          {{- if not $envAll.Values.capo.disablePortSecurity }}
+          {{/*********** Port security enabled: add CAPI-managed security groups plus any user-defined groups */}}
           securityGroups:
             - filter:
                 name: k8s-cluster-{{ $envAll.Release.Namespace }}-{{ $envAll.Values.name }}-secgroup-worker
@@ -112,6 +114,20 @@ spec:
             - filter:
                 name: {{ . }}
           {{ end }}
+          {{- end }}
+          {{- else }}
+          {{/*********** When port security IS disabled at cluster level, only add explicitly configured security groups */}}
+          {{- if or $machine_capo_specs.security_group_names $machine_capo_specs.additional_security_group_names }}
+          securityGroups:
+          {{- range $machine_capo_specs.security_group_names }}
+            - filter:
+                name: {{ . }}
+          {{ end }}
+          {{- range $machine_capo_specs.additional_security_group_names }}
+            - filter:
+                name: {{ . }}
+          {{ end }}
+          {{- end }}
           {{- end }}
           allowedAddressPairs:
             {{ tuple $envAll "MD" | include "compute-allowed-address-pair" | nindent 12 }}
