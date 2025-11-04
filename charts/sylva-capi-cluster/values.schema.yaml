@@ -1286,6 +1286,12 @@ properties:
           helm_values:  # -------------------------------
             type: object
 
+  default_boot_mode:  # -------------------------------
+    enum:
+      - legacy
+      - UEFI
+      - UEFISecureBoot
+
   capd:  # -------------------------------
     type: object
     additionalProperties: false
