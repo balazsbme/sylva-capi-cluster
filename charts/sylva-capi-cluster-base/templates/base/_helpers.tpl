@@ -703,3 +703,27 @@ Usage:
 
     {{- $result | toYaml -}}
 {{- end }}
+
+{{/*
+set_secrets
+Set OS user accounts and GRUB passwords
+*/}}
+{{- define "set_secrets" }}
+{{- $envAll := index . 0 -}}
+{{- $secrets_data := index . 1 -}}
+{{- if eq (len $secrets_data) 0 -}}
+echo "No passwords defined"
+{{- else -}}
+{{- range $_ := $secrets_data }}
+{{- if eq $_.type "user" }}
+echo '{{ $_.username }}:{{ printf "%s" $_.encrypted_password }}' | chpasswd -e
+{{- end }}
+{{- if eq $_.type "grub" }}
+echo 'set superusers="{{ $_.username }}"' >> /etc/grub.d/40_custom
+echo 'password_pbkdf2 {{ $_.username }} {{ printf "%s" $_.encrypted_password }}' >> /etc/grub.d/40_custom
+sed -i 's/--class os/--class os --unrestricted/' /etc/grub.d/10_linux
+grub2-mkconfig -o /boot/grub2/grub.cfg
+{{- end }}
+{{- end }}
+{{- end -}}
+{{- end }}

@@ -6,6 +6,9 @@
 {{- if $envAll.Values.prevent_deletion }}
 {{- $_ := set $cp_annotations "helm.sh/resource-policy" "keep" }}
 {{- end }}
+{{- if $envAll.Values.secrets.hash -}}
+{{- $_ := set $cp_annotations "sylvaproject.org/cluster-secrets-hash" $envAll.Values.secrets.hash -}}
+{{- end -}}
 
 ---
 apiVersion: {{ include "getApiVersion" "Cluster" }}
@@ -64,6 +67,9 @@ metadata:
     role: control-plane
   annotations:
     "helm.sh/resource-policy": keep
+{{- if $envAll.Values.secrets.hash }}
+    "sylvaproject.org/cluster-secrets-hash": {{ $envAll.Values.secrets.hash }}
+{{- end }}
 spec:
   template:
     spec: {}
@@ -75,16 +81,21 @@ spec:
   {{- $envAll := index . 0 -}}
   {{- $controlplane_def := index . 1 -}}
 
+  {{- $cp_annotations := dict -}}
+  {{- if $envAll.Values.prevent_deletion -}}
+  {{- $_ := set $cp_annotations "helm.sh/resource-policy" "keep" -}}
+  {{- end -}}
+  {{- if $envAll.Values.secrets.hash -}}
+  {{- $_ := set $cp_annotations "sylvaproject.org/cluster-secrets-hash" $envAll.Values.secrets.hash -}}
+  {{- end -}}
+
 ---
 apiVersion: {{ include "getApiVersion" $controlplane_def.controlplane_resource_kind }}
 kind: {{ $controlplane_def.controlplane_resource_kind }}
 metadata:
   name: {{ $controlplane_def.controlplane_resource_name }}
   namespace: {{ $envAll.Release.Namespace }}
-{{- if $envAll.Values.prevent_deletion }}
-  annotations:
-    "helm.sh/resource-policy": keep
-{{- end }}
+  annotations: {{ $cp_annotations | toYaml | nindent 4 }}
 {{- if $envAll.Values.update_MDs_after_CP }}
   # Annotate controlplane machines to ensure that controlplane generation is bumped
   # this won't trigger any rolling update, but allows us to assert when the
