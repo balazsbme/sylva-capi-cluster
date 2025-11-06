@@ -106,7 +106,6 @@ $defs:
             required:
               - auth
             properties:
-
               auth:  # -------------------------------
                 type: object
                 additionalProperties: true
@@ -121,16 +120,22 @@ $defs:
                   auth_url:  # -------------------------------
                     type: string
                     format: uri
+                    pattern: '^(https?://)[^\s]+/v(2\.0|3)/?$'
                   user_domain_name:  # -------------------------------
                     type: string
+                    maxLength: 255
                   project_domain_name:  # -------------------------------
                     type: string
+                    maxLength: 255
                   project_name:  # -------------------------------
                     type: string
+                    maxLength: 255
                   username:  # -------------------------------
                     type: string
+                    maxLength: 64
                   password:  # -------------------------------
                     type: string
+                    maxLength: 64
               region_name:  # -------------------------------
                 anyOf:
                   - type: string
