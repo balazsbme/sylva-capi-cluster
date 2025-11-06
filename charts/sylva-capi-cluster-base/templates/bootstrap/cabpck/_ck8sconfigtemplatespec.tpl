@@ -57,8 +57,9 @@ spec:
   {{- end }}
 
   postRunCommands:
+  {{- $kubectl_command := "/snap/k8s/current/bin/kubectl --kubeconfig /etc/kubernetes/kubelet.conf" }}
+  - | {{ tuple $kubectl_command | include "check-node-exists" | nindent 4 }}
   {{- if $envAll.Values.enable_longhorn }}
-    {{- $kubectl_command := "/snap/k8s/current/bin/kubectl --kubeconfig /etc/kubernetes/kubelet.conf" }}
   - | {{ tuple $machine_deployment_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 4 }}
   {{- end }}
   {{- if $md_additional_commands.post_bootstrap_commands }}

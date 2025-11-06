@@ -222,6 +222,31 @@ if [ "${OS_DISTRIBUTOR}" = "openSUSE" ] || [ "${OS_DISTRIBUTOR}" = "SLES" ]; the
 fi
 {{- end -}}
 
+{{- define "check-node-exists" -}}
+{{- $kubectl_command := index . 0 -}}
+
+max_wait_secs=600
+start_time=$(date +%s)
+
+while true; do
+  current_time=$(date +%s)
+  if [ $(expr $current_time - $start_time) -gt $max_wait_secs ]; then
+    echo "$(date -Iseconds) Waited for node \"$(hostname)\" for $max_wait_secs seconds without luck. Exiting loop with error."
+    exit 1
+  fi
+
+  if timeout 5s {{ $kubectl_command }} get node $(hostname) --request-timeout "5s" > /dev/null; then
+    break
+  else
+    echo "$(date -Iseconds) Node resource does not exist yet, retrying in 3 seconds..."
+    sleep 3
+  fi
+done
+echo "Kubernetes Node resource for local node exists"
+
+{{- end -}}
+
+
 {{/*
 Define the source for the <customized default disks JSON> Longhorn configuration depending on infrastructure provider
 and annotate node with `node.longhorn.io/default-disks-config: <customized default disks JSON>`
@@ -285,41 +310,22 @@ Notes:
 sylva_longhorn_disks="{{ printf "Not implemented for %s, please add storage devices, mount them and annotate node manually" (upper $controlplane_or_machinedeployment_def.infra_provider) }}"
   {{- end -}}
 
-{{/* Wait for nodes prior to annotate them, TODO: we should use "kubectl wait --for=create --timeout 5s" instead, once k8s v1.31 is used or https://github.com/kubernetes/kubernetes/pull/125868 gets backported */}}
-max_wait_secs=300
-start_time=$(date +%s)
+echo "$(date -Iseconds) Labeling local node for Longhorn default disk creation..."
+if {{ $kubectl_command }} label --overwrite node $(hostname) node.longhorn.io/create-default-disk=config; then
+  echo "$(date -Iseconds) Node label applied successfully."
+else
+  echo "$(date -Iseconds) Failed to label node $(hostname)."
+  exit 1
+fi
 
-while true; do
-  current_time=$(date +%s)
-  if [ `expr $current_time - $start_time` -gt $max_wait_secs ]; then
-    echo "$(date -Iseconds) Waited for node \"$(hostname)\" to exist for $max_wait_secs seconds without luck. Exiting loop to set Longhorn disks label/annotation. Returning with error."
-    exit 1
-  fi
-  echo "$(date -Iseconds) trying to get current Node"
-  if timeout 5s {{ $kubectl_command }} get node $(hostname) --request-timeout "5s" > /dev/null ; then
-    echo "$(date -Iseconds) trying to label local node"
-    if timeout 5s {{ $kubectl_command }} label --overwrite node $(hostname) node.longhorn.io/create-default-disk=config ; then
-      echo "$(date -Iseconds) kubectl label ok"
-    else
-      echo "$(date -Iseconds) kubectl label nok, retrying..."
-      sleep 2
-      continue
-    fi
+echo "$(date -Iseconds) Annotating local node with Longhorn disk configuration..."
+if {{ $kubectl_command }} annotate --overwrite node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks"; then
+  echo "$(date -Iseconds) Node annotation applied successfully."
+else
+  echo "$(date -Iseconds) Failed to annotate node $(hostname)."
+  exit 1
+fi
 
-    echo "$(date -Iseconds) trying to annotate local node"
-    if timeout 5s {{ $kubectl_command }} annotate --overwrite node $(hostname) node.longhorn.io/default-disks-config="$sylva_longhorn_disks" ; then
-      echo "$(date -Iseconds) kubectl annotate ok"
-    else
-      echo "$(date -Iseconds) kubectl annotate nok, retrying..."
-      sleep 2
-      continue
-    fi
-    break
-  else
-    echo "$(date -Iseconds) failed to list nodes, retrying..."
-    sleep 2
-  fi
-done
 echo "successfully ensured Longhorn disks label and annotation"
 
 {{- end -}}

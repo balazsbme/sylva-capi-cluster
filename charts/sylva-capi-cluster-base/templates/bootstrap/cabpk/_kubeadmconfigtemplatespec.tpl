@@ -57,6 +57,7 @@ spec:
   postKubeadmCommands:
     - set -e
     {{- $kubectl_command := "kubectl --kubeconfig /etc/kubernetes/kubelet.conf" }}
+    - | {{ tuple $kubectl_command | include "check-node-exists" | nindent 6 }}
     - {{ $kubectl_command }} label node $(hostname) {{ index $osdetail "node-labels" }}
     {{- if $envAll.Values.enable_longhorn }}
     - | {{ tuple $machine_deployment_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 6 }}

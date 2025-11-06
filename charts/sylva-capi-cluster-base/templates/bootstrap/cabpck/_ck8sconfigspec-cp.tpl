@@ -92,8 +92,9 @@ spec:
     - ln -s /etc/kubernetes/admin.conf /etc/kubernetes/kube-vip.admin.conf
     - while ! k8s kubectl apply -f /etc/kubernetes/manifests/kube-vip-rbac.yaml ; do sleep 10; done
     - while ! k8s kubectl apply -f /etc/kubernetes/manifests/kube-vip.yaml ; do sleep 10; done
+    {{- $kubectl_command := "/snap/k8s/current/bin/kubectl --kubeconfig /etc/kubernetes/kubelet.conf" }}
+    - | {{ tuple $kubectl_command | include "check-node-exists" | nindent 6 }}
     {{- if $envAll.Values.enable_longhorn }}
-      {{- $kubectl_command := "/snap/k8s/current/bin/kubectl --kubeconfig /etc/kubernetes/kubelet.conf" }}
     - | {{ tuple $controlplane_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 6 }}
     {{- end }}
     {{- if $cp_additional_commands.post_bootstrap_commands }}

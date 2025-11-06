@@ -99,6 +99,7 @@ spec:
   postRKE2Commands:
     - set -e
     {{- $kubectl_command := "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig" }}
+    - | {{ tuple $kubectl_command | include "check-node-exists" | nindent 6 }}
     {{- if $envAll.Values.enable_longhorn }}
     - | {{ tuple $machine_deployment_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 6 }}
     {{- end }}
