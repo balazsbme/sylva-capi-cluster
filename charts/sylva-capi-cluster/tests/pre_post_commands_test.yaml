@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/helm-unittest/helm-unittest/main/schema/helm-testsuite.json
+---
+suite: Pre and post commands test
+tests:
+  - it: check if set -e is always the first item in precommands and annotate cmd is always the last in postCommands for rke2-capo
+    template: resources.yaml
+    values:
+      - ../test-values/rke2-capo/values.yaml
+    asserts:
+      - documentSelector:
+          path: kind
+          value: RKE2ControlPlane
+        equal:
+          path: spec.preRKE2Commands[0]
+          value: "set -e"
+      - documentSelector:
+          path: kind
+          value: RKE2ControlPlane
+        matchRegex:
+          path: spec.postRKE2Commands[-1]
+          pattern: .*kubectl.*annotate.*post-commands-executed
+      - documentSelector:
+          path: kind
+          value: RKE2ConfigTemplate
+        equal:
+          path: spec.template.spec.preRKE2Commands[0]
+          value: "set -e"
+      - documentSelector:
+          path: kind
+          value: RKE2ConfigTemplate
+        matchRegex:
+          path: spec.template.spec.postRKE2Commands[-1]
+          pattern: .*kubectl.*annotate.*post-commands-executed
+  - it: check if set -e is always the first item in precommands and annotate cmd is always the last in postCommands for rke2-capm3
+    template: resources.yaml
+    values:
+      - ../test-values/rke2-capm3/values.yaml
+    asserts:
+      - documentSelector:
+          path: kind
+          value: RKE2ControlPlane
+        equal:
+          path: .spec.preRKE2Commands[0]
+          value: "set -e"
+      - documentSelector:
+          path: kind
+          value: RKE2ControlPlane
+        matchRegex:
+          path: spec.postRKE2Commands[-1]
+          pattern: .*kubectl.*annotate.*post-commands-executed
+      - documentSelector:
+          path: kind
+          value: RKE2ConfigTemplate
+        equal:
+          path: spec.template.spec.preRKE2Commands[0]
+          value: "set -e"
+      - documentSelector:
+          path: kind
+          value: RKE2ConfigTemplate
+        matchRegex:
+          path: spec.template.spec.postRKE2Commands[-1]
+          pattern: .*kubectl.*annotate.*post-commands-executed
+  - it: check if set -e is always the first item in precommands and annotate cmd is always the last in postCommands for kubeadm-capo
+    template: resources.yaml
+    values:
+      - ../test-values/kubeadm-capo/values.yaml
+    asserts:
+      - documentSelector:
+          path: kind
+          value: KubeadmControlPlane
+        equal:
+          path: spec.kubeadmConfigSpec.preKubeadmCommands[0]
+          value: "set -e"
+      - documentSelector:
+          path: kind
+          value: KubeadmControlPlane
+        matchRegex:
+          path: spec.kubeadmConfigSpec.postKubeadmCommands[-1]
+          pattern: .*kubectl.*annotate.*post-commands-executed
+      - documentSelector:
+          path: kind
+          value: KubeadmConfigTemplate
+          matchMany: true
+        equal:
+          path: spec.template.spec.preKubeadmCommands[0]
+          value: "set -e"
+      - documentSelector:
+          path: kind
+          value: KubeadmConfigTemplate
+          matchMany: true
+        matchRegex:
+          path: spec.template.spec.postKubeadmCommands[-1]
+          pattern: .*kubectl.*annotate.*post-commands-executed
+  - it: check if set -e is always the first item in precommands and annotate cmd is always the last in postCommands for ck8s-capm3
+    template: resources.yaml
+    values:
+      - ../test-values/ck8s-capm3/values.yaml
+    asserts:
+      - documentSelector:
+          path: kind
+          value: CK8sControlPlane
+        equal:
+          path: spec.spec.preRunCommands[0]
+          value: "set -e"
+      - documentSelector:
+          path: kind
+          value: CK8sControlPlane
+        matchRegex:
+          path: spec.spec.postRunCommands[-1]
+          pattern: .*kubectl.*annotate.*post-commands-executed
+      - documentSelector:
+          path: kind
+          value: CK8sConfigTemplate
+        equal:
+          path: spec.template.spec.preRunCommands[0]
+          value: "set -e"
+      - documentSelector:
+          path: kind
+          value: CK8sConfigTemplate
+        matchRegex:
+          path: spec.template.spec.postRunCommands[-1]
+          pattern: .*kubectl.*annotate.*post-commands-executed

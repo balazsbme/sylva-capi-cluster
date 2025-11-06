@@ -47,6 +47,7 @@ spec:
     ntp: {{ $envAll.Values.ntp | toYaml | nindent 6 }}
     {{- end }}
     preKubeadmCommands:
+      - set -e
       {{- if and (eq $envAll.Values.cni.default_provider "cilium") (ne $envAll.Values.capi_providers.infra_provider "capd") }}
       - echo 'net.ipv4.conf.all.route_localnet = 1' | sudo tee /etc/sysctl.d/99-route-localnet.conf
       - sysctl -p /etc/sysctl.d/99-route-localnet.conf
@@ -113,6 +114,10 @@ spec:
   {{- $_ := concat .spec.kubeadmConfigSpec.preKubeadmCommands (.spec.kubeadmConfigSpec.additional_preKubeadmCommands | default list) | set .spec.kubeadmConfigSpec "preKubeadmCommands"  -}}
   {{- $_ := unset .spec.kubeadmConfigSpec "additional_preKubeadmCommands" -}}
 
-  {{- $_ := concat .spec.kubeadmConfigSpec.postKubeadmCommands (.spec.kubeadmConfigSpec.additional_postKubeadmCommands | default list) | set .spec.kubeadmConfigSpec "postKubeadmCommands"  -}}
+  {{- $kubectl_command := "kubectl --kubeconfig /etc/kubernetes/admin.conf" }}
+  {{- $_ := concat .spec.kubeadmConfigSpec.postKubeadmCommands
+                   (.spec.kubeadmConfigSpec.additional_postKubeadmCommands | default list)
+                   (list (tuple $kubectl_command | include "post-commands-node-annotation"))
+            | set .spec.kubeadmConfigSpec "postKubeadmCommands" -}}
   {{- $_ := unset .spec.kubeadmConfigSpec "additional_postKubeadmCommands" -}}
 {{- end -}}

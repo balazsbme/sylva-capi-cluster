@@ -19,6 +19,7 @@ spec:
   ntp: {{ $envAll.Values.ntp | toYaml | nindent 4 }}
   {{- end }}
   preKubeadmCommands:
+    - set -e
     {{- include "kubeadm-alias-commands" (tuple "md") | nindent 4 }}
     {{- if and (eq $envAll.Values.cni.default_provider "cilium") (ne $envAll.Values.capi_providers.infra_provider "capd") }}
     - echo 'net.ipv4.conf.all.route_localnet = 1' | sudo tee /etc/sysctl.d/99-route-localnet.conf
@@ -72,4 +73,10 @@ spec:
 {{- define "cabpk-post-configtemplate-resource" -}}
   {{- $_ := concat .spec.template.spec.preKubeadmCommands (.spec.template.spec.additional_preKubeadmCommands | default list) | set .spec.template.spec "preKubeadmCommands"  -}}
   {{- $_ := unset .spec.template.spec "additional_preKubeadmCommands" -}}
+
+  {{- $kubectl_command := "kubectl --kubeconfig /etc/kubernetes/kubelet.conf" }}
+  {{- $_ := concat .spec.template.spec.postKubeadmCommands
+                   (list (tuple $kubectl_command | include "post-commands-node-annotation"))
+            | set .spec.template.spec "postKubeadmCommands" -}}
+
 {{- end -}}

@@ -80,6 +80,7 @@ spec:
       {{ end -}}
     {{- end }}
   preRKE2Commands:
+    - set -e
     {{- if and (eq $envAll.Values.cni.default_provider "cilium") (ne $envAll.Values.capi_providers.infra_provider "capd") }}
     - echo 'net.ipv4.conf.all.route_localnet = 1' | sudo tee /etc/sysctl.d/99-route-localnet.conf
     - sysctl -p /etc/sysctl.d/99-route-localnet.conf
@@ -189,6 +190,10 @@ spec:
   {{- $_ := concat .spec.preRKE2Commands (.spec.additional_preRKE2Commands | default list) | set .spec "preRKE2Commands"  -}}
   {{- $_ := unset .spec "additional_preRKE2Commands" -}}
 
-  {{- $_ := concat .spec.postRKE2Commands (.spec.additional_postRKE2Commands | default list) | set .spec "postRKE2Commands"  -}}
+  {{- $kubectl_command := "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml" }}
+  {{- $_ := concat .spec.postRKE2Commands
+                   (.spec.additional_postRKE2Commands | default list)
+                   (list (tuple $kubectl_command | include "post-commands-node-annotation"))
+            | set .spec "postRKE2Commands" -}}
   {{- $_ := unset .spec "additional_postRKE2Commands" -}}
 {{- end -}}
