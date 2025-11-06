@@ -96,6 +96,7 @@ spec:
     postKubeadmCommands:
       - set -e
       {{- $kubectl_command := "kubectl --kubeconfig /etc/kubernetes/admin.conf" }}
+      - | {{ tuple $kubectl_command | include "check-node-exists" | nindent 8 }}
       {{- if $envAll.Values.enable_longhorn }}        
       - | {{ tuple $controlplane_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 8 }}
       {{- end }}

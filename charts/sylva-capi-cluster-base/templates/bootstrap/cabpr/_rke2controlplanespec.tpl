@@ -168,6 +168,7 @@ spec:
     - set -e
     - timeout 900 /opt/sylva/bin/manifests-install.sh
     {{- $kubectl_command := "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml" }}
+    - | {{ tuple $kubectl_command | include "check-node-exists" | nindent 6 }}
     {{- if $envAll.Values.enable_longhorn }}
     - | {{ tuple $control_plane_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 6 }}
     {{- end }}
