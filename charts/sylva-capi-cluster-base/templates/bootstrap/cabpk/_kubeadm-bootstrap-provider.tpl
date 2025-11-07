@@ -3,6 +3,7 @@ controlplane-kind: KubeadmControlPlane
 config-kind: KubeadmConfig
 configtemplate-kind: KubeadmConfigTemplate
 controlplane:
+  additional-resources: cabpk-controlplane-additional-resources
   controlplane-resource-overlay: KubeadmControlPlane-resource-overlay
   post-controlplane-resource: cabpk-post-controlplane-resource
 machinedeployment:
@@ -23,4 +24,13 @@ machinepool:
 kubeadm: {}    {{/* FIXME  ------------------------------------------------------------------------ */}}
   {{ end }}
 
+{{- end -}}
+
+{{- define "cabpk-controlplane-additional-resources" -}}
+  {{- $envAll := index . 0 -}}
+  {{- $controlplane_def := index . 1 -}}
+
+  {{- if tuple $envAll "cluster-resource" | include "in-resource-groups" -}}
+    {{- include "create-ca-secret-for-node" (tuple $envAll) }}
+  {{- end -}}
 {{- end -}}
