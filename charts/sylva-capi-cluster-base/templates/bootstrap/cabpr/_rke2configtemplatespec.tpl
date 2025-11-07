@@ -98,6 +98,12 @@ spec:
   {{- $md_rke2_nodeAnnotations := mergeOverwrite (deepCopy $envAll.Values.rke2.nodeAnnotations) (deepCopy ($machine_deployment_def.rke2.nodeAnnotations | default dict)) $node_class_nodeAnnotations }}
   postRKE2Commands:
     - set -e
+    - |
+      if command -v getenforce &> /dev/null && [ "$(getenforce)" = "Enforcing" ]; then
+        chcon -t bin_t /var/lib/rancher/rke2/bin/kubectl
+      else
+        echo "SELinux not enforcing or not installed, skipping chcon"
+      fi
     {{- $kubectl_command := "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /var/lib/rancher/rke2/agent/kubelet.kubeconfig" }}
     {{- if $envAll.Values.enable_longhorn }}
     - | {{ tuple $machine_deployment_def $kubectl_command | include "shell-longhorn-node-metadata" | nindent 6 }}

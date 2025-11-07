@@ -166,6 +166,12 @@ spec:
   registrationAddress: {{ $envAll.Values.cluster_virtual_ip }}
   postRKE2Commands:
     - set -e
+    - |
+      if command -v getenforce &> /dev/null && [ "$(getenforce)" = "Enforcing" ]; then
+        chcon -t bin_t /var/lib/rancher/rke2/bin/kubectl
+      else
+        echo "SELinux not enforcing or not installed, skipping chcon"
+      fi
     - timeout 900 /opt/sylva/bin/manifests-install.sh
     {{- $kubectl_command := "/var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml" }}
     {{- if $envAll.Values.enable_longhorn }}
