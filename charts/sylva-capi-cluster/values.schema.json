@@ -341,6 +341,7 @@
     },
     "bootstrap-additional-files": {
       "type": "object",
+      "additionalProperties": false,
       "patternProperties": {
         "^(?:/([a-zA-Z0-9/.-]+)|(?:[a-z0-9][a-z0-9-]*[a-z0-9]))$": {
           "additionalProperties": false,
@@ -488,6 +489,7 @@
         },
         "additional_volumes": {
           "type": "object",
+          "additionalProperties": false,
           "patternProperties": {
             "^[a-z0-9][a-z0-9-]*[a-z0-9]$": {
               "$ref": "#/$defs/additional_volume_definition"
@@ -1194,6 +1196,7 @@
         },
         "interface_mappings": {
           "type": "object",
+          "additionalProperties": false,
           "patternProperties": {
             "^[a-z0-9][a-z0-9-]*[a-z0-9]$": {
               "type": "object",
@@ -1320,6 +1323,7 @@
             },
             "additional_volumes": {
               "type": "object",
+              "additionalProperties": false,
               "patternProperties": {
                 "^[a-z0-9][a-z0-9-]*[a-z0-9]$": {
                   "$ref": "#/$defs/additional_volume_definition"
@@ -1765,6 +1769,7 @@
         },
         "additional_volumes": {
           "type": "object",
+          "additionalProperties": false,
           "patternProperties": {
             "^[a-z0-9][a-z0-9-]*[a-z0-9]$": {
               "$ref": "#/$defs/additional_volume_definition"
@@ -2521,6 +2526,7 @@
             "control_plane_resource_requests": {
               "type": "object",
               "description": "Resource requests for RKE2 control-plane components (see https://docs.rke2.io/advanced#control-plane-component-resource-requestslimits)",
+              "additionalProperties": false,
               "patternProperties": {
                 "^(kube-apiserver|kube-scheduler|etcd|kube-controller-manager|kube-proxy|cloud-controller-manager)-memory$": {
                   "type": "string",
@@ -2634,6 +2640,7 @@
             },
             "additional_volumes": {
               "type": "object",
+              "additionalProperties": false,
               "patternProperties": {
                 "^[a-z0-9][a-z0-9-]*[a-z0-9]$": {
                   "$ref": "#/$defs/additional_volume_definition"
@@ -2676,6 +2683,7 @@
     },
     "machine_deployments": {
       "type": "object",
+      "additionalProperties": false,
       "patternProperties": {
         "^[a-z0-9][a-z0-9-]*[a-z0-9]$": {
           "allOf": [
@@ -2696,6 +2704,7 @@
     },
     "machine_pools": {
       "type": "object",
+      "additionalProperties": false,
       "patternProperties": {
         "^[a-z0-9][a-z0-9-]*[a-z0-9]$": {
           "allOf": [
@@ -2728,6 +2737,7 @@
     },
     "baremetal_hosts": {
       "type": "object",
+      "additionalProperties": false,
       "patternProperties": {
         "^[a-z0-9][a-z0-9-]*[a-z0-9]$": {
           "allOf": [
@@ -3001,6 +3011,7 @@
     },
     "node_classes": {
       "type": "object",
+      "additionalProperties": false,
       "patternProperties": {
         "^[a-z0-9][a-z0-9-_]*[a-z0-9]$": {
           "allOf": [
