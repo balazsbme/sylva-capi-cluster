@@ -288,7 +288,7 @@ baremetal_hosts: {}
 kubelet_extra_args:
   anonymous-auth: "false"
   eviction-hard: "imagefs.available<5%,nodefs.available<5%,memory.available<1Gi"
-  node-status-max-images: '{{ "200" }}'
+  node-status-max-images: "200"
 
 kubeapiserver_extra_args:
   runtime-config: "admissionregistration.k8s.io/v1beta1"
