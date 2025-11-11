@@ -1,0 +1,101 @@
+---
+repos:
+
+  - repo: local
+    hooks:
+      - id: update-json-schema
+        name: Update JSON schema
+        entry: utils/generate_schema.sh
+        language: python
+        additional_dependencies: [PyYAML]
+        pass_filenames: false
+        files: ^(charts/sylva-capi-cluster/values\.schema\.(yaml|json)|utils/_yaml2json\.py|utils/generate.schema.sh)$
+
+
+      # HELM-YAMLLINT part
+      - id: helm-yamllint-scc
+        name: "[helm-yamllint] sylva-capi-cluster"
+        language: docker_image
+        entry: registry.gitlab.com/sylva-projects/sylva-elements/container-images/helm-toolbox:1.1.0 yamllint
+        args:
+          - --list-files
+          - -c
+          - /tools/common/configuration/yamllint-helm.yaml
+        pass_filenames: true
+        files: ^charts/sylva-capi-cluster/.*[.]ya?ml$
+
+      - id: helm-yamllint-scc-base
+        name: "[helm-yamllint] sylva-capi-cluster-base"
+        language: docker_image
+        entry: registry.gitlab.com/sylva-projects/sylva-elements/container-images/helm-toolbox:1.1.0 yamllint
+        args:
+          - -c
+          - /tools/common/configuration/yamllint-helm.yaml
+          - /src/charts/sylva-capi-cluster-base
+        pass_filenames: false
+
+      # HELM-TEMPLATE-YAMLLINT part
+      - id: helm-template-yamllint-scc
+        name: "[helm-template-yamllint] sylva-capi-cluster"
+        language: docker_image
+        # Force root user to use the pre-cached folder in Root HOME DIR
+        entry: -u root:root registry.gitlab.com/sylva-projects/sylva-elements/container-images/helm-toolbox:1.1.0 helm-template-yamllint.sh
+        args:
+          - /src/charts/sylva-capi-cluster
+        pass_filenames: false
+
+      - id: helm-template-yamllint-base
+        name: "[Helm-template-yamllint] sylva-capi-cluster-base"
+        language: docker_image
+        # Force root user to use the pre-cached folder in Root HOME DIR
+        entry: -u root:root registry.gitlab.com/sylva-projects/sylva-elements/container-images/helm-toolbox:1.1.0 helm-template-yamllint.sh
+        args:
+          - /src/charts/sylva-capi-cluster-base
+        pass_filenames: false
+
+      # HELM-LINT part
+      - id: helm-lint-scc
+        name: "[helm-lint] sylva-capi-cluster"
+        language: docker_image
+        entry: registry.gitlab.com/sylva-projects/sylva-elements/container-images/helm-toolbox:1.1.0 helm
+        args:
+          - lint
+          - /src/charts/sylva-capi-cluster
+          - --values
+          - /src/charts/sylva-capi-cluster/test-values/base/values.yaml
+        pass_filenames: false
+
+      - id: helm-lint-scc-base
+        name: "[helm-lint] sylva-capi-cluster-base"
+        language: docker_image
+        entry: registry.gitlab.com/sylva-projects/sylva-elements/container-images/helm-toolbox:1.1.0 helm
+        args:
+          - lint
+          - /src/charts/sylva-capi-cluster-base
+        pass_filenames: false
+
+
+      # HELM-SCHEMA-VALIDATION part
+      - id: helm-schema-validation-scc
+        name: "[helm-schema-validation] sylva-capi-cluster"
+        language: docker_image
+        entry: registry.gitlab.com/sylva-projects/sylva-elements/container-images/helm-toolbox:1.1.0 helm-schema-validation.sh
+        args:
+          - /src/charts/sylva-capi-cluster
+        pass_filenames: false
+
+  - repo: https://github.com/renovatebot/pre-commit-hooks
+    rev: 41.82.10
+    hooks:
+      - id: renovate-config-validator
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+      - id: trailing-whitespace
+      - id: check-yaml
+        args:
+          - --allow-multiple-documents
+          - --unsafe

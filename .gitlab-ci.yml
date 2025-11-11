@@ -44,6 +44,7 @@ include:
     file:
       - 'templates/release-notes.yml'
       - 'templates/helm-tooling.yml'
+      - 'templates/pre-commit.yml'
 
 .lint-base:
   stage: test
