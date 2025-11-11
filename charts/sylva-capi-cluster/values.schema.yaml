@@ -308,6 +308,7 @@ $defs:
 
   bootstrap-additional-files: # -------------------------------
     type: object
+    additionalProperties: false
     patternProperties:
 
       "^(?:/([a-zA-Z0-9/.-]+)|(?:[a-z0-9][a-z0-9-]*[a-z0-9]))$":  # -------------------------------
@@ -431,6 +432,7 @@ $defs:
       
       additional_volumes:
         type: object
+        additionalProperties: false
         patternProperties:
           "^[a-z0-9][a-z0-9-]*[a-z0-9]$":
             $ref: "#/$defs/additional_volume_definition"
@@ -915,6 +917,7 @@ $defs:
 
       interface_mappings:  # -------------------------------
         type: object
+        additionalProperties: false
         patternProperties:
           "^[a-z0-9][a-z0-9-]*[a-z0-9]$":  # -------------------------------
             type: object
@@ -1789,6 +1792,7 @@ properties:
           control_plane_resource_requests:
             type: object
             description: Resource requests for RKE2 control-plane components (see https://docs.rke2.io/advanced#control-plane-component-resource-requestslimits)
+            additionalProperties: false
             patternProperties:
               "^(kube-apiserver|kube-scheduler|etcd|kube-controller-manager|kube-proxy|cloud-controller-manager)-memory$":
                 type: string
@@ -1881,6 +1885,7 @@ properties:
 
   machine_deployments: # -------------------------------
     type: object
+    additionalProperties: false
     patternProperties:
 
       "^[a-z0-9][a-z0-9-]*[a-z0-9]$":  # -------------------------------
@@ -1894,6 +1899,7 @@ properties:
 
   machine_pools: # -------------------------------
     type: object
+    additionalProperties: false
     patternProperties:
 
       "^[a-z0-9][a-z0-9-]*[a-z0-9]$":  # -------------------------------
@@ -1919,6 +1925,7 @@ properties:
 
   baremetal_hosts: # -------------------------------
     type: object
+    additionalProperties: false
     patternProperties:
 
       "^[a-z0-9][a-z0-9-]*[a-z0-9]$":  # -------------------------------
@@ -2117,6 +2124,7 @@ properties:
 
   node_classes: # -------------------------------
     type: object
+    additionalProperties: false
     patternProperties:
 
       "^[a-z0-9][a-z0-9-_]*[a-z0-9]$":  # -------------------------------
